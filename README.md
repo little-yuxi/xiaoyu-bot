@@ -1,0 +1,180 @@
+# 鱼舱 YuCabin
+
+**可自托管、插件化的 QQ 群生活助理平台。**  
+当前除了通用群助手能力，**官方插件重点放在米哈游系游戏（原神、崩坏：星穹铁道、绝区零，后续含星布谷地等）**：签到、抽卡记录、角色/武器/圣遗物图鉴、深渊与幽境、料理、角色面板/名片卡片、动态推送都将以可启停插件提供。
+开箱带群指令菜单、图鉴/随机素材、骰子、节日/定时推送、卡片渲染、可上传/裁剪/删除的本地素材库和控制台。QQ 是主入口，AI 和 DSH 都是可选项；所有功能都是可启停、可卸载、可替换的插件。
+
+> 状态：**0.1.0 初始开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
+
+仓库：<https://github.com/little-yuxi/yucabin>
+
+![控制台预览](website/screenshots/console-home.png)
+
+## 当前重点：米哈游游戏插件
+
+鱼舱先服务米哈游旗下游戏的 QQ 群日常，官方路线聚焦 **原神 / 崩坏：星穹铁道 / 绝区零**（以及后续米游）。规划与陆续迁入的官方插件能力：
+
+- 每日签到、米游社动态/公告推送、版本与活动提醒；
+- 抽卡记录（`~原神抽卡记录`、`~崩铁抽卡记录` 等，含本地缓存与跨年合并）；
+- 角色、武器、圣遗物/遗器、深渊/幽境/剧诗、料理等图鉴与查询；
+- 角色面板、名片、抽卡/深渊/料理卡片与个人素材图鉴。
+
+**如实说明**：当前仓库里已经可运行的是核心、控制台、调度、更新和 3 个基础设施示例插件（`official.menu` / `official.dice` / `official.gallery`）；米哈游游戏插件正在从作者自用实现逐步整理、补测试并迁入这套插件接口，欢迎在 Issue 里认领或提建议。不会把“还在迁移”写成“已经可用”。
+
+**其他游戏（明日方舟、蔚蓝档案、碧蓝航线、鸣潮等）不要求官方开发**：欢迎任何人按插件 API 自行实现游戏插件，或开 Issue 提需求、贴数据和接口资料；也可以先不写代码，只把需求/公开数据源整理成 Issue。插件无需接入 AI 或 DSH，核心只认插件契约。最小示例见 [docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)。
+
+## 它是什么 / 不是什么
+
+- **是**：可自托管的群生活助理、插件平台、素材与卡片系统、可自定义品牌的控制台。
+- **不是**：通用 LLM 聊天框架、QQ 协议端本身（依赖 OneBot 11 / NapCat）、不强制 DSH、不强制 AI。
+- 非官方项目，与腾讯/QQ、米哈游及云崽等项目无隶属或背书关系。
+
+## 快速开始
+
+需要 **Node.js 22.14+**，不需要安装任何 npm 依赖（运行时 0 第三方依赖）。
+
+```bash
+cp .env.example .env
+# 建议把 YUCABIN_ADMIN_TOKEN 改成随机长串
+node src/cli.mjs start
+```
+
+打开 <http://127.0.0.1:8730/console/>。没设置 `YUCABIN_ADMIN_TOKEN` 时，首次启动会在 `data/admin-token` 生成口令（权限 600），用 `cat data/admin-token` 查看，**不要把口令发给别人**。
+
+运行测试与自检：
+
+```bash
+node --test                    # 单元/集成测试
+node scripts/smoke-test.mjs    # 端到端冒烟
+node scripts/check-secrets.mjs # 密钥/令牌扫描
+```
+
+## 内置插件
+
+| 插件 | 指令 | 说明 |
+|---|---|---|
+| `official.menu` | `~help`、`~status` | 菜单、运行状态 |
+| `official.dice` | `~dice 2d6` | 掷骰子（NdM） |
+| `official.gallery` | `~gallery` | 从素材库随机抽图，并在控制台提供本地图鉴页 |
+
+默认前缀是 `~`、`/`、`！`、`!`，可在控制台「自定义」里改。
+
+## 写一个插件
+
+```bash
+node scripts/create-plugin.mjs ../my-plugin --id local.echo --name "示例回显"
+cd ../my-plugin && node --test test/plugin.test.mjs
+```
+
+把插件目录放进 `plugins/`，在控制台「插件」里启用。最小插件长这样：
+
+```js
+// plugins/local.echo/index.mjs
+export default {
+  setup(ctx) {
+    ctx.command('echo', {
+      description: '复读一次',
+      handler: async (message, args) => {
+        await ctx.reply(message, String(args || '').trim() || '空的');
+      },
+    });
+  },
+};
+```
+
+```json
+{
+  "apiVersion": "1.0",
+  "id": "local.echo",
+  "name": "示例回显",
+  "version": "0.1.0",
+  "main": "index.mjs",
+  "permissions": ["messages:read", "messages:send"]
+}
+```
+
+完整权限、事件、页面、定时任务、素材和存储 API 见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md)。
+
+想做一个新的游戏插件？直接看 **[docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)**：从零到能响应 `~yg event` 只要一个 `plugin.json` 和一个 `index.mjs`，不用接 AI，也不用改核心。其他游戏的插件请求/认领也可用仓库的 Issue 模板。
+
+插件原则：
+
+- 不想要的插件可以在「插件」页关闭：它的指令、事件、页面、定时任务全部停用，数据保留；
+- 卸载目录即移除代码；卸载不会自动删数据；
+- 插件只能使用 manifest 声明的权限，资源 URL、插件路由和富文本输出由核心重新检查；
+- 命令、页面、素材和存储都带插件命名空间，避免互相污染。
+
+## 接入 QQ
+
+1. 安装 NapCat 或任意 OneBot 11 正向 WebSocket 实现，连接到鱼舱；
+2. 编辑 `config.json`：
+
+```json
+{
+  "adapter": { "type": "onebot", "wsUrl": "ws://127.0.0.1:3001", "accessToken": "" },
+  "access": {
+    "allowAll": false,
+    "allowPrivate": true,
+    "allowedUsers": ["你的QQ号"],
+    "allowedGroups": ["你的群号"]
+  }
+}
+```
+
+`access` 默认也是最安全的：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式设置 `allowAll` 或填白名单。`accessToken` 只从配置/环境读取，`saveConfig` 不会把它写回磁盘。
+
+## 数据与配置
+
+| 路径 | 内容 |
+|---|---|
+| `config.json` | 品牌、主题、访问控制、适配器（不写管理员令牌/适配器 AccessToken） |
+| `data/config.json` | 控制台「自定义」保存的覆盖配置 |
+| `data/admin-token` | 首次启动生成的管理员口令（0600） |
+| `data/plugin-data/<plugin>/` | 插件存储（`ctx.storage`） |
+| `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
+| `data/sessions.json` | 控制台会话（仅在内存的随机 token 哈希落盘） |
+| `releases/`、`current`、`previous` | 原子切换的发布版本目录和软链接 |
+
+环境变量：`YUCABIN_HOST`、`YUCABIN_PORT`、`YUCABIN_ADMIN_TOKEN`、`YUCABIN_CONFIG`、`YUCABIN_DATA_DIR`、`YUCABIN_UPDATE_URL`、`YUCABIN_ADAPTER`。
+
+## 主题和自定义
+
+控制台「自定义」可改名称、英文名、标语、页脚、强调色、背景、卡片色、文字色、圆角、指令前缀和页脚。所有颜色值都做 `#rrggbb` 白名单校验；字体字符串禁止 `;{}<>` 注入。主题通过 CSS 变量应用，控制台和插件页面共享这些变量。
+
+## 更新
+
+```bash
+node scripts/make-release.mjs --out dist --notes "本次更新说明"
+node src/cli.mjs update check --manifest dist/update.json
+node src/cli.mjs update apply --manifest dist/update.json --dir /opt/yucabin/app
+node src/cli.mjs update rollback --dir /opt/yucabin/app
+```
+
+更新清单包含版本、下载地址、sha256、最低版本、说明和频道。下载后会校验 sha256，解压校验 `package.json` 版本，原子切换 `current` 软链接并保留 `previous` 以便回滚。**更新不会自动重启进程**，切换后重启服务生效。
+
+## 目录结构
+
+```
+src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、适配器
+src/web/       无构建步骤的控制台页面
+plugins/       官方插件（menu/dice/gallery）
+tests/         Node 内置测试
+scripts/       冒烟测试、插件脚手架、发布打包、密钥扫描
+docs/          架构、插件 API、部署、发布清单与演练记录
+website/       项目静态网站（可独立部署）
+deploy/        Docker Compose / Nginx 示例
+```
+
+## 文档
+
+- [架构说明](docs/ARCHITECTURE.md)
+- [插件 API](docs/PLUGIN_API.md)
+- [游戏插件开发指南](docs/DEVELOP_GAME_PLUGIN.md)
+- [部署指南](docs/DEPLOY.md)
+- [发布与开源检查清单](docs/CHECKLIST.md)
+- [服务器演练记录](docs/REHEARSAL.md)
+- [安全策略](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [第三方声明](NOTICE)
+
+## 许可证
+
+[Apache License 2.0](LICENSE)。官方示例图标和素材已明确许可；不要把你自己的 QQ 登录凭据、cookie、私人截图提交到仓库。

@@ -1,0 +1,95 @@
+# 鱼舱架构
+
+## 目标
+
+鱼舱把「QQ 机器人」拆成可以独立替换的部分，避免所有业务直接绑死某一个协议端、聊天框架或 AI 服务：
+
+```
+入口适配器（Mock / OneBot 11） ──► 事件总线 ──► 插件（命令 / 事件 / 定时任务）
+                                             │
+浏览器 / 控制台 HTTP ──► API + 认证 + 插件页面/路由 ──► 插件上下文 ctx
+                                             │
+                        存储（plugin-data / assets） · 渲染 · 定时器 · 更新器
+```
+
+## 边界
+
+| 层 | 位置 | 职责 | 不负责 |
+|---|---|---|---|
+| core | `src/config.mjs`、`src/storage.mjs`、`src/scheduler.mjs`、`src/plugin-host.mjs`、`src/app.mjs` | 配置、权限、事件分发、命令路由、调度、存储、控制台 API | 某个具体 QQ 协议实现、具体业务功能 |
+| adapter | `src/adapters/*` | 把协议消息转为统一的 `Message`，发送文本/图片 | 注册指令、访问业务存储 |
+| plugin | `plugins/*`、用户插件目录 | 提供群功能：指令、事件监听、页面、路由、定时任务、素材 | 直接访问其他插件目录、绕过权限 |
+| console | `src/web/*`、`src/app.mjs` | 控制台页面、认证、配置与插件管理 | 绕过核心 API 直接写文件 |
+| update | `src/update.mjs` | 清单校验、sha256、原子版本切换、回滚 | 自动重启进程 |
+
+## 消息模型
+
+统一消息的最小字段：
+
+```js
+{
+  platform: 'qq' | 'mock',
+  kind: 'message',
+  userId: 'QQ号字符串',
+  groupId: '群号或 null',
+  chatId: 'onebot:group:123 / onebot:private:456 / mock:...',
+  text: '文本',
+  mentionedSelf: true | false,
+  raw: {}
+}
+```
+
+- Mock 适配器只在 `adapter.type === 'mock'` 且需要演练时启用，不连接真实 QQ。
+- OneBot 11 适配器把 `message` 事件的 `text`/`at`/`image` 段归一化，并以 `platform: 'qq'` 的 `chatId` 发回消息。
+- 访问控制优先于一切插件：私聊默认允许，群消息只有在白名单/`allowAll` 或 `allowPrivate` 条件下放行；默认配置不会让未知群触发指令。
+
+## 插件生命周期
+
+1. `scan()` 读取 `plugins/<dir>/plugin.json`，检查 `apiVersion`、`id`、权限字段；
+2. `loadAll()` 对未禁用插件执行 `import()` 并调用 `setup(ctx)`；
+3. 指令注册时检测冲突，所有名称归一后进入 `commands` 路由；
+4. `setEnabled(id, false)` 注销该插件的命令、事件、路由、页面、定时任务，但保留数据和插件代码；
+5. `unload(id)` 调用插件可选 `dispose()`，清理内存与路由；
+6. 卸载插件目录后，下次扫描不再加载；插件数据与素材默认不动，由用户自行决定是否清理。
+
+## 权限模型
+
+manifest 的 `permissions` 是白名单：
+
+| 权限 | 能力 |
+|---|---|
+| `messages:read` | 监听消息/通知事件、注册命令 |
+| `messages:send` | `ctx.reply()` / `ctx.sendImage()` 回复 |
+| `web:page` | 注册插件页面 |
+| `web:api` | 注册插件 JSON API 路由 |
+| `scheduler:job` | `ctx.job()` 注册定时任务 |
+| `storage:own` | 读写自己的插件配置存储 `ctx.storage` |
+| `assets:read` | 使用自己的素材目录 `ctx.assetDir()` |
+| `assets:write` | 向素材目录写入文件 |
+| `network:http` | `ctx.fetch()` 发起网络请求 |
+
+未声明的权限会在加载时或调用时抛错。核心不会把插件返回的图片 URL 直接交给 `<img src>`，而是转成受控的图片消息；插件路由的返回值会做 HTML/编码检查。
+
+## 调度器
+
+`Scheduler.register({ id, cron | intervalMs, handler, runOnStart })` 支持 5 段 cron 或毫秒间隔：
+
+- cron 同步计算下一个触发时间，定时器 `unref()` 不阻塞进程退出；
+- 同一任务上一次尚未结束时跳过本轮，避免重入；
+- 回调异常只记录日志，不会杀掉进程；
+- 不依赖 DSH、AI 或系统 cron；部署时由进程直接运行。
+
+## 更新机制
+
+1. `make-release.mjs` 打包 `dist/yucabin-x.y.z.tar.gz` 并生成 `update.json`（版本、url、sha256、大小、频道、说明、最低版本）；
+2. `update check` 读取清单，比较当前版本，必要时拒绝低于 `minVersion` 的升级；
+3. `update apply` 下载到临时文件、校验 sha256、解压并核验 `package.json` 版本，再以 `current.tmp -> releases/x.y.z` 原子切换软链接；旧 `current` 变为 `previous`；
+4. `update rollback` 交换 `current` 与 `previous`；
+5. 更新完成后需要手动重启进程，清单、校验失败和回滚都不会破坏当前可运行版本。
+
+## 已知边界与后续重构
+
+- OneBot 适配器目前是正向 WebSocket 基础收发，不含全部 OneBot 扩展动作（群管理、合并转发等）；
+- 插件权限是进程内信任模型，不是安全沙箱：第三方插件可执行任意 Node 代码，安装前应审阅代码；
+- 控制台只在本地/反代后监听，生产部署必须用 HTTPS + 强口令 + 防火墙；
+- 发布与迭代按 [CHECKLIST.md](CHECKLIST.md) 持续检查个人数据、许可证、CI 和外部贡献流程。

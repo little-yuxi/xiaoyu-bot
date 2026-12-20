@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="鱼舱 YuCabin — 可自托管、插件化的 QQ 群生活助理平台。">
+  <title>鱼舱 YuCabin · 可自托管的 QQ 群助理</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="鱼舱 YuCabin 首页">
+      <svg class="brand-logo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/><circle cx="22" cy="25" r="4" fill="#b9dcff" opacity=".7"/></svg>
+      <span>鱼舱 <span class="brand-en">YuCabin</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#features">特性</a>
+      <a href="#plugins">插件</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="#faq">常见问题</a>
+      <a class="nav-cta" href="/console/">控制台演示</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <div class="badge">Apache-2.0 · 0.1.0 初始开源 · 米哈游游戏插件主战场</div>
+        <h1>把群里的<br><span class="grad">小日常</span>，装进你的<br>私人鱼舱。</h1>
+        <p class="lead">鱼舱是一个可自托管、插件化的 QQ 群生活助理平台。当前官方重点做米哈游系游戏插件（原神 / 崩坏：星穹铁道 / 绝区零）：签到、抽卡记录、图鉴、卡片与推送；其他游戏欢迎社区自己写插件或提 Issue。AI 和 DSH 都只是可选项。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#quickstart">自己跑起来</a>
+          <a class="btn ghost" href="/console/">打开控制台演示 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="quick-copy">
+          <span>不用数据库</span><span>零 npm 依赖</span><span>可自定义品牌</span><span>功能全是插件</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="控制台界面预览">
+        <div class="window-bar"><i></i><i></i><i></i><span>鱼舱 · 控制台</span></div>
+        <img src="screenshots/console-home.png" alt="鱼舱控制台首页：品牌、统计、演练聊天与自定义主题" width="1280" height="941">
+        <a class="mobile-shot-link" href="screenshots/console-mobile.png">看看手机端效果 →</a>
+      </div>
+      <div class="wave" aria-hidden="true"></div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <span class="kicker">WHY YUCABIN</span>
+        <h2>群机器人，也可以清爽、可控、属于你</h2>
+        <p>不是又一个通用 LLM 聊天框架，也不是另一套 QQ 协议端。鱼舱做的是中间那层：把群生活功能做好，把选择权还给你。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="ficon">01</div>
+          <h3>数据在你自己手里</h3>
+          <p>一个 Node 进程 + JSON 配置 + 本地文件。没有账号体系、没有云依赖，不需要数据库也能跑。</p>
+        </article>
+        <article class="feature">
+          <div class="ficon">02</div>
+          <h3>米哈游游戏插件优先</h3>
+          <p>官方路线重点做原神、崩坏：星穹铁道、绝区零的签到、抽卡、图鉴与卡片；其他游戏欢迎按插件 API 自行实现或提 Issue。</p>
+        </article>
+        <article class="feature">
+          <div class="ficon">03</div>
+          <h3>AI / DSH 可选</h3>
+          <p>不接大模型也能签到、推送、出卡片、看图鉴；想加 AI 对话时再装对应插件。</p>
+        </article>
+        <article class="feature">
+          <div class="ficon">04</div>
+          <h3>素材库与主题可自定义</h3>
+          <p>本地上传或删除素材、按分类浏览、管理随机池；品牌名、标语、强调色、圆角都能在控制台改。</p>
+        </article>
+        <article class="feature">
+          <div class="ficon">05</div>
+          <h3>定时任务独立于 AI</h3>
+          <p>插件自己声明 cron 或间隔任务，调度器内建；没有 DSH、没有 AI 照样执行签到、推送和清理。</p>
+        </article>
+        <article class="feature">
+          <div class="ficon">06</div>
+          <h3>更新可校验、可回滚</h3>
+          <p>版本清单带 sha256，临时目录校验后原子切换，旧版本保留为 previous；出问题一行命令回滚。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section split" id="plugins">
+      <div>
+        <span class="kicker">PLUGIN FIRST</span>
+        <h2>给会写 JS 的人，<br>一个不复杂的入口</h2>
+        <p>插件就是一个目录：<code>plugin.json</code> 声明权限，<code>index.mjs</code> 导出 <code>setup(ctx)</code>。指令、事件、定时任务、页面、存储和素材，全都可以通过 <code>ctx</code> 拿到。</p>
+        <ul class="check-list">
+          <li>未声明的权限调用时直接报错</li>
+          <li>启用/停用不影响数据，随时切回</li>
+          <li>页面自动继承控制台主题</li>
+          <li>一条命令生成可测试的插件模板</li>
+        </ul>
+        <a class="text-link" href="https://github.com/little-yuxi/yucabin/blob/main/docs/DEVELOP_GAME_PLUGIN.md" rel="noopener">写一个游戏插件（开发指南）→</a>
+      </div>
+      <div class="code-card">
+        <div class="code-head"><span>local.echo / index.mjs</span><span class="dot"></span></div>
+        <pre><code><span class="k">export default</span> {
+  <span class="fn">setup</span>(ctx) {
+    ctx.<span class="fn">command</span>(<span class="s">'hello'</span>, {
+      description: <span class="s">'打个招呼'</span>,
+      handler: <span class="k">async</span> (message, args) => {
+        <span class="k">await</span> ctx.<span class="fn">reply</span>(message,
+          <span class="s">`你好，${args || '朋友'}！`</span>);
+      },
+    });
+  },
+};</code></pre>
+        <div class="code-foot">node scripts/create-plugin.mjs ../my-plugin</div>
+      </div>
+    </section>
+
+    <section class="section showcase">
+      <div class="section-head">
+        <span class="kicker">A LOOK INSIDE</span>
+        <h2>打开浏览器，就能把群助理打理好</h2>
+        <p>控制台是内建的，不需要再装后台前端。登录、看状态、开关插件、改主题、测试指令，都在这一个页面里。</p>
+      </div>
+      <div class="shots">
+        <figure class="shot desktop">
+          <img src="screenshots/console-plugins.png" alt="插件管理页面" loading="lazy">
+          <figcaption>插件管理：开关、权限、说明一目了然</figcaption>
+        </figure>
+        <figure class="shot phone">
+          <img src="screenshots/console-mobile.png" alt="手机端控制台" loading="lazy">
+          <figcaption>手机端自适应</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="section-head">
+        <span class="kicker">QUICKSTART</span>
+        <h2>三分钟，把鱼舱放进你的服务器</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>准备 Node.js 22.14+</h3>
+          <p>不需要安装任何 npm 依赖，也不用数据库或 Docker 才能跑。</p>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>设置口令并启动</h3>
+          <pre class="term"><code>cp .env.example .env
+node src/cli.mjs start</code></pre>
+          <p>首次启动后打开 <code>http://127.0.0.1:8730/console/</code>。</p>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>接上 QQ 适配器</h3>
+          <p>把 NapCat / OneBot 11 正向 WebSocket 地址填进配置；没有真实 QQ 也可以先用 mock 适配器演练指令。</p>
+        </div>
+      </div>
+      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 12 tests passed · secret scan passed</div>
+    </section>
+
+    <section class="section faq" id="faq">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>常见问题</h2>
+      </div>
+      <details open>
+        <summary>目前主要支持哪些游戏？</summary>
+        <p>官方插件重点聚焦米哈游系游戏：原神、崩坏：星穹铁道、绝区零（以及后续米游），会陆续把签到、抽卡记录、图鉴、卡片与推送迁入。其他游戏官方不逐一开发，欢迎按插件 API 自行实现或开 Issue 提需求；仓库当前已可运行的官方插件是菜单、骰子、素材图鉴等基础设施示例。</p>
+      </details>
+      <details>
+        <summary>鱼舱和云崽(云崽、Yunzai)有什么区别？</summary>
+        <p>云崽是成熟的 QQ 聊天机器人插件框架，社区和插件生态很强；鱼舱更偏向“可自托管的 QQ 群生活助理平台”，内建网页控制台、素材/图鉴/主题自定义、独立调度器和可选 AI/DSH。鱼舱不直接兼容云崽插件。</p>
+      </details>
+      <details>
+        <summary>必须用 DSH 或 AI 吗？</summary>
+        <p>不必须。核心、插件调度和 OneBot 适配器都不依赖它们；AI 只是插件的一种能力。</p>
+      </details>
+      <details>
+        <summary>不想用某个功能怎么办？</summary>
+        <p>它是插件的话，在控制台关闭即可：指令、事件、页面、定时任务都会停用，数据保留；不想留代码就移除插件目录。卸载不会自动删除你的数据。</p>
+      </details>
+      <details>
+        <summary>我的素材和立绘会被打包进项目吗？</summary>
+        <p>不会。你自己的素材放在自己的数据目录。仓库只应包含有明确许可或作者自制的示例素材。</p>
+      </details>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2>先把今天这群聊起来。</h2>
+        <p>从控制台演示开始，或者直接看仓库里的部署说明。</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn primary" href="/console/">打开控制台演示</a>
+        <a class="btn ghost" href="#quickstart">查看快速开始</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><svg class="brand-logo" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg> 鱼舱 YuCabin</div>
+    <p>可自托管、插件化的 QQ 群生活助理平台 · Apache-2.0 · 非官方项目</p>
+    <p class="fine">当前为 0.1.0 初始开源预览版 · 仓库：<a href="https://github.com/little-yuxi/yucabin" rel="noopener">github.com/little-yuxi/yucabin</a> · 官方插件重点是米哈游系游戏。</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.site-nav a[href^="#"], .skip').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#' + id); }
+      });
+    });
+  </script>
+</body>
+</html>

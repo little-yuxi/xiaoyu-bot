@@ -1,0 +1,52 @@
+name: 游戏插件请求 / 认领
+description: 提一个新游戏或新功能需求，或认领米哈游系官方插件的迁移
+title: "[插件] "
+labels: ["plugin"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        当前官方插件重点：米哈游系游戏（原神 / 崩坏：星穹铁道 / 绝区零 / 后续米游）。
+        其他游戏欢迎社区按 [游戏插件开发指南](https://github.com/little-yuxi/yucabin/blob/main/docs/DEVELOP_GAME_PLUGIN.md) 自行实现，也可以先在这里提需求和数据源。
+  - type: input
+    id: game
+    attributes:
+      label: 游戏 / 功能
+      description: 例如：明日方舟、鸣潮、原神抽卡记录、崩铁深渊图鉴
+      placeholder: 游戏名 + 功能
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: 希望支持什么
+      description: 用简单的几句话写清指令、输入和预期输出，给个例子更好
+      placeholder: "例如：~ark event 查询最近活动；返回标题、时间和链接"
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: 公开数据源 / 接口线索（可选）
+      description: 只发公开链接，不要发 cookie、Token 或私人账号信息
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: 你愿意做什么？
+      options:
+        - 我只提需求
+        - 我可以整理数据源和规则
+        - 我可以一起写/测试插件
+        - 我想认领这个插件
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 不包含任何 cookie、Token、QQ 号/UID 或私人截图
+          required: true
+        - label: 我知道素材需有明确许可或来源（不附未经授权的游戏立绘/二创）
+          required: true
+

@@ -1,0 +1,11 @@
+鱼舱 YuCabin
+Copyright 2026 YuCabin contributors
+
+本项目以 Apache License 2.0 授权（见 LICENSE）。
+
+第三方授权说明：
+- 官方示例插件与演示素材（plugins/official.gallery/assets/*.svg）由本项目作者自制，以 Apache-2.0 随项目发布。
+- fanfan-icons（https://github.com/TangfanOVO/fanfan-icons）：MIT License，Copyright (c) 2026 唐幡。若使用其图标，请保留该版权与许可声明。
+- 项目中的代码全部为本项目原创，不包含第三方运行时 npm 依赖。
+
+如果你希望为项目添加第三方素材/图标/字体，请同时提交来源、许可证文本和署名信息；不要提交未经授权的游戏立绘或二次创作图片。

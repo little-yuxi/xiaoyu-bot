@@ -1,0 +1,448 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  PROJECT_ROOT,
+  defaultConfigPath,
+  loadConfig,
+  saveConfig,
+  sanitizePrefixes,
+  sanitizeTheme,
+  deepMerge,
+  themeCss,
+} from './config.mjs';
+import { createLogger as defaultCreateLogger } from './logger.mjs';
+import { Storage } from './storage.mjs';
+import { Scheduler } from './scheduler.mjs';
+import { createAdapter } from './adapters/index.mjs';
+import { PluginHost } from './plugin-host.mjs';
+import { checkForUpdate } from './update.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WEB_DIR = path.join(HERE, 'web');
+const SESSION_COOKIE = 'yc_session';
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function readPackageVersion(root) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+  } catch {
+    return '0.0.0';
+  }
+}
+
+function parseCookies(header = '') {
+  const out = {};
+  for (const part of String(header).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) {
+      try {
+        out[k] = decodeURIComponent(v);
+      } catch {
+        out[k] = v;
+      }
+    }
+  }
+  return out;
+}
+
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a || ''));
+  const y = Buffer.from(String(b || ''));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+function readBody(req, limit = 1_000_000) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(Object.assign(new Error('请求体过大'), { statusCode: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      const text = Buffer.concat(chunks).toString('utf8').trim();
+      if (!text) return resolve({});
+      try {
+        resolve(JSON.parse(text));
+      } catch {
+        reject(Object.assign(new Error('请求体不是合法 JSON'), { statusCode: 400 }));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function send(res, status, body, headers = {}) {
+  const h = {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'same-origin',
+    ...headers,
+  };
+  res.writeHead(status, h);
+  if (body === undefined || body === null || status === 204 || status === 304) return res.end();
+  res.end(Buffer.isBuffer(body) ? body : String(body));
+}
+
+function sendJson(res, status, data, headers = {}) {
+  send(res, status, JSON.stringify(data), { 'Content-Type': 'application/json; charset=utf-8', ...headers });
+}
+
+function serveFile(res, file, { status = 200, cache = false } = {}) {
+  let data;
+  try {
+    data = fs.readFileSync(file);
+  } catch {
+    return send(res, 404, 'Not found');
+  }
+  const ext = path.extname(file).toLowerCase();
+  const mime = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.json': 'application/json; charset=utf-8',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+  }[ext] || 'application/octet-stream';
+  return send(res, status, data, {
+    'Content-Type': mime,
+    'Cache-Control': cache ? 'public, max-age=3600' : 'no-store',
+  });
+}
+
+function validateBrand(brand = {}) {
+  const out = {};
+  const limits = { name: 32, englishName: 32, tagline: 120, footer: 120 };
+  for (const [key, max] of Object.entries(limits)) {
+    if (typeof brand[key] === 'string') out[key] = brand[key].trim().slice(0, max);
+  }
+  return out;
+}
+
+export async function createApp({
+  root = PROJECT_ROOT,
+  configPath,
+  dataDir,
+  env = process.env,
+  logger,
+  pluginsDir,
+  host,
+  port,
+  adminToken,
+} = {}) {
+  const resolvedConfigPath = configPath || defaultConfigPath(env);
+  const config = loadConfig({ configPath: resolvedConfigPath, env });
+  if (adminToken) config.server.adminToken = adminToken;
+  if (host) config.server.host = host;
+  if (port !== undefined) config.server.port = port;
+
+  const resolvedDataDir = dataDir || env.YUCABIN_DATA || path.join(root, 'data');
+  fs.mkdirSync(resolvedDataDir, { recursive: true });
+  let tokenFile = null;
+  if (!config.server.adminToken) {
+    tokenFile = path.join(resolvedDataDir, 'admin-token');
+    if (fs.existsSync(tokenFile)) {
+      config.server.adminToken = fs.readFileSync(tokenFile, 'utf8').trim();
+    } else {
+      config.server.adminToken = crypto.randomBytes(24).toString('hex');
+      fs.writeFileSync(tokenFile, config.server.adminToken + '\n', { mode: 0o600 });
+      fs.chmodSync(tokenFile, 0o600);
+    }
+  }
+  const log = logger || defaultCreateLogger();
+  const version = readPackageVersion(root);
+  const storage = new Storage(resolvedDataDir);
+  const scheduler = new Scheduler({ logger: log });
+  const sessions = new Map();
+  let manager;
+  const adapter = createAdapter(config.adapter, {
+    logger: log,
+    onMessage: (message) => {
+      handleIncoming(message).catch((err) => log.error('处理入站消息失败:', err.stack || err));
+    },
+  });
+  manager = new PluginHost({
+    root,
+    pluginsDir: pluginsDir || path.resolve(root, config.plugins.dir || 'plugins'),
+    config,
+    storage,
+    scheduler,
+    adapter,
+    logger: log,
+    version,
+  });
+  await manager.loadAll();
+  await adapter.start();
+
+  function isAllowed(message) {
+    if (message.platform === 'mock') return true;
+    if (config.access.allowAll) return true;
+    const users = new Set((config.access.allowedUsers || []).map(String));
+    const groups = new Set((config.access.allowedGroups || []).map(String));
+    if (message.groupId) return groups.has(String(message.groupId));
+    return config.access.allowPrivate !== false && users.has(String(message.userId));
+  }
+
+  async function handleIncoming(message) {
+    if (!isAllowed(message)) {
+      log.debug(`拒绝未授权消息: platform=${message.platform} user=${message.userId} group=${message.groupId}`);
+      return { ok: true, denied: true };
+    }
+    const result = await manager.dispatchIncoming(message);
+    return { ok: true, ...result };
+  }
+
+  function getSession(req) {
+    const cookies = parseCookies(req.headers.cookie || '');
+    const sid = cookies[SESSION_COOKIE];
+    if (!sid) return null;
+    const exp = sessions.get(sid);
+    if (!exp) return null;
+    if (exp < Date.now()) {
+      sessions.delete(sid);
+      return null;
+    }
+    sessions.set(sid, Date.now() + SESSION_TTL_MS);
+    return sid;
+  }
+
+  function requireAuth(req, res) {
+    if (getSession(req)) return true;
+    sendJson(res, 401, { ok: false, error: '请先登录' });
+    return false;
+  }
+
+  function publicStats() {
+    const plugins = manager.listPlugins();
+    return {
+      pluginsTotal: plugins.length,
+      pluginsEnabled: plugins.filter((p) => p.enabled).length,
+      commands: manager.listCommands().length,
+      pages: manager.listPages().length,
+      jobs: scheduler.list().length,
+    };
+  }
+
+  function apiState() {
+    return {
+      ok: true,
+      version,
+      brand: config.brand,
+      theme: config.theme,
+      command: { prefixes: config.command.prefixes },
+      features: config.features,
+      update: { manifestUrl: config.update.manifestUrl, channel: config.update.channel },
+      access: { allowAll: config.access.allowAll, allowPrivate: config.access.allowPrivate },
+      adapter: { type: config.adapter.type },
+      stats: publicStats(),
+      plugins: manager.listPlugins(),
+      commands: manager.listCommands(),
+      pages: manager.listPages(),
+    };
+  }
+
+  async function handle(req, res) {
+    const url = new URL(req.url, 'http://localhost');
+    const pathname = decodeURIComponent(url.pathname);
+    const method = req.method.toUpperCase();
+
+    if (pathname === '/healthz' && method === 'GET') {
+      return sendJson(res, 200, {
+        ok: true,
+        name: 'yucabin',
+        version,
+        adapter: config.adapter.type,
+        uptime: Math.round(process.uptime()),
+      });
+    }
+
+    if (pathname === '/console' && method === 'GET') return send(res, 302, '', { Location: '/console/' });
+    if (pathname === '/console/' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.html'));
+    if (pathname === '/console/console.css' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.css'));
+    if (pathname === '/console/console.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.js'));
+
+    if (pathname.startsWith('/api/')) {
+      if (pathname === '/api/login' && method === 'POST') {
+        const body = await readBody(req);
+        if (!safeEqual(body.token, config.server.adminToken)) {
+          await new Promise((r) => setTimeout(r, 120));
+          return sendJson(res, 401, { ok: false, error: '口令不对' });
+        }
+        const sid = crypto.randomBytes(24).toString('hex');
+        sessions.set(sid, Date.now() + SESSION_TTL_MS);
+        return sendJson(res, 200, { ok: true }, {
+          'Set-Cookie': `${SESSION_COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+        });
+      }
+      if (pathname === '/api/logout' && method === 'POST') {
+        const cookies = parseCookies(req.headers.cookie || '');
+        if (cookies[SESSION_COOKIE]) sessions.delete(cookies[SESSION_COOKIE]);
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': `${SESSION_COOKIE}=; Path=/; Max-Age=0` });
+      }
+      if (!requireAuth(req, res)) return;
+
+      if (pathname === '/api/state' && method === 'GET') return sendJson(res, 200, apiState());
+      if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });
+      if (pathname === '/api/pages' && method === 'GET') return sendJson(res, 200, { ok: true, pages: manager.listPages() });
+
+      const toggle = pathname.match(/^\/api\/plugins\/([^/]+)\/toggle$/);
+      if (toggle && method === 'POST') {
+        const id = toggle[1];
+        const body = await readBody(req);
+        if (typeof body.enabled !== 'boolean') return sendJson(res, 400, { ok: false, error: 'enabled 必须是布尔值' });
+        try {
+          await manager.setEnabled(id, body.enabled);
+          saveConfig(resolvedConfigPath, config);
+          return sendJson(res, 200, { ok: true, plugin: manager.listPlugins().find((p) => p.id === id) });
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message });
+        }
+      }
+
+      if (pathname === '/api/settings' && method === 'POST') {
+        const body = await readBody(req);
+        if (body.brand && typeof body.brand === 'object') {
+          config.brand = { ...config.brand, ...validateBrand(body.brand) };
+        }
+        if (body.theme && typeof body.theme === 'object') {
+          config.theme = sanitizeTheme({ ...config.theme, ...body.theme });
+        }
+        if (body.command && typeof body.command === 'object') {
+          config.command.prefixes = sanitizePrefixes(body.command.prefixes);
+        }
+        if (body.features && typeof body.features === 'object') {
+          if (typeof body.features.mockChat === 'boolean') config.features.mockChat = body.features.mockChat;
+        }
+        saveConfig(resolvedConfigPath, config);
+        return sendJson(res, 200, apiState());
+      }
+
+      if (pathname === '/api/dev/mock-message' && method === 'POST') {
+        if (!config.features.mockChat || config.adapter.type !== 'mock') {
+          return sendJson(res, 403, { ok: false, error: '模拟聊天仅在 mock 适配器和 mockChat 开启时可用' });
+        }
+        const body = await readBody(req);
+        const text = String(body.text || '').trim();
+        if (!text) return sendJson(res, 400, { ok: false, error: '内容不能为空' });
+        const message = {
+          platform: 'mock',
+          kind: 'message',
+          userId: String(body.userId || 'demo'),
+          groupId: body.groupId ? String(body.groupId) : null,
+          nickname: String(body.nickname || '演练用户'),
+          messageId: `mock-${Date.now()}`,
+          text,
+        };
+        const before = adapter.sent.length;
+        const result = await handleIncoming(message);
+        const replies = adapter.sent.slice(before);
+        return sendJson(res, 200, { ok: true, result, replies });
+      }
+
+      if (pathname === '/api/update' && method === 'GET') {
+        if (!config.update.manifestUrl) return sendJson(res, 200, { configured: false, currentVersion: version });
+        try {
+          const result = await checkForUpdate({ currentVersion: version, manifestUrl: config.update.manifestUrl });
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, 200, { ok: false, configured: true, currentVersion: version, error: err.message });
+        }
+      }
+
+      const pluginApi = pathname.match(/^\/api\/plugins\/([^/]+)(\/.*)$/);
+      if (pluginApi) {
+        const pluginId = pluginApi[1];
+        const pluginPath = pluginApi[2];
+        const plugin = manager.listPlugins().find((p) => p.id === pluginId);
+        if (!plugin || !plugin.enabled) return sendJson(res, 404, { ok: false, error: '插件不存在或未启用' });
+        const matched = manager.matchRoute(pluginId, method, pluginPath);
+        if (!matched) return sendJson(res, 404, { ok: false, error: '插件路由不存在' });
+        const body = method === 'GET' || method === 'HEAD' ? {} : await readBody(req);
+        const result = await matched.route.handler({
+          method,
+          path: pluginPath,
+          params: matched.params,
+          query: Object.fromEntries(url.searchParams.entries()),
+          body,
+          headers: req.headers,
+        });
+        if (result && typeof result === 'object' && ('status' in result || 'headers' in result || 'body' in result || '__raw' in result)) {
+          return send(res, result.status || 200, result.body, result.headers || {});
+        }
+        return sendJson(res, 200, result ?? { ok: true });
+      }
+
+      return sendJson(res, 404, { ok: false, error: '接口不存在' });
+    }
+
+    const pageMatch = pathname.match(/^\/p\/([^/]+)\/([^/]+)$/);
+    if (pageMatch && method === 'GET') {
+      if (!requireAuth(req, res)) return;
+      const page = manager.getPage(pageMatch[1], pageMatch[2]);
+      if (!page) return send(res, 404, '页面不存在');
+      let html = page.html;
+      const style = `<style>${themeCss(config.theme)}</style>`;
+      html = html.includes('</head>') ? html.replace('</head>', `${style}</head>`) : `${style}${html}`;
+      return send(res, 200, html, { 'Content-Type': 'text/html; charset=utf-8' });
+    }
+
+    if (pathname === '/' && method === 'GET') return send(res, 302, '', { Location: '/console/' });
+    return send(res, 404, 'Not found');
+  }
+
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch((err) => {
+      const status = err?.statusCode || 500;
+      if (status >= 500) log.error('HTTP 处理失败:', err.stack || err);
+      if (!res.headersSent) sendJson(res, status, { ok: false, error: status >= 500 ? '服务器内部错误' : err.message });
+      else res.end();
+    });
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(config.server.port, config.server.host, () => {
+      server.off('error', reject);
+      resolve();
+    });
+  });
+  const address = server.address();
+  const actualPort = typeof address === 'object' && address ? address.port : config.server.port;
+  log.info(`鱼舱已启动：http://${config.server.host}:${actualPort}/console/`);
+  if (tokenFile) log.info(`初始管理员令牌已写入 ${tokenFile}`);
+
+  return {
+    config,
+    configPath: resolvedConfigPath,
+    dataDir: resolvedDataDir,
+    version,
+    manager,
+    storage,
+    scheduler,
+    adapter,
+    server,
+    port: actualPort,
+    adminToken: config.server.adminToken,
+    handleIncoming,
+    async close() {
+      await manager.shutdown();
+      scheduler.stopAll();
+      await adapter.stop();
+      await new Promise((resolve) => server.close(() => resolve()));
+    },
+  };
+}

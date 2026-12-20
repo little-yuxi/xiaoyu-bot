@@ -1,0 +1,151 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export const DEFAULTS = {
+  brand: {
+    name: '鱼舱',
+    englishName: 'YuCabin',
+    tagline: '可自托管、插件化的 QQ 群生活助理平台',
+    footer: '本地优先 · 数据在你手里',
+  },
+  theme: {
+    accent: '#3d7eff',
+    accentSoft: '#e8f1ff',
+    background: '#f4f8ff',
+    surface: '#ffffff',
+    text: '#102033',
+    muted: '#64758d',
+    radius: 16,
+    font: "system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif",
+  },
+  server: {
+    host: '127.0.0.1',
+    port: 8730,
+    adminToken: '',
+  },
+  adapter: {
+    type: 'mock',
+    wsUrl: '',
+    accessToken: '',
+  },
+  access: {
+    allowAll: false,
+    allowPrivate: true,
+    allowedUsers: [],
+    allowedGroups: [],
+  },
+  command: {
+    prefixes: ['~', '/', '！', '!'],
+  },
+  plugins: {
+    dir: 'plugins',
+    disabled: [],
+    config: {},
+  },
+  features: {
+    mockChat: true,
+  },
+  update: {
+    manifestUrl: '',
+    channel: 'stable',
+  },
+};
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+export function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+export function deepMerge(base, patch) {
+  if (!isObject(patch)) return isObject(base) ? clone(base) : clone(patch);
+  const out = isObject(base) ? clone(base) : {};
+  for (const [key, value] of Object.entries(patch)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (isObject(value) && isObject(out[key])) out[key] = deepMerge(out[key], value);
+    else if (value !== undefined) out[key] = clone(value);
+  }
+  return out;
+}
+
+export function defaultConfigPath(env = process.env) {
+  return env.YUCABIN_CONFIG || path.join(PROJECT_ROOT, 'config.json');
+}
+
+export function loadConfig({ configPath = defaultConfigPath(), env = process.env } = {}) {
+  let fileConfig = {};
+  if (fs.existsSync(configPath)) {
+    try {
+      fileConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    } catch (err) {
+      throw new Error(`配置文件解析失败：${configPath}: ${err.message}`);
+    }
+  }
+  const cfg = deepMerge(DEFAULTS, fileConfig);
+  if (env.YUCABIN_HOST) cfg.server.host = env.YUCABIN_HOST;
+  if (env.YUCABIN_PORT) cfg.server.port = Number(env.YUCABIN_PORT);
+  if (env.YUCABIN_ADMIN_TOKEN) cfg.server.adminToken = env.YUCABIN_ADMIN_TOKEN;
+  if (env.YUCABIN_UPDATE_URL) cfg.update.manifestUrl = env.YUCABIN_UPDATE_URL;
+  if (env.YUCABIN_ADAPTER) cfg.adapter.type = env.YUCABIN_ADAPTER;
+  cfg.theme = sanitizeTheme(cfg.theme);
+  cfg.server.port = Number.isInteger(cfg.server.port) && cfg.server.port >= 0 ? cfg.server.port : 8730;
+  cfg.command.prefixes = sanitizePrefixes(cfg.command.prefixes);
+  if (!Array.isArray(cfg.plugins.disabled)) cfg.plugins.disabled = [];
+  return cfg;
+}
+
+export function configForDisk(config) {
+  const out = clone(config);
+  // 令牌只从环境变量或 data/admin-token 读取，不写进可提交的配置。
+  out.server.adminToken = '';
+  out.adapter.accessToken = '';
+  return out;
+}
+
+export function saveConfig(configPath, config) {
+  const dir = path.dirname(configPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = `${configPath}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(configForDisk(config), null, 2) + '\n', { mode: 0o600 });
+  fs.renameSync(tmp, configPath);
+}
+
+const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+export function sanitizeTheme(theme = {}) {
+  const out = { ...DEFAULTS.theme };
+  for (const key of ['accent', 'accentSoft', 'background', 'surface', 'text', 'muted']) {
+    if (typeof theme[key] === 'string' && COLOR_RE.test(theme[key])) out[key] = theme[key];
+  }
+  if (Number.isFinite(Number(theme.radius))) out.radius = Math.min(32, Math.max(8, Math.round(Number(theme.radius))));
+  if (typeof theme.font === 'string') {
+    const font = theme.font.replace(/[;{}<>]/g, '').slice(0, 180).trim();
+    if (font) out.font = font;
+  }
+  return out;
+}
+
+export function sanitizePrefixes(prefixes) {
+  if (!Array.isArray(prefixes)) return [...DEFAULTS.command.prefixes];
+  const clean = [...new Set(prefixes.map((p) => String(p).trim()).filter((p) => p.length > 0 && p.length <= 3))];
+  return clean.length ? clean : [...DEFAULTS.command.prefixes];
+}
+
+export function themeCss(theme) {
+  const t = sanitizeTheme(theme);
+  return `:root{--yc-accent:${t.accent};--yc-accent-soft:${t.accentSoft};--yc-bg:${t.background};--yc-surface:${t.surface};--yc-text:${t.text};--yc-muted:${t.muted};--yc-radius:${t.radius}px;--yc-font:${t.font};}`;
+}
+
+export function publicState(config) {
+  return {
+    brand: config.brand,
+    theme: config.theme,
+    command: { prefixes: config.command.prefixes },
+    features: config.features,
+    access: config.access,
+    update: { manifestUrl: config.update.manifestUrl, channel: config.update.channel },
+  };
+}

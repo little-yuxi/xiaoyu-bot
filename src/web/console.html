@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>鱼舱 YuCabin 控制台</title>
+  <link rel="stylesheet" href="/console/console.css">
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="46" height="46"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg>
+      </div>
+      <h1 id="loginBrand">鱼舱</h1>
+      <p class="muted" id="loginTagline">可自托管、插件化的 QQ 群生活助理平台</p>
+      <label class="sr-only" for="tokenInput">管理员口令</label>
+      <input id="tokenInput" name="token" type="password" placeholder="输入管理员口令" autocomplete="current-password" required>
+      <button type="submit" class="primary wide">进入控制台</button>
+      <p id="loginError" class="form-error" role="alert"></p>
+      <p class="fineprint">口令来自环境变量 YUCABIN_ADMIN_TOKEN，或首次启动生成的 data/admin-token。</p>
+    </form>
+  </div>
+
+  <div id="appView" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-mark small" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <div class="brand-name" id="brandName">鱼舱</div>
+          <div class="brand-sub" id="brandSub">YuCabin</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="adapterPill">mock</span>
+        <span class="pill" id="versionPill">v0.1.0</span>
+        <button class="ghost" id="logoutBtn" type="button">退出</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="控制台导航">
+      <button type="button" data-tab="home" class="tab active">首页</button>
+      <button type="button" data-tab="plugins" class="tab">插件</button>
+      <button type="button" data-tab="pages" class="tab">应用页</button>
+      <button type="button" data-tab="settings" class="tab">自定义</button>
+      <button type="button" data-tab="update" class="tab">更新</button>
+    </nav>
+
+    <main class="main">
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">SELF-HOSTED · PLUGIN-FIRST</div>
+            <h1 id="heroTitle">鱼舱</h1>
+            <p id="heroTagline" class="hero-sub">可自托管、插件化的 QQ 群生活助理平台</p>
+            <div class="hero-chips">
+              <span>数据在自己手里</span><span>QQ 是核心入口</span><span>AI / DSH 可选</span>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 280 170" width="100%">
+              <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--yc-accent)"/><stop offset="1" stop-color="#8bc7ff"/></linearGradient></defs>
+              <circle cx="228" cy="36" r="22" fill="#fff" opacity=".5"/>
+              <path d="M0 138c46-28 84 10 128-8 45-18 70-40 110-22 20 9 33 22 42 36v26H0z" fill="url(#hg)" opacity=".9"/>
+              <path d="M120 84c24-24 66-30 96-12 10 6 15 17 16 27-9 20-39 34-72 31-22-2-37-16-40-46z" fill="var(--yc-accent)"/>
+              <circle cx="195" cy="91" r="5" fill="#fff"/>
+              <path d="M228 96l22-19v42z" fill="var(--yc-accent)"/>
+              <circle cx="56" cy="54" r="5" fill="var(--yc-accent)" opacity=".5"/>
+              <circle cx="82" cy="34" r="3" fill="var(--yc-accent)" opacity=".4"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statCards"></div>
+
+        <div class="grid-2">
+          <section class="card chat-card" id="chatCard">
+            <div class="card-head">
+              <div>
+                <h2>演练聊天</h2>
+                <p class="muted">用 mock 适配器模拟群聊，不连真实 QQ</p>
+              </div>
+              <span class="tag" id="chatModeTag">mock</span>
+            </div>
+            <div class="chat-log" id="chatLog" aria-live="polite">
+              <div class="bubble bot">🐟 你好呀，试试发一条指令，比如 ~help。</div>
+            </div>
+            <div class="quick-chips" id="quickChips">
+              <button type="button" data-send="~help">~help</button>
+              <button type="button" data-send="~status">~status</button>
+              <button type="button" data-send="~dice 2d6">~dice 2d6</button>
+              <button type="button" data-send="~gallery">~gallery</button>
+            </div>
+            <form id="chatForm" class="chat-form" autocomplete="off">
+              <input id="chatInput" placeholder="输入消息或指令，回车发送" aria-label="演练消息">
+              <button type="submit" class="primary">发送</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>下一步</h2>
+                <p class="muted">几步完成鱼舱配置</p>
+              </div>
+            </div>
+            <ol class="steps">
+              <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
+              <li><b>接入 QQ</b><span>把 <code>adapter.type</code> 改成 <code>onebot</code>，填 NapCat / OneBot 11 正向WS 地址。</span></li>
+              <li><b>配白名单</b><span>设置 <code>access.allowedUsers</code> 和 <code>allowedGroups</code>，默认不让陌生群触发。</span></li>
+              <li><b>写自己的插件</b><span>运行 <code>pnpm create-plugin</code>，模板已带 manifest、指令和测试入口。</span></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-plugins">
+        <div class="section-head">
+          <div>
+            <h2>插件</h2>
+            <p class="muted">所有功能都是插件：可启用、停用或卸载，数据默认保留。</p>
+          </div>
+        </div>
+        <div id="pluginsList" class="plugin-grid"></div>
+      </section>
+
+      <section class="view" id="view-pages">
+        <div class="section-head">
+          <div>
+            <h2>插件页面</h2>
+            <p class="muted">插件自己在控制台注册的页面入口。</p>
+          </div>
+        </div>
+        <div id="pagesList" class="pages-list"></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-head">
+          <div>
+            <h2>自定义</h2>
+            <p class="muted">品牌、主题配色和指令前缀都可以改，保存后立即生效并写入配置文件。</p>
+          </div>
+        </div>
+        <form id="settingsForm" class="card settings-form" autocomplete="off">
+          <div class="form-grid">
+            <label>名称<input name="brandName" maxlength="32"></label>
+            <label>英文名<input name="brandEnglish" maxlength="32"></label>
+            <label class="span-2">标语<input name="tagline" maxlength="120"></label>
+            <label>强调色<input name="accent" type="color"></label>
+            <label>页面背景<input name="background" type="color"></label>
+            <label>卡片表面<input name="surface" type="color"></label>
+            <label>文字颜色<input name="text" type="color"></label>
+            <label>圆角 <span id="radiusLabel" class="muted">16px</span><input name="radius" type="range" min="8" max="32" step="1"></label>
+            <label class="span-2">指令前缀（英文逗号分隔）<input name="prefixes" placeholder="~, /, ！"></label>
+            <label class="span-2">页脚文案<input name="footer" maxlength="120"></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="primary">保存自定义</button>
+            <button type="button" class="ghost" id="resetThemeBtn">恢复默认外观</button>
+            <span class="muted" id="settingsHint"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="view-update">
+        <div class="section-head">
+          <div>
+            <h2>更新</h2>
+            <p class="muted">检查更新清单、下载并校验 sha256；安装升级使用命令行原子切换版本并支持回滚。</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head"><div><h3>当前版本</h3><p class="muted" id="updateCurrent">—</p></div></div>
+            <p class="muted" id="updateManifest">未配置更新清单</p>
+            <div class="form-actions">
+              <button type="button" class="primary" id="checkUpdateBtn">检查更新</button>
+              <span class="muted" id="updateResult"></span>
+            </div>
+          </section>
+          <section class="card">
+            <h3>命令行更新</h3>
+            <pre class="codeblock">yucabin update check
+yucabin update apply --manifest URL
+yucabin update rollback</pre>
+            <p class="muted">下载包必须匹配更新清单中的 sha256；解压后切到新版本，重启服务生效；失败可回滚上一版本。</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="footer">本地优先 · 数据在你手里</footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/console/console.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "official.dice",
+  "name": "骰子",
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "description": "一个最小的官方指令插件示例：掷骰子",
+  "author": "YuCabin",
+  "license": "Apache-2.0",
+  "entry": "./index.mjs",
+  "permissions": ["messages:read", "messages:send"],
+  "contributes": { "commands": ["dice"] }
+}

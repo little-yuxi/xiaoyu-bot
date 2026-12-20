@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>鱼舱 YuCabin 控制台</title>
-  <link rel="stylesheet" href="/console/console.css">
+  <link rel="stylesheet" href="/console/console.css?v=20261220cute">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card" autocomplete="off">
       <div class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="46" height="46"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 64 64" width="48" height="48"><path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="currentColor"/><path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="currentColor"/><circle cx="36" cy="28" r="3.4" fill="#fff"/><circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/><circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/><path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#bfe4ff"/><circle cx="22" cy="10" r="2" fill="#ffd0e3"/></svg>
       </div>
       <h1 id="loginBrand">鱼舱</h1>
       <p class="muted" id="loginTagline">可自托管、插件化的 QQ 群生活助理平台</p>
@@ -19,7 +19,7 @@
       <input id="tokenInput" name="token" type="password" placeholder="输入管理员口令" autocomplete="current-password" required>
       <button type="submit" class="primary wide">进入控制台</button>
       <p id="loginError" class="form-error" role="alert"></p>
-      <p class="fineprint">口令来自环境变量 YUCABIN_ADMIN_TOKEN，或首次启动生成的 data/admin-token。</p>
+      <p class="fineprint">口令来自数据目录的 admin-token；首次启动可用环境变量 YUCABIN_ADMIN_TOKEN 设置初始口令。</p>
     </form>
   </div>
 
@@ -27,7 +27,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="logo-mark small" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="28" height="28"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 64 64" width="30" height="30"><path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="currentColor"/><path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="currentColor"/><circle cx="36" cy="28" r="3.4" fill="#fff"/><circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/><circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/><path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#bfe4ff"/><circle cx="22" cy="10" r="2" fill="#ffd0e3"/></svg>
         </span>
         <div>
           <div class="brand-name" id="brandName">鱼舱</div>
@@ -61,15 +61,27 @@
             </div>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 280 170" width="100%">
-              <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--yc-accent)"/><stop offset="1" stop-color="#8bc7ff"/></linearGradient></defs>
-              <circle cx="228" cy="36" r="22" fill="#fff" opacity=".5"/>
-              <path d="M0 138c46-28 84 10 128-8 45-18 70-40 110-22 20 9 33 22 42 36v26H0z" fill="url(#hg)" opacity=".9"/>
-              <path d="M120 84c24-24 66-30 96-12 10 6 15 17 16 27-9 20-39 34-72 31-22-2-37-16-40-46z" fill="var(--yc-accent)"/>
-              <circle cx="195" cy="91" r="5" fill="#fff"/>
-              <path d="M228 96l22-19v42z" fill="var(--yc-accent)"/>
-              <circle cx="56" cy="54" r="5" fill="var(--yc-accent)" opacity=".5"/>
-              <circle cx="82" cy="34" r="3" fill="var(--yc-accent)" opacity=".4"/>
+            <svg viewBox="0 0 320 220" width="100%">
+              <defs>
+                <linearGradient id="hgBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9dcff"/><stop offset="1" stop-color="var(--yc-accent)"/></linearGradient>
+                <linearGradient id="hgWave" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fd3ff"/><stop offset="1" stop-color="#c7e7ff"/></linearGradient>
+                <linearGradient id="hgTail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--yc-accent)"/><stop offset="1" stop-color="#8cc8ff"/></linearGradient>
+              </defs>
+              <circle cx="270" cy="42" r="27" fill="#fff7cf" opacity=".85"/>
+              <circle cx="244" cy="18" r="4" fill="#ffd1e3"/><circle cx="292" cy="78" r="3" fill="#b9e2ff"/>
+              <path d="M0 168c40-20 74 6 112-4 48-13 76-36 120-20 27 10 48 28 88 34v42H0z" fill="url(#hgWave)" opacity=".9"/>
+              <path d="M84 148c6-11 16-18 26-20-2-16 8-29 26-31 25-2 44 11 48 28 17 4 27 15 29 27-7 22-32 35-67 34-32 0-56-14-62-38z" fill="url(#hgBody)"/>
+              <path d="M208 120c15-4 24-15 25-29 13 4 20 14 18 26-2 12-14 21-29 21z" fill="url(#hgTail)"/>
+              <path d="M100 139c15 11 36 15 57 9 23-7 38-20 47-30-2-16-9-31-24-41-37 7-73 21-80 62z" fill="#f3fbff" opacity=".86"/>
+              <circle cx="180" cy="94" r="8.5" fill="#254577"/><circle cx="183" cy="91" r="3.2" fill="#fff"/>
+              <path d="M137 102c5 2 9 1 13-1" stroke="#254577" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <ellipse cx="127" cy="109" rx="13" ry="7" fill="#ffafd0" opacity=".8"/>
+              <ellipse cx="197" cy="112" rx="10" ry="5.5" fill="#ffafd0" opacity=".7"/>
+              <path d="M166 114c4 5 10 5 15 1" stroke="#254577" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M152 34c0 10 7 15 15 16" stroke="#8ed2ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M165 30c8-10 20-7 20 2-8-2-13 1-16 7-3-5-8-7-14-5 1-7 5-12 10-14z" fill="#ffd0e3"/>
+              <circle cx="52" cy="70" r="9" fill="#fff" opacity=".85"/><circle cx="74" cy="48" r="5" fill="#bfe6ff"/><circle cx="242" cy="174" r="5" fill="#ffd1e3"/>
+              <path d="M43 182c12-7 24-8 37-3M246 188c10-8 20-9 32-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
             </svg>
           </div>
         </div>
@@ -111,7 +123,7 @@
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
               <li><b>接入 QQ</b><span>把 <code>adapter.type</code> 改成 <code>onebot</code>，填 NapCat / OneBot 11 正向WS 地址。</span></li>
               <li><b>配白名单</b><span>设置 <code>access.allowedUsers</code> 和 <code>allowedGroups</code>，默认不让陌生群触发。</span></li>
-              <li><b>写自己的插件</b><span>运行 <code>pnpm create-plugin</code>，模板已带 manifest、指令和测试入口。</span></li>
+              <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
           </section>
         </div>
@@ -163,6 +175,22 @@
             <span class="muted" id="settingsHint"></span>
           </div>
         </form>
+        <section class="card token-card">
+          <h3>管理员口令</h3>
+          <p class="muted" id="tokenHint">修改后会写入数据目录的 admin-token（0600），当前登录保留，其他登录会话会失效。</p>
+          <form id="tokenForm" autocomplete="off">
+            <div class="form-grid three">
+              <label>当前口令<input name="currentToken" type="password" autocomplete="current-password" required></label>
+              <label>新口令（8–256 位）<input name="newToken" type="password" autocomplete="new-password" minlength="8" maxlength="256" required></label>
+              <label>确认新口令<input name="confirmToken" type="password" autocomplete="new-password" minlength="8" maxlength="256" required></label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary">修改管理员口令</button>
+              <button type="reset" class="ghost">清空</button>
+              <span class="muted" id="tokenResult"></span>
+            </div>
+          </form>
+        </section>
       </section>
 
       <section class="view" id="view-update">
@@ -196,6 +224,6 @@ yucabin update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js"></script>
+  <script type="module" src="/console/console.js?v=20261220cute"></script>
 </body>
 </html>

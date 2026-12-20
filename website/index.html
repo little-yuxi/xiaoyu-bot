@@ -158,7 +158,7 @@ node src/cli.mjs start</code></pre>
           <p>把 NapCat / OneBot 11 正向 WebSocket 地址填进配置；没有真实 QQ 也可以先用 mock 适配器演练指令。</p>
         </div>
       </div>
-      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 12 tests passed · secret scan passed</div>
+      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 15 tests passed · secret scan passed</div>
     </section>
 
     <section class="section faq" id="faq">
@@ -176,7 +176,7 @@ node src/cli.mjs start</code></pre>
       </details>
       <details>
         <summary>必须用 DSH 或 AI 吗？</summary>
-        <p>不必须。核心、插件调度和 OneBot 适配器都不依赖它们；AI 只是插件的一种能力。</p>
+        <p>不必须。核心、插件调度和 OneBot 适配器都不依赖它们；AI 只是插件的一种能力。想接模型或 DSH 可按 <a class="text-link" href="https://github.com/little-yuxi/yucabin/blob/main/docs/INTEGRATIONS.md" rel="noopener">docs/INTEGRATIONS.md</a> 接入或封装，仓库带一个 OpenAI 兼容接口的示例插件。</p>
       </details>
       <details>
         <summary>不想用某个功能怎么办？</summary>

@@ -58,6 +58,7 @@ export default {
 | `ctx.reply(message, text)` | `messages:send` | 回到原会话 |
 | `ctx.sendImage(message, { filename, data })` | `messages:send` | 发送图片（核心会校验文件名与数据） |
 | `ctx.job(name, { cron | intervalMs, handler, runOnStart })` | `scheduler:job` | 注册独立定时任务，不依赖 AI/DSH |
+| `ctx.config` | — | 只读插件配置：`manifest.configDefaults` 与 `config.plugins.config[插件id]` 的合并对象 |
 | `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/delete/keys/all/clear`，自动限命名空间 |
 | `ctx.dataDir` | `storage:own` | 插件私有数据目录 |
 | `ctx.assetDir(sub)` | `assets:read` | 插件私有素材目录（可带子目录） |
@@ -108,3 +109,5 @@ ctx.web.page({
 2. 用 `node scripts/create-plugin.mjs ../my-plugin` 生成模板并运行 `node --test test/plugin.test.mjs`；
 3. 补一个禁用/启用测试，确认停用后命令不再响应；
 4. 涉及文件读写的路径都通过 `ctx.storage` / `ctx.assetDir()`，不要硬编码 `/root` 等个人路径。
+
+AI 接入示例：`examples/community.ai-chat` 用 `ctx.config` 读取 `baseUrl` / `model`，通过 `ctx.fetch` 请求任何 OpenAI 兼容接口；密钥只放环境变量。更多说明见 [INTEGRATIONS.md](INTEGRATIONS.md)。

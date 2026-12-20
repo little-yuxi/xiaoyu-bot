@@ -16,7 +16,7 @@
 ### 控制台保存行为
 
 - 控制台「自定义」保存品牌、主题、指令前缀等，插件开关保存 `plugins.disabled`；写回的是 `YUCABIN_CONFIG` 指向的文件（默认 `config.json`）。
-- `server.adminToken` **不会**写回磁盘；它只从 `YUCABIN_ADMIN_TOKEN` 或数据目录的 `admin-token` 读取/生成。
+- `server.adminToken` **不会**写回配置 JSON；生效口令按「启动参数（测试）> 数据目录 `admin-token` > `YUCABIN_ADMIN_TOKEN` > 配置文件/自动生成」确定。控制台「自定义 → 管理员口令」可修改口令（8–256 位），写入 `<数据目录>/admin-token`（0600）并立即生效，其他登录会话失效；想改回由环境变量接管，删除该文件后重启。
 - `adapter.accessToken` 也不会被控制台覆盖：保存时会保留磁盘上已有的 token；不要把真实 token 提交到仓库。
 - 保存会把当前生效配置（不含令牌）写回文件；建议长期不变的放 `config.json`，机器相关差异放 `.env` / 系统环境变量。
 
@@ -26,7 +26,7 @@
 |---|---|---|
 | `YUCABIN_HOST` | 主进程（`start`/`dev`） | `127.0.0.1`；对外提供服务时改成 `0.0.0.0` |
 | `YUCABIN_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
-| `YUCABIN_ADMIN_TOKEN` | 主进程 | 控制台管理员口令；未设置时首次启动生成到 `<数据目录>/admin-token`（0600） |
+| `YUCABIN_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
 | `YUCABIN_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
 | `YUCABIN_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/` |
 | `YUCABIN_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `YUCABIN_DATA_DIR` 优先 |
@@ -110,7 +110,7 @@ node src\cli.mjs start
 
 | 路径 | 内容 |
 |---|---|
-| `admin-token` | 未设置 `YUCABIN_ADMIN_TOKEN` 时首次启动生成的管理员口令（0600） |
+| `admin-token` | 管理员口令（0600）；可由控制台修改，存在时优先于环境变量 |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件 |
 | `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`） |
 
@@ -119,7 +119,7 @@ node src\cli.mjs start
 ## 5. 常见配置问题
 
 - **改了端口访问不了**：确认 `YUCABIN_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
-- **管理员口令忘了**：若使用 `YUCABIN_ADMIN_TOKEN`，以该值为准；否则查看 `<数据目录>/admin-token`。文件不存在会重新生成。
+- **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `YUCABIN_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
 - **控制台设置重启后丢失**：确认 `YUCABIN_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
 - **Docker 里改了配置没生效**：检查 `deploy/.env` 是否随 compose 传入（`--env-file`），以及命名卷中的 `/data/config.json`。
 - **Windows 路径**：JSON 里用 `C:/yucabin/config.json` 或 `C:\\yucabin\\config.json`；环境变量用 PowerShell 引号包裹。

@@ -153,3 +153,51 @@ test('保存设置时保留磁盘上已有 adapter.accessToken，不回写管理
     assert.equal(disk.server.adminToken, '');
   } finally { await app.close(); }
 });
+
+test('控制台可自定义管理员口令，新口令立即生效并落盘', async () => {
+  const { app, call, tmp, dataDir, base } = await boot();
+  try {
+    let res = await call('/api/admin-token', { method: 'POST', body: JSON.stringify({ currentToken: 'wrong', newToken: 'new-secret-token' }) });
+    assert.equal(res.status, 400);
+    res = await call('/api/admin-token', { method: 'POST', body: JSON.stringify({ currentToken: 'unit-token', newToken: 'short' }) });
+    assert.equal(res.status, 400);
+    res = await call('/api/admin-token', { method: 'POST', body: JSON.stringify({ currentToken: 'unit-token', newToken: 'new-secret-token' }) });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.ok, true);
+    assert.equal(fs.readFileSync(path.join(dataDir, 'admin-token'), 'utf8').trim(), 'new-secret-token');
+    const oldLogin = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'unit-token' }) });
+    assert.equal(oldLogin.status, 401);
+    const newLogin = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'new-secret-token' }) });
+    assert.equal(newLogin.status, 200);
+  } finally {
+    await app.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('环境变量可作为初始口令；控制台修改后文件口令优先于环境变量', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-token-env-'));
+  const configPath = path.join(tmp, 'config.json');
+  const dataDir = path.join(tmp, 'data');
+  const env = { YUCABIN_ADMIN_TOKEN: 'env-initial-token', YUCABIN_DATA_DIR: dataDir };
+  fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
+  let app = await createApp({ configPath, env, logger });
+  let base = `http://127.0.0.1:${app.port}`;
+  try {
+    const login = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'env-initial-token' }) });
+    assert.equal(login.status, 200);
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const changed = await fetch(`${base}/api/admin-token`, { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ currentToken: 'env-initial-token', newToken: 'file-new-token-123' }) });
+    assert.equal(changed.status, 200);
+    await app.close();
+    app = await createApp({ configPath, env, logger });
+    base = `http://127.0.0.1:${app.port}`;
+    const oldAfterRestart = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'env-initial-token' }) });
+    assert.equal(oldAfterRestart.status, 401);
+    const newAfterRestart = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'file-new-token-123' }) });
+    assert.equal(newAfterRestart.status, 200);
+  } finally {
+    try { await app.close(); } catch {}
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

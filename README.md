@@ -4,6 +4,8 @@
 当前除了通用群助手能力，**官方插件重点放在米哈游系游戏（原神、崩坏：星穹铁道、绝区零，后续含星布谷地等）**：签到、抽卡记录、角色/武器/圣遗物图鉴、深渊与幽境、料理、角色面板/名片卡片、动态推送都将以可启停插件提供。
 开箱带群指令菜单、图鉴/随机素材、骰子、节日/定时推送、卡片渲染、可上传/裁剪/删除的本地素材库和控制台。QQ 是主入口，AI 和 DSH 都是可选项；所有功能都是可启停、可卸载、可替换的插件。
 
+想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），DSH 可以作为可选宿主/后端桥接。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)。
+
 > 状态：**0.1.0 初始开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
 
 仓库：<https://github.com/little-yuxi/yucabin>
@@ -40,6 +42,8 @@ node src/cli.mjs start
 ```
 
 Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `YUCABIN_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
+
+登录后可在「自定义 → 管理员口令」修改口令（8–256 位）：新口令写入数据目录 `admin-token` 并立即生效，其他登录会话会失效。口令优先级：启动参数（测试用）> `admin-token` 文件 > `YUCABIN_ADMIN_TOKEN` 初始值 > 配置/自动生成；环境变量适合做第一次启动的初始口令，控制台修改后以文件为准。
 
 运行测试与自检：
 
@@ -128,7 +132,7 @@ export default {
 | 路径 | 内容 |
 |---|---|
 | `config.json`（或 `YUCABIN_CONFIG`） | 基础配置；控制台「自定义」/插件开关会保存到这里（不写管理员令牌；保留磁盘上已有 `adapter.accessToken`） |
-| `data/admin-token`（位于 `YUCABIN_DATA_DIR`） | 首次启动自动生成的管理员口令（0600） |
+| `data/admin-token`（位于 `YUCABIN_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `YUCABIN_ADMIN_TOKEN` |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
 | 内存中的会话表 | 控制台会话只在内存，不写入磁盘（重启后需重新登录） |
@@ -158,6 +162,7 @@ src/           核心：配置、日志、调度、存储、插件宿主、HTTP/
 src/web/       无构建步骤的控制台页面
 plugins/       官方插件（menu/dice/gallery）
 tests/         Node 内置测试
+examples/      可复制示例（community.ai-chat 等）
 scripts/       冒烟测试、插件脚手架、发布打包、密钥扫描
 docs/          架构、插件 API、部署、发布清单与演练记录
 website/       项目静态网站（可独立部署）
@@ -172,6 +177,7 @@ deploy/        Docker Compose / Nginx 示例
 - [部署指南](docs/DEPLOY.md)
 - [配置与环境变量](docs/CONFIGURATION.md)
 - [各系统使用指南](docs/PLATFORMS.md)
+- [接入 AI 与 DSH](docs/INTEGRATIONS.md)
 - [发布与开源检查清单](docs/CHECKLIST.md)
 - [服务器演练记录](docs/REHEARSAL.md)
 - [安全策略](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [第三方声明](NOTICE)

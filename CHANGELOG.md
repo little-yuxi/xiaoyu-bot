@@ -30,6 +30,13 @@
 - 修正文档中数据路径（插件存储为 `data/plugins/<id>.json`，会话只在内存）、补充 [配置与环境变量](docs/CONFIGURATION.md)、[各系统使用指南](docs/PLATFORMS.md)（Windows / macOS / Linux / WSL / Docker），并在 NOTICE 写明参考项目与致谢。
 - 密钥扫描器兼容带引号的占位值示例。
 
+### 体验更新
+
+- 控制台改为更可爱的海洋/鲸鱼主题：圆角贴纸卡片、粉蓝马卡龙色、气泡与星星装饰、圆滚滚鲸鱼插画、移动端适配；截图同步更新。
+- 控制台「自定义」新增「管理员口令」：输入当前口令和新口令即可修改（8–256 位），写入数据目录 `admin-token` 并立即生效，其他登录会话失效；数据目录口令文件优先于 `YUCABIN_ADMIN_TOKEN` 初始口令。
+- 修正控制台入门步骤中的建插件命令为 `node scripts/create-plugin.mjs`。
+- 新增 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)：AI 作为插件、鱼舱作为 DSH 插件、DSH 作为 AI/Agent 后端的接入方案；附带 [examples/community.ai-chat](examples/community.ai-chat) OpenAI 兼容接口示例插件，并在插件 API 文档补充 `ctx.config`。
+
 ### 已知边界
 
 - 目前为预览版：真实 QQ/OneBot 联调、HTTPS/域名、登录限速、更新签名和长稳测试尚未完成，见 `docs/CHECKLIST.md`。

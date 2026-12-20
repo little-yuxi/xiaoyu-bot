@@ -152,16 +152,22 @@ export async function createApp({
 
   const resolvedDataDir = dataDir || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
   fs.mkdirSync(resolvedDataDir, { recursive: true });
-  let tokenFile = null;
-  if (!config.server.adminToken) {
-    tokenFile = path.join(resolvedDataDir, 'admin-token');
-    if (fs.existsSync(tokenFile)) {
-      config.server.adminToken = fs.readFileSync(tokenFile, 'utf8').trim();
-    } else {
-      config.server.adminToken = crypto.randomBytes(24).toString('hex');
-      fs.writeFileSync(tokenFile, config.server.adminToken + '\n', { mode: 0o600 });
-      fs.chmodSync(tokenFile, 0o600);
-    }
+  const adminTokenFile = path.join(resolvedDataDir, 'admin-token');
+  let tokenSource = 'config';
+  if (adminToken) {
+    config.server.adminToken = String(adminToken);
+    tokenSource = 'explicit';
+  } else if (fs.existsSync(adminTokenFile)) {
+    config.server.adminToken = fs.readFileSync(adminTokenFile, 'utf8').trim();
+    tokenSource = 'file';
+  } else if (env.YUCABIN_ADMIN_TOKEN) {
+    config.server.adminToken = String(env.YUCABIN_ADMIN_TOKEN);
+    tokenSource = 'env';
+  } else if (!config.server.adminToken) {
+    config.server.adminToken = crypto.randomBytes(24).toString('hex');
+    fs.writeFileSync(adminTokenFile, config.server.adminToken + '\n', { mode: 0o600 });
+    try { fs.chmodSync(adminTokenFile, 0o600); } catch {}
+    tokenSource = 'generated';
   }
   const log = logger || defaultCreateLogger();
   const version = readPackageVersion(root);
@@ -242,6 +248,7 @@ export async function createApp({
       ok: true,
       version,
       brand: config.brand,
+      auth: { tokenSource },
       theme: config.theme,
       command: { prefixes: config.command.prefixes },
       features: config.features,
@@ -329,6 +336,34 @@ export async function createApp({
         }
         saveConfig(resolvedConfigPath, config);
         return sendJson(res, 200, apiState());
+      }
+
+      if (pathname === '/api/admin-token' && method === 'POST') {
+        const body = await readBody(req);
+        const currentToken = String(body.currentToken ?? '');
+        const newToken = String(body.newToken ?? '');
+        if (!safeEqual(currentToken, config.server.adminToken)) {
+          await new Promise((r) => setTimeout(r, 120));
+          return sendJson(res, 400, { ok: false, error: '当前口令不正确' });
+        }
+        if (newToken.length < 8 || newToken.length > 256) {
+          return sendJson(res, 400, { ok: false, error: '新口令长度需为 8 到 256 个字符' });
+        }
+        if (safeEqual(newToken, currentToken)) {
+          return sendJson(res, 400, { ok: false, error: '新口令不能和当前口令相同' });
+        }
+        const tmp = `${adminTokenFile}.tmp-${process.pid}`;
+        fs.writeFileSync(tmp, newToken + '\n', { mode: 0o600 });
+        fs.renameSync(tmp, adminTokenFile);
+        try { fs.chmodSync(adminTokenFile, 0o600); } catch {}
+        config.server.adminToken = newToken;
+        tokenSource = 'file';
+        const currentSid = parseCookies(req.headers.cookie || '')[SESSION_COOKIE];
+        for (const sid of [...sessions.keys()]) {
+          if (sid !== currentSid) sessions.delete(sid);
+        }
+        log.info('管理员口令已修改');
+        return sendJson(res, 200, { ok: true, changed: true });
       }
 
       if (pathname === '/api/dev/mock-message' && method === 'POST') {
@@ -423,7 +458,7 @@ export async function createApp({
   const address = server.address();
   const actualPort = typeof address === 'object' && address ? address.port : config.server.port;
   log.info(`鱼舱已启动：http://${config.server.host}:${actualPort}/console/`);
-  if (tokenFile) log.info(`初始管理员令牌已写入 ${tokenFile}`);
+  if (tokenSource === 'generated') log.info(`初始管理员令牌已写入 ${adminTokenFile}`);
 
   return {
     config,

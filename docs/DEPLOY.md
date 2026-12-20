@@ -19,7 +19,7 @@ docker compose --env-file .env -f docker-compose.yml up -d --build
 docker compose --env-file .env -f docker-compose.yml ps
 ```
 
-默认结构：`yucabin` 容器（内部 8730）+ `nginx` 容器（80 端口，反向代理 `/console/`、`/api/`、`/p/`，静态网站由 nginx 托管）。**配置、管理员口令、插件存储和素材都持久化在命名卷 `yucabin-data` 的 `/data` 里**（`YUCABIN_CONFIG=/data/config.json`、`YUCABIN_DATA_DIR=/data`）；控制台修改的配置重启容器后保留。管理员口令通过 `deploy/.env` 的 `YUCABIN_ADMIN_TOKEN` 设置，不要写进仓库。
+默认结构：`yucabin` 容器（内部 8730）+ `nginx` 容器（80 端口，反向代理 `/console/`、`/api/`、`/p/`，静态网站由 nginx 托管）。**配置、管理员口令、插件存储和素材都持久化在命名卷 `yucabin-data` 的 `/data` 里**（`YUCABIN_CONFIG=/data/config.json`、`YUCABIN_DATA_DIR=/data`）；控制台修改的配置重启容器后保留。管理员口令先用 `deploy/.env` 的 `YUCABIN_ADMIN_TOKEN` 作为初始值（不要写进仓库）；启动后可在控制台「自定义 → 管理员口令」修改，修改会写入卷里的 `/data/admin-token` 并优先于 `deploy/.env`；要重置回环境变量口令可删除该文件后重启容器。
 
 如果要预置一份自定义配置，可以在停止应用后把配置放进卷：
 

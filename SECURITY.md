@@ -6,7 +6,7 @@
 
 ## 安全基线
 
-- 管理员口令只来自 `YUCABIN_ADMIN_TOKEN` 或 `data/admin-token`（0600），不写入 `config.json`；首次生成随机 32 字节口令；
+- 管理员口令来自数据目录 `admin-token`（0600）或 `YUCABIN_ADMIN_TOKEN`（仅作初始值），不写入 `config.json`；首次生成随机 32 字节口令；控制台「修改管理员口令」会更新文件并让其他会话失效；
 - 控制台/API 所有写操作和读取状态都需要有效会话 Cookie；登录失败做常量时间比较；
 - QQ 访问控制默认拒绝未授权群/用户；真实 OneBot 适配器默认关闭 `allowAll`；
 - 所有写入路径经 `resolveWithin` 边界检查，插件 ID/上传文件名过滤路径分隔符和 `..`；图片上传限制大小和类型；只允许上传图片文件；

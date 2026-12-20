@@ -7,8 +7,8 @@ let state = null;
 let activeTab = 'home';
 let toastTimer = null;
 const DEFAULT_THEME = {
-  accent: '#3d7eff', accentSoft: '#e8f1ff', background: '#f4f8ff', surface: '#ffffff',
-  text: '#102033', muted: '#64758d', radius: 16, font: 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif',
+  accent: '#5b9bff', accentSoft: '#eaf4ff', background: '#f3f9ff', surface: '#ffffff',
+  text: '#1f2e52', muted: '#7383a6', radius: 24, font: 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif',
 };
 
 function toast(text) {
@@ -133,6 +133,15 @@ function renderSettings() {
   f.radius.value = t.radius;
   $('#radiusLabel').textContent = `${t.radius}px`;
   f.prefixes.value = (state.command.prefixes || []).join(', ');
+  const source = state.auth?.tokenSource || 'config';
+  const hints = {
+    env: '当前口令来自环境变量 YUCABIN_ADMIN_TOKEN；在这里修改后会写入 data/admin-token，并在之后优先于环境变量。',
+    file: '口令保存在数据目录的 admin-token（0600）；修改后立即生效，其他登录会话会失效。',
+    generated: '首次启动已生成随机口令；可以在这里改成自己的口令，写入数据目录的 admin-token。',
+    explicit: '当前口令由启动参数指定；在这里修改后会写入数据目录的 admin-token。',
+    config: '当前口令来自配置文件；建议在这里改成自己的口令，写入数据目录的 admin-token。',
+  };
+  $('#tokenHint').textContent = hints[source] || hints.config;
 }
 
 function renderUpdate() {
@@ -284,6 +293,27 @@ function bindEvents() {
     applyTheme(DEFAULT_THEME);
     const f = $('#settingsForm');
     Object.assign(f, {});
+  });
+  $('#tokenForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const newToken = f.newToken.value;
+    if (newToken !== f.confirmToken.value) {
+      toast('两次输入的新口令不一致');
+      return;
+    }
+    try {
+      await api('/api/admin-token', {
+        method: 'POST',
+        body: JSON.stringify({ currentToken: f.currentToken.value, newToken }),
+      });
+      f.reset();
+      state = await api('/api/state');
+      renderSettings();
+      toast('管理员口令已修改，其他会话已失效');
+    } catch (err) {
+      toast(`修改失败：${err.message}`);
+    }
   });
   $('#checkUpdateBtn').addEventListener('click', async () => {
     const el = $('#updateResult');

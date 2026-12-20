@@ -6,10 +6,30 @@ const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 let state = null;
 let activeTab = 'home';
 let toastTimer = null;
+let installPrompt = null;
 const DEFAULT_THEME = {
   accent: '#5b9bff', accentSoft: '#eaf4ff', background: '#f3f9ff', surface: '#ffffff',
   text: '#1f2e52', muted: '#7383a6', radius: 24, font: 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif',
 };
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/console/sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  const button = $('#installBtn');
+  if (button) button.hidden = false;
+});
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  const button = $('#installBtn');
+  if (button) button.hidden = true;
+});
 
 function toast(text) {
   const el = $('#toast');
@@ -224,6 +244,16 @@ function bindEvents() {
     try { await api('/api/logout', { method: 'POST', body: '{}' }); } catch {}
     state = null;
     showLogin();
+  });
+
+  $('#installBtn').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    try {
+      await installPrompt.userChoice;
+    } catch {}
+    installPrompt = null;
+    $('#installBtn').hidden = true;
   });
   $('#tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab]');

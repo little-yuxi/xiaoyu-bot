@@ -97,6 +97,16 @@ node src/cli.mjs start
 - 控制台保存的配置写的是卷里的 `/data/config.json`，不是仓库里的 `config.json`。
 - Windows 上用 Docker Desktop，命令可在 PowerShell 里执行。
 
+## 网页控制台与安装为 App（PWA）
+
+鱼舱的管理界面是内置网页控制台，不是独立 App：
+
+- 启动后打开 `http://127.0.0.1:8730/console/`（`YUCABIN_HOST` / `YUCABIN_PORT` 可改）；手机、平板、电脑都能用浏览器访问，页面自适应。
+- 要让同一局域网或公网的其他设备访问，把 `YUCABIN_HOST` 设为 `0.0.0.0`（或反向代理只转给本机），并配置防火墙/端口。**公网暴露前务必**设置强管理员口令，建议在前面加 HTTPS 反向代理（nginx / Caddy）。
+- 支持 PWA：通过 **HTTPS** 或本机 `localhost` 访问时，Chrome/Edge 可点地址栏或控制台顶部「安装到桌面」，Android Chrome 可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。安装后以独立窗口运行；不需要 APK，也不依赖作者私人的「小鱼驾驶舱」安卓壳。
+- 纯 HTTP 的局域网地址仍可在浏览器里正常用；但浏览器只对 HTTPS/localhost 开放 Service Worker 和正式 PWA 安装，此时可以改配 HTTPS，或直接用浏览器访问。
+- 控制台文件在 `src/web/`（`console.html`、`console.css`、`console.js`、`manifest.webmanifest`、`sw.js`、`icons/`），对应的 `/console/manifest.webmanifest`、`/console/sw.js`、`/console/icons/<icon>.png` 路由会随服务一起启动；图标由项目自有的 `icon.svg` 生成。
+
 ## 接入 QQ
 
 任何系统接 QQ 的步骤一致：

@@ -65,6 +65,19 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.match(page.body, /素材图鉴/);
     assert.equal((await fetch(`${base}/p/official.gallery/index`)).status, 401);
     assert.equal((await fetch(`${base}/console/`, { headers: { cookie: '' } })).status, 200); // 静态控制台壳子
+    const consoleHtml = await (await fetch(`${base}/console/`)).text();
+    assert.match(consoleHtml, /rel="manifest"/);
+    assert.match(consoleHtml, /id="installBtn"/);
+    const manifest = await fetch(`${base}/console/manifest.webmanifest`);
+    assert.equal(manifest.status, 200);
+    assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);
+    const manifestBody = await manifest.json();
+    assert.equal(manifestBody.start_url, '/console/');
+    assert.equal(manifestBody.icons.length, 2);
+    assert.equal((await fetch(`${base}/console/sw.js`)).status, 200);
+    assert.equal((await fetch(`${base}/console/icons/icon-192.png`)).status, 200);
+    assert.equal((await fetch(`${base}/console/icons/icon-512.png`)).status, 200);
+    assert.equal((await fetch(`${base}/console/icons/missing.png`)).status, 404);
   } finally { await app.close(); }
 });
 

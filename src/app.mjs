@@ -115,6 +115,7 @@ function serveFile(res, file, { status = 200, cache = false } = {}) {
     '.js': 'text/javascript; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
   }[ext] || 'application/octet-stream';
@@ -281,6 +282,13 @@ export async function createApp({
     if (pathname === '/console/' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.html'));
     if (pathname === '/console/console.css' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.css'));
     if (pathname === '/console/console.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.js'));
+    if (pathname === '/console/manifest.webmanifest' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'manifest.webmanifest'), { cache: true });
+    if (pathname === '/console/sw.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'sw.js'));
+    if (pathname.startsWith('/console/icons/') && method === 'GET') {
+      const iconName = pathname.slice('/console/icons/'.length);
+      if (!['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].includes(iconName)) return send(res, 404, 'Not found');
+      return serveFile(res, path.join(WEB_DIR, 'icons', iconName), { cache: true });
+    }
 
     if (pathname.startsWith('/api/')) {
       if (pathname === '/api/login' && method === 'POST') {

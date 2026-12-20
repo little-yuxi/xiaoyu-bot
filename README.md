@@ -6,9 +6,11 @@
 
 想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），仓库根包也同时是一个可安装的 DSH bundle：在 DSH 里安装后会启动并托管鱼舱控制台与 OneBot 服务，卸载/停用时自动停止。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) 和 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。
 
-> 状态：**0.1.0 初始开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
+> 状态：**0.1.1 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
 
 仓库：<https://github.com/little-yuxi/yucabin>
+
+<img src="website/qr-github.svg" width="120" height="120" alt="扫码打开鱼舱 GitHub 仓库">
 
 ## 截图
 
@@ -39,6 +41,7 @@
 
 - **是**：可自托管的群生活助理、插件平台、素材与卡片系统、可自定义品牌的控制台。
 - **不是**：通用 LLM 聊天框架、QQ 协议端本身（依赖 OneBot 11 / NapCat）、不强制 DSH、不强制 AI。
+- **网页管理**：内建 `/console/` 控制台（纯 HTML/CSS/JS，无前端构建），可安装为 PWA；不需要另发 Android App 才能管理或使用。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目无隶属或背书关系。
 
 ## 快速开始
@@ -54,6 +57,8 @@ node src/cli.mjs start
 Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `YUCABIN_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
 登录后可在「自定义 → 管理员口令」修改口令（8–256 位）：新口令写入数据目录 `admin-token` 并立即生效，其他登录会话会失效。口令优先级：启动参数（测试用）> `admin-token` 文件 > `YUCABIN_ADMIN_TOKEN` 初始值 > 配置/自动生成；环境变量适合做第一次启动的初始口令，控制台修改后以文件为准。
+
+控制台是纯网页，但支持 **PWA 安装**：在 `https://` 域名或本机 `localhost` 打开后，Chrome / Edge 地址栏或页面顶部「安装到桌面」可把它安装成独立窗口 App；Android Chrome 也可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。无需分发 APK，也不依赖旧的安卓壳。通过纯 HTTP 局域网地址访问时网页功能照常，浏览器可能不提供正式安装/离线能力，详见 [docs/PLATFORMS.md](docs/PLATFORMS.md#网页控制台与安装为-apppwa)。
 
 运行测试与自检：
 

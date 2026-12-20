@@ -27,7 +27,7 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <div class="badge">Apache-2.0 · 0.1.0 初始开源 · 米哈游游戏插件主战场</div>
+        <div class="badge">Apache-2.0 · 0.1.1 开源预览 · 米哈游游戏插件主战场</div>
         <h1>把群里的<br><span class="grad">小日常</span>，装进你的<br>私人鱼舱。</h1>
         <p class="lead">鱼舱是一个可自托管、插件化的 QQ 群生活助理平台。当前官方重点做米哈游系游戏插件（原神 / 崩坏：星穹铁道 / 绝区零）：签到、抽卡记录、图鉴、卡片与推送；其他游戏欢迎社区自己写插件或提 Issue。AI 和 DSH 都只是可选项。</p>
         <div class="hero-actions">
@@ -35,7 +35,7 @@
           <a class="btn ghost" href="/console/">打开控制台演示 <span aria-hidden="true">→</span></a>
         </div>
         <div class="quick-copy">
-          <span>不用数据库</span><span>零 npm 依赖</span><span>可自定义品牌</span><span>功能全是插件</span>
+          <span>不用数据库</span><span>零 npm 依赖</span><span>可自定义品牌</span><span>网页控制台可装 PWA</span><span>功能全是插件</span>
         </div>
       </div>
       <div class="hero-card" aria-label="控制台界面预览">
@@ -162,7 +162,14 @@ node src/cli.mjs start</code></pre>
           <p>把 NapCat / OneBot 11 正向 WebSocket 地址填进配置；没有真实 QQ 也可以先用 mock 适配器演练指令。</p>
         </div>
       </div>
-      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 15 tests passed · secret scan passed</div>
+      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 20 tests passed · secret scan passed</div>
+      <div class="qr-card">
+        <img src="qr-github.svg" width="132" height="132" alt="鱼舱 GitHub 仓库二维码" loading="lazy">
+        <div>
+          <strong>扫码进仓库</strong>
+          <p>部署文档、各系统说明、插件示例都在 GitHub；内建网页控制台，可安装为 PWA，不是 App 也能在手机上用。</p>
+        </div>
+      </div>
     </section>
 
     <section class="section faq" id="faq">
@@ -187,6 +194,10 @@ node src/cli.mjs start</code></pre>
         <p>它是插件的话，在控制台关闭即可：指令、事件、页面、定时任务都会停用，数据保留；不想留代码就移除插件目录。卸载不会自动删除你的数据。</p>
       </details>
       <details>
+        <summary>手机上要另装 App 吗？</summary>
+        <p>不用。管理界面是服务内置的网页控制台，手机浏览器直接打开就能用；在 HTTPS 或 localhost 下还能把它安装为 PWA（Chrome/Edge「安装到桌面」、iOS Safari「分享 → 添加到主屏幕」），获得类似 App 的独立窗口。仓库不要求安装旧的小鱼驾驶舱安卓壳，也没有单独 APK 下载。</p>
+      </details>
+      <details>
         <summary>我的素材和立绘会被打包进项目吗？</summary>
         <p>不会。你自己的素材放在自己的数据目录。仓库只应包含有明确许可或作者自制的示例素材。</p>
       </details>
@@ -207,7 +218,7 @@ node src/cli.mjs start</code></pre>
   <footer class="site-footer">
     <div class="footer-brand"><svg class="brand-logo" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg> 鱼舱 YuCabin</div>
     <p>可自托管、插件化的 QQ 群生活助理平台 · Apache-2.0 · 非官方项目</p>
-    <p class="fine">当前为 0.1.0 初始开源预览版 · 仓库：<a href="https://github.com/little-yuxi/yucabin" rel="noopener">github.com/little-yuxi/yucabin</a> · 官方插件重点是米哈游系游戏。</p>
+    <p class="fine">当前为 0.1.1 开源预览版 · 仓库：<a href="https://github.com/little-yuxi/yucabin" rel="noopener">github.com/little-yuxi/yucabin</a> · 官方插件重点是米哈游系游戏。</p>
   </footer>
 
   <script>

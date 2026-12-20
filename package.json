@@ -1,6 +1,6 @@
 {
   "name": "yucabin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "鱼舱 YuCabin — 可自托管、插件化的 QQ 群生活助理平台",
   "type": "module",
   "license": "Apache-2.0",

@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>鱼舱 YuCabin 控制台</title>
-  <link rel="stylesheet" href="/console/console.css?v=20261220cute">
+  <meta name="theme-color" content="#4d92f5">
+  <link rel="manifest" href="/console/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/console/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/console/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="鱼舱">
+  <link rel="stylesheet" href="/console/console.css?v=20261220pwa">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -36,7 +43,8 @@
       </div>
       <div class="top-actions">
         <span class="pill" id="adapterPill">mock</span>
-        <span class="pill" id="versionPill">v0.1.0</span>
+        <span class="pill" id="versionPill">v0.1.1</span>
+        <button class="ghost" id="installBtn" type="button" hidden>安装到桌面</button>
         <button class="ghost" id="logoutBtn" type="button">退出</button>
       </div>
     </header>
@@ -224,6 +232,6 @@ yucabin update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261220cute"></script>
+  <script type="module" src="/console/console.js?v=20261220pwa"></script>
 </body>
 </html>

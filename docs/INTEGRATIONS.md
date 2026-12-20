@@ -1,6 +1,6 @@
 # 接入 AI 与 DSH
 
-鱼舱核心**不内置模型调用，也不依赖 DSH**。AI 是插件能力，DSH 是可选适配器/宿主；不安装它们，指令、定时任务、卡片和 OneBot 群聊照常工作。下面给出三种接入方式：已经有可复制的 AI 插件示例；DSH 相关部分是目前推荐的集成方案（成品 DSH 插件包尚未随 0.1.0 发布，欢迎按方案提交社区插件）。
+鱼舱核心**不内置模型调用，也不依赖 DSH**。AI 是插件能力，DSH 是可选适配器/宿主；不安装它们，指令、定时任务、卡片和 OneBot 群聊照常工作。下面给出三种接入方式：AI 插件有可复制示例，方式二的 DSH 宿主 bundle 已经随仓库根包提供（见 [DSH_PLUGIN.md](DSH_PLUGIN.md)），方式三是消息桥的接法。
 
 ## 方式一：AI 作为鱼舱插件（推荐，已有示例）
 
@@ -35,35 +35,17 @@ node src/cli.mjs start
 
 ## 方式二：把鱼舱做成 DSH 插件（宿主插件包）
 
-DSH 插件（Cordis 包）可以把鱼舱作为一个工具/服务托管，同时保留鱼舱自己的 QQ 入口与控制台。最直接的做法是**不要在 DSH 里重写鱼舱**，而是由 DSH 插件管理一个子进程或导入 `createApp`：
+仓库根包的 `package.json` 已经声明 `dsh.bundle`（`cordis.patch.yml` + `src/dsh-plugin.mjs`），可直接安装：
 
-```js
-// 示意：DSH 侧插件入口，具体包结构按当前 DSH 插件规范调整。
-import { spawn } from 'node:child_process';
-
-export function apply(ctx) {
-  const child = spawn(process.execPath, ['src/cli.mjs', 'start'], {
-    cwd: process.env.YUCABIN_DIR || '/opt/yucabin',
-    env: {
-      ...process.env,
-      YUCABIN_HOST: '127.0.0.1',
-      YUCABIN_PORT: process.env.YUCABIN_PORT || '8730',
-      // 令牌从 DSH 配置/环境变量注入，不要写在插件源码和日志里
-    },
-    stdio: 'ignore',
-  });
-  ctx.on('dispose', () => child.kill('SIGTERM'));
-  // 可再注册工具调用 http://127.0.0.1:8730/healthz 或经权限保护的业务端点
-}
+```bash
+dsh plugin --profile web add github:little-yuxi/yucabin
 ```
 
-要点：
+宿主插件不重写鱼舱：它启动 `node src/cli.mjs start` 子进程、等待 `http://127.0.0.1:8730/healthz` 就绪并提示控制台地址，卸载或停用插件时发送 `SIGTERM`。如果该地址已经有健康的鱼舱，不会重复启动。支持 `yucabinDir`、`host`、`port`、`dataDir`、`configPath`、`autoStart`、`waitMs`、`inheritStdio` 配置，完整说明与限制见 [DSH_PLUGIN.md](DSH_PLUGIN.md)。
 
-- 鱼舱需要 Node.js 22.14+，DSH 插件只负责启动/停止它并暴露自己的工具；
-- 建议限制为 `127.0.0.1`，通过环境变量注入随机 `YUCABIN_ADMIN_TOKEN` / `YUCABIN_DATA_DIR`；
-- 用 `/healthz` 探测就绪，退出时向子进程发送 `SIGTERM`；
-- 这层桥接应单独作为社区插件发布，不把 DSH 依赖加进鱼舱核心；
-- 现有 0.1.0 仓库没有绑定死的 DSH 插件包，以上是接入契约与示意代码，采用前请按你安装的 DSH 版本核对插件 API。
+- 需要 Node.js 22.14+（与鱼舱一致），当前 bundle 针对 DSH `^0.3.0-rc.2` 声明；
+- 默认只监听 `127.0.0.1:8730`，管理员令牌仍由鱼舱自己的 `data/admin-token` 或 `YUCABIN_ADMIN_TOKEN` 管理，不要写进插件源文件；
+- 暴露给 Agent 的工具调用（例如封装 `/healthz` 或受权业务端点）尚未实现，当前版只负责托管进程/控制台。
 
 ## 方式三：DSH 作为 AI/Agent 后端（消息桥插件）
 

@@ -6,6 +6,7 @@
 
 ### 新增
 
+- **DSH 宿主 bundle**：根 `package.json` 声明 `dsh.bundle` 和 `engines.dsh`，附 `cordis.patch.yml`、`src/dsh-plugin.mjs`、`locale`、`icon.svg`、`docs/DSH_PLUGIN.md`；`dsh plugin add github:little-yuxi/yucabin` 可启动/停止鱼舱子进程（健康检查、防重复启动、`autoStart` 等配置），并导出图标与中英文展示信息。
 - 可配置核心：品牌、主题、指令前缀、访问控制、适配器、插件目录；配置 JSON 深度合并，拒绝原型污染键，磁盘不落管理员令牌。
 - 事件总线与指令路由：默认 `~ / ！ !` 前缀，私聊/群聊访问控制，子命令与参数解析。
 - 插件系统：`plugin.json` 清单、权限声明与运行时校验、`ctx` 能力接口、插件启用/停用、模板生成器和模板测试。

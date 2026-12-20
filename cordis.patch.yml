@@ -1,0 +1,5 @@
+# YuCabin DSH bundle: starts the local YuCabin service and its web console.
+- insert:
+    - id: yucabin
+      name: yucabin
+      config: {}

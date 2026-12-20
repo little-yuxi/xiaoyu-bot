@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "鱼舱 YuCabin",
+    "description": "在 DSH 旁启动和停止可自托管的鱼舱 QQ 群生活助理及其网页控制台。",
+    "detail": "docs/DSH_PLUGIN.md"
+  }
+}

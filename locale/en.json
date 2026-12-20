@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "YuCabin",
+    "description": "Starts and stops a self-hosted YuCabin QQ group assistant and its web console alongside DSH.",
+    "detail": "docs/DSH_PLUGIN.md"
+  }
+}

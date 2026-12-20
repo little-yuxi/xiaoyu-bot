@@ -4,7 +4,7 @@
 当前除了通用群助手能力，**官方插件重点放在米哈游系游戏（原神、崩坏：星穹铁道、绝区零，后续含星布谷地等）**：签到、抽卡记录、角色/武器/圣遗物图鉴、深渊与幽境、料理、角色面板/名片卡片、动态推送都将以可启停插件提供。
 开箱带群指令菜单、图鉴/随机素材、骰子、节日/定时推送、卡片渲染、可上传/裁剪/删除的本地素材库和控制台。QQ 是主入口，AI 和 DSH 都是可选项；所有功能都是可启停、可卸载、可替换的插件。
 
-想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），DSH 可以作为可选宿主/后端桥接。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)。
+想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），仓库根包也同时是一个可安装的 DSH bundle：在 DSH 里安装后会启动并托管鱼舱控制台与 OneBot 服务，卸载/停用时自动停止。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) 和 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。
 
 > 状态：**0.1.0 初始开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
 
@@ -52,6 +52,14 @@ node --test                    # 单元/集成测试
 node scripts/smoke-test.mjs    # 端到端冒烟
 node scripts/check-secrets.mjs # 密钥/令牌扫描
 ```
+
+也可以直接在 DeepSeek Harness 里托管鱼舱：
+
+```bash
+dsh plugin --profile web add github:little-yuxi/yucabin
+```
+
+安装后 DSH 会启动鱼舱并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。不装 DSH 时上面的独立运行方式完全不变。
 
 ## 内置插件
 

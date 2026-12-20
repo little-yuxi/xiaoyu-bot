@@ -4,8 +4,51 @@
   "description": "鱼舱 YuCabin — 可自托管、插件化的 QQ 群生活助理平台",
   "type": "module",
   "license": "Apache-2.0",
+  "main": "./src/dsh-plugin.mjs",
+  "exports": {
+    ".": "./src/dsh-plugin.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "src",
+    "plugins",
+    "scripts",
+    "docs",
+    "examples",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "config.example.json",
+    ".env.example",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/little-yuxi/yucabin.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "qq",
+    "onebot",
+    "self-hosted",
+    "assistant"
+  ],
   "engines": {
-    "node": ">=22.14.0"
+    "node": ">=22.14.0",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   },
   "bin": {
     "yucabin": "src/cli.mjs"

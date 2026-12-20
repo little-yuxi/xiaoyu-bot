@@ -1,5 +1,5 @@
-米游鱼舱 MiyouCabin
-Copyright 2026 MiyouCabin contributors
+小鱼机器人 XiaoyuBot
+Copyright 2026 XiaoyuBot contributors
 
 本项目以 Apache License 2.0 授权（见 LICENSE）。
 
@@ -13,7 +13,7 @@ Copyright 2026 MiyouCabin contributors
 参考与致谢（仅参考协议、思路或官方文档，未复制其代码/素材）：
 
 - **Node.js 官方文档**：Node.js 22+ 运行时要求、HTTP、测试运行器、`process.loadEnvFile` 等内置 API 的用法参考（<https://nodejs.org/docs/>）。
-- **OneBot 11 标准与 NapCatQQ 项目**（<https://github.com/NapNeko/NapCatQQ>）：QQ 消息事件归一化与 OneBot 适配器思路参考；米游鱼舱不是其官方项目，也不包含其代码。
+- **OneBot 11 标准与 NapCatQQ 项目**（<https://github.com/NapNeko/NapCatQQ>）：QQ 消息事件归一化与 OneBot 适配器思路参考；小鱼机器人不是其官方项目，也不包含其代码。
 - **Yunzai（云崽，含 Miao-Yunzai 等社区版本）**：作为 QQ 群机器人插件生态、指令交互和游戏功能体验的对照参考；仅参考思路，未复制或兼容其插件代码。
 - **Docker / nginx 官方文档**：Compose 与反向代理部署方式的参考。
 - 感谢上述项目及其维护者、贡献者；也感谢所有提出需求和反馈的使用者。

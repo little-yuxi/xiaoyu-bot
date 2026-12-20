@@ -1,5 +1,5 @@
-# MiyouCabin DSH bundle: starts the local MiyouCabin service and its web console.
+# XiaoyuBot DSH bundle: starts the local XiaoyuBot service and its web console.
 - insert:
-    - id: miyoucabin
-      name: miyoucabin
+    - id: xiaoyu-bot
+      name: xiaoyu-bot
       config: {}

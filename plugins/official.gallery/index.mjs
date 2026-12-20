@@ -23,7 +23,7 @@ function pageHtml() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>素材图鉴 · 米游鱼舱</title>
+<title>素材图鉴 · 小鱼机器人</title>
 <style>
 body{margin:0;background:var(--yc-bg);color:var(--yc-text);font-family:var(--yc-font);}
 header{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid color-mix(in srgb,var(--yc-text) 10%,transparent);background:var(--yc-surface);position:sticky;top:0;z-index:2;}
@@ -40,7 +40,7 @@ main{padding:18px;max-width:1100px;margin:0 auto}
 </style>
 </head>
 <body>
-<header><div><h1>🐟 素材图鉴</h1><div class="sub">米游鱼舱官方示例插件 · 全部为项目自带示例素材</div></div><a href="/console/">返回控制台</a></header>
+<header><div><h1>🐟 素材图鉴</h1><div class="sub">小鱼机器人官方示例插件 · 全部为项目自带示例素材</div></div><a href="/console/">返回控制台</a></header>
 <main><p class="hint" id="hint">正在加载…</p><div class="grid" id="grid"></div></main>
 <script>
 async function load(){

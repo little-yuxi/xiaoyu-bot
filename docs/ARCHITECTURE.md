@@ -1,8 +1,8 @@
-# 米游鱼舱架构
+# 小鱼机器人架构
 
 ## 目标
 
-米游鱼舱把「QQ 机器人」拆成可以独立替换的部分，避免所有业务直接绑死某一个协议端、聊天框架或 AI 服务：
+小鱼机器人把「QQ 机器人」拆成可以独立替换的部分，避免所有业务直接绑死某一个协议端、聊天框架或 AI 服务：
 
 ```
 入口适配器（Mock / OneBot 11） ──► 事件总线 ──► 插件（命令 / 事件 / 定时任务）
@@ -81,7 +81,7 @@ manifest 的 `permissions` 是白名单：
 
 ## 更新机制
 
-1. `make-release.mjs` 打包 `dist/miyoucabin-x.y.z.tar.gz` 并生成 `update.json`（版本、url、sha256、大小、频道、说明、最低版本）；
+1. `make-release.mjs` 打包 `dist/xiaoyu-bot-x.y.z.tar.gz` 并生成 `update.json`（版本、url、sha256、大小、频道、说明、最低版本）；
 2. `update check` 读取清单，比较当前版本，必要时拒绝低于 `minVersion` 的升级；
 3. `update apply` 下载到临时文件、校验 sha256、解压并核验 `package.json` 版本，再以 `current.tmp -> releases/x.y.z` 原子切换软链接；旧 `current` 变为 `previous`；
 4. `update rollback` 交换 `current` 与 `previous`；

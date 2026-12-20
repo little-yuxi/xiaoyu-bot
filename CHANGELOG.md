@@ -2,6 +2,15 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.0（2026-12-20）
+
+### 项目更名为小鱼机器人 XiaoyuBot
+
+- 项目正式更名为**小鱼机器人 XiaoyuBot**：仓库 `little-yuxi/xiaoyu-bot`，包/CLI `xiaoyu-bot`，环境变量前缀 `XIAOYU_BOT_*`；README、官网、示例、DSH 宿主 bundle 与插件市场条目同步更新。
+- 继续兼容上一版 `MIYOUCABIN_*` 和最早已有部署的 `YUCABIN_*` 环境变量；三者同时存在时 `XIAOYU_BOT_*` 优先。
+- DSH 宿主插件改用 `xiaoyuBotDir` 配置项，同时兼容旧 `miyoucabinDir`；插件 id/名称更新为 `xiaoyu-bot`。
+- 本版仍沿用旧图标，新图标待主人从备选方案中选定后替换。
+
 ## 0.2.0（2026-12-20）
 
 > 0.1.x 旧条目中的「鱼舱 / YuCabin」与旧仓库链接为历史记录，对应行为以当时版本为准。

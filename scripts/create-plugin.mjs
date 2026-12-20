@@ -26,11 +26,11 @@ if (fs.existsSync(target) && fs.readdirSync(target).length) {
 }
 fs.mkdirSync(path.join(target, 'test'), { recursive: true });
 const manifest = {
-  apiVersion: '1.0', id, name, version: '0.1.0', description: '一个可编辑的米游鱼舱示例插件：回复 hello 指令。',
+  apiVersion: '1.0', id, name, version: '0.1.0', description: '一个可编辑的小鱼机器人示例插件：回复 hello 指令。',
   author: '你的名字', license: 'MIT', main: 'index.mjs',
   permissions: ['messages:read', 'messages:send'],
 };
-const index = `// 米游鱼舱插件入口。改这里的 description、指令名和回复就能做自己的功能。
+const index = `// 小鱼机器人插件入口。改这里的 description、指令名和回复就能做自己的功能。
 export default {
   setup(ctx) {
     ctx.command('hello', {
@@ -62,11 +62,11 @@ test('示例插件注册 hello 指令', async () => {
   };
   plugin.setup(ctx);
   assert.ok(commands.hello);
-  assert.equal(await commands.hello.handler({}, '米游鱼舱'), '你好，米游鱼舱！这里是 ${name}。');
+  assert.equal(await commands.hello.handler({}, '小鱼机器人'), '你好，小鱼机器人！这里是 ${name}。');
 });
 `;
 fs.writeFileSync(path.join(target, 'plugin.json'), JSON.stringify(manifest, null, 2) + '\n');
 fs.writeFileSync(path.join(target, 'index.mjs'), index);
 fs.writeFileSync(path.join(target, 'test', 'plugin.test.mjs'), testFile);
-fs.writeFileSync(path.join(target, 'README.md'), `# ${name}\n\n米游鱼舱插件 \`${id}\`。\n\n1. 编辑 \`index.mjs\` 改指令和回复。\n2. 编辑 \`plugin.json\` 改名称、版本、权限；不要加用不到的权限。\n3. 安装：把目录放进米游鱼舱 \`plugins/\` 下，重启或在控制台“插件”里启用。\n4. 测试：\`node --test\`（或 \`node --test test/plugin.test.mjs\`）。\n\n指令在任意配置的前缀 + 指令名下可用（默认 \`~hello\`）。\n`);
+fs.writeFileSync(path.join(target, 'README.md'), `# ${name}\n\n小鱼机器人插件 \`${id}\`。\n\n1. 编辑 \`index.mjs\` 改指令和回复。\n2. 编辑 \`plugin.json\` 改名称、版本、权限；不要加用不到的权限。\n3. 安装：把目录放进小鱼机器人 \`plugins/\` 下，重启或在控制台“插件”里启用。\n4. 测试：\`node --test\`（或 \`node --test test/plugin.test.mjs\`）。\n\n指令在任意配置的前缀 + 指令名下可用（默认 \`~hello\`）。\n`);
 console.log(`已创建插件模板：${target}\n  id: ${id}\n  下一步：cd ${target} && node --test test/plugin.test.mjs`);

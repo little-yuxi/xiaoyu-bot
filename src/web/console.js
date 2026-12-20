@@ -85,7 +85,7 @@ function renderChrome() {
   $('#loginBrand').textContent = b.name;
   $('#loginTagline').textContent = b.tagline;
   $('#brandName').textContent = b.name;
-  $('#brandSub').textContent = b.englishName || 'MiyouCabin';
+  $('#brandSub').textContent = b.englishName || 'XiaoyuBot';
   $('#heroTitle').textContent = b.name;
   $('#heroTagline').textContent = b.tagline;
   $('#footer').textContent = b.footer || '';
@@ -155,7 +155,7 @@ function renderSettings() {
   f.prefixes.value = (state.command.prefixes || []).join(', ');
   const source = state.auth?.tokenSource || 'config';
   const hints = {
-    env: '当前口令来自环境变量 MIYOUCABIN_ADMIN_TOKEN；在这里修改后会写入 data/admin-token，并在之后优先于环境变量。',
+    env: '当前口令来自环境变量 XIAOYU_BOT_ADMIN_TOKEN；在这里修改后会写入 data/admin-token，并在之后优先于环境变量。',
     file: '口令保存在数据目录的 admin-token（0600）；修改后立即生效，其他登录会话会失效。',
     generated: '首次启动已生成随机口令；可以在这里改成自己的口令，写入数据目录的 admin-token。',
     explicit: '当前口令由启动参数指定；在这里修改后会写入数据目录的 admin-token。',
@@ -166,7 +166,7 @@ function renderSettings() {
 
 function renderUpdate() {
   $('#updateCurrent').textContent = `当前版本 v${state.version}`;
-  $('#updateManifest').textContent = state.update.manifestUrl ? `更新清单：${state.update.manifestUrl}` : '未配置更新清单（config.update.manifestUrl 或 MIYOUCABIN_UPDATE_URL）';
+  $('#updateManifest').textContent = state.update.manifestUrl ? `更新清单：${state.update.manifestUrl}` : '未配置更新清单（config.update.manifestUrl 或 XIAOYU_BOT_UPDATE_URL）';
   $('#updateResult').textContent = '';
   $('#updateResult').className = 'muted';
 }

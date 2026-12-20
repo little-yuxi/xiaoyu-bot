@@ -4,7 +4,7 @@
   "name": "AI 对话（OpenAI 兼容）",
   "version": "0.1.0",
   "description": "示例：用 ctx.fetch 调用任何 OpenAI 兼容接口，回复 ~ai 指令；需要用 plugins.config 配置 baseUrl 和 model。",
-  "author": "MiyouCabin contributors",
+  "author": "XiaoyuBot contributors",
   "license": "Apache-2.0",
   "main": "index.mjs",
   "permissions": ["messages:read", "messages:send", "network:http"],

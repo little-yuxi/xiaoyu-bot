@@ -1,24 +1,24 @@
 # 配置与环境变量
 
-米游鱼舱运行时是纯 Node.js（ESM），**没有 npm 运行时依赖、没有数据库、没有构建步骤**。所有配置来自 JSON 文件和环境变量。
+小鱼机器人运行时是纯 Node.js（ESM），**没有 npm 运行时依赖、没有数据库、没有构建步骤**。所有配置来自 JSON 文件和环境变量。
 
-> 0.2.0 更名后环境变量统一为 `MIYOUCABIN_*` 前缀。已有部署继续兼容旧的 `YUCABIN_*` 变量（`CONFIG` / `DATA_DIR` / `DATA` / `HOST` / `PORT` / `ADMIN_TOKEN` / `UPDATE_URL` / `ADAPTER` / `INSTALL_DIR`）；新旧同时存在时新前缀优先。建议升级时把 `.env` 或 compose 文件里的旧前缀改成新前缀。
+> 0.3.0 更名为小鱼机器人后环境变量使用 `XIAOYU_BOT_*` 前缀。已有部署继续兼容旧 `MIYOUCABIN_*` 与更早的 `YUCABIN_*` 变量（`CONFIG` / `DATA_DIR` / `DATA` / `HOST` / `PORT` / `ADMIN_TOKEN` / `UPDATE_URL` / `ADAPTER` / `INSTALL_DIR`）；三者同时存在时 `XIAOYU_BOT_*` 优先。建议升级时把 `.env` 或 compose 文件里的旧前缀改成新前缀。
 
 ## 1. 配置加载顺序
 
 优先级从低到高：
 
 1. 代码内置默认值（`src/config.mjs` 的 `DEFAULTS`）
-2. JSON 配置文件：默认是项目根目录 `config.json`，可用 `MIYOUCABIN_CONFIG` 指向其他路径；文件不存在就用默认值
-3. 环境变量：`MIYOUCABIN_HOST`、`MIYOUCABIN_PORT`、`MIYOUCABIN_ADMIN_TOKEN`、`MIYOUCABIN_UPDATE_URL`、`MIYOUCABIN_ADAPTER`
+2. JSON 配置文件：默认是项目根目录 `config.json`，可用 `XIAOYU_BOT_CONFIG` 指向其他路径；文件不存在就用默认值
+3. 环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_ADAPTER`
 4. 项目根目录 `.env`：由 `node src/cli.mjs ...`（含 `npm start`）启动时自动读入；**系统环境里已有的同名变量优先**，不会被 `.env` 覆盖
 
 `config.example.json` 是完整示例。JSON 解析失败时启动会直接报错并指出文件路径，不要带着坏配置反复重启。
 
 ### 控制台保存行为
 
-- 控制台「自定义」保存品牌、主题、指令前缀等，插件开关保存 `plugins.disabled`；写回的是 `MIYOUCABIN_CONFIG` 指向的文件（默认 `config.json`）。
-- `server.adminToken` **不会**写回配置 JSON；生效口令按「启动参数（测试）> 数据目录 `admin-token` > `MIYOUCABIN_ADMIN_TOKEN`（兼容旧 `YUCABIN_ADMIN_TOKEN`）> 配置文件/自动生成」确定。控制台「自定义 → 管理员口令」可修改口令（8–256 位），写入 `<数据目录>/admin-token`（0600）并立即生效，其他登录会话失效；想改回由环境变量接管，删除该文件后重启。
+- 控制台「自定义」保存品牌、主题、指令前缀等，插件开关保存 `plugins.disabled`；写回的是 `XIAOYU_BOT_CONFIG` 指向的文件（默认 `config.json`）。
+- `server.adminToken` **不会**写回配置 JSON；生效口令按「启动参数（测试）> 数据目录 `admin-token` > `XIAOYU_BOT_ADMIN_TOKEN`（兼容旧 `YUCABIN_ADMIN_TOKEN`）> 配置文件/自动生成」确定。控制台「自定义 → 管理员口令」可修改口令（8–256 位），写入 `<数据目录>/admin-token`（0600）并立即生效，其他登录会话失效；想改回由环境变量接管，删除该文件后重启。
 - `adapter.accessToken` 也不会被控制台覆盖：保存时会保留磁盘上已有的 token；不要把真实 token 提交到仓库。
 - 保存会把当前生效配置（不含令牌）写回文件；建议长期不变的放 `config.json`，机器相关差异放 `.env` / 系统环境变量。
 
@@ -26,17 +26,17 @@
 
 | 变量 | 适用 | 默认/说明 |
 |---|---|---|
-| `MIYOUCABIN_HOST` | 主进程（`start`/`dev`） | `127.0.0.1`；对外提供服务时改成 `0.0.0.0` |
-| `MIYOUCABIN_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
-| `MIYOUCABIN_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
-| `MIYOUCABIN_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
-| `MIYOUCABIN_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/` |
-| `MIYOUCABIN_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `MIYOUCABIN_DATA_DIR` 优先 |
-| `MIYOUCABIN_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock` 或 `onebot` |
-| `MIYOUCABIN_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
-| `MIYOUCABIN_INSTALL_DIR` | `cli update apply/rollback` | 默认安装目录，默认 `~/.miyoucabin/app`；也可传 `--dir` |
-| `MIYOUCABIN_PUBLIC_PORT` | Docker Compose 示例 | 宿主机公开端口，默认 `80`（在 `deploy/.env` 或当前环境设置） |
-| `MIYOUCABIN_RELEASE_BASE_URL` | `scripts/make-release.mjs` | 发布包下载基址；也可传 `--base-url` |
+| `XIAOYU_BOT_HOST` | 主进程（`start`/`dev`） | `127.0.0.1`；对外提供服务时改成 `0.0.0.0` |
+| `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
+| `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
+| `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/` |
+| `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
+| `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock` 或 `onebot` |
+| `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
+| `XIAOYU_BOT_INSTALL_DIR` | `cli update apply/rollback` | 默认安装目录，默认 `~/.xiaoyu-bot/app`；也可传 `--dir` |
+| `XIAOYU_BOT_PUBLIC_PORT` | Docker Compose 示例 | 宿主机公开端口，默认 `80`（在 `deploy/.env` 或当前环境设置） |
+| `XIAOYU_BOT_RELEASE_BASE_URL` | `scripts/make-release.mjs` | 发布包下载基址；也可传 `--base-url` |
 
 `.env` 只使用简单的 `KEY=VALUE` 一行一项；`#` 开头为注释。不要把 `.env` 提交到 Git。
 
@@ -45,23 +45,23 @@
 ```bash
 # Linux / macOS / WSL / Git Bash
 cp .env.example .env
-export MIYOUCABIN_PORT=8730
-MIYOUCABIN_ADMIN_TOKEN="change-me-random-long-token" node src/cli.mjs start
+export XIAOYU_BOT_PORT=8730
+XIAOYU_BOT_ADMIN_TOKEN="change-me-random-long-token" node src/cli.mjs start
 ```
 
 ```powershell
 # Windows PowerShell
 Copy-Item .env.example .env
-$env:MIYOUCABIN_PORT = "8730"
-$env:MIYOUCABIN_ADMIN_TOKEN = "change-me-random-long-token"
+$env:XIAOYU_BOT_PORT = "8730"
+$env:XIAOYU_BOT_ADMIN_TOKEN = "change-me-random-long-token"
 node src\cli.mjs start
 ```
 
 ```bat
 REM Windows CMD
 copy .env.example .env
-set MIYOUCABIN_PORT=8730
-set MIYOUCABIN_ADMIN_TOKEN=change-me-random-long-token
+set XIAOYU_BOT_PORT=8730
+set XIAOYU_BOT_ADMIN_TOKEN=change-me-random-long-token
 node src\cli.mjs start
 ```
 
@@ -69,12 +69,12 @@ node src\cli.mjs start
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
-| `brand.name` / `englishName` / `tagline` / `footer` | 米游鱼舱 / MiyouCabin / … | 品牌文本；控制台可改，会做长度裁剪 |
+| `brand.name` / `englishName` / `tagline` / `footer` | 小鱼机器人 / XiaoyuBot / … | 品牌文本；控制台可改，会做长度裁剪 |
 | `theme.accent` / `accentSoft` / `background` / `surface` / `text` / `muted` | 蓝色主题 | 十六进制颜色；非 `#rrggbb` 会被忽略并回退默认 |
 | `theme.radius` | `16` | 卡片圆角像素，限制 8–32 |
 | `theme.font` | 系统字体栈 | CSS 字体字符串，会过滤 `;{}<>` |
-| `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `MIYOUCABIN_HOST`/`MIYOUCABIN_PORT` 覆盖 |
-| `server.adminToken` | 空 | 不推荐写进文件；用 `MIYOUCABIN_ADMIN_TOKEN` 或 `data/admin-token` |
+| `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖 |
+| `server.adminToken` | 空 | 不推荐写进文件；用 `XIAOYU_BOT_ADMIN_TOKEN` 或 `data/admin-token` |
 | `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket |
 | `adapter.wsUrl` | 空 | `onebot` 时必填，如 `ws://127.0.0.1:3001` |
 | `adapter.accessToken` | 空 | OneBot 的 access token；保存设置时保留磁盘已有值 |
@@ -87,7 +87,7 @@ node src\cli.mjs start
 | `plugins.disabled` | `[]` | 被停用的插件 id；控制台插件开关会写入这里 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
 | `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“模拟聊天”依赖它 |
-| `update.manifestUrl` | 空 | 更新清单 URL；可由 `MIYOUCABIN_UPDATE_URL` 覆盖 |
+| `update.manifestUrl` | 空 | 更新清单 URL；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖 |
 | `update.channel` | `stable` | 清单声明的更新频道（展示/策略用） |
 
 访问控制示例：
@@ -108,7 +108,7 @@ node src\cli.mjs start
 
 ## 4. 数据目录
 
-默认 `<项目根>/data`，或 `MIYOUCABIN_DATA_DIR` 指定位置：
+默认 `<项目根>/data`，或 `XIAOYU_BOT_DATA_DIR` 指定位置：
 
 | 路径 | 内容 |
 |---|---|
@@ -120,8 +120,8 @@ node src\cli.mjs start
 
 ## 5. 常见配置问题
 
-- **改了端口访问不了**：确认 `MIYOUCABIN_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
-- **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `MIYOUCABIN_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
-- **控制台设置重启后丢失**：确认 `MIYOUCABIN_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
+- **改了端口访问不了**：确认 `XIAOYU_BOT_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
+- **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `XIAOYU_BOT_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
+- **控制台设置重启后丢失**：确认 `XIAOYU_BOT_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
 - **Docker 里改了配置没生效**：检查 `deploy/.env` 是否随 compose 传入（`--env-file`），以及命名卷中的 `/data/config.json`。
-- **Windows 路径**：JSON 里用 `C:/miyoucabin/config.json` 或 `C:\\miyoucabin\\config.json`；环境变量用 PowerShell 引号包裹。
+- **Windows 路径**：JSON 里用 `C:/xiaoyu-bot/config.json` 或 `C:\\xiaoyu-bot\\config.json`；环境变量用 PowerShell 引号包裹。

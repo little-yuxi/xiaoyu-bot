@@ -1,17 +1,17 @@
-# 米游鱼舱 MiyouCabin
+# 小鱼机器人 XiaoyuBot
 
 **米游游戏插件优先的开源 QQ 群插件平台，可自托管。**  
 **官方插件重点放在米哈游系「米游」（原神、崩坏：星穹铁道、绝区零，后续含星布谷地等）**：签到、抽卡记录、角色/武器/圣遗物图鉴、深渊与幽境、料理、角色面板/名片卡片、动态推送都将以可启停插件提供；其他游戏欢迎社区按插件接口自己接入。
 开箱带群指令菜单、状态查询、骰子、素材图鉴/随机抽图等最小可运行功能，以及插件内核、定时调度、网页控制台、素材/页面扩展接口和更新回滚底座。QQ 是主入口，AI 和 DSH 都是可选项；所有功能都按可启停、可卸载、可替换的插件组织。
 
-想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），仓库根包也同时是一个可安装的 DSH bundle：在 DSH 里安装后会启动并托管米游鱼舱控制台与 OneBot 服务，卸载/停用时自动停止。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) 和 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。
+想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），仓库根包也同时是一个可安装的 DSH bundle：在 DSH 里安装后会启动并托管小鱼机器人控制台与 OneBot 服务，卸载/停用时自动停止。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) 和 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。
 
-> 状态：**0.2.0 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。  
-> 更名：原名 **鱼舱 YuCabin**，2026-12-20 起更名为**米游鱼舱 MiyouCabin**，仓库、包名与环境变量前缀同步更新。
+> 状态：**0.3.0 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。  
+> 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
-仓库：<https://github.com/little-yuxi/miyoucabin>
+仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 
-<img src="website/qr-github.svg" width="120" height="120" alt="扫码打开米游鱼舱 GitHub 仓库">
+<img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">
 
 ## 截图
 
@@ -25,7 +25,7 @@
 
 截图均来自仓库自带的网页控制台（`/console/`），可在本地 `node src/cli.mjs start` 后直接体验。
 
-## 为什么是米游鱼舱：米游优先、插件驱动、轻、可控
+## 为什么是小鱼机器人：米游优先、插件驱动、轻、可控
 
 - **轻装上阵**：Node.js 22.14+ 一个命令就能启动；**0 个运行时 npm 依赖、无数据库、无前端构建**，不装 Docker 也能跑。
 - **自带网页管理**：`/console/` 一个页面搞定登录、状态总览、插件开关、插件页、品牌/主题自定义、管理员口令、更新检查和 mock 演练；手机自适应，支持安装为 **PWA**。
@@ -34,7 +34,7 @@
 - **数据与品牌自己掌握**：本地 JSON 与素材目录、OneBot 11/NapCat 接 QQ，可选 AI/DSH；Apache-2.0，配置/口令/插件数据不进仓库。
 - **更新有后路**：发布清单 sha256 校验、临时目录校验后原子切换、保留 `previous`，一行命令回滚。
 
-## 现在就能用的功能（0.2.0，不画饼）
+## 现在就能用的功能（0.3.0，不画饼）
 
 | 能力 | 当前仓库可直接用/已验证 |
 |---|---|
@@ -45,13 +45,13 @@
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过；真实 QQ 全链路联调仍待完成） |
 | 素材/卡片 | 官方图鉴示例含 6 张自绘 SVG 与随机抽图；插件可用 `ctx.sendImage` 发图（通用卡片渲染器未内置，由插件实现） |
 | 更新/部署 | sha256 更新清单、原子切换、回滚；Docker/Compose、nginx 示例、Windows/macOS/Linux/WSL 文档、GitHub Actions |
-| AI/DSH（可选） | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle 启动/停止米游鱼舱；DSH 消息桥方案文档 |
+| AI/DSH（可选） | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle 启动/停止小鱼机器人；DSH 消息桥方案文档 |
 
 **能做成什么**：把上面这些底座接上插件，就能做群聊小工具、签到/提醒、定时推送、数据查询、图文卡片、本地素材图鉴和群内小游戏；官方正在把自用的米哈游系游戏插件迁入这套接口，其他游戏/玩法欢迎社区来写。
 
 ## 当前重点：米哈游游戏插件
 
-米游鱼舱先服务米哈游旗下游戏的 QQ 群日常，官方路线聚焦 **原神 / 崩坏：星穹铁道 / 绝区零**（以及后续米游）。规划与陆续迁入的官方插件能力：
+小鱼机器人先服务米哈游旗下游戏的 QQ 群日常，官方路线聚焦 **原神 / 崩坏：星穹铁道 / 绝区零**（以及后续米游）。规划与陆续迁入的官方插件能力：
 
 - 每日签到、米游社动态/公告推送、版本与活动提醒；
 - 抽卡记录（`~原神抽卡记录`、`~崩铁抽卡记录` 等，含本地缓存与跨年合并）；
@@ -75,13 +75,13 @@
 
 ```bash
 cp .env.example .env
-# 建议把 MIYOUCABIN_ADMIN_TOKEN 改成随机长串
+# 建议把 XIAOYU_BOT_ADMIN_TOKEN 改成随机长串
 node src/cli.mjs start
 ```
 
-Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `MIYOUCABIN_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
+Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `XIAOYU_BOT_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
-登录后可在「自定义 → 管理员口令」修改口令（8–256 位）：新口令写入数据目录 `admin-token` 并立即生效，其他登录会话会失效。口令优先级：启动参数（测试用）> `admin-token` 文件 > `MIYOUCABIN_ADMIN_TOKEN` 初始值 > 配置/自动生成；环境变量适合做第一次启动的初始口令，控制台修改后以文件为准。
+登录后可在「自定义 → 管理员口令」修改口令（8–256 位）：新口令写入数据目录 `admin-token` 并立即生效，其他登录会话会失效。口令优先级：启动参数（测试用）> `admin-token` 文件 > `XIAOYU_BOT_ADMIN_TOKEN` 初始值 > 配置/自动生成；环境变量适合做第一次启动的初始口令，控制台修改后以文件为准。
 
 控制台是纯网页，但支持 **PWA 安装**：在 `https://` 域名或本机 `localhost` 打开后，Chrome / Edge 地址栏或页面顶部「安装到桌面」可把它安装成独立窗口 App；Android Chrome 也可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。无需分发 APK，也不依赖旧的安卓壳。通过纯 HTTP 局域网地址访问时网页功能照常，浏览器可能不提供正式安装/离线能力，详见 [docs/PLATFORMS.md](docs/PLATFORMS.md#网页控制台与安装为-apppwa)。
 
@@ -93,13 +93,13 @@ node scripts/smoke-test.mjs    # 端到端冒烟
 node scripts/check-secrets.mjs # 密钥/令牌扫描
 ```
 
-也可以直接在 DeepSeek Harness 里托管米游鱼舱：
+也可以直接在 DeepSeek Harness 里托管小鱼机器人：
 
 ```bash
-dsh plugin --profile web add github:little-yuxi/miyoucabin
+dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 ```
 
-安装后 DSH 会启动米游鱼舱并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。不装 DSH 时上面的独立运行方式完全不变。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。不装 DSH 时上面的独立运行方式完全不变。
 
 ## 内置插件
 
@@ -158,7 +158,7 @@ export default {
 
 ## 接入 QQ
 
-1. 安装 NapCat 或任意 OneBot 11 正向 WebSocket 实现，连接到米游鱼舱；
+1. 安装 NapCat 或任意 OneBot 11 正向 WebSocket 实现，连接到小鱼机器人；
 2. 编辑 `config.json`：
 
 ```json
@@ -179,14 +179,14 @@ export default {
 
 | 路径 | 内容 |
 |---|---|
-| `config.json`（或 `MIYOUCABIN_CONFIG`） | 基础配置；控制台「自定义」/插件开关会保存到这里（不写管理员令牌；保留磁盘上已有 `adapter.accessToken`） |
-| `data/admin-token`（位于 `MIYOUCABIN_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `MIYOUCABIN_ADMIN_TOKEN` |
+| `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」/插件开关会保存到这里（不写管理员令牌；保留磁盘上已有 `adapter.accessToken`） |
+| `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN` |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
 | 内存中的会话表 | 控制台会话只在内存，不写入磁盘（重启后需重新登录） |
-| `~/.miyoucabin/app/{releases,current,previous}`（可用 `MIYOUCABIN_INSTALL_DIR`/`--dir` 改） | 更新器原子切换的发布版本目录和软链接 |
+| `~/.xiaoyu-bot/app/{releases,current,previous}`（可用 `XIAOYU_BOT_INSTALL_DIR`/`--dir` 改） | 更新器原子切换的发布版本目录和软链接 |
 
-环境变量：`MIYOUCABIN_HOST`、`MIYOUCABIN_PORT`、`MIYOUCABIN_ADMIN_TOKEN`、`MIYOUCABIN_CONFIG`、`MIYOUCABIN_DATA_DIR`（旧的 `MIYOUCABIN_DATA` 仍兼容，优先级更低）、`MIYOUCABIN_UPDATE_URL`、`MIYOUCABIN_ADAPTER`、`MIYOUCABIN_INSTALL_DIR`。完整默认值、配置字段与跨系统写法见 **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)**。
+环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧的 `XIAOYU_BOT_DATA` 仍兼容，优先级更低）、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_INSTALL_DIR`。完整默认值、配置字段与跨系统写法见 **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)**。
 
 ## 主题和自定义
 
@@ -197,8 +197,8 @@ export default {
 ```bash
 node scripts/make-release.mjs --out dist --notes "本次更新说明"
 node src/cli.mjs update check --manifest dist/update.json
-node src/cli.mjs update apply --manifest dist/update.json --dir /opt/miyoucabin/app
-node src/cli.mjs update rollback --dir /opt/miyoucabin/app
+node src/cli.mjs update apply --manifest dist/update.json --dir /opt/xiaoyu-bot/app
+node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 ```
 
 更新清单包含版本、下载地址、sha256、最低版本、说明和频道。下载后会校验 sha256，解压校验 `package.json` 版本，原子切换 `current` 软链接并保留 `previous` 以便回滚。**更新不会自动重启进程**，切换后重启服务生效。

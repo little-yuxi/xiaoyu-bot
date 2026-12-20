@@ -151,7 +151,7 @@ export async function createApp({
   if (host) config.server.host = host;
   if (port !== undefined) config.server.port = port;
 
-  const resolvedDataDir = dataDir || env.MIYOUCABIN_DATA_DIR || env.MIYOUCABIN_DATA || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
+  const resolvedDataDir = dataDir || env.XIAOYU_BOT_DATA_DIR || env.XIAOYU_BOT_DATA || env.MIYOUCABIN_DATA_DIR || env.MIYOUCABIN_DATA || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
   fs.mkdirSync(resolvedDataDir, { recursive: true });
   const adminTokenFile = path.join(resolvedDataDir, 'admin-token');
   let tokenSource = 'config';
@@ -161,8 +161,8 @@ export async function createApp({
   } else if (fs.existsSync(adminTokenFile)) {
     config.server.adminToken = fs.readFileSync(adminTokenFile, 'utf8').trim();
     tokenSource = 'file';
-  } else if (env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN) {
-    config.server.adminToken = String(env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN);
+  } else if (env.XIAOYU_BOT_ADMIN_TOKEN || env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN) {
+    config.server.adminToken = String(env.XIAOYU_BOT_ADMIN_TOKEN || env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN);
     tokenSource = 'env';
   } else if (!config.server.adminToken) {
     config.server.adminToken = crypto.randomBytes(24).toString('hex');
@@ -271,7 +271,7 @@ export async function createApp({
     if (pathname === '/healthz' && method === 'GET') {
       return sendJson(res, 200, {
         ok: true,
-        name: 'miyoucabin',
+        name: 'xiaoyu-bot',
         version,
         adapter: config.adapter.type,
         uptime: Math.round(process.uptime()),
@@ -465,7 +465,7 @@ export async function createApp({
   });
   const address = server.address();
   const actualPort = typeof address === 'object' && address ? address.port : config.server.port;
-  log.info(`米游鱼舱已启动：http://${config.server.host}:${actualPort}/console/`);
+  log.info(`小鱼机器人已启动：http://${config.server.host}:${actualPort}/console/`);
   if (tokenSource === 'generated') log.info(`初始管理员令牌已写入 ${adminTokenFile}`);
 
   return {

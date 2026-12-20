@@ -6,8 +6,8 @@ export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.
 
 export const DEFAULTS = {
   brand: {
-    name: '米游鱼舱',
-    englishName: 'MiyouCabin',
+    name: '小鱼机器人',
+    englishName: 'XiaoyuBot',
     tagline: '可自托管、插件化的 QQ 群生活助理平台',
     footer: '本地优先 · 数据在你手里',
   },
@@ -72,7 +72,7 @@ export function deepMerge(base, patch) {
 }
 
 export function defaultConfigPath(env = process.env) {
-  return env.MIYOUCABIN_CONFIG || env.YUCABIN_CONFIG || path.join(PROJECT_ROOT, 'config.json');
+  return env.XIAOYU_BOT_CONFIG || env.MIYOUCABIN_CONFIG || env.YUCABIN_CONFIG || path.join(PROJECT_ROOT, 'config.json');
 }
 
 export function loadConfig({ configPath = defaultConfigPath(), env = process.env } = {}) {
@@ -85,7 +85,7 @@ export function loadConfig({ configPath = defaultConfigPath(), env = process.env
     }
   }
   const cfg = deepMerge(DEFAULTS, fileConfig);
-  const pick = (key) => env[`MIYOUCABIN_${key}`] || env[`YUCABIN_${key}`];
+  const pick = (key) => env[`XIAOYU_BOT_${key}`] || env[`MIYOUCABIN_${key}`] || env[`YUCABIN_${key}`];
   if (pick('HOST')) cfg.server.host = pick('HOST');
   if (pick('PORT')) cfg.server.port = Number(pick('PORT'));
   if (pick('ADMIN_TOKEN')) cfg.server.adminToken = pick('ADMIN_TOKEN');

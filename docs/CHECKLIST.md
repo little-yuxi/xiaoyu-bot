@@ -1,21 +1,21 @@
-# 米游鱼舱 MiyouCabin 发布与开源检查清单
+# 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.2.0 开源预览版（2026-12-20 更名米游鱼舱 MiyouCabin，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.3.0 开源预览版（2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 
 ## 0. 发布边界
 
-- [x] 仓库已于 2026-12-20 公开发布：`https://github.com/little-yuxi/miyoucabin`（默认分支 `main`）。
+- [x] 仓库已于 2026-12-20 公开发布：`https://github.com/little-yuxi/xiaoyu-bot`（默认分支 `main`）。
 - [x] 维护者已明确授权开源；后续公开迭代走 PR，重大问题允许回滚。
 - [x] 小鱼私有素材（38 张批量图、私有二创、表情库原图）未进入本仓库。
-- [x] 服务器部署使用独立目录 `/opt/miyoucabin-rehearsal`，不覆盖其他服务。
+- [x] 服务器部署使用独立目录 `/opt/xiaoyu-bot-rehearsal`，不覆盖其他服务。
 - [x] 已在真实服务器完成开源前演练（2026-12-20）：站点/控制台/登录/权限/mock 指令/图鉴/资源占用全部验证，记录见 `docs/REHEARSAL.md`；原微信/Redis 服务保持运行。
-- [x] GitHub 仓库归属和名称：`little-yuxi/miyoucabin`；[ ] 自定义主页域名与 HTTPS 待后续迭代。
+- [x] GitHub 仓库归属和名称：`little-yuxi/xiaoyu-bot`；[ ] 自定义主页域名与 HTTPS 待后续迭代。
 - [x] 开源许可证：Apache-2.0（见 `LICENSE`、`NOTICE`）。
 
 ## 1. 命名与边界
 
-- [x] 项目名统一为「米游鱼舱 MiyouCabin」（原名鱼舱 YuCabin），包名 `miyoucabin`，环境变量前缀 `MIYOUCABIN_*`，示例与文档不再用「小鱼驾驶舱」作为产品名。
+- [x] 项目名统一为「小鱼机器人 XiaoyuBot」（曾用名：鱼舱 YuCabin、米游鱼舱 MiyouCabin），包名/CLI `xiaoyu-bot`，仓库 `little-yuxi/xiaoyu-bot`，环境变量前缀 `XIAOYU_BOT_*`；兼容旧 `MIYOUCABIN_*`、`YUCABIN_*` 前缀。
 - [x] README 开头写明定位：可自托管、插件化的 QQ 群生活助理平台。
 - [x] README 说明不是什么：不是通用 LLM 聊天框架、不是 QQ 协议端、不强制 DSH/AI。
 - [x] README/网站写清和云崽的差异：不兼容云崽插件，不替代云崽的成熟插件生态。
@@ -53,7 +53,7 @@
 - [x] `scripts/create-plugin.mjs` 可生成新插件模板，模板自带可运行测试。
 - [x] `docs/PLUGIN_API.md` 记录全部接口与权限名。
 - [~] 插件隔离/沙箱（同进程，信任本地插件）在 `SECURITY.md` 写清楚；未宣称隔离。
-- [ ] 将现网原型（aurabot `yuxi-cmd`、控制台定时脚本）迁成米游鱼舱核心/插件形态（后续迭代；首批重点是米哈游系游戏插件，文档不冒充实装完成）。
+- [ ] 将现网原型（aurabot `yuxi-cmd`、控制台定时脚本）迁成小鱼机器人核心/插件形态（后续迭代；首批重点是米哈游系游戏插件，文档不冒充实装完成）。
 
 ## 4. 自由度（“一切可自定义”）
 
@@ -120,12 +120,12 @@
 ## 9. 演练环境清理
 
 - [ ] 演练站后续关闭或改为仅维护者访问（管理员口令更换/私有化）。
-- [ ] 清理 `/opt/miyoucabin-rehearsal/deploy/.env` 中的演示令牌（或改为强随机并仅内网）。
+- [ ] 清理 `/opt/xiaoyu-bot-rehearsal/deploy/.env` 中的演示令牌（或改为强随机并仅内网）。
 - [x] 确认没有临时数据卷、浏览器测试脚本、截图残留或错误日志进入仓库。
 
 ## 10. 未完成风险清单（诚实记录）
 
-- [ ] 真机 QQ/OneBot 未在米游鱼舱中实测通过（现有 OneBot 适配器只做离线归一化测试）。
+- [ ] 真机 QQ/OneBot 未在小鱼机器人中实测通过（现有 OneBot 适配器只做离线归一化测试）。
 - [ ] 多群并发、大量插件、消息洪峰的限速/排队策略未做。
 - [ ] 插件同进程运行，信任本地管理员安装的插件，不提供强隔离。
 - [ ] 无数据库，所有数据为本地 JSON/文件；大规模部署需自行备份。

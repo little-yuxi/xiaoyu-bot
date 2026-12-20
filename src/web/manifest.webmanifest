@@ -1,7 +1,7 @@
 {
   "id": "/console/",
-  "name": "米游鱼舱 MiyouCabin 控制台",
-  "short_name": "米游鱼舱",
+  "name": "小鱼机器人 XiaoyuBot 控制台",
+  "short_name": "小鱼机器人",
   "description": "米游游戏插件优先的开源 QQ 群插件平台控制台",
   "lang": "zh-CN",
   "start_url": "/console/",

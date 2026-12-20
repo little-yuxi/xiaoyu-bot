@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createApp } from '../src/app.mjs';
 
 const logger = { debug() {}, info() {}, warn() {}, error() {}, child() { return this; } };
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'miyoucabin-smoke-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoyu-bot-smoke-'));
 const configPath = path.join(tmp, 'config.json');
 fs.writeFileSync(configPath, JSON.stringify({
   server: { host: '127.0.0.1', port: 0 },
@@ -32,7 +32,7 @@ try {
   const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 3d6' }) });
   assert.match(dice.body.replies[0].text, /^🎲/);
   const help = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~help' }) });
-  assert.match(help.body.replies[0].text, /米游鱼舱指令菜单/);
+  assert.match(help.body.replies[0].text, /小鱼机器人指令菜单/);
   const gallery = await call('/api/plugins/official.gallery/list');
   assert.equal(gallery.body.count, 6);
   const page = await fetch(`${base}/p/official.gallery/index`, { headers: { cookie } });

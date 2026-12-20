@@ -9,11 +9,11 @@ const DEFAULT_PORT = 8730;
 const HEALTH_POLL_MS = 400;
 
 function warn(message) {
-  console.warn(`[yucabin] ${message}`);
+  console.warn(`[miyoucabin] ${message}`);
 }
 
 function info(message) {
-  console.log(`[yucabin] ${message}`);
+  console.log(`[miyoucabin] ${message}`);
 }
 
 function sleep(ms) {
@@ -32,10 +32,10 @@ async function isHealthy(baseUrl) {
 export const inject = [];
 
 export function apply(ctx, config = {}) {
-  const installRoot = config.yucabinDir ? path.resolve(String(config.yucabinDir)) : PACKAGE_ROOT;
+  const installRoot = config.miyoucabinDir ? path.resolve(String(config.miyoucabinDir)) : PACKAGE_ROOT;
   const cliPath = path.join(installRoot, 'src', 'cli.mjs');
-  const host = String(config.host || process.env.YUCABIN_HOST || DEFAULT_HOST);
-  const port = Number(config.port || process.env.YUCABIN_PORT || DEFAULT_PORT);
+  const host = String(config.host || process.env.MIYOUCABIN_HOST || DEFAULT_HOST);
+  const port = Number(config.port || process.env.MIYOUCABIN_PORT || DEFAULT_PORT);
   const localHost = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
   const baseUrl = `http://${localHost}:${port}`;
   const autoStart = config.autoStart !== false;
@@ -72,7 +72,7 @@ export function apply(ctx, config = {}) {
     return;
   }
   if (!fs.existsSync(cliPath)) {
-    warn(`YuCabin source was not found at ${installRoot}; set yucabinDir or YUCABIN_DIR.`);
+    warn(`MiyouCabin source was not found at ${installRoot}; set miyoucabinDir or MIYOUCABIN_DIR.`);
     return;
   }
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -91,14 +91,14 @@ export function apply(ctx, config = {}) {
     if (stopped) return;
     const env = {
       ...process.env,
-      YUCABIN_HOST: host,
-      YUCABIN_PORT: String(port),
+      MIYOUCABIN_HOST: host,
+      MIYOUCABIN_PORT: String(port),
     };
-    const dataDir = config.dataDir ?? process.env.YUCABIN_DATA_DIR;
-    if (dataDir) env.YUCABIN_DATA_DIR = path.resolve(String(dataDir));
-    const configPath = config.configPath ?? process.env.YUCABIN_CONFIG;
-    if (configPath) env.YUCABIN_CONFIG = path.resolve(String(configPath));
-    if (process.env.YUCABIN_ADMIN_TOKEN) env.YUCABIN_ADMIN_TOKEN = process.env.YUCABIN_ADMIN_TOKEN;
+    const dataDir = config.dataDir ?? process.env.MIYOUCABIN_DATA_DIR;
+    if (dataDir) env.MIYOUCABIN_DATA_DIR = path.resolve(String(dataDir));
+    const configPath = config.configPath ?? process.env.MIYOUCABIN_CONFIG;
+    if (configPath) env.MIYOUCABIN_CONFIG = path.resolve(String(configPath));
+    if (process.env.MIYOUCABIN_ADMIN_TOKEN) env.MIYOUCABIN_ADMIN_TOKEN = process.env.MIYOUCABIN_ADMIN_TOKEN;
 
     const launched = spawn(process.execPath, [cliPath, 'start'], {
       cwd: installRoot,

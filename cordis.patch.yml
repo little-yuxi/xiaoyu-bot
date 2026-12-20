@@ -1,5 +1,5 @@
-# YuCabin DSH bundle: starts the local YuCabin service and its web console.
+# MiyouCabin DSH bundle: starts the local MiyouCabin service and its web console.
 - insert:
-    - id: yucabin
-      name: yucabin
+    - id: miyoucabin
+      name: miyoucabin
       config: {}

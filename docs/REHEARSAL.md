@@ -1,4 +1,4 @@
-# 鱼舱 YuCabin 服务器演练记录
+# 米游鱼舱 MiyouCabin 服务器演练记录
 
 > 日期：2026-12-20 晚（北京时间）
 > 目的：开源前用真实服务器把部署、控制台、站点、插件和权限链路跑一遍。
@@ -6,22 +6,22 @@
 
 ## 环境
 
-- 一台已有的 Linux VPS（独立目录 `/opt/yucabin-rehearsal`，不覆盖原服务），使用 Docker Compose 部署。
+- 一台已有的 Linux VPS（独立目录 `/opt/miyoucabin-rehearsal`，不覆盖原服务），使用 Docker Compose 部署。
 - 演练时 VPS：内存约 1.6 GB（部署后可用约 888 MB），可用磁盘约 33 GB，Docker 29.1.3；主机没有额外安装 Node。
-- VPS 上原有微信/Redis 容器保持运行，没有停掉；只新增鱼舱的 `yucabin-app` 与 `yucabin-web` 两个容器。
+- VPS 上原有微信/Redis 容器保持运行，没有停掉；只新增米游鱼舱的 `miyoucabin-app` 与 `miyoucabin-web` 两个容器。
 - 使用 mock 适配器（不连真实 QQ）；OneBot 适配器只做了离线归一化测试，真机接入在清单里仍为待办。
 
 ## 部署步骤
 
 1. 生成本次演练用管理员令牌，保存到维护者私有凭据文件（600）。
-2. 打包仓库目录，用 scp 上传到 VPS 的 `/opt/yucabin-rehearsal` 并解压。
+2. 打包仓库目录，用 scp 上传到 VPS 的 `/opt/miyoucabin-rehearsal` 并解压。
 3. 复制 `config.example.json` 为 `config.json`，按 `deploy/.env.example` 创建 `deploy/.env`（600，含演练令牌）。
-4. `cd /opt/yucabin-rehearsal && docker compose -f deploy/docker-compose.yml up -d --build`。
+4. `cd /opt/miyoucabin-rehearsal && docker compose -f deploy/docker-compose.yml up -d --build`。
 5. 首次访问异常时排查权限并修复，然后重新创建容器、验证。
 
 ## 遇到的问题与修复
 
-- **app 反复重启，报 `EACCES permission denied, open '/app/config.json'`**：`config.json` 以 600 模式挂载，容器内 `node` 用户读不到。改为 `chmod 644 config.json`，并执行 `docker compose -f deploy/docker-compose.yml up -d --force-recreate yucabin` 后正常。
+- **app 反复重启，报 `EACCES permission denied, open '/app/config.json'`**：`config.json` 以 600 模式挂载，容器内 `node` 用户读不到。改为 `chmod 644 config.json`，并执行 `docker compose -f deploy/docker-compose.yml up -d --force-recreate miyoucabin` 后正常。
 - **首页 403**：解压后的静态目录权限为 700，nginx 用户无法读取。对 `website` 等静态/挂载目录执行 `chmod -R a+rX` 后修复。
 - **网站桌面/手机横向滚动**：`.hero::before` 的装饰圆超出视口（桌面 scrollWidth 1340 > 1280，手机 496 > 390）。给 `html, body` 加 `overflow-x: clip` 后，桌面 width=1280、手机 width=390。
 - 控制台加载时会先请求一次未登录的 `/api/state`，浏览器控制台出现一条预期内的 401；登录后所有操作正常，无页面 JS 错误。
@@ -36,16 +36,16 @@
 - 控制台与 API：
   - `POST /api/login`（正确令牌）200；错误令牌 401
   - 未登录访问 `/api/state`、`/api/plugins/official.gallery/list`、插件页 `/p/official.gallery/index` 均 401
-  - 登录后 `/api/state` 200：品牌「鱼舱」，插件 3 个全部启用，4 条命令、1 个插件页面、0 个定时任务
+  - 登录后 `/api/state` 200：品牌「米游鱼舱」，插件 3 个全部启用，4 条命令、1 个插件页面、0 个定时任务
   - mock 消息 `~dice 2d6` 返回 `🎲 6 + 6 = 12`
-  - `/api/plugins/official.gallery/list` 返回 6 个素材文件；图鉴页标题为「素材图鉴 · 鱼舱」
+  - `/api/plugins/official.gallery/list` 返回 6 个素材文件；图鉴页标题为「素材图鉴 · 米游鱼舱」
 - 浏览器 E2E（Playwright，Chromium）：
   - 网站桌面 1280：scrollWidth=1280，5 个 section，0 张坏图
   - 网站手机 390：scrollWidth=390
   - 控制台登录后 `.appView` 可见、登录界面隐藏，插件列表显示骰子/素材图鉴/指令菜单，页面列表可打开图鉴（新标签页）
   - 除一条预期 401 外无 JS/页面错误
 - 资源占用：
-  - `yucabin-app` 约 14.4 MiB / 256 MiB 限额；`yucabin-web` 约 9.2 MiB / 64 MiB 限额
+  - `miyoucabin-app` 约 14.4 MiB / 256 MiB 限额；`miyoucabin-web` 约 9.2 MiB / 64 MiB 限额
   - 没有触发停掉微信/Redis 等原服务
 - 浏览器截图仅保留在维护者本机临时目录，不入库。
 

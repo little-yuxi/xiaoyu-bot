@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "apiVersion": "1",
   "description": "查看当前可用的指令、插件和基本运行状态",
-  "author": "YuCabin",
+  "author": "MiyouCabin",
   "license": "Apache-2.0",
   "entry": "./index.mjs",
   "permissions": ["messages:read", "messages:send"],

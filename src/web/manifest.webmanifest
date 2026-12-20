@@ -1,8 +1,8 @@
 {
   "id": "/console/",
-  "name": "鱼舱 YuCabin 控制台",
-  "short_name": "鱼舱",
-  "description": "可自托管、插件化的 QQ 群生活助理控制台",
+  "name": "米游鱼舱 MiyouCabin 控制台",
+  "short_name": "米游鱼舱",
+  "description": "米游游戏插件优先的开源 QQ 群插件平台控制台",
   "lang": "zh-CN",
   "start_url": "/console/",
   "scope": "/console/",

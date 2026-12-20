@@ -81,8 +81,8 @@ test('更新包校验 sha256、原子切换版本、保留 previous 并支持回
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-update-'));
   const build = path.join(work, 'pkg');
   fs.mkdirSync(build, { recursive: true });
-  const v1 = { name: 'yucabin', version: '0.1.0' };
-  const v2 = { name: 'yucabin', version: '0.2.0' };
+  const v1 = { name: 'miyoucabin', version: '0.1.0' };
+  const v2 = { name: 'miyoucabin', version: '0.2.0' };
   const archive1 = path.join(work, 'v1.tar.gz');
   const archive2 = path.join(work, 'v2.tar.gz');
   fs.writeFileSync(path.join(build, 'package.json'), JSON.stringify(v1));

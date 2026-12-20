@@ -1,4 +1,4 @@
-# 鱼舱插件 API
+# 米游鱼舱插件 API
 
 ## 目录与 manifest
 

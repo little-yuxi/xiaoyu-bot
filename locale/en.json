@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "YuCabin",
-    "description": "Starts and stops a self-hosted YuCabin QQ group assistant and its web console alongside DSH.",
+    "title": "MiyouCabin",
+    "description": "Starts and stops MiyouCabin, a self-hosted QQ group plugin platform focused on miHoYo game plugins, and its web console alongside DSH.",
     "detail": "docs/DSH_PLUGIN.md"
   }
 }

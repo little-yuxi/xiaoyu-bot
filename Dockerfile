@@ -1,10 +1,10 @@
 FROM node:22-alpine
 
 ENV NODE_ENV=production \
-    YUCABIN_HOST=0.0.0.0 \
-    YUCABIN_PORT=8730 \
-    YUCABIN_CONFIG=/data/config.json \
-    YUCABIN_DATA_DIR=/data
+    MIYOUCABIN_HOST=0.0.0.0 \
+    MIYOUCABIN_PORT=8730 \
+    MIYOUCABIN_CONFIG=/data/config.json \
+    MIYOUCABIN_DATA_DIR=/data
 
 WORKDIR /app
 COPY . .

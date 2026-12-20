@@ -28,7 +28,7 @@ test('DSH plugin refuses an invalid port without throwing', () => {
   ctx.dispose();
 });
 
-test('DSH plugin starts YuCabin and stops it again on dispose', { timeout: 30000 }, async () => {
+test('DSH plugin starts MiyouCabin and stops it again on dispose', { timeout: 30000 }, async () => {
   const port = await new Promise((resolve, reject) => {
     const probe = net.createServer();
     probe.once('error', reject);
@@ -52,7 +52,7 @@ test('DSH plugin starts YuCabin and stops it again on dispose', { timeout: 30000
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  assert.equal(healthy, true, 'YuCabin should answer /healthz');
+  assert.equal(healthy, true, 'MiyouCabin should answer /healthz');
   ctx.dispose();
   await new Promise((resolve) => setTimeout(resolve, 300));
 
@@ -63,5 +63,5 @@ test('DSH plugin starts YuCabin and stops it again on dispose', { timeout: 30000
   } catch {
     stopped = true;
   }
-  assert.equal(stopped, true, 'YuCabin should stop after plugin dispose');
+  assert.equal(stopped, true, 'MiyouCabin should stop after plugin dispose');
 });

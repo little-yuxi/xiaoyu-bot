@@ -120,7 +120,7 @@ test('自定义设置生效并写入磁盘，令牌不会落盘', async () => {
     assert.equal(disk.server.adminToken, '');
     assert.equal(disk.brand.name, '我的群助理');
     const help = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '!help' }) });
-    assert.match(help.body.replies[0].text, /我的群助理|鱼舱指令菜单/);
+    assert.match(help.body.replies[0].text, /我的群助理|米游鱼舱指令菜单/);
   } finally { await app.close(); }
 });
 
@@ -134,7 +134,7 @@ test('插件路由支持路径参数并阻止目录穿越；未知端点 404', a
   } finally { await app.close(); }
 });
 
-test('YUCABIN_DATA_DIR 决定数据目录，优先于旧 YUCABIN_DATA', async () => {
+test('MIYOUCABIN_DATA_DIR 决定数据目录，优先于旧 MIYOUCABIN_DATA', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-data-env-'));
   const configPath = path.join(tmp, 'config.json');
   fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
@@ -142,12 +142,36 @@ test('YUCABIN_DATA_DIR 决定数据目录，优先于旧 YUCABIN_DATA', async ()
   const legacy = path.join(tmp, 'legacy-data');
   const app = await createApp({
     configPath,
-    env: { YUCABIN_DATA_DIR: preferred, YUCABIN_DATA: legacy },
+    env: { MIYOUCABIN_DATA_DIR: preferred, MIYOUCABIN_DATA: legacy },
     logger,
   });
   try {
     assert.equal(fs.existsSync(path.join(preferred, 'admin-token')), true);
     assert.equal(fs.existsSync(path.join(legacy, 'admin-token')), false);
+  } finally {
+    await app.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('更名后继续兼容 YUCABIN_ 环境变量前缀', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-legacy-env-'));
+  const configPath = path.join(tmp, 'config.json');
+  fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
+  const legacy = path.join(tmp, 'legacy-data');
+  const app = await createApp({
+    configPath,
+    env: { YUCABIN_DATA_DIR: legacy, YUCABIN_ADMIN_TOKEN: 'legacy-token' },
+    logger,
+  });
+  try {
+    assert.equal(fs.existsSync(path.join(legacy, 'admin-token')), false);
+    const res = await fetch(`http://127.0.0.1:${app.port}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'legacy-token' }),
+    });
+    assert.equal(res.status, 200);
   } finally {
     await app.close();
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -192,7 +216,7 @@ test('环境变量可作为初始口令；控制台修改后文件口令优先�
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-token-env-'));
   const configPath = path.join(tmp, 'config.json');
   const dataDir = path.join(tmp, 'data');
-  const env = { YUCABIN_ADMIN_TOKEN: 'env-initial-token', YUCABIN_DATA_DIR: dataDir };
+  const env = { MIYOUCABIN_ADMIN_TOKEN: 'env-initial-token', MIYOUCABIN_DATA_DIR: dataDir };
   fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
   let app = await createApp({ configPath, env, logger });
   let base = `http://127.0.0.1:${app.port}`;

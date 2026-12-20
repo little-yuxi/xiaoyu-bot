@@ -41,7 +41,7 @@ export function validateManifest(m) {
 
 async function readSource(source) {
   if (/^https?:\/\//i.test(source)) {
-    const res = await fetch(source, { headers: { 'user-agent': 'yucabin-updater' }, signal: AbortSignal.timeout(20000) });
+    const res = await fetch(source, { headers: { 'user-agent': 'miyoucabin-updater' }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`下载失败 HTTP ${res.status}: ${source}`);
     return res;
   }

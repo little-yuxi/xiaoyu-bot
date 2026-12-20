@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>鱼舱 YuCabin 控制台</title>
+  <title>米游鱼舱 MiyouCabin 控制台</title>
   <meta name="theme-color" content="#4d92f5">
   <link rel="manifest" href="/console/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/console/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/console/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="鱼舱">
+  <meta name="apple-mobile-web-app-title" content="米游鱼舱">
   <link rel="stylesheet" href="/console/console.css?v=20261220pwa">
 </head>
 <body>
@@ -20,13 +20,13 @@
       <div class="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="48" height="48"><path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="currentColor"/><path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="currentColor"/><circle cx="36" cy="28" r="3.4" fill="#fff"/><circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/><circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/><path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#bfe4ff"/><circle cx="22" cy="10" r="2" fill="#ffd0e3"/></svg>
       </div>
-      <h1 id="loginBrand">鱼舱</h1>
+      <h1 id="loginBrand">米游鱼舱</h1>
       <p class="muted" id="loginTagline">可自托管、插件化的 QQ 群生活助理平台</p>
       <label class="sr-only" for="tokenInput">管理员口令</label>
       <input id="tokenInput" name="token" type="password" placeholder="输入管理员口令" autocomplete="current-password" required>
       <button type="submit" class="primary wide">进入控制台</button>
       <p id="loginError" class="form-error" role="alert"></p>
-      <p class="fineprint">口令来自数据目录的 admin-token；首次启动可用环境变量 YUCABIN_ADMIN_TOKEN 设置初始口令。</p>
+      <p class="fineprint">口令来自数据目录的 admin-token；首次启动可用环境变量 MIYOUCABIN_ADMIN_TOKEN 设置初始口令。</p>
     </form>
   </div>
 
@@ -37,13 +37,13 @@
           <svg viewBox="0 0 64 64" width="30" height="30"><path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="currentColor"/><path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="currentColor"/><circle cx="36" cy="28" r="3.4" fill="#fff"/><circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/><circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/><path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#bfe4ff"/><circle cx="22" cy="10" r="2" fill="#ffd0e3"/></svg>
         </span>
         <div>
-          <div class="brand-name" id="brandName">鱼舱</div>
-          <div class="brand-sub" id="brandSub">YuCabin</div>
+          <div class="brand-name" id="brandName">米游鱼舱</div>
+          <div class="brand-sub" id="brandSub">MiyouCabin</div>
         </div>
       </div>
       <div class="top-actions">
         <span class="pill" id="adapterPill">mock</span>
-        <span class="pill" id="versionPill">v0.1.1</span>
+        <span class="pill" id="versionPill">v0.2.0</span>
         <button class="ghost" id="installBtn" type="button" hidden>安装到桌面</button>
         <button class="ghost" id="logoutBtn" type="button">退出</button>
       </div>
@@ -62,7 +62,7 @@
         <div class="hero">
           <div>
             <div class="eyebrow">SELF-HOSTED · PLUGIN-FIRST</div>
-            <h1 id="heroTitle">鱼舱</h1>
+            <h1 id="heroTitle">米游鱼舱</h1>
             <p id="heroTagline" class="hero-sub">可自托管、插件化的 QQ 群生活助理平台</p>
             <div class="hero-chips">
               <span>数据在自己手里</span><span>QQ 是核心入口</span><span>AI / DSH 可选</span>
@@ -124,7 +124,7 @@
             <div class="card-head">
               <div>
                 <h2>下一步</h2>
-                <p class="muted">几步完成鱼舱配置</p>
+                <p class="muted">几步完成米游鱼舱配置</p>
               </div>
             </div>
             <ol class="steps">
@@ -219,9 +219,9 @@
           </section>
           <section class="card">
             <h3>命令行更新</h3>
-            <pre class="codeblock">yucabin update check
-yucabin update apply --manifest URL
-yucabin update rollback</pre>
+            <pre class="codeblock">miyoucabin update check
+miyoucabin update apply --manifest URL
+miyoucabin update rollback</pre>
             <p class="muted">下载包必须匹配更新清单中的 sha256；解压后切到新版本，重启服务生效；失败可回滚上一版本。</p>
           </section>
         </div>

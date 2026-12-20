@@ -1,4 +1,4 @@
-const CACHE = 'yucabin-console-v1';
+const CACHE = 'miyoucabin-console-v1';
 const SHELL = [
   '/console/',
   '/console/console.css',

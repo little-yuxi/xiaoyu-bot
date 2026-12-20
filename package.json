@@ -1,7 +1,8 @@
 {
-  "name": "yucabin",
-  "version": "0.1.1",
-  "description": "鱼舱 YuCabin — 可自托管、插件化的 QQ 群生活助理平台",
+  "name": "miyoucabin",
+  "version": "0.2.0",
+  "description": "米游鱼舱 MiyouCabin — 米游游戏插件优先的开源 QQ 群插件平台",
+  "homepage": "http://47.108.51.246/",
   "type": "module",
   "license": "Apache-2.0",
   "main": "./src/dsh-plugin.mjs",
@@ -31,13 +32,16 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/little-yuxi/yucabin.git"
+    "url": "https://github.com/little-yuxi/miyoucabin.git"
   },
   "keywords": [
     "dsh",
     "dsh-plugin",
     "qq",
     "onebot",
+    "miyou",
+    "mihoyo",
+    "game-plugin",
     "self-hosted",
     "assistant"
   ],
@@ -51,7 +55,7 @@
     }
   },
   "bin": {
-    "yucabin": "src/cli.mjs"
+    "miyoucabin": "src/cli.mjs"
   },
   "scripts": {
     "start": "node src/cli.mjs start",

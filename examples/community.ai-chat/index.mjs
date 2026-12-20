@@ -15,7 +15,7 @@ export default {
         if (!baseUrl || !model) {
           return 'AI 插件还没配置：请在 config.json 的 plugins.config["community.ai-chat"] 填 baseUrl 和 model';
         }
-        const apiKey = process.env.YUCABIN_AI_API_KEY || String(conf.apiKey || '');
+        const apiKey = process.env.MIYOUCABIN_AI_API_KEY || String(conf.apiKey || '');
         const headers = { 'Content-Type': 'application/json' };
         if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
         let res;

@@ -1,6 +1,6 @@
 # 各系统使用指南
 
-鱼舱是一个无构建、无 npm 运行时依赖的 Node.js (ESM) 程序，Windows / macOS / Linux 都可以直接运行；Docker 方式见 [DEPLOY.md](DEPLOY.md)。所有配置键和环境变量见 [CONFIGURATION.md](CONFIGURATION.md)。
+米游鱼舱是一个无构建、无 npm 运行时依赖的 Node.js (ESM) 程序，Windows / macOS / Linux 都可以直接运行；Docker 方式见 [DEPLOY.md](DEPLOY.md)。所有配置键和环境变量见 [CONFIGURATION.md](CONFIGURATION.md)。
 
 ## 通用前提
 
@@ -17,21 +17,21 @@ node --test        # 可选：运行内置测试
 ## Linux
 
 ```bash
-cd /opt/yucabin                 # 或任意目录
+cd /opt/miyoucabin                 # 或任意目录
 cp .env.example .env
-# 编辑 .env：至少改 YUCABIN_ADMIN_TOKEN；需要局域网访问再改 YUCABIN_HOST=0.0.0.0
+# 编辑 .env：至少改 MIYOUCABIN_ADMIN_TOKEN；需要局域网访问再改 MIYOUCABIN_HOST=0.0.0.0
 node src/cli.mjs start
 ```
 
-- 后台运行可用 `nohup node src/cli.mjs start > yucabin.log 2>&1 &`，更推荐用 systemd 管理（设置 `WorkingDirectory` 与 `EnvironmentFile=/opt/yucabin/.env`）。
-- 只在本机反代时保留 `YUCABIN_HOST=127.0.0.1`；直接对公网提供服务时用 nginx/Caddy 终止 HTTPS，不要把 8730 无保护暴露。
+- 后台运行可用 `nohup node src/cli.mjs start > miyoucabin.log 2>&1 &`，更推荐用 systemd 管理（设置 `WorkingDirectory` 与 `EnvironmentFile=/opt/miyoucabin/.env`）。
+- 只在本机反代时保留 `MIYOUCABIN_HOST=127.0.0.1`；直接对公网提供服务时用 nginx/Caddy 终止 HTTPS，不要把 8730 无保护暴露。
 - 防火墙用 `ufw`/`firewalld`/安全组放行实际需要的端口。
 - 更新器 `make-release`/`update apply` 依赖系统 `tar`（Linux 都有）。
 
 ## macOS
 
 ```bash
-cd ~/yucabin
+cd ~/miyoucabin
 cp .env.example .env
 # 编辑 .env
 node src/cli.mjs start
@@ -48,7 +48,7 @@ node src/cli.mjs start
 ### PowerShell（原生）
 
 ```powershell
-cd C:\yucabin
+cd C:\miyoucabin
 Copy-Item .env.example .env
 notepad .env
 node src\cli.mjs start
@@ -57,16 +57,16 @@ node src\cli.mjs start
 临时设置环境变量（不改 `.env`）：
 
 ```powershell
-$env:YUCABIN_PORT = "8730"
-$env:YUCABIN_HOST = "127.0.0.1"
-$env:YUCABIN_ADMIN_TOKEN = "change-me-random-long-token"
+$env:MIYOUCABIN_PORT = "8730"
+$env:MIYOUCABIN_HOST = "127.0.0.1"
+$env:MIYOUCABIN_ADMIN_TOKEN = "change-me-random-long-token"
 node src\cli.mjs start
 ```
 
 ### CMD
 
 ```bat
-cd C:\yucabin
+cd C:\miyoucabin
 copy .env.example .env
 node src\cli.mjs start
 ```
@@ -74,15 +74,15 @@ node src\cli.mjs start
 Windows 注意：
 
 - `.env` 在项目根目录自动读取；系统 PowerShell/CMD 环境变量优先于 `.env`。
-- `package.json` 的 `npm start`、`npm run dev` 已改成跨平台写法，不需要 `YUCABIN_DEV=1` 这种 Unix 前缀。
-- 写入 JSON 的路径请用正斜杠（`C:/yucabin/config.json`）或双反斜杠。
+- `package.json` 的 `npm start`、`npm run dev` 已改成跨平台写法，不需要 `MIYOUCABIN_DEV=1` 这种 Unix 前缀。
+- 写入 JSON 的路径请用正斜杠（`C:/miyoucabin/config.json`）或双反斜杠。
 - [更新指南](DEPLOY.md)里的 `update apply` 使用 `tar.exe` 解包，需要 Windows 10 1803+ 自带版本；没有 `tar` 时请手动解压或使用 WSL/Docker。
 - 插件的 `ctx.assetDir()`、`.env`、日志写权限取决于运行用户，别把项目放在需要管理员权限的目录（如 `C:\Program Files`）下运行。
 
 ### WSL2
 
 ```bash
-cd /mnt/c/path/to/yucabin     # 慢；建议把仓库放在 WSL 自己的 ext4 盘 ~/yucabin
+cd /mnt/c/path/to/miyoucabin     # 慢；建议把仓库放在 WSL 自己的 ext4 盘 ~/miyoucabin
 cp .env.example .env
 node src/cli.mjs start
 ```
@@ -99,10 +99,10 @@ node src/cli.mjs start
 
 ## 网页控制台与安装为 App（PWA）
 
-鱼舱的管理界面是内置网页控制台，不是独立 App：
+米游鱼舱的管理界面是内置网页控制台，不是独立 App：
 
-- 启动后打开 `http://127.0.0.1:8730/console/`（`YUCABIN_HOST` / `YUCABIN_PORT` 可改）；手机、平板、电脑都能用浏览器访问，页面自适应。
-- 要让同一局域网或公网的其他设备访问，把 `YUCABIN_HOST` 设为 `0.0.0.0`（或反向代理只转给本机），并配置防火墙/端口。**公网暴露前务必**设置强管理员口令，建议在前面加 HTTPS 反向代理（nginx / Caddy）。
+- 启动后打开 `http://127.0.0.1:8730/console/`（`MIYOUCABIN_HOST` / `MIYOUCABIN_PORT` 可改）；手机、平板、电脑都能用浏览器访问，页面自适应。
+- 要让同一局域网或公网的其他设备访问，把 `MIYOUCABIN_HOST` 设为 `0.0.0.0`（或反向代理只转给本机），并配置防火墙/端口。**公网暴露前务必**设置强管理员口令，建议在前面加 HTTPS 反向代理（nginx / Caddy）。
 - 支持 PWA：通过 **HTTPS** 或本机 `localhost` 访问时，Chrome/Edge 可点地址栏或控制台顶部「安装到桌面」，Android Chrome 可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。安装后以独立窗口运行；不需要 APK，也不依赖作者私人的「小鱼驾驶舱」安卓壳。
 - 纯 HTTP 的局域网地址仍可在浏览器里正常用；但浏览器只对 HTTPS/localhost 开放 Service Worker 和正式 PWA 安装，此时可以改配 HTTPS，或直接用浏览器访问。
 - 控制台文件在 `src/web/`（`console.html`、`console.css`、`console.js`、`manifest.webmanifest`、`sw.js`、`icons/`），对应的 `/console/manifest.webmanifest`、`/console/sw.js`、`/console/icons/<icon>.png` 路由会随服务一起启动；图标由项目自有的 `icon.svg` 生成。
@@ -127,11 +127,11 @@ node src/cli.mjs start
 }
 ```
 
-4. 重启鱼舱，在群里发 `~help`。没有真实 QQ 时，用默认 `mock` 适配器在控制台「模拟聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令。
+4. 重启米游鱼舱，在群里发 `~help`。没有真实 QQ 时，用默认 `mock` 适配器在控制台「模拟聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令。
 
 ## 常见问题
 
-- **端口被占用**：改 `YUCABIN_PORT` 或停掉占用进程。
+- **端口被占用**：改 `MIYOUCABIN_PORT` 或停掉占用进程。
 - **配置写坏启动失败**：看首行报错的文件和行列，修正 JSON；备份 `config.json` 后再改。
-- **网页打不开**：确认 `YUCABIN_HOST`（本机 `127.0.0.1`，跨机器访问 `0.0.0.0`）、端口和防火墙。
+- **网页打不开**：确认 `MIYOUCABIN_HOST`（本机 `127.0.0.1`，跨机器访问 `0.0.0.0`）、端口和防火墙。
 - **测试失败提示找不到 `tar`**：Windows 更新/打包功能需要 `tar.exe`；Linux/macOS 自带。

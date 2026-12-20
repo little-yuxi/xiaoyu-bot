@@ -6,7 +6,7 @@ export default {
       usage: '~help',
       async handler() {
         const cmds = ctx.listCommands();
-        const lines = ['🐟 鱼舱指令菜单'];
+        const lines = ['🐟 米游鱼舱指令菜单'];
         for (const cmd of cmds) {
           const alias = cmd.aliases?.length ? `（别名：${cmd.aliases.join('、')}）` : '';
           lines.push(`· ~${cmd.name} ${cmd.usage ? `${cmd.usage} ` : ''}— ${cmd.description || '暂无说明'}${alias}`);
@@ -19,12 +19,12 @@ export default {
     });
     ctx.command('status', {
       aliases: ['状态'],
-      description: '查看鱼舱运行状态',
+      description: '查看米游鱼舱运行状态',
       usage: '~status',
       async handler() {
         const plugins = ctx.listPlugins();
         return [
-          '🐟 鱼舱运行中',
+          '🐟 米游鱼舱运行中',
           `当前指令：${ctx.listCommands().length} 个`,
           `已启用插件：${plugins.map((p) => p.name).join('、') || '无'}`,
         ].join('\n');

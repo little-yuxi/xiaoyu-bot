@@ -11,11 +11,11 @@ const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
 const outDir = path.resolve(ROOT, outIdx >= 0 ? args[outIdx + 1] : 'dist');
 const baseFlag = args.indexOf('--base-url');
-const baseUrl = (baseFlag >= 0 ? args[baseFlag + 1] : process.env.YUCABIN_RELEASE_BASE_URL || '').replace(/\/+$/, '');
+const baseUrl = (baseFlag >= 0 ? args[baseFlag + 1] : process.env.MIYOUCABIN_RELEASE_BASE_URL || '').replace(/\/+$/, '');
 const notesIdx = args.indexOf('--notes');
 const notes = notesIdx >= 0 ? args[notesIdx + 1] : '';
 fs.mkdirSync(outDir, { recursive: true });
-const file = `yucabin-${pkg.version}.tar.gz`;
+const file = `miyoucabin-${pkg.version}.tar.gz`;
 const archive = path.join(outDir, file);
 const excludes = [
   '.git', 'data', 'node_modules', 'dist', 'releases', 'current', 'previous',

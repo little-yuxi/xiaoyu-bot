@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         当前官方插件重点：米哈游系游戏（原神 / 崩坏：星穹铁道 / 绝区零 / 后续米游）。
-        其他游戏欢迎社区按 [游戏插件开发指南](https://github.com/little-yuxi/yucabin/blob/main/docs/DEVELOP_GAME_PLUGIN.md) 自行实现，也可以先在这里提需求和数据源。
+        其他游戏欢迎社区按 [游戏插件开发指南](https://github.com/little-yuxi/miyoucabin/blob/main/docs/DEVELOP_GAME_PLUGIN.md) 自行实现，也可以先在这里提需求和数据源。
   - type: input
     id: game
     attributes:

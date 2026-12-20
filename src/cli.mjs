@@ -69,7 +69,7 @@ async function cmdPlugin(action, args) {
     return;
   }
   const id = args[0];
-  if (!id) throw new Error('用法：yucabin plugin enable|disable <id>');
+  if (!id) throw new Error('用法：miyoucabin plugin enable|disable <id>');
   if (!manifests.some((m) => m.id === id)) throw new Error(`插件不存在: ${id}`);
   const disabled = new Set(config.plugins.disabled);
   if (action === 'enable' || action === 'on') disabled.delete(id);
@@ -91,21 +91,21 @@ async function cmdUpdate(action, flags) {
   if (!manifestUrl) throw new Error('未配置 update.manifestUrl，或用 --manifest 指定');
   if (action === 'apply') {
     const manifest = await loadManifest(manifestUrl);
-    const installDir = path.resolve(flags.dir || process.env.YUCABIN_INSTALL_DIR || path.join(os.homedir(), '.yucabin', 'app'));
+    const installDir = path.resolve(flags.dir || process.env.MIYOUCABIN_INSTALL_DIR || process.env.YUCABIN_INSTALL_DIR || path.join(os.homedir(), '.miyoucabin', 'app'));
     fs.mkdirSync(installDir, { recursive: true });
-    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'yucabin-update-'));
-    const archive = path.join(work, `yucabin-${manifest.version}.tar.gz`);
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'miyoucabin-update-'));
+    const archive = path.join(work, `miyoucabin-${manifest.version}.tar.gz`);
     try {
       await downloadUpdate({ manifestUrl, manifest, destFile: archive });
       const result = extractRelease({ archivePath: archive, manifest, installDir });
-      console.log(JSON.stringify({ ok: true, ...result, installDir, note: '请重启鱼舱进程以使用新版本；失败可用 update rollback 回滚' }, null, 2));
+      console.log(JSON.stringify({ ok: true, ...result, installDir, note: '请重启米游鱼舱进程以使用新版本；失败可用 update rollback 回滚' }, null, 2));
     } finally {
       fs.rmSync(work, { recursive: true, force: true });
     }
     return;
   }
   if (action === 'rollback') {
-    const installDir = path.resolve(flags.dir || process.env.YUCABIN_INSTALL_DIR || path.join(os.homedir(), '.yucabin', 'app'));
+    const installDir = path.resolve(flags.dir || process.env.MIYOUCABIN_INSTALL_DIR || process.env.YUCABIN_INSTALL_DIR || path.join(os.homedir(), '.miyoucabin', 'app'));
     console.log(JSON.stringify({ ok: true, ...rollbackUpdate(installDir), note: '已切回上一版本，请重启进程' }, null, 2));
     return;
   }
@@ -121,26 +121,26 @@ async function main() {
     return;
   }
   if (cmd === 'help' || cmd === '--help' || cmd === '-h') {
-    console.log(`鱼舱 YuCabin ${pkgVersion()}
+    console.log(`米游鱼舱 MiyouCabin ${pkgVersion()}
 
 用法：
-  yucabin start                       启动控制台与适配器
-  yucabin dev                         本地开发（mock 适配器）
-  yucabin plugin list                 列出插件
-  yucabin plugin enable|disable <id>  启用/禁用插件
-  yucabin update check [--manifest URL]
-  yucabin update apply [--manifest URL] [--dir 安装目录]
-  yucabin update rollback [--dir 安装目录]
-  yucabin version`);
+  miyoucabin start                       启动控制台与适配器
+  miyoucabin dev                         本地开发（mock 适配器）
+  miyoucabin plugin list                 列出插件
+  miyoucabin plugin enable|disable <id>  启用/禁用插件
+  miyoucabin update check [--manifest URL]
+  miyoucabin update apply [--manifest URL] [--dir 安装目录]
+  miyoucabin update rollback [--dir 安装目录]
+  miyoucabin version`);
     return;
   }
   if (cmd === 'plugin') return cmdPlugin(sub, rest);
   if (cmd === 'update') return cmdUpdate(sub, flags);
   if (cmd === 'start' || cmd === 'dev') {
-    if (cmd === 'dev') process.env.YUCABIN_DEV = '1';
+    if (cmd === 'dev') process.env.MIYOUCABIN_DEV = '1';
     const app = await createApp();
     console.log(`\n请在浏览器打开 http://127.0.0.1:${app.port}/console/`);
-    console.log('首次启动管理员令牌在 data/admin-token，或通过 YUCABIN_ADMIN_TOKEN 设置。\n');
+    console.log('首次启动管理员令牌在 data/admin-token，或通过 MIYOUCABIN_ADMIN_TOKEN 设置。\n');
     let stopping = false;
     const stop = async () => {
       if (stopping) return;

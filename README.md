@@ -10,7 +10,17 @@
 
 仓库：<https://github.com/little-yuxi/yucabin>
 
-![控制台预览](website/screenshots/console-home.png)
+## 截图
+
+| 控制台首页 | 插件管理 |
+|---|---|
+| ![控制台首页](website/screenshots/console-home.png) | ![插件管理](website/screenshots/console-plugins.png) |
+
+| 自定义主题与管理员口令 | 手机端自适应 |
+|---|---|
+| ![自定义与管理员口令](website/screenshots/console-settings.png) | ![手机端控制台](website/screenshots/console-mobile.png) |
+
+截图均来自仓库自带的网页控制台（`/console/`），可在本地 `node src/cli.mjs start` 后直接体验。
 
 ## 当前重点：米哈游游戏插件
 

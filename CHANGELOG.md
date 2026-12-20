@@ -15,7 +15,7 @@
 - 卡片出图：插件可通过 `ctx.sendImage` 发送图片，不依赖 AI。
 - 更新机制：`make-release` 生成发布包和 sha256 清单；`update check/apply/rollback` 支持原子切换与失败回滚。
 - 适配器：mock 适配器（演练）和 OneBot 11 正向 WebSocket 适配器（离线归一化测试）。
-- 控制台：网页登录、状态总览、插件启停、插件页面、主题与品牌自定义、更新检查。
+- 控制台：纯网页管理界面（`src/web/console.*`，无需额外前端构建或 App），网页登录、状态总览、插件启停、插件页面、主题与品牌自定义、管理员口令修改、更新检查；手机浏览器自适应。截图见 README 与官网。
 - 官方网站：纯静态单页，内置产品特性、插件示例、截图、快速开始与 FAQ。
 - 部署：`Dockerfile`、`deploy/docker-compose.yml`、`deploy/nginx.conf`、`.env.example` 与 GitHub Actions CI。
 - 文档：README、架构、插件 API、游戏插件开发指南、部署、安全、贡献指南、行为准则、发布检查清单和服务器演练记录。

@@ -2,7 +2,7 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-## 0.1.0 预览版（筹备中，尚未公开发布）
+## 0.1.0 初始开源预览版（2026-12-20）
 
 ### 新增
 
@@ -20,8 +20,18 @@
 - 文档：README、架构、插件 API、游戏插件开发指南、部署、安全、贡献指南、行为准则、发布检查清单和服务器演练记录。
 - 开源：仓库公开为 `little-yuxi/yucabin`，Apache-2.0；当前官方插件路线重点为米哈游系游戏，其他游戏欢迎社区按插件 API 开发或提 Issue。
 
+### 修复与文档补充（2026-12-20 配置/环境审计）
+
+- `YUCABIN_DATA_DIR` 现在真正生效，并优先于兼容别名 `YUCABIN_DATA`；修复 Docker/自定义数据目录被忽略的问题。
+- CLI 启动时自动读取项目根目录 `.env`（已存在的系统环境变量优先）。
+- 控制台保存设置时保留磁盘上已有的 `adapter.accessToken`，同时仍不回写管理员令牌。
+- Docker 示例把配置、令牌、插件存储和素材都放进命名卷 `/data`（`YUCABIN_CONFIG=/data/config.json`、`YUCABIN_DATA_DIR=/data`），避免只读配置导致控制台保存失败和重创建容器丢数据；补充预置配置与挂载自定义插件说明。
+- `npm run dev` 去掉 Unix 专用环境变量前缀，Windows 可直接运行。
+- 修正文档中数据路径（插件存储为 `data/plugins/<id>.json`，会话只在内存）、补充 [配置与环境变量](docs/CONFIGURATION.md)、[各系统使用指南](docs/PLATFORMS.md)（Windows / macOS / Linux / WSL / Docker），并在 NOTICE 写明参考项目与致谢。
+- 密钥扫描器兼容带引号的占位值示例。
+
 ### 已知边界
 
 - 目前为预览版：真实 QQ/OneBot 联调、HTTPS/域名、登录限速、更新签名和长稳测试尚未完成，见 `docs/CHECKLIST.md`。
 - 插件运行在主机同进程中，不提供强隔离；只安装信任的插件。
-- 开源时间、仓库归属、最终许可证和域名由维护者决定后再发布。
+- 仓库地址为 `https://github.com/little-yuxi/yucabin`；自定义主页域名和 HTTPS 待后续迭代。

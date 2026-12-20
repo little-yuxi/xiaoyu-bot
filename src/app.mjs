@@ -150,7 +150,7 @@ export async function createApp({
   if (host) config.server.host = host;
   if (port !== undefined) config.server.port = port;
 
-  const resolvedDataDir = dataDir || env.YUCABIN_DATA || path.join(root, 'data');
+  const resolvedDataDir = dataDir || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
   fs.mkdirSync(resolvedDataDir, { recursive: true });
   let tokenFile = null;
   if (!config.server.adminToken) {

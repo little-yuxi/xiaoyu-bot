@@ -39,7 +39,7 @@ cp .env.example .env
 node src/cli.mjs start
 ```
 
-打开 <http://127.0.0.1:8730/console/>。没设置 `YUCABIN_ADMIN_TOKEN` 时，首次启动会在 `data/admin-token` 生成口令（权限 600），用 `cat data/admin-token` 查看，**不要把口令发给别人**。
+Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `YUCABIN_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
 运行测试与自检：
 
@@ -127,15 +127,14 @@ export default {
 
 | 路径 | 内容 |
 |---|---|
-| `config.json` | 品牌、主题、访问控制、适配器（不写管理员令牌/适配器 AccessToken） |
-| `data/config.json` | 控制台「自定义」保存的覆盖配置 |
-| `data/admin-token` | 首次启动生成的管理员口令（0600） |
-| `data/plugin-data/<plugin>/` | 插件存储（`ctx.storage`） |
+| `config.json`（或 `YUCABIN_CONFIG`） | 基础配置；控制台「自定义」/插件开关会保存到这里（不写管理员令牌；保留磁盘上已有 `adapter.accessToken`） |
+| `data/admin-token`（位于 `YUCABIN_DATA_DIR`） | 首次启动自动生成的管理员口令（0600） |
+| `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
-| `data/sessions.json` | 控制台会话（仅在内存的随机 token 哈希落盘） |
-| `releases/`、`current`、`previous` | 原子切换的发布版本目录和软链接 |
+| 内存中的会话表 | 控制台会话只在内存，不写入磁盘（重启后需重新登录） |
+| `~/.yucabin/app/{releases,current,previous}`（可用 `YUCABIN_INSTALL_DIR`/`--dir` 改） | 更新器原子切换的发布版本目录和软链接 |
 
-环境变量：`YUCABIN_HOST`、`YUCABIN_PORT`、`YUCABIN_ADMIN_TOKEN`、`YUCABIN_CONFIG`、`YUCABIN_DATA_DIR`、`YUCABIN_UPDATE_URL`、`YUCABIN_ADAPTER`。
+环境变量：`YUCABIN_HOST`、`YUCABIN_PORT`、`YUCABIN_ADMIN_TOKEN`、`YUCABIN_CONFIG`、`YUCABIN_DATA_DIR`（旧的 `YUCABIN_DATA` 仍兼容，优先级更低）、`YUCABIN_UPDATE_URL`、`YUCABIN_ADAPTER`、`YUCABIN_INSTALL_DIR`。完整默认值、配置字段与跨系统写法见 **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)**。
 
 ## 主题和自定义
 
@@ -171,10 +170,12 @@ deploy/        Docker Compose / Nginx 示例
 - [插件 API](docs/PLUGIN_API.md)
 - [游戏插件开发指南](docs/DEVELOP_GAME_PLUGIN.md)
 - [部署指南](docs/DEPLOY.md)
+- [配置与环境变量](docs/CONFIGURATION.md)
+- [各系统使用指南](docs/PLATFORMS.md)
 - [发布与开源检查清单](docs/CHECKLIST.md)
 - [服务器演练记录](docs/REHEARSAL.md)
 - [安全策略](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [第三方声明](NOTICE)
 
 ## 许可证
 
-[Apache License 2.0](LICENSE)。官方示例图标和素材已明确许可；不要把你自己的 QQ 登录凭据、cookie、私人截图提交到仓库。
+[Apache License 2.0](LICENSE)。官方示例图标和素材已明确许可；不要把你自己的 QQ 登录凭据、cookie、私人截图提交到仓库。参考项目与感谢名单见 [NOTICE](NOTICE)。

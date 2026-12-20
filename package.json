@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "node src/cli.mjs start",
-    "dev": "YUCABIN_DEV=1 node src/cli.mjs start",
+    "dev": "node src/cli.mjs start",
     "test": "node --test",
     "test:smoke": "node scripts/smoke-test.mjs",
     "create-plugin": "node scripts/create-plugin.mjs",

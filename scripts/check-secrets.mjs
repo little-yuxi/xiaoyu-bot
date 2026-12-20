@@ -11,7 +11,7 @@ const PATTERNS = [
   [/sk-[A-Za-z0-9]{20,}/, 'OpenAI-style API key'],
   [/AKIA[0-9A-Z]{16}/, 'AWS access key'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'],
-  [/^\s*YUCABIN_ADMIN_TOKEN\s*[:=]\s*(?!change-me|\$\{|$)[^\s#]+/, '硬编码管理员令牌'],
+  [/^\s*(?:\$?env:)?YUCABIN_ADMIN_TOKEN\s*[:=]\s*(?!(?:["']?change-me|["']?\$\{|["']?$))[^\s#]+/, '硬编码管理员令牌'],
 ];
 const hits = [];
 let files = 0;

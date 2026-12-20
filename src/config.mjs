@@ -109,7 +109,17 @@ export function saveConfig(configPath, config) {
   const dir = path.dirname(configPath);
   fs.mkdirSync(dir, { recursive: true });
   const tmp = `${configPath}.tmp-${process.pid}`;
-  fs.writeFileSync(tmp, JSON.stringify(configForDisk(config), null, 2) + '\n', { mode: 0o600 });
+  const out = configForDisk(config);
+  // 读取磁盘上已有的适配器令牌，避免控制台保存普通设置时把它抹掉。
+  try {
+    const previous = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    if (typeof previous?.adapter?.accessToken === 'string' && previous.adapter.accessToken) {
+      out.adapter.accessToken = previous.adapter.accessToken;
+    }
+  } catch {
+    // 首次保存或旧文件不可读时按新配置写入。
+  }
+  fs.writeFileSync(tmp, JSON.stringify(out, null, 2) + '\n', { mode: 0o600 });
   fs.renameSync(tmp, configPath);
 }
 

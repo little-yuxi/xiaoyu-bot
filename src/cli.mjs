@@ -32,6 +32,16 @@ function pkgVersion(root = PROJECT_ROOT) {
   return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 }
 
+function loadProjectEnv() {
+  const envFile = path.join(PROJECT_ROOT, '.env');
+  if (!fs.existsSync(envFile)) return;
+  try {
+    process.loadEnvFile(envFile);
+  } catch (err) {
+    throw new Error(`读取 ${envFile} 失败：${err.message}`);
+  }
+}
+
 function readManifests(root, config) {
   const dir = path.resolve(root, config.plugins.dir || 'plugins');
   const out = [];
@@ -103,6 +113,7 @@ async function cmdUpdate(action, flags) {
 }
 
 async function main() {
+  loadProjectEnv();
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const [cmd = 'start', sub, ...rest] = positional;
   if (cmd === 'version' || cmd === '--version' || cmd === '-v') {

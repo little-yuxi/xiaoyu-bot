@@ -1,0 +1,127 @@
+# 各系统使用指南
+
+鱼舱是一个无构建、无 npm 运行时依赖的 Node.js (ESM) 程序，Windows / macOS / Linux 都可以直接运行；Docker 方式见 [DEPLOY.md](DEPLOY.md)。所有配置键和环境变量见 [CONFIGURATION.md](CONFIGURATION.md)。
+
+## 通用前提
+
+1. 安装 **Node.js 22.14 或更新版本**（<https://nodejs.org/>，Windows/macOS 用官方安装包，Linux 用发行版或 Node 官方二进制）。
+2. 不需要 `npm install`、数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
+3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
+4. 需要真实 QQ 时，另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；没有 QQ 也能用 mock 适配器演练指令。
+
+```bash
+node --version     # 需要 v22.14+；Windows PowerShell 同样
+node --test        # 可选：运行内置测试
+```
+
+## Linux
+
+```bash
+cd /opt/yucabin                 # 或任意目录
+cp .env.example .env
+# 编辑 .env：至少改 YUCABIN_ADMIN_TOKEN；需要局域网访问再改 YUCABIN_HOST=0.0.0.0
+node src/cli.mjs start
+```
+
+- 后台运行可用 `nohup node src/cli.mjs start > yucabin.log 2>&1 &`，更推荐用 systemd 管理（设置 `WorkingDirectory` 与 `EnvironmentFile=/opt/yucabin/.env`）。
+- 只在本机反代时保留 `YUCABIN_HOST=127.0.0.1`；直接对公网提供服务时用 nginx/Caddy 终止 HTTPS，不要把 8730 无保护暴露。
+- 防火墙用 `ufw`/`firewalld`/安全组放行实际需要的端口。
+- 更新器 `make-release`/`update apply` 依赖系统 `tar`（Linux 都有）。
+
+## macOS
+
+```bash
+cd ~/yucabin
+cp .env.example .env
+# 编辑 .env
+node src/cli.mjs start
+```
+
+- 可执行 `brew install node@22` 后按 Homebrew 提示把 `node` 加入 PATH。
+- 80/443 端口在 macOS 需要管理员或使用 nginx/Caddy；本地演练继续用 8730 即可。
+- 双击或用 launchd 后台运行时，建议把 `WorkingDirectory` 设为仓库目录；`.env` 的查找位置是项目根目录，不是当前 shell 目录。
+
+## Windows
+
+推荐使用 **Windows 原生 Node 22 LTS** 或 **WSL2**。
+
+### PowerShell（原生）
+
+```powershell
+cd C:\yucabin
+Copy-Item .env.example .env
+notepad .env
+node src\cli.mjs start
+```
+
+临时设置环境变量（不改 `.env`）：
+
+```powershell
+$env:YUCABIN_PORT = "8730"
+$env:YUCABIN_HOST = "127.0.0.1"
+$env:YUCABIN_ADMIN_TOKEN = "change-me-random-long-token"
+node src\cli.mjs start
+```
+
+### CMD
+
+```bat
+cd C:\yucabin
+copy .env.example .env
+node src\cli.mjs start
+```
+
+Windows 注意：
+
+- `.env` 在项目根目录自动读取；系统 PowerShell/CMD 环境变量优先于 `.env`。
+- `package.json` 的 `npm start`、`npm run dev` 已改成跨平台写法，不需要 `YUCABIN_DEV=1` 这种 Unix 前缀。
+- 写入 JSON 的路径请用正斜杠（`C:/yucabin/config.json`）或双反斜杠。
+- [更新指南](DEPLOY.md)里的 `update apply` 使用 `tar.exe` 解包，需要 Windows 10 1803+ 自带版本；没有 `tar` 时请手动解压或使用 WSL/Docker。
+- 插件的 `ctx.assetDir()`、`.env`、日志写权限取决于运行用户，别把项目放在需要管理员权限的目录（如 `C:\Program Files`）下运行。
+
+### WSL2
+
+```bash
+cd /mnt/c/path/to/yucabin     # 慢；建议把仓库放在 WSL 自己的 ext4 盘 ~/yucabin
+cp .env.example .env
+node src/cli.mjs start
+```
+
+从 Windows 浏览器打开 `http://localhost:8730/console/`；IP/端口与 Linux 相同。WSL2 中同样需要 Node 22.14+。
+
+## Docker
+
+完整步骤、预置配置、自定义插件挂载和备份见 [DEPLOY.md](DEPLOY.md)。Docker 的一个理解要点：
+
+- 配置、`admin-token`、插件存储、素材都在命名卷的 `/data` 里；升级镜像不会丢。
+- 控制台保存的配置写的是卷里的 `/data/config.json`，不是仓库里的 `config.json`。
+- Windows 上用 Docker Desktop，命令可在 PowerShell 里执行。
+
+## 接入 QQ
+
+任何系统接 QQ 的步骤一致：
+
+1. 安装 [NapCat](https://github.com/NapNeko/NapCatQQ) 或任意 OneBot 11 正向 WebSocket 实现并登录机器人 QQ；
+2. 记下它的正向 WS 地址（常见是 `ws://127.0.0.1:3001`）和 access token；
+3. 在 `config.json` 填：
+
+```json
+{
+  "adapter": { "type": "onebot", "wsUrl": "ws://127.0.0.1:3001", "accessToken": "" },
+  "access": {
+    "allowAll": false,
+    "allowPrivate": true,
+    "allowedUsers": ["你的QQ号"],
+    "allowedGroups": ["你的群号"]
+  }
+}
+```
+
+4. 重启鱼舱，在群里发 `~help`。没有真实 QQ 时，用默认 `mock` 适配器在控制台「模拟聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令。
+
+## 常见问题
+
+- **端口被占用**：改 `YUCABIN_PORT` 或停掉占用进程。
+- **配置写坏启动失败**：看首行报错的文件和行列，修正 JSON；备份 `config.json` 后再改。
+- **网页打不开**：确认 `YUCABIN_HOST`（本机 `127.0.0.1`，跨机器访问 `0.0.0.0`）、端口和防火墙。
+- **测试失败提示找不到 `tar`**：Windows 更新/打包功能需要 `tar.exe`；Linux/macOS 自带。

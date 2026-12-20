@@ -120,3 +120,36 @@ test('插件路由支持路径参数并阻止目录穿越；未知端点 404', a
     assert.equal((await call('/api/plugins/no.such/list')).status, 404);
   } finally { await app.close(); }
 });
+
+test('YUCABIN_DATA_DIR 决定数据目录，优先于旧 YUCABIN_DATA', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-data-env-'));
+  const configPath = path.join(tmp, 'config.json');
+  fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
+  const preferred = path.join(tmp, 'preferred-data');
+  const legacy = path.join(tmp, 'legacy-data');
+  const app = await createApp({
+    configPath,
+    env: { YUCABIN_DATA_DIR: preferred, YUCABIN_DATA: legacy },
+    logger,
+  });
+  try {
+    assert.equal(fs.existsSync(path.join(preferred, 'admin-token')), true);
+    assert.equal(fs.existsSync(path.join(legacy, 'admin-token')), false);
+  } finally {
+    await app.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('保存设置时保留磁盘上已有 adapter.accessToken，不回写管理员令牌', async () => {
+  const { app, call, configPath } = await boot({
+    adapter: { type: 'mock', wsUrl: '', accessToken: 'keep-disk-token' },
+  });
+  try {
+    const res = await call('/api/settings', { method: 'POST', body: JSON.stringify({ brand: { name: '保留令牌测试' } }) });
+    assert.equal(res.status, 200);
+    const disk = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.equal(disk.adapter.accessToken, 'keep-disk-token');
+    assert.equal(disk.server.adminToken, '');
+  } finally { await app.close(); }
+});

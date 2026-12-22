@@ -14,6 +14,15 @@ Then open the XiaoyuBot console at `http://127.0.0.1:8730/console/`. The first
 administrator token is stored in `data/admin-token` under the XiaoyuBot directory
 unless `XIAOYU_BOT_ADMIN_TOKEN` is set.
 
+## QQ protocol prerequisite
+
+The DSH plugin only hosts the XiaoyuBot process. It does not implement the QQ
+protocol itself. To connect to QQ, install [NapCat](https://github.com/NapNeko/NapCatQQ)
+(or any other OneBot 11 forward WebSocket implementation), log in with the bot QQ
+account, enable a WebSocket server (for example `ws://127.0.0.1:3001`), and set
+`adapter.wsUrl` plus the required allowlist in `config.json`. See the “接入 QQ”
+section in the repository README for the step-by-step walkthrough.
+
 If another XiaoyuBot process is already healthy on the configured address and port,
 the plugin does not start a second one. In both cases the plugin does not touch
 the console's data files directly.

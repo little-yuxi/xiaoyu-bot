@@ -158,8 +158,11 @@ export default {
 
 ## 接入 QQ
 
-1. 安装 NapCat 或任意 OneBot 11 正向 WebSocket 实现，连接到小鱼机器人；
-2. 编辑 `config.json`：
+小鱼机器人不实现 QQ 协议，需要一个 QQ 账号（建议使用小号）和 **NapCat**（或任意 OneBot 11 正向 WebSocket 实现）：
+
+1. 按 [NapCat 文档](https://github.com/NapNeko/NapCatQQ) 安装并登录机器人 QQ；
+2. 在 NapCat 的「网络配置」中添加一个 **WebSocket 服务器**（OneBot 11 正向 WebSocket）：Host `127.0.0.1`、Port `3001`（端口可自定）；如果设置了 token，记住它；
+3. 在项目目录编辑 `config.json`（没有就从 `config.example.json` 复制）：
 
 ```json
 {
@@ -174,6 +177,8 @@ export default {
 ```
 
 `access` 默认也是最安全的：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式设置 `allowAll` 或填白名单。`accessToken` 只从配置/环境读取，`saveConfig` 不会把它写回磁盘。
+
+4. 启动（独立运行或 DSH 插件模式均可），在控制台查看连接状态；用白名单里的 QQ 私聊机器人或群里 @ 它，发送 `~help` 测试。如果连不上，先确认 NapCat 的 WebSocket 服务地址、端口和 token 与 `config.json` 一致。
 
 ## 数据与配置
 

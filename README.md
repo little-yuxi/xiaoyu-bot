@@ -101,6 +101,8 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 
 安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。不装 DSH 时上面的独立运行方式完全不变。
 
+> DSH 插件只负责托管小鱼机器人进程，不内置 QQ 协议；接入 QQ 仍需[安装 NapCat（或任意 OneBot 11 正向 WebSocket 实现）并按「接入 QQ」一节配置](#接入-qq)。
+
 ## 内置插件
 
 | 插件 | 指令 | 说明 |

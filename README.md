@@ -58,7 +58,7 @@
 - 角色、武器、圣遗物/遗器、深渊/幽境/剧诗、料理等图鉴与查询；
 - 角色面板、名片、抽卡/深渊/料理卡片与个人素材图鉴。
 
-**如实说明**：当前仓库里已经可运行的是核心、控制台、调度、更新和 3 个基础设施示例插件（`official.menu` / `official.dice` / `official.gallery`）；米哈游游戏插件正在从作者自用实现逐步整理、补测试并迁入这套插件接口，欢迎在 Issue 里认领或提建议。不会把“还在迁移”写成“已经可用”。
+**如实说明**：当前仓库里已经可运行的是核心、控制台、调度、更新和 4 个官方插件（`official.menu` / `official.dice` / `official.gallery` / `official.calendar`）。`official.calendar` 是第一个迁入的米游游戏插件，支持原神、崩坏：星穹铁道、绝区零、星布谷地四个游戏的活动日历；更多米哈游游戏插件还在从作者自用实现逐步整理、补测试并迁入这套插件接口，欢迎在 Issue 里认领或提建议。不会把“还在迁移”写成“已经可用”。
 
 **其他游戏（明日方舟、蔚蓝档案、碧蓝航线、鸣潮等）不要求官方开发**：欢迎任何人按插件 API 自行实现游戏插件，或开 Issue 提需求、贴数据和接口资料；也可以先不写代码，只把需求/公开数据源整理成 Issue。插件无需接入 AI 或 DSH，核心只认插件契约。最小示例见 [docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)。
 
@@ -110,6 +110,7 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 | `official.menu` | `~help`、`~status` | 菜单、运行状态 |
 | `official.dice` | `~dice 2d6` | 掷骰子（NdM） |
 | `official.gallery` | `~gallery` | 从素材库随机抽图，并在控制台提供本地图鉴页 |
+| `official.calendar` | `~日历 原神`、`~日历 崩铁`、`~日历 绝区零`、`~日历 星布谷地` | 游戏活动、卡池与深渊日历卡片 |
 
 默认前缀是 `~`、`/`、`！`、`!`，可在控制台「自定义」里改。
 
@@ -215,7 +216,7 @@ node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 ```
 src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、适配器
 src/web/       无构建步骤的控制台页面
-plugins/       官方插件（menu/dice/gallery）
+plugins/       官方插件（menu/dice/gallery/calendar）
 tests/         Node 内置测试
 examples/      可复制示例（community.ai-chat 等）
 scripts/       冒烟测试、插件脚手架、发布打包、密钥扫描

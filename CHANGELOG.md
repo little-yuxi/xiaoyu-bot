@@ -2,6 +2,13 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.1（2026-12-22）
+
+### 新增
+
+- **官方游戏日历插件 `official.calendar`**：指令 `~日历 原神`、`~日历 崩铁`、`~日历 绝区零`、`~日历 星布谷地`，生成活动/卡池/深渊日历卡片；数据来自米游社官方公告与排期，卡片由插件内纯 Node.js 渲染为 PNG（不依赖外部截图服务），支持短缓存和失败回退。
+- 插件自带 ZCOOL KuaiLe（SIL OFL 1.1）位图字库与数据层，零 npm 运行时依赖；字库生成脚本为 `scripts/build-calendar-fonts.py`。
+
 ## 0.3.0（2026-12-20）
 
 ### 项目更名为小鱼机器人 XiaoyuBot

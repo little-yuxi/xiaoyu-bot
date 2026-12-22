@@ -1,0 +1,75 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+export function safeId(id) {
+  return String(id).replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '_') || 'plugin';
+}
+
+export function resolveWithin(base, name) {
+  const resolved = path.resolve(base, String(name));
+  const b = path.resolve(base);
+  if (resolved !== b && !resolved.startsWith(b + path.sep)) throw new Error('路径越界');
+  return resolved;
+}
+
+export function writeJsonAtomic(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  fs.writeFileSync(tmp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+  fs.renameSync(tmp, file);
+  fs.chmodSync(file, 0o600);
+}
+
+export function readJsonFile(file, fallback) {
+  if (!fs.existsSync(file)) return fallback;
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+export class Storage {
+  constructor(dataDir) {
+    this.dataDir = path.resolve(dataDir);
+    fs.mkdirSync(this.dataDir, { recursive: true });
+  }
+
+  pluginFile(id) {
+    const dir = path.join(this.dataDir, 'plugins');
+    fs.mkdirSync(dir, { recursive: true });
+    return path.join(dir, `${safeId(id)}.json`);
+  }
+
+  pluginStore(id) {
+    const file = this.pluginFile(id);
+    const load = () => readJsonFile(file, {});
+    const save = (data) => writeJsonAtomic(file, data);
+    return {
+      get: (key, fallback) => {
+        const data = load();
+        return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : fallback;
+      },
+      set: (key, value) => {
+        const data = load();
+        data[String(key)] = value;
+        save(data);
+        return value;
+      },
+      delete: (key) => {
+        const data = load();
+        const had = Object.prototype.hasOwnProperty.call(data, key);
+        delete data[String(key)];
+        save(data);
+        return had;
+      },
+      keys: () => Object.keys(load()),
+      all: () => load(),
+      clear: () => save({}),
+    };
+  }
+
+  assetDir(pluginId, sub = '') {
+    const base = path.join(this.dataDir, 'assets', safeId(pluginId));
+    fs.mkdirSync(base, { recursive: true });
+    const dir = sub ? resolveWithin(base, sub) : base;
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  }
+}

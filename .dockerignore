@@ -1,0 +1,16 @@
+.git
+.gitignore
+data
+node_modules
+dist
+releases
+current
+previous
+config.json
+.env
+.env.*
+*.log
+coverage
+.tmp
+tmp
+website/screenshots

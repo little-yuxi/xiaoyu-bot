@@ -1,0 +1,17 @@
+{
+  "id": "/console/",
+  "name": "小鱼机器人 XiaoyuBot 控制台",
+  "short_name": "小鱼机器人",
+  "description": "米游游戏插件优先的开源 QQ 群插件平台控制台",
+  "lang": "zh-CN",
+  "start_url": "/console/",
+  "scope": "/console/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef6ff",
+  "theme_color": "#4d92f5",
+  "icons": [
+    { "src": "/console/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/console/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

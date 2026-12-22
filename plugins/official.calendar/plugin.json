@@ -1,0 +1,12 @@
+{
+  "id": "official.calendar",
+  "name": "游戏日历",
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "description": "查看原神、崩坏：星穹铁道、绝区零、星布谷地的活动、卡池与深渊日历",
+  "author": "XiaoyuBot",
+  "license": "Apache-2.0",
+  "entry": "./index.mjs",
+  "permissions": ["messages:read", "messages:send", "network:http", "assets:read"],
+  "contributes": { "commands": ["日历"] }
+}

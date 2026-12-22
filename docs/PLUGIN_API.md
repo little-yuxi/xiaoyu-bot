@@ -1,0 +1,113 @@
+# 小鱼机器人插件 API
+
+## 目录与 manifest
+
+```
+plugins/
+  local.echo/
+    plugin.json
+    index.mjs        # manifest.main 指定入口
+    assets/          # 可选，随插件分发的素材（建议小、且许可证清晰）
+    public/          # 可选，随插件页面使用的静态文件
+```
+
+`plugin.json` 最小字段：
+
+```json
+{
+  "apiVersion": "1.0",
+  "id": "local.echo",
+  "name": "示例回显",
+  "version": "0.1.0",
+  "description": "复读指令",
+  "author": "你的名字",
+  "license": "MIT",
+  "main": "index.mjs",
+  "permissions": ["messages:read", "messages:send"]
+}
+```
+
+- `id` 使用小写字母/数字/点/下划线/连字符，不能包含路径分隔符；建议 `组织.插件`；
+- `apiVersion` 目前为 `1` 或 `1.0`；
+- 权限只能从 [ARCHITECTURE.md](ARCHITECTURE.md) 的列表中选；未声明的权限调用时抛错；
+- 插件目录和资源路径由核心做 `resolveWithin` 边界检查，拒绝 `..` 和绝对路径越界。
+
+## setup(ctx)
+
+```js
+export default {
+  setup(ctx) {
+    ctx.command('echo', {
+      description: '复读',
+      usage: '~echo 内容',
+      handler: async (message, args, fullText) => {
+        await ctx.reply(message, String(args || '').trim() || '空的');
+      },
+    });
+  },
+  dispose() {}, // 可选：插件被卸载/关闭时清理
+};
+```
+
+`ctx` 的能力：
+
+| API | 权限 | 说明 |
+|---|---|---|
+| `ctx.command(name, { description, usage, aliases, handler })` | `messages:read` + `messages:send` | 注册指令；别名不得与已有指令冲突 |
+| `ctx.on(event, handler)` | 读消息/通知需要 `messages:read` | 事件：`message`、`message.group`、`message.private`、`notice`、`message.sent` |
+| `ctx.reply(message, text)` | `messages:send` | 回到原会话 |
+| `ctx.sendImage(message, { filename, data })` | `messages:send` | 发送图片（核心会校验文件名与数据） |
+| `ctx.job(name, { cron | intervalMs, handler, runOnStart })` | `scheduler:job` | 注册独立定时任务，不依赖 AI/DSH |
+| `ctx.config` | — | 只读插件配置：`manifest.configDefaults` 与 `config.plugins.config[插件id]` 的合并对象 |
+| `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/delete/keys/all/clear`，自动限命名空间 |
+| `ctx.dataDir` | `storage:own` | 插件私有数据目录 |
+| `ctx.assetDir(sub)` | `assets:read` | 插件私有素材目录（可带子目录） |
+| `ctx.web.route(method, path, handler)` | `web:api` | 注册 `/api/plugins/<id>/<path>` JSON 路由 |
+| `ctx.web.page({ slug, title, nav, html })` | `web:page` | 注册 `/p/<id>/<slug>` 页面 |
+| `ctx.fetch(url, init)` | `network:http` | 带 15 秒超时与权限检查的 fetch |
+| `ctx.manifest` / `ctx.version` / `ctx.pluginId` / `ctx.logger` | — | 只读元数据与日志 |
+
+约定：
+
+- 插件只依赖 `ctx`，不要直接读取核心内部文件或其他插件目录；
+- 命令名称不区分大小写，首尾空白会被清理；
+- `ctx.web.route` 的 `:name` 参数会作为字符串传给 handler，URL 解码后也会做边界检查；
+- 插件页获得与核心控制台相同的主题 CSS 变量，可直接使用；
+- 页面里的链接、标题和文本字段都由核心做 HTML 转义后再输出。
+
+## 事件
+
+```js
+ctx.on('message', async (message) => {
+  if (String(message.text).includes('早上好')) {
+    await ctx.reply(message, '早上好呀～');
+  }
+});
+```
+
+`message` 字段见 [ARCHITECTURE.md](ARCHITECTURE.md#消息模型)。监听 `notice` 不会自动回复，需自行判断。
+
+## 示例：图鉴页面
+
+官方 `official.gallery` 展示了最小可用的组合：
+
+```js
+ctx.web.route('GET', '/list', async () => ok({ items: files.map(...) }));
+ctx.web.page({
+  slug: 'index',
+  title: '素材图鉴',
+  nav: 'main',
+  html: `<!doctype html>...`,
+});
+```
+
+核心会在 `/api/plugins/<pluginId>/<route>` 和 `/p/<pluginId>/<slug>` 提供入口，并要求登录会话。未登录返回 401。
+
+## 测试清单
+
+1. manifest 的权限最小化；
+2. 用 `node scripts/create-plugin.mjs ../my-plugin` 生成模板并运行 `node --test test/plugin.test.mjs`；
+3. 补一个禁用/启用测试，确认停用后命令不再响应；
+4. 涉及文件读写的路径都通过 `ctx.storage` / `ctx.assetDir()`，不要硬编码 `/root` 等个人路径。
+
+AI 接入示例：`examples/community.ai-chat` 用 `ctx.config` 读取 `baseUrl` / `model`，通过 `ctx.fetch` 请求任何 OpenAI 兼容接口；密钥只放环境变量。更多说明见 [INTEGRATIONS.md](INTEGRATIONS.md)。

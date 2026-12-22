@@ -1,0 +1,243 @@
+# 小鱼机器人 XiaoyuBot
+
+**米游游戏插件优先的开源 QQ 群插件平台，可自托管。**  
+**官方插件重点放在米哈游系「米游」（原神、崩坏：星穹铁道、绝区零，后续含星布谷地等）**：签到、抽卡记录、角色/武器/圣遗物图鉴、深渊与幽境、料理、角色面板/名片卡片、动态推送都将以可启停插件提供；其他游戏欢迎社区按插件接口自己接入。
+开箱带群指令菜单、状态查询、骰子、素材图鉴/随机抽图等最小可运行功能，以及插件内核、定时调度、网页控制台、素材/页面扩展接口和更新回滚底座。QQ 是主入口，AI 和 DSH 都是可选项；所有功能都按可启停、可卸载、可替换的插件组织。
+
+想接自己的模型或 DSH？核心不需要改：AI 可以作为普通插件（仓库带有 OpenAI 兼容接口示例 [examples/community.ai-chat](examples/community.ai-chat)），仓库根包也同时是一个可安装的 DSH bundle：在 DSH 里安装后会启动并托管小鱼机器人控制台与 OneBot 服务，卸载/停用时自动停止。完整方案见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) 和 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。
+
+> 状态：**0.3.0 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。  
+> 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
+
+仓库：<https://github.com/little-yuxi/xiaoyu-bot>
+
+<img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">
+
+## 截图
+
+| 控制台首页 | 插件管理 |
+|---|---|
+| ![控制台首页](website/screenshots/console-home.png) | ![插件管理](website/screenshots/console-plugins.png) |
+
+| 自定义主题与管理员口令 | 手机端自适应 |
+|---|---|
+| ![自定义与管理员口令](website/screenshots/console-settings.png) | ![手机端控制台](website/screenshots/console-mobile.png) |
+
+截图均来自仓库自带的网页控制台（`/console/`），可在本地 `node src/cli.mjs start` 后直接体验。
+
+## 为什么是小鱼机器人：米游优先、插件驱动、轻、可控
+
+- **轻装上阵**：Node.js 22.14+ 一个命令就能启动；**0 个运行时 npm 依赖、无数据库、无前端构建**，不装 Docker 也能跑。
+- **自带网页管理**：`/console/` 一个页面搞定登录、状态总览、插件开关、插件页、品牌/主题自定义、管理员口令、更新检查和 mock 演练；手机自适应，支持安装为 **PWA**。
+- **真·插件化**：菜单、骰子、素材图鉴都是插件，官方功能也不例外；每个插件用 `plugin.json` 声明权限与贡献点，支持禁用/卸载/替换，配套脚手架、权限校验、测试模板和开发文档。
+- **自己的调度器**：cron 与间隔任务由核心调度，插件停用/卸载自动取消；**不依赖 AI 或 DSH**。
+- **数据与品牌自己掌握**：本地 JSON 与素材目录、OneBot 11/NapCat 接 QQ，可选 AI/DSH；Apache-2.0，配置/口令/插件数据不进仓库。
+- **更新有后路**：发布清单 sha256 校验、临时目录校验后原子切换、保留 `previous`，一行命令回滚。
+
+## 现在就能用的功能（0.3.0，不画饼）
+
+| 能力 | 当前仓库可直接用/已验证 |
+|---|---|
+| 群指令（米游插件迁入后为主） | 当前：`~help`、`~status`、`~dice 2d6`、`~gallery`（随机素材、示例图鉴页）；官方米游插件正在迁移 |
+| 网页控制台 | 登录、状态总览、插件启停、插件页面、主题/品牌自定义、管理员口令修改、更新检查、mock 聊天、PWA 安装/离线壳 |
+| 插件内核 | `plugin.json` 权限声明与校验、事件/指令/页面/Web 路由/资源、`ctx.storage`、`ctx.config`、脚手架、模板测试、启停与卸载 |
+| 调度 | cron（数字/范围/步长）与间隔任务，插件停用自动取消 |
+| 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过；真实 QQ 全链路联调仍待完成） |
+| 素材/卡片 | 官方图鉴示例含 6 张自绘 SVG 与随机抽图；插件可用 `ctx.sendImage` 发图（通用卡片渲染器未内置，由插件实现） |
+| 更新/部署 | sha256 更新清单、原子切换、回滚；Docker/Compose、nginx 示例、Windows/macOS/Linux/WSL 文档、GitHub Actions |
+| AI/DSH（可选） | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle 启动/停止小鱼机器人；DSH 消息桥方案文档 |
+
+**能做成什么**：把上面这些底座接上插件，就能做群聊小工具、签到/提醒、定时推送、数据查询、图文卡片、本地素材图鉴和群内小游戏；官方正在把自用的米哈游系游戏插件迁入这套接口，其他游戏/玩法欢迎社区来写。
+
+## 当前重点：米哈游游戏插件
+
+小鱼机器人先服务米哈游旗下游戏的 QQ 群日常，官方路线聚焦 **原神 / 崩坏：星穹铁道 / 绝区零**（以及后续米游）。规划与陆续迁入的官方插件能力：
+
+- 每日签到、米游社动态/公告推送、版本与活动提醒；
+- 抽卡记录（`~原神抽卡记录`、`~崩铁抽卡记录` 等，含本地缓存与跨年合并）；
+- 角色、武器、圣遗物/遗器、深渊/幽境/剧诗、料理等图鉴与查询；
+- 角色面板、名片、抽卡/深渊/料理卡片与个人素材图鉴。
+
+**如实说明**：当前仓库里已经可运行的是核心、控制台、调度、更新和 4 个官方插件（`official.menu` / `official.dice` / `official.gallery` / `official.calendar`）。`official.calendar` 是第一个迁入的米游游戏插件，支持原神、崩坏：星穹铁道、绝区零、星布谷地四个游戏的活动日历；更多米哈游游戏插件还在从作者自用实现逐步整理、补测试并迁入这套插件接口，欢迎在 Issue 里认领或提建议。不会把“还在迁移”写成“已经可用”。
+
+**其他游戏（明日方舟、蔚蓝档案、碧蓝航线、鸣潮等）不要求官方开发**：欢迎任何人按插件 API 自行实现游戏插件，或开 Issue 提需求、贴数据和接口资料；也可以先不写代码，只把需求/公开数据源整理成 Issue。插件无需接入 AI 或 DSH，核心只认插件契约。最小示例见 [docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)。
+
+## 它是什么 / 不是什么
+
+- **是**：可自托管的插件化群助理底座、可自定义网页控制台、插件/调度/素材/发图扩展接口。
+- **不是**：通用 LLM 聊天框架、QQ 协议端本身（依赖 OneBot 11 / NapCat）、不强制 DSH、不强制 AI。
+- **网页管理**：内建 `/console/` 控制台（纯 HTML/CSS/JS，无前端构建），可安装为 PWA；不需要另发 Android App 才能管理或使用。
+- 非官方项目，与腾讯/QQ、米哈游及云崽等项目无隶属或背书关系。
+
+## 快速开始
+
+需要 **Node.js 22.14+**，不需要安装任何 npm 依赖（运行时 0 第三方依赖）。
+
+```bash
+cp .env.example .env
+# 建议把 XIAOYU_BOT_ADMIN_TOKEN 改成随机长串
+node src/cli.mjs start
+```
+
+Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `XIAOYU_BOT_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
+
+登录后可在「自定义 → 管理员口令」修改口令（8–256 位）：新口令写入数据目录 `admin-token` 并立即生效，其他登录会话会失效。口令优先级：启动参数（测试用）> `admin-token` 文件 > `XIAOYU_BOT_ADMIN_TOKEN` 初始值 > 配置/自动生成；环境变量适合做第一次启动的初始口令，控制台修改后以文件为准。
+
+控制台是纯网页，但支持 **PWA 安装**：在 `https://` 域名或本机 `localhost` 打开后，Chrome / Edge 地址栏或页面顶部「安装到桌面」可把它安装成独立窗口 App；Android Chrome 也可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。无需分发 APK，也不依赖旧的安卓壳。通过纯 HTTP 局域网地址访问时网页功能照常，浏览器可能不提供正式安装/离线能力，详见 [docs/PLATFORMS.md](docs/PLATFORMS.md#网页控制台与安装为-apppwa)。
+
+运行测试与自检：
+
+```bash
+node --test                    # 单元/集成测试
+node scripts/smoke-test.mjs    # 端到端冒烟
+node scripts/check-secrets.mjs # 密钥/令牌扫描
+```
+
+也可以直接在 DeepSeek Harness 里托管小鱼机器人：
+
+```bash
+dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
+```
+
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。不装 DSH 时上面的独立运行方式完全不变。
+
+> DSH 插件只负责托管小鱼机器人进程，不内置 QQ 协议；接入 QQ 仍需[安装 NapCat（或任意 OneBot 11 正向 WebSocket 实现）并按「接入 QQ」一节配置](#接入-qq)。
+
+## 内置插件
+
+| 插件 | 指令 | 说明 |
+|---|---|---|
+| `official.menu` | `~help`、`~status` | 菜单、运行状态 |
+| `official.dice` | `~dice 2d6` | 掷骰子（NdM） |
+| `official.gallery` | `~gallery` | 从素材库随机抽图，并在控制台提供本地图鉴页 |
+| `official.calendar` | `~日历 原神`、`~日历 崩铁`、`~日历 绝区零`、`~日历 星布谷地` | 游戏活动、卡池与深渊日历卡片 |
+
+默认前缀是 `~`、`/`、`！`、`!`，可在控制台「自定义」里改。
+
+## 写一个插件
+
+```bash
+node scripts/create-plugin.mjs ../my-plugin --id local.echo --name "示例回显"
+cd ../my-plugin && node --test test/plugin.test.mjs
+```
+
+把插件目录放进 `plugins/`，在控制台「插件」里启用。最小插件长这样：
+
+```js
+// plugins/local.echo/index.mjs
+export default {
+  setup(ctx) {
+    ctx.command('echo', {
+      description: '复读一次',
+      handler: async (message, args) => {
+        await ctx.reply(message, String(args || '').trim() || '空的');
+      },
+    });
+  },
+};
+```
+
+```json
+{
+  "apiVersion": "1.0",
+  "id": "local.echo",
+  "name": "示例回显",
+  "version": "0.1.0",
+  "main": "index.mjs",
+  "permissions": ["messages:read", "messages:send"]
+}
+```
+
+完整权限、事件、页面、定时任务、素材和存储 API 见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md)。
+
+想做一个新的游戏插件？直接看 **[docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)**：从零到能响应 `~yg event` 只要一个 `plugin.json` 和一个 `index.mjs`，不用接 AI，也不用改核心。其他游戏的插件请求/认领也可用仓库的 Issue 模板。
+
+插件原则：
+
+- 不想要的插件可以在「插件」页关闭：它的指令、事件、页面、定时任务全部停用，数据保留；
+- 卸载目录即移除代码；卸载不会自动删数据；
+- 插件只能使用 manifest 声明的权限，资源 URL、插件路由和富文本输出由核心重新检查；
+- 命令、页面、素材和存储都带插件命名空间，避免互相污染。
+
+## 接入 QQ
+
+小鱼机器人不实现 QQ 协议，需要一个 QQ 账号（建议使用小号）和 **NapCat**（或任意 OneBot 11 正向 WebSocket 实现）：
+
+1. 按 [NapCat 文档](https://github.com/NapNeko/NapCatQQ) 安装并登录机器人 QQ；
+2. 在 NapCat 的「网络配置」中添加一个 **WebSocket 服务器**（OneBot 11 正向 WebSocket）：Host `127.0.0.1`、Port `3001`（端口可自定）；如果设置了 token，记住它；
+3. 在项目目录编辑 `config.json`（没有就从 `config.example.json` 复制）：
+
+```json
+{
+  "adapter": { "type": "onebot", "wsUrl": "ws://127.0.0.1:3001", "accessToken": "" },
+  "access": {
+    "allowAll": false,
+    "allowPrivate": true,
+    "allowedUsers": ["你的QQ号"],
+    "allowedGroups": ["你的群号"]
+  }
+}
+```
+
+`access` 默认也是最安全的：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式设置 `allowAll` 或填白名单。`accessToken` 只从配置/环境读取，`saveConfig` 不会把它写回磁盘。
+
+4. 启动（独立运行或 DSH 插件模式均可），在控制台查看连接状态；用白名单里的 QQ 私聊机器人或群里 @ 它，发送 `~help` 测试。如果连不上，先确认 NapCat 的 WebSocket 服务地址、端口和 token 与 `config.json` 一致。
+
+## 数据与配置
+
+| 路径 | 内容 |
+|---|---|
+| `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」/插件开关会保存到这里（不写管理员令牌；保留磁盘上已有 `adapter.accessToken`） |
+| `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN` |
+| `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
+| `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
+| 内存中的会话表 | 控制台会话只在内存，不写入磁盘（重启后需重新登录） |
+| `~/.xiaoyu-bot/app/{releases,current,previous}`（可用 `XIAOYU_BOT_INSTALL_DIR`/`--dir` 改） | 更新器原子切换的发布版本目录和软链接 |
+
+环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧的 `XIAOYU_BOT_DATA` 仍兼容，优先级更低）、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_INSTALL_DIR`。完整默认值、配置字段与跨系统写法见 **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)**。
+
+## 主题和自定义
+
+控制台「自定义」可改名称、英文名、标语、页脚、强调色、背景、卡片色、文字色、圆角、指令前缀和页脚。所有颜色值都做 `#rrggbb` 白名单校验；字体字符串禁止 `;{}<>` 注入。主题通过 CSS 变量应用，控制台和插件页面共享这些变量。
+
+## 更新
+
+```bash
+node scripts/make-release.mjs --out dist --notes "本次更新说明"
+node src/cli.mjs update check --manifest dist/update.json
+node src/cli.mjs update apply --manifest dist/update.json --dir /opt/xiaoyu-bot/app
+node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
+```
+
+更新清单包含版本、下载地址、sha256、最低版本、说明和频道。下载后会校验 sha256，解压校验 `package.json` 版本，原子切换 `current` 软链接并保留 `previous` 以便回滚。**更新不会自动重启进程**，切换后重启服务生效。
+
+## 目录结构
+
+```
+src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、适配器
+src/web/       无构建步骤的控制台页面
+plugins/       官方插件（menu/dice/gallery/calendar）
+tests/         Node 内置测试
+examples/      可复制示例（community.ai-chat 等）
+scripts/       冒烟测试、插件脚手架、发布打包、密钥扫描
+docs/          架构、插件 API、部署、发布清单与演练记录
+website/       项目静态网站（可独立部署）
+deploy/        Docker Compose / Nginx 示例
+```
+
+## 文档
+
+- [架构说明](docs/ARCHITECTURE.md)
+- [插件 API](docs/PLUGIN_API.md)
+- [游戏插件开发指南](docs/DEVELOP_GAME_PLUGIN.md)
+- [部署指南](docs/DEPLOY.md)
+- [配置与环境变量](docs/CONFIGURATION.md)
+- [各系统使用指南](docs/PLATFORMS.md)
+- [接入 AI 与 DSH](docs/INTEGRATIONS.md)
+- [发布与开源检查清单](docs/CHECKLIST.md)
+- [服务器演练记录](docs/REHEARSAL.md)
+- [安全策略](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [第三方声明](NOTICE)
+
+## 许可证
+
+[Apache License 2.0](LICENSE)。官方示例图标和素材已明确许可；不要把你自己的 QQ 登录凭据、cookie、私人截图提交到仓库。参考项目与感谢名单见 [NOTICE](NOTICE)。

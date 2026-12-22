@@ -1,0 +1,48 @@
+{
+  "brand": {
+    "name": "小鱼机器人",
+    "englishName": "XiaoyuBot",
+    "tagline": "可自托管、插件化的 QQ 群生活助理平台",
+    "footer": "本地优先 · 数据在你手里"
+  },
+  "theme": {
+    "accent": "#5b9bff",
+    "accentSoft": "#eaf4ff",
+    "background": "#f3f9ff",
+    "surface": "#ffffff",
+    "text": "#1f2e52",
+    "muted": "#7383a6",
+    "radius": 24,
+    "font": "system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8730
+  },
+  "adapter": {
+    "type": "mock",
+    "wsUrl": "",
+    "accessToken": ""
+  },
+  "access": {
+    "allowAll": false,
+    "allowPrivate": true,
+    "allowedUsers": [],
+    "allowedGroups": []
+  },
+  "command": {
+    "prefixes": ["~", "/", "！", "!"]
+  },
+  "plugins": {
+    "dir": "plugins",
+    "disabled": [],
+    "config": {}
+  },
+  "features": {
+    "mockChat": true
+  },
+  "update": {
+    "manifestUrl": "",
+    "channel": "stable"
+  }
+}

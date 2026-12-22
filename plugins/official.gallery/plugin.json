@@ -1,0 +1,12 @@
+{
+  "id": "official.gallery",
+  "name": "素材图鉴",
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "description": "浏览小鱼机器人内置素材并随机抽取；演示如何注册指令、插件 API 和控制台页面",
+  "author": "XiaoyuBot",
+  "license": "Apache-2.0",
+  "entry": "./index.mjs",
+  "permissions": ["messages:read", "messages:send", "web:page", "assets:read"],
+  "contributes": { "commands": ["gallery"], "pages": ["index"] }
+}

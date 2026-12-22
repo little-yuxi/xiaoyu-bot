@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "XiaoyuBot",
+    "description": "Starts and stops XiaoyuBot, a self-hosted QQ group plugin platform focused on miHoYo game plugins, and its web console alongside DSH.",
+    "detail": "docs/DSH_PLUGIN.md"
+  }
+}

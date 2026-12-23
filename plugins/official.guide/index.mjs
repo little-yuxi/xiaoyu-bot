@@ -13,6 +13,13 @@ const GAME_NAMES = new Map([
 ])
 const GAME_COMMAND = { gs: '原神攻略', sr: '崩铁攻略', zzz: '绝区零攻略' }
 const GAME_LABEL = { gs: '原神', sr: '崩铁', zzz: '绝区零' }
+const GAME_EXAMPLE = { gs: '女皇', sr: '艾莲', zzz: '艾莲' }
+const LEGACY_COMMANDS = new Set([
+  '攻略', '角色攻略', '原神攻略', 'ys攻略', '崩铁攻略', '星铁攻略',
+  '星穹铁道攻略', '绝区零攻略', 'zzz攻略',
+])
+const SUFFIX_GAME_NAMES = ['崩坏：星穹铁道', '崩坏星穹铁道', '星穹铁道', '原神', '崩铁', '星铁', '绝区零']
+const SUFFIX_GAME_RE = new RegExp(`^(${SUFFIX_GAME_NAMES.join('|')})\\s*([\\s\\S]+)$`)
 
 const clean = (value) => String(value ?? '').trim().replace(/\s+/g, ' ')
 const cards = MANIFEST.cards.map((card) => ({
@@ -59,11 +66,11 @@ function parseQuery (args, forcedGame) {
 }
 
 function usage (game) {
-  if (game) return `用法：~${GAME_COMMAND[game]} 角色名（比如 ~${GAME_COMMAND[game]} 女皇）`
+  if (game) return `用法：~${GAME_LABEL[game]}角色名攻略（比如 ~${GAME_LABEL[game]}${GAME_EXAMPLE[game]}攻略）`
   return [
-    '用法：~攻略 女皇',
-    '也可以带游戏名：~攻略 原神 女皇',
-    '或者用单独指令：~原神攻略 女皇 / ~崩铁攻略 艾莲 / ~绝区零攻略 艾莲',
+    '用法：~角色名攻略，或者 ~原神角色名攻略',
+    '三个游戏都能用：~原神女皇攻略 / ~崩铁艾莲攻略 / ~绝区零艾莲攻略',
+    '重名时会列出可选游戏，比如 ~艾莲攻略',
   ].join('\n')
 }
 
@@ -73,8 +80,40 @@ function ambiguousText (query, matches) {
   const head = games.size > 1
     ? `「${query}」在多个游戏里都有攻略卡哦～`
     : `「${query}」有好几个形态/角色哦～`
-  const lines = unique.map((card) => `· ${card.gameLabel}·${card.name}：~${GAME_COMMAND[card.game]} ${card.name}`)
+  const lines = unique.map((card) => `· ${card.gameLabel}·${card.name}：~${card.gameLabel}${card.name}攻略`)
   return [head, ...lines].join('\n')
+}
+
+function bodyAfterPrefix (text) {
+  const trimmed = clean(text)
+  const prefix = ['~', '～', '/', '！', '!'].find((p) => trimmed.startsWith(p))
+  if (!prefix) return null
+  return trimmed.slice(prefix.length).trim()
+}
+
+function parseSuffix (text) {
+  const body = bodyAfterPrefix(text)
+  if (!body) return null
+  const first = body.match(/^(\S+)/)?.[1]?.toLowerCase()
+  if (first && LEGACY_COMMANDS.has(first)) return null
+  const match = /^([\s\S]+?)\s*(?:攻略|指南)\s*$/.exec(body)
+  if (!match) return null
+  let query = match[1].trim()
+  let game = null
+  const compact = SUFFIX_GAME_RE.exec(query)
+  if (compact) {
+    game = GAME_NAMES.get(compact[1].toLowerCase())
+    query = compact[2].trim()
+  } else {
+    const parts = query.split(' ')
+    const found = GAME_NAMES.get(parts[0].toLowerCase())
+    if (found) {
+      game = found
+      parts.shift()
+      query = parts.join(' ').trim()
+    }
+  }
+  return { game, query }
 }
 
 function handle (ctx, message, forcedGame, args) {
@@ -82,7 +121,7 @@ function handle (ctx, message, forcedGame, args) {
   if (!query) return usage(game)
   const matches = lookup(query, game)
   if (!matches.length) {
-    return `还没有找到「${query}」的攻略卡～\n可以试试 ~攻略 原神 女皇，或者来仓库提 Issue 说说想看谁。`
+    return `还没有找到「${query}」的攻略卡～\n可以试试 ~原神女皇攻略，或者来仓库提 Issue 说说想看谁。`
   }
   if (matches.length > 1) return ambiguousText(query, matches)
   const card = matches[0]
@@ -96,9 +135,9 @@ function handle (ctx, message, forcedGame, args) {
     return {
       text: `${card.gameLabel}「${card.name}」的攻略来啦～`,
       image: {
-        filename: `${card.gameLabel}-${card.name}-攻略卡.webp`,
+        filename: `${card.gameLabel}-${card.name}-攻略卡.png`,
         buffer,
-        contentType: 'image/webp',
+        contentType: 'image/png',
       },
     }
   } catch (err) {
@@ -111,7 +150,7 @@ function register (ctx, name, forcedGame, description, aliases = []) {
   ctx.command(name, {
     aliases,
     description,
-    usage: forcedGame ? `~${name} 角色名` : '~攻略 角色名 / ~攻略 原神 角色名',
+    usage: forcedGame ? `~${GAME_LABEL[forcedGame]}角色名攻略` : '~角色名攻略 / ~原神角色名攻略',
     async handler (message, args) {
       return handle(ctx, message, forcedGame, args)
     },
@@ -120,9 +159,24 @@ function register (ctx, name, forcedGame, description, aliases = []) {
 
 export default {
   async setup (ctx) {
-    register(ctx, '攻略', null, '查看角色攻略卡（原神 / 崩铁 / 绝区零）', ['角色攻略'])
-    register(ctx, '原神攻略', 'gs', '查看原神角色攻略卡', ['ys攻略'])
-    register(ctx, '崩铁攻略', 'sr', '查看崩坏：星穹铁道角色攻略卡', ['星铁攻略', '星穹铁道攻略'])
-    register(ctx, '绝区零攻略', 'zzz', '查看绝区零角色攻略卡', ['zzz攻略'])
+    // 新写法：~角色名攻略 / ~原神角色名攻略（支持全部三个游戏）
+    ctx.on('message', async (message) => {
+      const parsed = parseSuffix(message?.text)
+      if (!parsed) return
+      const result = handle(ctx, message, parsed.game, parsed.query)
+      if (typeof result === 'string') {
+        if (result.trim()) await ctx.reply(message, result)
+        return
+      }
+      if (result && typeof result.text === 'string' && result.text.trim()) {
+        await ctx.reply(message, result.text)
+      }
+      if (result?.image) await ctx.sendImage(message, result.image)
+    })
+    // 旧写法兼容：~攻略 角色名 / ~原神攻略 角色名
+    register(ctx, '攻略', null, '查看角色攻略卡（推荐新写法 ~角色名攻略）', ['角色攻略'])
+    register(ctx, '原神攻略', 'gs', '查看原神角色攻略卡（推荐新写法 ~原神角色名攻略）', ['ys攻略'])
+    register(ctx, '崩铁攻略', 'sr', '查看崩坏：星穹铁道角色攻略卡（推荐新写法 ~崩铁角色名攻略）', ['星铁攻略', '星穹铁道攻略'])
+    register(ctx, '绝区零攻略', 'zzz', '查看绝区零角色攻略卡（推荐新写法 ~绝区零角色名攻略）', ['zzz攻略'])
   },
 }

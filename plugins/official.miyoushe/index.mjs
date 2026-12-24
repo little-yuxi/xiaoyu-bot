@@ -18,6 +18,8 @@ import { loadHygNamecard } from './lib/hyg-namecard.mjs'
 import { renderHygNamecard } from './lib/hyg-namecard-render.mjs'
 import { loadHsrNamecard } from './lib/hsr-namecard.mjs'
 import { renderHsrNamecard } from './lib/hsr-namecard-render.mjs'
+import { loadZzzNamecard } from './lib/zzz-namecard.mjs'
+import { renderZzzNamecard } from './lib/zzz-namecard-render.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -356,11 +358,52 @@ export default {
       }
     }
 
+    const zzzNamecard = async (message, targetRaw) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      const target = String(targetRaw || '').trim().split(/\s+/)[0] || ''
+      if (target && !/^\d{8,12}$/.test(target)) {
+        await ctx.reply(message, 'UID 好像写得不对哦～ 应该是 8-12 位数字～')
+        return
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '小鱼还在查米游社数据呢，等这轮弄完啦～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, target ? `小鱼去看看 UID ${target} 的绳匠名片，稍等一下～` : '小鱼去找找你的绝区零绳匠名片，稍等一下～')
+        const card = await loadZzzNamecard(ctx, binding, { targetUid: target || undefined, generatedAt: new Date().toISOString() })
+        const png = renderZzzNamecard(card)
+        await ctx.sendImage(message, {
+          filename: target ? `绳匠名片-${target}.png` : '绳匠名片.png',
+          buffer: png,
+          contentType: 'image/png',
+        })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '绳匠名片没查成，稍后再试试～'))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
     ctx.on('message', async (message) => {
       const bare = bareText(message?.text).trim()
       const m = /^(?:崩铁|星铁)(?:名片|卡片)?(\d{9})$/.exec(bare)
       if (!m) return
       await hsrNamecard(message, m[1])
+    })
+
+    ctx.on('message', async (message) => {
+      const bare = bareText(message?.text).trim()
+      const m = /^绳匠(?:名片|卡片|资料|面板)?(\d{8,12})$/.exec(bare)
+      if (!m) return
+      await zzzNamecard(message, m[1])
     })
 
     ctx.command('扫码绑定', {
@@ -587,6 +630,12 @@ export default {
       usage: '~星铁名片 [UID]',
       aliases: ['星铁卡片'],
       handler: (message, args) => hsrNamecard(message, args),
+    })
+    ctx.command('绳匠', {
+      description: '查询绝区零绳匠名片（默认查绑定角色，可带 8-12 位 UID 查公开资料）',
+      usage: '~绳匠 [UID]',
+      aliases: ['绳匠名片', '绳匠卡片', '绳匠资料', '绳匠面板'],
+      handler: (message, args) => zzzNamecard(message, args),
     })
   },
 

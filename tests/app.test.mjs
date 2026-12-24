@@ -47,7 +47,7 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     const state = await call('/api/state');
     assert.equal(state.status, 200);
     assert.equal(state.body.plugins.length, 8);
-    assert.equal(state.body.stats.commands, 42);
+    assert.equal(state.body.stats.commands, 44);
     assert.equal(state.body.plugins.every((p) => p.enabled), true);
 
     const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
@@ -88,7 +88,7 @@ test('插件开关持久化：停用后指令消失，重新启用后恢复', as
     assert.equal(off.status, 200);
     assert.equal(off.body.plugin.enabled, false);
     const afterOff = await call('/api/state');
-    assert.equal(afterOff.body.stats.commands, 41); // help/status/gallery/日历及自用别名/攻略系列/图鉴/热搜/米游社；dice 连同别名一起停用
+    assert.equal(afterOff.body.stats.commands, 43); // help/status/gallery/日历及自用别名/攻略系列/图鉴/热搜/米游社（含原神名片/原神）；dice 连同别名一起停用
     assert.equal(off.body.plugin.enabled, false);
     const diceOff = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
     assert.deepEqual(diceOff.body.replies, []);

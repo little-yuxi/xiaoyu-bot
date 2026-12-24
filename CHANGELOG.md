@@ -6,6 +6,8 @@
 
 ### 新增
 
+- **米游社插件新增原神旅人名片**：`official.miyoushe` 新增 `~原神名片 [UID]`、`~原神 [UID]`（`~原神卡片` 为别名，也识别 `~原神123456789` 粘连写法）；默认查绑定角色，带 9 位 UID 可按绑定区服、天空岛、世界树顺序尝试公开战绩；调用米游社设备指纹与原神战绩总览接口（固定 DS/请求头），展示冒险等阶、活跃天数、成就、角色与宝箱、深境螺旋/幻想真境剧诗/幽境危战、世界探索和展示角色；纯 Node.js 绘制 1200px PNG 文字卡片，不打包游戏图标、不借用其他用户 Cookie、不落盘名片数据；未公开、登录失效、人机验证与网络错误均有提示；字库补入 Droid Sans Fallback 的缺失 CJK 回退字形，避免动态角色名/地名变问号；复用同一米游社绑定；配套 `tests/namecard.test.mjs` 4 项，更新命令表与全量测试（73 项）。
+
 - **米游社插件新增绝区零抽卡记录**：`official.miyoushe` 新增 `~绝区零抽卡记录`，支持独家/音擎/邦布/常驻/独家重映/音擎回响六频段总览或指定频段；经 `stoken` 换票并找到绝区零角色后以 `nap_cn` 换取抽卡 `authkey`，分页拉取记录并统计总抽数、S 数、S 出率、平均每 S、当前垫抽与每个 S 的抽数间隔，用纯 Node.js 绘制 1200px PNG（文字/色块，不打包图标）；复用米游社绑定，缓存同样在 `ctx.storage` 的 `gacha:v1:<用户ID>:<uid>:<gid>` 按记录 id 合并，解除/重新绑定时清理；配套 `tests/gacha-zzz.test.mjs` 7 项，更新 `tests/miyoushe.test.mjs`、`tests/gacha.test.mjs`、`tests/gacha-sr.test.mjs`、`tests/app.test.mjs` 命令表/计数与全量测试（69 项）。
 - **米游社插件新增崩铁抽卡记录**：`official.miyoushe` 新增 `~崩铁抽卡记录` 与 `~星铁抽卡记录`，支持角色/光锥/常驻/新手/联动六池总览或指定池；经 `stoken` 换票并完成崩铁徽章登录后分页拉取五星出金和当前垫抽，统计总抽数、五星数、每金与不歪/歪、UP 光锥，并用纯 Node.js 绘制 1200px PNG（文字/色块，不打包图标）；复用米游社绑定，缓存同样在 `ctx.storage` 的 `gacha:v1:<用户ID>:<uid>:<gid>` 按记录 id 合并，解除/重新绑定时清理；配套 `tests/gacha-sr.test.mjs` 7 项，更新 `tests/miyoushe.test.mjs`、`tests/gacha.test.mjs` 命令表与全量测试（62 项）。
 - **米游社插件新增原神抽卡记录 `official.miyoushe`**：新增 `~原神抽卡记录 [角色/武器/常驻/新手/集录]`，一次查询五池总览或指定池详情；卡片由插件内纯 Node.js 绘制为 1200px PNG（文字/色块布局，不打包游戏图标、不回显 Cookie），展示总抽数、五星数、平均每金、小保底不歪率、出金历史、每 UP 角色花费折算原石与最近 40 条记录；复用已有米游社绑定，未绑定自动发起扫码；抽卡数据按 `gacha:v1:<用户ID>:<uid>:<gid>` 缓存在插件私有存储并按记录 id 合并，解除绑定或重新绑定时清理该用户缓存；配套 `tests/gacha.test.mjs` 8 项、`tests/miyoushe.test.mjs` 更新命令列表。

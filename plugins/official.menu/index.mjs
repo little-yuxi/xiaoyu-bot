@@ -19,7 +19,7 @@ export default {
           lines.push('· ~女皇攻略 / ~原神女皇攻略 — 角色攻略卡（崩铁：~崩铁艾莲攻略；绝区零：~绝区零艾莲攻略）');
         }
         if (plugins.some((p) => p.id === 'official.catalog')) {
-          lines.push('· ~雾切 / ~天空弓（或 ~武器 雾切） — 原神武器图鉴卡');
+          lines.push('· ~雾切 / ~绝缘 / ~仙跳墙（或 ~武器 雾切 / ~圣遗物 绝缘 / ~料理 仙跳墙） — 原神图鉴卡');
         }
         lines.push('', `已启用插件：${plugins.length ? plugins.map((p) => `${p.name}@${p.version}`).join('、') : '无'}`);
         lines.push('提示：如果你改了指令前缀，把 ~ 换成你设置的前缀即可。');

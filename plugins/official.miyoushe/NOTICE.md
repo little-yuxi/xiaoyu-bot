@@ -1,8 +1,15 @@
 # 第三方声明
 
-本插件不包含游戏图片或游戏素材；抽卡记录卡片使用位图字库与文字/色块绘制。
+本插件在 2026-12-24 按维护者要求将 15 类动态卡片按自用版外观返工：包含游戏底图、官方角色/装备/地区图标与维护者自用 HTML/CSS 模板。详情：
 
-本插件内置了 [unjs/uqr](https://github.com/unjs/uqr) 的源码副本（版本 0.1.3）用于离线生成二维码：
+- `assets/templates/`：维护者自用卡片 HTML/CSS 模板，随本仓库 Apache-2.0 代码许可。
+- `assets/card-art/`：维护者提供的随机卡片底图（64 张 JPEG 与 `index.json`），仅用于卡片渲染。
+- `assets/regions/`：地区图标 PNG（25 张），来自维护者的自用素材。
+- `assets/gacha-icons/gs/`：原神抽卡角色/武器图标（389 条索引）。游戏图标与底图来自米哈游公开资料/维护者自用素材，版权归原权利人；仅在维护者确认的展示范围内随仓库打包，不随 Apache-2.0 代码许可授权。
+- `assets/ZCOOLKuaiLe.ttf` 与 `assets/OFL-ZCOOLKuaiLe.txt`：ZCOOL KuaiLe（站酷快乐体），SIL Open Font License 1.1。
+- 动态卡片由内置 HTML 模板经宿主机无头 Chromium 截图为 1200px PNG；无 Chromium 时回退内置字库绘制的纯 Node.js 文字卡。
+
+本插件还内置了 [unjs/uqr](https://github.com/unjs/uqr) 的源码副本（版本 0.1.3）用于离线生成二维码：
 
 - 文件：`lib/uqr.mjs`
 - 许可：MIT

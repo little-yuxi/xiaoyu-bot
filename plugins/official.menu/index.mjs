@@ -20,6 +20,7 @@ export default {
         }
         if (plugins.some((p) => p.id === 'official.catalog')) {
           lines.push('· ~雾切 / ~绝缘 / ~仙跳墙（或 ~武器 雾切 / ~圣遗物 绝缘 / ~料理 仙跳墙） — 原神图鉴卡');
+          lines.push('· ~星海巡航 / ~过客（或 ~光锥 星海巡航 / ~遗器 过客） — 崩铁图鉴卡');
         }
         lines.push('', `已启用插件：${plugins.length ? plugins.map((p) => `${p.name}@${p.version}`).join('、') : '无'}`);
         lines.push('提示：如果你改了指令前缀，把 ~ 换成你设置的前缀即可。');

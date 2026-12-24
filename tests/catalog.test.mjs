@@ -47,7 +47,10 @@ test('official.catalog 支持 ~武器名直出与显式命令，发 WebP 图鉴�
   const state = createCtx();
   await plugin.setup(state.ctx);
   assert.equal(state.listeners.has('message'), true);
-  assert.deepEqual([...state.commands.keys()], ['武器', '原神武器', '圣遗物', '原神圣遗物', '料理', '原神料理']);
+  assert.deepEqual([...state.commands.keys()], [
+    '武器', '原神武器', '圣遗物', '原神圣遗物', '料理', '原神料理',
+    '光锥', '崩铁光锥', '遗器', '崩铁遗器',
+  ]);
 
   await say(state, '~雾切');
   assert.equal(state.replies.at(-1).text, '原神武器「雾切之回光」来啦～');
@@ -153,8 +156,93 @@ test('official.catalog 原神料理支持默认/品质前缀/特色料理与旧�
   assert.equal(legacy.text, '原神料理「普通的仙跳墙」来啦～');
 });
 
+test('official.catalog 崩铁光锥支持名称/外号直出、重名和角色别称优先', async () => {
+  const state = createCtx();
+  await plugin.setup(state.ctx);
+
+  await say(state, '~星海巡航');
+  assert.equal(state.replies.at(-1).text, '崩铁光锥「星海巡航」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  await say(state, '~星神陨落');
+  assert.equal(state.replies.at(-1).text, '崩铁光锥「记一位星神的陨落」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  await say(state, '~记忆');
+  assert.equal(state.images.length, 0);
+  assert.match(state.replies.at(-1).text, /有 2 个光锥都叫「记忆」/);
+  assert.match(state.replies.at(-1).text, /记忆中的模样/);
+  assert.match(state.replies.at(-1).text, /记忆的质料/);
+
+  await say(state, '~点赞');
+  assert.equal(state.replies.length, 0);
+  assert.equal(state.images.length, 0);
+  await say(state, '~鼹鼠党');
+  assert.equal(state.replies.length, 0);
+  assert.equal(state.images.length, 0);
+
+  const liked = await state.commands.get('光锥').handler({}, '点赞');
+  assert.equal(liked.text, '崩铁光锥「点个关注吧！」来啦～');
+  assertWebp(liked.image);
+  const mole = await state.commands.get('崩铁光锥').handler({}, '鼹鼠党');
+  assert.equal(mole.text, '崩铁光锥「鼹鼠党欢迎你」来啦～');
+  assertWebp(mole.image);
+
+  const full = await state.commands.get('光锥').handler({}, '星海巡航');
+  assertWebp(full.image);
+  assert.match(await state.commands.get('光锥').handler({}, ''), /用法/);
+  assert.match(await state.commands.get('光锥').handler({}, '不存在的光锥'), /没有找到/);
+});
+
+test('official.catalog 崩铁遗器支持直出/旧写法、冲突与跨游戏优先级', async () => {
+  const state = createCtx();
+  await plugin.setup(state.ctx);
+
+  await say(state, '~过客');
+  assert.equal(state.replies.at(-1).text, '崩铁遗器「云无留迹的过客」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  await say(state, '~诗人');
+  assert.equal(state.replies.at(-1).text, '崩铁遗器「哀歌覆国的诗人」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  // 原神已有同名简称时，直出仍按自用顺序走原神圣遗物/武器
+  await say(state, '~风套');
+  assert.equal(state.replies.at(-1).text, '原神圣遗物「翠绿之影」来啦～');
+  await say(state, '~乐园');
+  assert.equal(state.replies.at(-1).text, '原神圣遗物「乐园遗落之花」来啦～');
+  await say(state, '~信使');
+  assert.equal(state.replies.at(-1).text, '原神武器「信使」来啦～');
+
+  // 与角色别称冲突的简称不做直出，显式命令仍可查
+  for (const word of ['少女', '塔利亚', '零号', '救世主']) {
+    await say(state, `~${word}`);
+    assert.equal(state.replies.length, 0, `${word} should not direct`);
+    assert.equal(state.images.length, 0, `${word} should not send image`);
+  }
+
+  const talia = await state.commands.get('遗器').handler({}, '塔利亚');
+  assert.equal(talia.text, '崩铁遗器「盗贼公国塔利亚」来啦～');
+  assertWebp(talia.image);
+  const girl = await state.commands.get('崩铁遗器').handler({}, '少女');
+  assert.equal(girl.text, '崩铁遗器「闪耀功勋的魔法少女」来啦～');
+  assertWebp(girl.image);
+  const wind = await state.commands.get('遗器').handler({}, '风套');
+  assert.equal(wind.text, '崩铁遗器「晨昏交界的翔鹰」来啦～');
+  assertWebp(wind.image);
+  const paradise = await state.commands.get('遗器').handler({}, '乐园');
+  assert.match(paradise, /有 2 套遗器都叫「乐园」/);
+  assert.match(paradise, /奇想蕉乐园/);
+  assert.match(paradise, /妖精织梦的乐园/);
+  assert.match(await state.commands.get('遗器').handler({}, ''), /用法/);
+  assert.match(await state.commands.get('遗器').handler({}, '不存在的遗器'), /没有找到/);
+});
+
 test('official.catalog 索引数量与 WebP 成品完整', () => {
-  const expected = { 'gs-weapons': 260, 'gs-artifacts': 65, 'gs-foods': 1014 };
+  const expected = {
+    'gs-weapons': 260, 'gs-artifacts': 65, 'gs-foods': 1014,
+    'sr-weapons': 172, 'sr-artifacts': 64,
+  };
   for (const [dir, count] of Object.entries(expected)) {
     const root = path.join(ASSETS, dir);
     const raw = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));

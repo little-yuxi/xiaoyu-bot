@@ -133,6 +133,9 @@ test('崩铁角色面板指令解析：只有崩铁别名会响应，可带 8-12
   assert.deepEqual(parseSrProfileRequest('~流萤12345678'), { game: 'sr', name: '流萤', targetUid: '12345678' })
   assert.equal(parseSrProfileRequest('~甘雨'), null)
   assert.equal(parseSrProfileRequest('~流萤123'), null)
+  assert.deepEqual(parseSrProfileRequest('~崩铁艾莲'), { game: 'sr', name: '艾莲', targetUid: '' })
+  assert.deepEqual(parseSrProfileRequest('~崩铁耀嘉音153151177'), { game: 'sr', name: '耀嘉音', targetUid: '153151177' })
+  assert.equal(parseSrProfileRequest('~艾莲'), null)
   assert.equal(parseSrProfileRequest('hello'), null)
 })
 

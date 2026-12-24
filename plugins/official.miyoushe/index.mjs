@@ -14,22 +14,70 @@ import { resolveSrPoolArg, loadSrGachaOverview, loadSrGachaPool } from './lib/ga
 import { resolveZzzPoolArg, loadZzzGachaOverview, loadZzzGachaPool } from './lib/gacha-zzz.mjs'
 import { loadGsNamecard } from './lib/namecard.mjs'
 import { renderGsNamecard } from './lib/namecard-render.mjs'
+import { renderGsNamecardHtml } from './lib/namecard-html.mjs'
 import { loadHygNamecard } from './lib/hyg-namecard.mjs'
 import { renderHygNamecard } from './lib/hyg-namecard-render.mjs'
+import { renderHygNamecardHtml } from './lib/hyg-namecard-html.mjs'
 import { loadHsrNamecard } from './lib/hsr-namecard.mjs'
 import { renderHsrNamecard } from './lib/hsr-namecard-render.mjs'
+import { renderHsrNamecardHtml } from './lib/hsr-namecard-html.mjs'
 import { loadZzzNamecard } from './lib/zzz-namecard.mjs'
 import { renderZzzNamecard } from './lib/zzz-namecard-render.mjs'
+import { renderZzzNamecardHtml } from './lib/zzz-namecard-html.mjs'
 import { loadGsAbyss } from './lib/gs-abyss.mjs'
-import { renderGsAbyss } from './lib/gs-abyss-render.mjs'
+import { renderGsAbyss, buildGsAbyssView } from './lib/gs-abyss-render.mjs'
 import { loadGsEndgame, normalizeGsEndgamePeriod } from './lib/gs-endgame.mjs'
-import { renderGsEndgame } from './lib/gs-endgame-render.mjs'
+import { renderGsEndgame, buildGsEndgameView } from './lib/gs-endgame-render.mjs'
 import { loadHsrEndgame, normalizeHsrEndgamePeriod, HSR_ENDGAME_MODES } from './lib/hsr-endgame.mjs'
-import { renderHsrEndgame } from './lib/hsr-endgame-render.mjs'
+import { renderHsrEndgame, buildHsrEndgameView } from './lib/hsr-endgame-render.mjs'
 import { loadZzzAbyss, normalizeZzzAbyssPeriod } from './lib/zzz-abyss.mjs'
-import { renderZzzAbyss } from './lib/zzz-abyss-render.mjs'
+import { renderZzzAbyss, buildZzzAbyssView } from './lib/zzz-abyss-render.mjs'
+import { renderEndgameHtml } from './lib/endgame-html.mjs'
+import { renderGachaHtml } from './lib/gacha-html.mjs'
 
 const BINDING_PREFIX = 'binding:'
+const renderGsNamecardCard = async (card) => {
+  try {
+    return await renderGsNamecardHtml(card)
+  } catch {
+    return renderGsNamecard(card)
+  }
+}
+const renderHsrNamecardCard = async (card) => {
+  try {
+    return await renderHsrNamecardHtml(card)
+  } catch {
+    return renderHsrNamecard(card)
+  }
+}
+const renderZzzNamecardCard = async (card) => {
+  try {
+    return await renderZzzNamecardHtml(card)
+  } catch {
+    return renderZzzNamecard(card)
+  }
+}
+const renderHygNamecardCard = async (card) => {
+  try {
+    return await renderHygNamecardHtml(card)
+  } catch {
+    return renderHygNamecard(card)
+  }
+}
+const renderWithEndgameHtml = async (card, buildView, fallback) => {
+  try {
+    return await renderEndgameHtml(card, buildView(card))
+  } catch {
+    return fallback(card)
+  }
+}
+const renderGachaCardWithHtml = async (card, game, fallback) => {
+  try {
+    return await renderGachaHtml(card, { game })
+  } catch {
+    return fallback(card)
+  }
+}
 const activeControllers = new Set()
 const DEFAULTS = { pollIntervalMs: 3000, pollMax: 102, qrTtlMs: 300000, qrPixelSize: 720 }
 
@@ -271,7 +319,7 @@ export default {
         }
         await ctx.reply(message, target ? `小鱼去看看 UID ${target} 的原神名片，稍等一下～` : '小鱼去找找你的原神旅人名片，稍等一下～')
         const card = await loadGsNamecard(ctx, binding, { targetUid: target || undefined, generatedAt: new Date().toISOString() })
-        const png = renderGsNamecard(card)
+        const png = await renderGsNamecardCard(card)
         await ctx.sendImage(message, {
           filename: target ? `原神名片-${target}.png` : '原神名片.png',
           buffer: png,
@@ -318,7 +366,7 @@ export default {
         }
         await ctx.reply(message, period === 'prev' ? '小鱼去翻翻上期深渊战绩，稍等一下～' : '小鱼去翻翻深渊战绩，稍等一下～')
         const card = await loadGsAbyss(ctx, binding, { scheduleType: period, generatedAt: new Date().toISOString() })
-        const png = renderGsAbyss(card)
+        const png = await renderWithEndgameHtml(card, buildGsAbyssView, renderGsAbyss)
         await ctx.sendImage(message, {
           filename: period === 'prev' ? '原神深渊-上期.png' : '原神深渊.png',
           buffer: png,
@@ -358,7 +406,7 @@ export default {
           ? `小鱼去翻翻上期${label}战绩，稍等一下～`
           : `小鱼去翻翻${label}战绩，稍等一下～`)
         const card = await loadGsEndgame(ctx, binding, { kind: mode, period, generatedAt: new Date().toISOString() })
-        const png = renderGsEndgame(card)
+        const png = await renderWithEndgameHtml(card, buildGsEndgameView, renderGsEndgame)
         await ctx.sendImage(message, {
           filename: `原神${commandName}${period === 'prev' ? '-上期' : ''}.png`,
           buffer: png,
@@ -421,7 +469,7 @@ export default {
             ? `小鱼去翻翻上期${label}战绩，稍等一下～`
             : `小鱼去翻翻${label}战绩，稍等一下～`)
         const card = await loadHsrEndgame(ctx, binding, { mode, period, targetUid: target || undefined, generatedAt: new Date().toISOString() })
-        const png = renderHsrEndgame(card)
+        const png = await renderWithEndgameHtml(card, buildHsrEndgameView, renderHsrEndgame)
         const filename = target
           ? `崩铁${shortName}-${target}.png`
           : period === 'prev' ? `崩铁${shortName}-上期.png` : `崩铁${shortName}.png`
@@ -454,7 +502,7 @@ export default {
         }
         await ctx.reply(message, target ? `小鱼去翻翻 UID ${target} 的星布谷地名片，稍等一下～` : '小鱼去找找你的星布谷地名片，稍等一下～')
         const card = await loadHygNamecard(ctx, binding, { targetUid: target || undefined, generatedAt: new Date().toISOString() })
-        const png = renderHygNamecard(card)
+        const png = await renderHygNamecardCard(card)
         await ctx.sendImage(message, {
           filename: target ? `星布谷地名片-${target}.png` : '星布谷地名片.png',
           buffer: png,
@@ -495,7 +543,7 @@ export default {
         }
         await ctx.reply(message, target ? `小鱼去看看 UID ${target} 的崩铁名片，稍等一下～` : '小鱼去找找你的崩铁开拓者名片，稍等一下～')
         const card = await loadHsrNamecard(ctx, binding, { targetUid: target || undefined, generatedAt: new Date().toISOString() })
-        const png = renderHsrNamecard(card)
+        const png = await renderHsrNamecardCard(card)
         await ctx.sendImage(message, {
           filename: target ? `崩铁名片-${target}.png` : '崩铁名片.png',
           buffer: png,
@@ -529,7 +577,7 @@ export default {
         }
         await ctx.reply(message, target ? `小鱼去看看 UID ${target} 的绳匠名片，稍等一下～` : '小鱼去找找你的绝区零绳匠名片，稍等一下～')
         const card = await loadZzzNamecard(ctx, binding, { targetUid: target || undefined, generatedAt: new Date().toISOString() })
-        const png = renderZzzNamecard(card)
+        const png = await renderZzzNamecardCard(card)
         await ctx.sendImage(message, {
           filename: target ? `绳匠名片-${target}.png` : '绳匠名片.png',
           buffer: png,
@@ -593,7 +641,7 @@ export default {
           targetUid: target || undefined,
           generatedAt: new Date().toISOString(),
         })
-        const png = renderZzzAbyss(card)
+        const png = await renderWithEndgameHtml(card, buildZzzAbyssView, renderZzzAbyss)
         const filename = target
           ? `绝区零深渊-${target}.png`
           : period === 'prev' ? '绝区零深渊-上期.png' : '绝区零深渊.png'
@@ -766,7 +814,7 @@ export default {
           const card = gid
             ? await loadGachaPool(ctx, binding, userId, gid, { delayMs: 250 })
             : await loadGachaOverview(ctx, binding, userId, { delayMs: 250 })
-          const png = renderGachaCard(card)
+          const png = await renderGachaCardWithHtml(card, 'gs', renderGachaCard)
           await ctx.sendImage(message, { filename: '原神抽卡记录.png', buffer: png, contentType: 'image/png' })
         } catch (err) {
           await ctx.reply(message, errorText(err, '抽卡记录没翻出来，稍后再试试～'))
@@ -803,7 +851,7 @@ export default {
           const card = gid
             ? await loadSrGachaPool(ctx, binding, userId, gid, { delayMs: 250 })
             : await loadSrGachaOverview(ctx, binding, userId, { delayMs: 250 })
-          const png = renderSrGachaCard(card)
+          const png = await renderGachaCardWithHtml(card, 'sr', renderSrGachaCard)
           await ctx.sendImage(message, { filename: '崩铁抽卡记录.png', buffer: png, contentType: 'image/png' })
         } catch (err) {
           await ctx.reply(message, errorText(err, '崩铁抽卡记录没查成，稍后再试试～'))
@@ -849,7 +897,7 @@ export default {
         const card = gid
           ? await loadZzzGachaPool(ctx, binding, userId, gid, { delayMs: 250 })
           : await loadZzzGachaOverview(ctx, binding, userId, { delayMs: 250 })
-        const png = renderZzzGachaCard(card)
+        const png = await renderGachaCardWithHtml(card, 'zzz', renderZzzGachaCard)
         await ctx.sendImage(message, { filename: '绝区零抽卡记录.png', buffer: png, contentType: 'image/png' })
       } catch (err) {
         await ctx.reply(message, errorText(err, '绝区零抽卡记录没查成，稍后再试试～'))

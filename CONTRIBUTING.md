@@ -5,6 +5,7 @@
 ## 开发环境
 
 - Node.js 22.14+（推荐 24）；不需要额外 npm 依赖；
+- 克隆源码后先运行 `node scripts/fetch-assets.mjs` 下载官方素材包（约 714 MB，只需一次）；
 - 运行 `node --test`、`node scripts/smoke-test.mjs`、`node scripts/check-secrets.mjs`；
 - 提交前确认 `data/`、`config.json`、`.env`、个人截图和 QQ 凭据**不在改动里**。
 

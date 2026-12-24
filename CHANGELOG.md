@@ -12,6 +12,7 @@
 
 - 统一版本标识为 `0.3.1`（README、官网、检查清单）；`package.json` 的 `homepage` 改为 GitHub 仓库地址；移除 `plugins/official.miyoushe/NOTICE.md` 和 `lib/zzz-profile-meta.mjs` 中的本机路径；修复 `docs/DEVELOP_GAME_PLUGIN.md` 的 Issue 链接。
 - `official.guide` 的 293 张 1360px 攻略卡由 PNG 转为 WebP（质量 90，约 688 MB → 93 MB），同步 `index.mjs`、`manifest.json`、插件说明与测试；`plugins/official.guide/assets` 由 690 MB 降到 94 MB。
+- 官方素材拆出 git 仓库：三大素材目录（约 714 MB）改为从 GitHub Release `assets-1` 的单个素材包下载；新增 `scripts/fetch-assets.mjs`（源码用户与 DSH 首次启动自动拉取并校验）与 `scripts/pack-assets.mjs`（维护者打包、发布、更新 `scripts/assets-meta.json`）；重写 git 历史移除旧的大素材对象，CI 先拉素材再跑测试。
 
 ### 新增
 

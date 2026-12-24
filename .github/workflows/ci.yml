@@ -16,6 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
+      - uses: actions/cache@v4
+        with:
+          path: |
+            plugins/official.catalog/assets
+            plugins/official.guide/assets
+            plugins/official.miyoushe/assets
+            .assets-installed.json
+          key: official-assets-${{ hashFiles('scripts/assets-meta.json') }}
+      - run: node scripts/fetch-assets.mjs
       - run: node --test
       - run: node scripts/smoke-test.mjs
       - run: node scripts/check-secrets.mjs

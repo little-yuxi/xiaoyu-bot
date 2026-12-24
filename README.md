@@ -77,10 +77,13 @@
 需要 **Node.js 22.14+**，不需要安装任何 npm 依赖（运行时 0 第三方依赖）。
 
 ```bash
+node scripts/fetch-assets.mjs   # 仅源码 clone 需要：首次下载官方素材包（约 714 MB）
 cp .env.example .env
 # 建议把 XIAOYU_BOT_ADMIN_TOKEN 改成随机长串
 node src/cli.mjs start
 ```
+
+从 git 仓库克隆源码时，首次需运行 `node scripts/fetch-assets.mjs` 下载官方素材包（约 714 MB，只需网络一次；会解压到 `plugins/official.*/assets/`，不会提交进 git）。使用带素材的发布安装包时素材已内置；通过 DSH 从 GitHub 安装时，插件会在首次启动自动下载。
 
 Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。`.env` 会在启动时自动读取（已存在的系统环境变量优先）。打开 <http://127.0.0.1:8730/console/>。没设置 `XIAOYU_BOT_ADMIN_TOKEN` 时，首次启动会在数据目录的 `admin-token` 生成口令（默认 `data/admin-token`，权限 600），用 `cat data/admin-token`（Windows 用 `type data\admin-token`）查看，**不要把口令发给别人**。Windows / macOS / Linux / Docker 的具体步骤与差异见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
@@ -91,6 +94,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 运行测试与自检：
 
 ```bash
+node scripts/fetch-assets.mjs  # 首次运行测试前先拉官方素材包（已安装会跳过）
 node --test                    # 单元/集成测试
 node scripts/smoke-test.mjs    # 端到端冒烟
 node scripts/check-secrets.mjs # 密钥/令牌扫描
@@ -217,6 +221,14 @@ node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 ```
 
 更新清单包含版本、下载地址、sha256、最低版本、说明和频道。下载后会校验 sha256，解压校验 `package.json` 版本，原子切换 `current` 软链接并保留 `previous` 以便回滚。**更新不会自动重启进程**，切换后重启服务生效。
+
+## 官方素材包
+
+`official.catalog`、`official.guide`、`official.miyoushe` 三个插件的预渲染素材（约 714 MB）不进 git 历史，统一放在 GitHub Release `assets-1` 的单个素材包 `xiaoyu-bot-assets-20261225.tar.gz` 里：
+
+- 源码使用者运行 `node scripts/fetch-assets.mjs`，脚本会校验 sha256 后解压到 `plugins/official.*/assets/`；本地已是最新时自动跳过，下载过的包会缓存到 `~/.cache/xiaoyu-bot/assets/`（可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。
+- 维护者更新素材后运行 `node scripts/pack-assets.mjs --publish`（需要环境变量 `GITHUB_TOKEN`）：重新打包并上传到 Release、更新 `scripts/assets-meta.json`。素材包文件名不要复用，旧的素材包也请保留，方便旧提交继续下载。
+- `scripts/make-release.mjs` 仍会把工作区里的素材一起打进发布安装包，所以带素材的安装包不受影响。
 
 ## 目录结构
 

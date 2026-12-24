@@ -12,7 +12,7 @@ Copyright 2026 XiaoyuBot contributors
 - 除上述明确列出的第三方源码/图标外，项目代码由本项目作者编写，不包含第三方运行时 npm 依赖。
 
 - 动态卡片素材（2026-12-24 返工）：`official.miyoushe` 按维护者要求打包自用版底图（`assets/card-art/`）、地区图标（`assets/regions/`）、抽卡角色/武器图标（`assets/gacha-icons/`）与自用 HTML/CSS 模板；游戏素材版权归米哈游及原权利人，不随 Apache-2.0 代码许可授权，具体见 `plugins/official.miyoushe/NOTICE.md`。
-游戏素材说明：`official.guide` 与 `official.catalog` 中的预渲染角色攻略卡、原神武器/圣遗物/料理/怪物、崩铁光锥/遗器/怪物与星布谷地六类图鉴卡包含米哈游官方公开资料及社区 Wiki 整理的游戏素材，版权归米哈游及原权利人所有；本仓库仅在维护者确认的非商业展示范围内打包，具体见对应插件的 `assets/NOTICE.md`，这些素材不随 Apache-2.0 代码许可授权。
+游戏素材说明：`official.guide` 与 `official.catalog` 中的预渲染角色攻略卡、原神武器/圣遗物/料理/怪物、崩铁光锥/遗器/怪物与星布谷地六类图鉴卡包含米哈游官方公开资料及社区 Wiki 整理的游戏素材，版权归米哈游及原权利人所有；本仓库仅在维护者确认的非商业展示范围内打包，具体见对应插件的 `assets/NOTICE.md`（素材不随 git 历史分发，由 GitHub Release `assets-1` 的官方素材包提供），这些素材不随 Apache-2.0 代码许可授权。
 
 如果你希望为项目添加第三方素材/图标/字体，请同时提交来源、许可/授权记录和署名信息；本仓库既有动态卡素材由维护者确认打包。
 

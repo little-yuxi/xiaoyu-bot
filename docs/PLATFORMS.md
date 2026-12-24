@@ -8,9 +8,11 @@
 2. 不需要 `npm install`、数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
 4. 需要真实 QQ 时，另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；没有 QQ 也能用 mock 适配器演练指令。
+5. 从 git 源码运行时，首次先执行 `node scripts/fetch-assets.mjs` 下载官方素材包（约 714 MB）；带素材的发布安装包无需此步。
 
 ```bash
 node --version     # 需要 v22.14+；Windows PowerShell 同样
+node scripts/fetch-assets.mjs  # 仅源码 clone 需要：下载官方素材包
 node --test        # 可选：运行内置测试
 ```
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ensureAssets } from '../scripts/fetch-assets.mjs';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_HOST = '127.0.0.1';
@@ -104,6 +105,14 @@ export function apply(ctx, config = {}) {
     if (configPath) env.XIAOYU_BOT_CONFIG = path.resolve(String(configPath));
     const adminToken = process.env.XIAOYU_BOT_ADMIN_TOKEN || process.env.MIYOUCABIN_ADMIN_TOKEN;
     if (adminToken) env.XIAOYU_BOT_ADMIN_TOKEN = adminToken;
+
+    try {
+      const result = await ensureAssets();
+      if (!result.skipped) info(`official assets installed (${result.asset})`);
+    } catch (error) {
+      warn(`official assets unavailable: ${error.message}`);
+    }
+    if (stopped) return;
 
     const launched = spawn(process.execPath, [cliPath, 'start'], {
       cwd: installRoot,

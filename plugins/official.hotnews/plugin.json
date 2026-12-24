@@ -1,0 +1,12 @@
+{
+  "id": "official.hotnews",
+  "name": "今日热榜",
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "description": "查看 B 站综合热门与知乎实时热榜卡片",
+  "author": "XiaoyuBot",
+  "license": "Apache-2.0",
+  "entry": "./index.mjs",
+  "permissions": ["messages:read", "messages:send", "network:http", "assets:read"],
+  "contributes": { "commands": ["热搜"] }
+}

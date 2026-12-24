@@ -20,6 +20,8 @@ import { loadHsrNamecard } from './lib/hsr-namecard.mjs'
 import { renderHsrNamecard } from './lib/hsr-namecard-render.mjs'
 import { loadZzzNamecard } from './lib/zzz-namecard.mjs'
 import { renderZzzNamecard } from './lib/zzz-namecard-render.mjs'
+import { loadGsAbyss } from './lib/gs-abyss.mjs'
+import { renderGsAbyss } from './lib/gs-abyss-render.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -283,6 +285,46 @@ export default {
       await gsNamecard(message, m[1])
     })
 
+    const gsAbyss = async (message, argRaw) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      const arg = String(argRaw || '').trim().split(/\s+/)[0] || ''
+      let period = 'current'
+      if (arg) {
+        const v = arg.toLowerCase()
+        if (v === '本期' || v === '当前' || v === 'current' || v === '1') period = 'current'
+        else if (v === '上期' || v === '历史' || v === 'prev' || v === 'previous' || v === 'history' || v === '2') period = 'prev'
+        else {
+          await ctx.reply(message, '深渊记录只分本期和上期哦，可以发：~原神深渊 / ~原神深渊 上期')
+          return
+        }
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '还在翻上一条深渊战绩，等小鱼一下下～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, period === 'prev' ? '小鱼去翻翻上期深渊战绩，稍等一下～' : '小鱼去翻翻深渊战绩，稍等一下～')
+        const card = await loadGsAbyss(ctx, binding, { scheduleType: period, generatedAt: new Date().toISOString() })
+        const png = renderGsAbyss(card)
+        await ctx.sendImage(message, {
+          filename: period === 'prev' ? '原神深渊-上期.png' : '原神深渊.png',
+          buffer: png,
+          contentType: 'image/png',
+        })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '深渊战绩没查成，稍后再试试～'))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
     const hygNamecard = async (message, targetRaw) => {
       const userId = String(message.userId || '')
       if (!userId) return
@@ -479,6 +521,12 @@ export default {
       description: '查询原神旅人名片（可带 9 位 UID 查公开战绩）',
       usage: '~原神 [UID]',
       handler: (message, args) => gsNamecard(message, args),
+    })
+    ctx.command('原神深渊', {
+      description: '查询原神深境螺旋战绩（默认本期，可带上期或历史）',
+      usage: '~原神深渊 [上期]',
+      aliases: ['深渊'],
+      handler: (message, args) => gsAbyss(message, args),
     })
 
     ctx.command('原神抽卡记录', {

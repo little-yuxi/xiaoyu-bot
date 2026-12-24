@@ -3,10 +3,10 @@
   "name": "游戏图鉴",
   "version": "0.1.0",
   "apiVersion": "1",
-  "description": "查询原神武器等游戏图鉴卡（预渲染成品）",
+  "description": "查询原神武器、圣遗物、料理图鉴卡（预渲染成品）",
   "author": "XiaoyuBot",
   "license": "Apache-2.0",
   "entry": "./index.mjs",
   "permissions": ["messages:read", "messages:send", "assets:read"],
-  "contributes": { "commands": ["武器", "原神武器"] }
+  "contributes": { "commands": ["武器", "原神武器", "圣遗物", "原神圣遗物", "料理", "原神料理"] }
 }

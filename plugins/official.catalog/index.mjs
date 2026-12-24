@@ -10,6 +10,7 @@ const CATALOGS = {
     dir: 'gs-weapons',
     title: '原神武器',
     noun: '武器',
+    measure: '把',
     usage: '用法：~武器 雾切，或者直接发 ~雾切 / ~天空弓',
     notFound: (q) => `没有找到叫「${q}」的原神武器～试试完整名字或外号，比如 ~雾切、~天空弓。`,
     missing: '这张武器图鉴卡暂时找不到，过一会儿再试试吧～',
@@ -18,6 +19,7 @@ const CATALOGS = {
     dir: 'gs-artifacts',
     title: '原神圣遗物',
     noun: '圣遗物',
+    measure: '套',
     usage: '用法：~圣遗物 绝缘，或者直接发 ~绝缘 / ~翠绿之影',
     notFound: (q) => `没有找到叫「${q}」的原神圣遗物套装～试试完整名字或简称，比如 ~绝缘、~翠绿之影。`,
     missing: '这张圣遗物图鉴卡暂时找不到，过一会儿再试试吧～',
@@ -26,9 +28,28 @@ const CATALOGS = {
     dir: 'gs-foods',
     title: '原神料理',
     noun: '料理',
+    measure: '份',
     usage: '用法：~料理 仙跳墙，或者直接发 ~仙跳墙 / ~蒙德往事（可加 美味的/普通的/奇怪的 前缀）',
     notFound: (q) => `没有找到叫「${q}」的原神料理～试试完整名字，比如 ~仙跳墙、~蒙德往事，也可以加 美味的/普通的/奇怪的 前缀。`,
     missing: '这张料理图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  srWeapon: {
+    dir: 'sr-weapons',
+    title: '崩铁光锥',
+    noun: '光锥',
+    measure: '个',
+    usage: '用法：~光锥 星海巡航，或者直接发 ~星海巡航 / ~星神',
+    notFound: (q) => `没有找到叫「${q}」的崩铁光锥～试试完整名字或外号，比如 ~星海巡航、~星神。`,
+    missing: '这张光锥图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  srArtifact: {
+    dir: 'sr-artifacts',
+    title: '崩铁遗器',
+    noun: '遗器',
+    measure: '套',
+    usage: '用法：~遗器 过客，或者直接发 ~过客 / ~风套',
+    notFound: (q) => `没有找到叫「${q}」的崩铁遗器套装～试试完整名字或简称，比如 ~过客、~风套。`,
+    missing: '这张遗器图鉴卡暂时找不到，过一会儿再试试吧～',
   },
 }
 
@@ -46,10 +67,13 @@ for (const [key, catalog] of Object.entries(CATALOGS)) {
   catalog.cards = loadManifest(catalog).cards || []
 }
 
-// 这两个外号同时是角色别称，自用逻辑里角色优先；只允许通过 ~武器 猎人 显式查询。
-const DIRECT_BLOCKLIST = new Set(['猎人', '嘟嘟可'])
-// 「少女」「长夜」同时是原神/崩铁角色别称，自用直出里角色面板优先；显式 ~圣遗物 少女 仍可查。
-const ARTIFACT_DIRECT_BLOCKLIST = new Set(['少女', '长夜'])
+// 同时是角色别称的直出简称：自用逻辑里角色优先，直出不触发；显式图鉴命令仍可查。
+const DIRECT_BLOCKLIST = new Set([
+  '猎人', '嘟嘟可', // 原神武器
+  '少女', '长夜', // 原神圣遗物
+  '点赞', '鼹鼠党', // 崩铁光锥
+  '塔利亚', '零号', '救世主', // 崩铁遗器（「少女」已在上面）
+])
 
 const clean = (value) => String(value ?? '').trim().replace(/\s+/g, ' ')
 const normalize = (value) => clean(value).toLowerCase()
@@ -57,8 +81,12 @@ const normalize = (value) => clean(value).toLowerCase()
 const weaponLookup = new Map() // 全部别名，可显式查询与重名提示
 const weaponDirect = new Map() // 直出：长度 ≥2 且不与角色别称冲突
 const artifactLookup = new Map() // 全部别名，可显式查询
-const artifactDirect = new Map() // 直出：排除与角色别称冲突的简称
+const artifactDirect = new Map() // 直出：按自用顺序原神圣遗物优先，保留首次遇到
 const foodDirect = new Map()
+const srWeaponLookup = new Map()
+const srWeaponDirect = new Map()
+const srArtifactLookup = new Map()
+const srArtifactDirect = new Map()
 
 function putList (map, key, card) {
   const list = map.get(key) || []
@@ -81,10 +109,9 @@ for (const card of CATALOGS.weapon.cards) {
 for (const card of CATALOGS.artifact.cards) {
   const keys = new Set([card.name, ...(card.aliases || [])].map(normalize).filter(Boolean))
   for (const key of keys) {
-    if (key.length >= 2) {
-      putFirst(artifactLookup, key, card)
-      if (!ARTIFACT_DIRECT_BLOCKLIST.has(key)) putFirst(artifactDirect, key, card)
-    }
+    if (key.length < 2) continue
+    putList(artifactLookup, key, card)
+    if (!DIRECT_BLOCKLIST.has(key)) putFirst(artifactDirect, key, card)
   }
 }
 
@@ -95,8 +122,44 @@ for (const card of CATALOGS.food.cards) {
   }
 }
 
+for (const card of CATALOGS.srWeapon.cards) {
+  const keys = new Set([card.name, ...(card.aliases || [])].map(normalize).filter(Boolean))
+  for (const key of keys) {
+    putList(srWeaponLookup, key, card)
+    if (key.length >= 2 && !DIRECT_BLOCKLIST.has(key)) putList(srWeaponDirect, key, card)
+  }
+}
+
+for (const card of CATALOGS.srArtifact.cards) {
+  const keys = new Set([card.name, ...(card.aliases || [])].map(normalize).filter(Boolean))
+  for (const key of keys) {
+    if (key.length < 2) continue
+    putList(srArtifactLookup, key, card)
+    if (!DIRECT_BLOCKLIST.has(key)) putList(srArtifactDirect, key, card)
+  }
+}
+
+const asArray = (map, key) => map.get(normalize(key)) || []
+
 function findWeapons (query) {
-  return weaponLookup.get(normalize(query)) || []
+  return asArray(weaponLookup, query)
+}
+
+function findArtifacts (query) {
+  return asArray(artifactLookup, query)
+}
+
+function findFoods (query) {
+  const card = foodDirect.get(normalize(query))
+  return card ? [card] : []
+}
+
+function findSrWeapons (query) {
+  return asArray(srWeaponLookup, query)
+}
+
+function findSrArtifacts (query) {
+  return asArray(srArtifactLookup, query)
 }
 
 function bodyAfterPrefix (text) {
@@ -108,23 +171,27 @@ function resolveDirect (text) {
   const body = bodyAfterPrefix(text)
   if (!body) return null
   const key = normalize(body)
+  // 自用解析顺序：原神圣遗物 → 原神武器 → 料理 → 崩铁光锥 → 崩铁遗器。
   const artifact = artifactDirect.get(key)
   if (artifact) return { catalog: CATALOGS.artifact, cards: [artifact], body }
   const weapons = weaponDirect.get(key)
   if (weapons?.length) return { catalog: CATALOGS.weapon, cards: weapons, body }
   const food = foodDirect.get(key)
   if (food) return { catalog: CATALOGS.food, cards: [food], body }
+  const srWeapons = srWeaponDirect.get(key)
+  if (srWeapons?.length) return { catalog: CATALOGS.srWeapon, cards: srWeapons, body }
+  const srArtifacts = srArtifactDirect.get(key)
+  if (srArtifacts?.length) return { catalog: CATALOGS.srArtifact, cards: srArtifacts, body }
   return null
 }
 
-function ambiguousWeaponText (query, cards) {
+function ambiguousText (query, cards, catalog) {
   const names = cards.map((card) => card.name)
-  return `有 ${names.length} 把武器都叫「${clean(query)}」：${names.slice(0, 6).join('、')}，说完整点嘛～`
+  return `有 ${names.length} ${catalog.measure}${catalog.noun}都叫「${clean(query)}」：${names.slice(0, 6).join('、')}，说完整点嘛～`
 }
 
-function imageResult (ctx, card, query, catalog) {
-  const cards = catalog.cards
-  const current = cards.find((item) => item.file === card.file) || card
+function imageResult (ctx, card, catalog) {
+  const current = catalog.cards.find((item) => item.file === card.file) || card
   const fullPath = path.resolve(catalog.root, current.file)
   if (!fullPath.startsWith(catalog.root + path.sep) || !fs.existsSync(fullPath)) {
     ctx.logger.warn(`${catalog.title}图鉴卡路径不合法:`, current.file)
@@ -151,18 +218,8 @@ function explicitResult (ctx, catalog, query, finder) {
   if (!q) return catalog.usage
   const cards = finder(q)
   if (!cards.length) return catalog.notFound(q)
-  if (catalog.key === 'weapon' && cards.length > 1) return ambiguousWeaponText(q, cards)
-  return imageResult(ctx, cards[0], q, catalog)
-}
-
-function artifactFor (query) {
-  const card = artifactLookup.get(normalize(query))
-  return card ? [card] : []
-}
-
-function foodFor (query) {
-  const card = foodDirect.get(normalize(query))
-  return card ? [card] : []
+  if (cards.length > 1) return ambiguousText(q, cards, catalog)
+  return imageResult(ctx, cards[0], catalog)
 }
 
 async function sendResult (ctx, message, result) {
@@ -187,23 +244,27 @@ function register (ctx, name, aliases, description, usage, catalog, finder) {
 
 export default {
   async setup (ctx) {
-    // 自用直出写法：~雾切、~绝缘、~仙跳墙、~普通仙跳墙 等。
-    // 自用解析顺序是 圣遗物 → 武器 → 料理；角色/攻略指令在宿主侧优先，两个武器外号撞角色别称不做直出。
+    // 自用直出写法：~雾切、~绝缘、~仙跳墙、~星海巡航、~过客 等。
+    // 顺序：原神圣遗物 → 原神武器 → 料理 → 崩铁光锥 → 崩铁遗器；角色别称冲突的简称不做直出。
     ctx.on('message', async (message) => {
       const direct = resolveDirect(message?.text)
       if (!direct) return
-      if (direct.catalog.key === 'weapon' && direct.cards.length > 1) {
-        await ctx.reply(message, ambiguousWeaponText(direct.body, direct.cards))
+      if (direct.cards.length > 1) {
+        await ctx.reply(message, ambiguousText(direct.body, direct.cards, direct.catalog))
         return
       }
-      await sendResult(ctx, message, imageResult(ctx, direct.cards[0], direct.body, direct.catalog))
+      await sendResult(ctx, message, imageResult(ctx, direct.cards[0], direct.catalog))
     })
 
     register(ctx, '武器', ['武器图鉴'], '查看原神武器图鉴卡（支持名称/外号直出）', '~武器 雾切', CATALOGS.weapon, findWeapons)
     register(ctx, '原神武器', ['原神武器图鉴'], '查看原神武器图鉴卡', '~原神武器 雾切', CATALOGS.weapon, findWeapons)
-    register(ctx, '圣遗物', ['圣遗物图鉴', '套装', '套装图鉴'], '查看原神圣遗物套装图鉴卡（支持名称/简称直出）', '~圣遗物 绝缘', CATALOGS.artifact, artifactFor)
-    register(ctx, '原神圣遗物', ['原神圣遗物图鉴', '原神套装', '原神套装图鉴'], '查看原神圣遗物套装图鉴卡', '~原神圣遗物 绝缘', CATALOGS.artifact, artifactFor)
-    register(ctx, '料理', ['料理图鉴'], '查看原神料理图鉴卡（支持名称与 美味的/普通的/奇怪的 前缀）', '~料理 仙跳墙', CATALOGS.food, foodFor)
-    register(ctx, '原神料理', ['原神料理图鉴'], '查看原神料理图鉴卡', '~原神料理 仙跳墙', CATALOGS.food, foodFor)
+    register(ctx, '圣遗物', ['圣遗物图鉴', '套装', '套装图鉴'], '查看原神圣遗物套装图鉴卡（支持名称/简称直出）', '~圣遗物 绝缘', CATALOGS.artifact, findArtifacts)
+    register(ctx, '原神圣遗物', ['原神圣遗物图鉴', '原神套装', '原神套装图鉴'], '查看原神圣遗物套装图鉴卡', '~原神圣遗物 绝缘', CATALOGS.artifact, findArtifacts)
+    register(ctx, '料理', ['料理图鉴'], '查看原神料理图鉴卡（支持名称与 美味的/普通的/奇怪的 前缀）', '~料理 仙跳墙', CATALOGS.food, findFoods)
+    register(ctx, '原神料理', ['原神料理图鉴'], '查看原神料理图鉴卡', '~原神料理 仙跳墙', CATALOGS.food, findFoods)
+    register(ctx, '光锥', ['光锥图鉴'], '查看崩铁光锥图鉴卡（支持名称/外号直出）', '~光锥 星海巡航', CATALOGS.srWeapon, findSrWeapons)
+    register(ctx, '崩铁光锥', ['崩铁光锥图鉴', '星铁光锥', '星铁光锥图鉴', '星穹铁道光锥', '星穹铁道光锥图鉴'], '查看崩铁光锥图鉴卡', '~崩铁光锥 星海巡航', CATALOGS.srWeapon, findSrWeapons)
+    register(ctx, '遗器', ['遗器图鉴', '遗器套装', '遗器套装图鉴'], '查看崩铁遗器套装图鉴卡（支持名称/简称直出）', '~遗器 过客', CATALOGS.srArtifact, findSrArtifacts)
+    register(ctx, '崩铁遗器', ['崩铁遗器图鉴', '崩铁遗器套装', '崩铁遗器套装图鉴', '星铁遗器', '星铁遗器图鉴', '星铁遗器套装', '星铁遗器套装图鉴', '星穹铁道遗器', '星穹铁道遗器图鉴', '星穹铁道遗器套装', '星穹铁道遗器套装图鉴'], '查看崩铁遗器套装图鉴卡', '~崩铁遗器 过客', CATALOGS.srArtifact, findSrArtifacts)
   },
 }

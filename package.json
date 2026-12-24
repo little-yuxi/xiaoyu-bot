@@ -2,9 +2,9 @@
   "name": "xiaoyu-bot",
   "version": "0.3.1",
   "description": "小鱼机器人 XiaoyuBot — 米游游戏插件优先的开源 QQ 群插件平台",
-  "homepage": "http://47.108.51.246/",
+  "homepage": "https://github.com/little-yuxi/xiaoyu-bot",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND AGPL-3.0-only",
   "main": "./src/dsh-plugin.mjs",
   "exports": {
     ".": "./src/dsh-plugin.mjs",

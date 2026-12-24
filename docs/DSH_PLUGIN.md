@@ -51,5 +51,5 @@ not committed to a repository or pasted into a shared config file.
   that server separately and point your browser at it; this plugin does not proxy
   remote traffic.
 - Port conflicts are reported as a warning and do not prevent DSH from loading.
-- XiaoyuBot itself is licensed under Apache-2.0. Installing this plugin runs
+- XiaoyuBot itself is licensed under Apache-2.0, with the official.miyoushe plugin under AGPL-3.0-only. Installing this plugin runs
   XiaoyuBot's source on your machine with your permissions.

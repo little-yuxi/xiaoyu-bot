@@ -29,4 +29,4 @@
 
 ## 许可证
 
-贡献的代码默认按 Apache License 2.0 提交。请确认你有权贡献所提交的内容。
+贡献的代码默认按 Apache License 2.0 提交；`plugins/official.miyoushe/` 插件代码按 AGPL-3.0-only 发布，向该插件提交代码即按 AGPL-3.0-only 提交。请确认你有权贡献所提交的内容。

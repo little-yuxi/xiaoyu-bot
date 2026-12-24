@@ -37,7 +37,7 @@ async function say(state, text) {
   return state;
 }
 
-test('official.guide 支持 ~角色名攻略 与 ~游戏名角色名攻略，发 PNG 攻略卡', async () => {
+test('official.guide 支持 ~角色名攻略 与 ~游戏名角色名攻略，发 WebP 攻略卡', async () => {
   const state = createCtx();
   await plugin.setup(state.ctx);
   assert.equal(state.listeners.has('message'), true);
@@ -45,19 +45,19 @@ test('official.guide 支持 ~角色名攻略 与 ~游戏名角色名攻略，发
 
   await say(state, '~女皇攻略');
   assert.equal(state.replies.at(-1).text, '原神「安娜丝塔夏」的攻略来啦～');
-  assert.equal(state.images.at(-1).image.contentType, 'image/png');
-  assert.equal(state.images.at(-1).image.buffer.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(state.images.at(-1).image.contentType, 'image/webp');
+  assert.equal(state.images.at(-1).image.buffer.subarray(0, 4).toString(), 'RIFF');
 
   await say(state, '~原神 女皇 攻略');
-  assert.equal(state.images.at(-1).image.contentType, 'image/png');
+  assert.equal(state.images.at(-1).image.contentType, 'image/webp');
 
   await say(state, '~崩铁艾莲攻略');
   assert.equal(state.replies.at(-1).text, '崩铁「艾莲」的攻略来啦～');
-  assert.equal(state.images.at(-1).image.contentType, 'image/png');
+  assert.equal(state.images.at(-1).image.contentType, 'image/webp');
 
   await say(state, '~绝区零艾莲攻略');
   assert.equal(state.replies.at(-1).text, '绝区零「艾莲」的攻略来啦～');
-  assert.equal(state.images.at(-1).image.contentType, 'image/png');
+  assert.equal(state.images.at(-1).image.contentType, 'image/webp');
 });
 
 test('official.guide 新写法也能提示重名、形态与未找到', async () => {
@@ -87,12 +87,12 @@ test('official.guide 保留旧前缀写法兼容', async () => {
 
   const woman = await state.commands.get('攻略').handler({}, '女皇');
   assert.equal(woman.text, '原神「安娜丝塔夏」的攻略来啦～');
-  assert.equal(woman.image.contentType, 'image/png');
-  assert.equal(woman.image.buffer.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(woman.image.contentType, 'image/webp');
+  assert.equal(woman.image.buffer.subarray(0, 4).toString(), 'RIFF');
 
   const fixed = await state.commands.get('绝区零攻略').handler({}, '艾莲');
   assert.equal(fixed.text, '绝区零「艾莲」的攻略来啦～');
-  assert.equal(fixed.image.contentType, 'image/png');
+  assert.equal(fixed.image.contentType, 'image/webp');
 
   const noArgs = await state.commands.get('攻略').handler({}, '');
   assert.match(noArgs, /~角色名攻略/);
@@ -100,7 +100,7 @@ test('official.guide 保留旧前缀写法兼容', async () => {
   assert.match(notFound, /还没有找到/);
 });
 
-test('official.guide 每张索引卡都是 1360px PNG 成品', () => {
+test('official.guide 每张索引卡都是 1360px WebP 成品', () => {
   const raw = JSON.parse(fs.readFileSync(path.join(CARD_ROOT, 'manifest.json'), 'utf8'));
   assert.equal(raw.cards.length, 293);
   for (const card of raw.cards) {
@@ -109,11 +109,16 @@ test('official.guide 每张索引卡都是 1360px PNG 成品', () => {
     const stat = fs.statSync(file);
     assert.ok(stat.size > 100000, `too small ${card.file}`);
     const fd = fs.openSync(file, 'r');
-    const head = Buffer.alloc(24);
-    fs.readSync(fd, head, 0, 24, 0);
+    const head = Buffer.alloc(30);
+    fs.readSync(fd, head, 0, 30, 0);
     fs.closeSync(fd);
-    assert.equal(head.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `bad png ${card.file}`);
-    assert.equal(head.readUInt32BE(16), 1360, `bad width ${card.file}`);
-    assert.match(card.file, /\.png$/);
+    assert.equal(head.subarray(0, 4).toString(), 'RIFF', `bad webp ${card.file}`);
+    assert.equal(head.subarray(8, 12).toString(), 'WEBP', `bad webp ${card.file}`);
+    const fourcc = head.subarray(12, 16).toString();
+    let width = 0;
+    if (fourcc === 'VP8X') width = 1 + (head[24] | (head[25] << 8) | (head[26] << 16));
+    else if (fourcc === 'VP8 ') width = head.readUInt16LE(26) & 0x3fff;
+    assert.equal(width, 1360, `bad width ${card.file}`);
+    assert.match(card.file, /\.webp$/);
   }
 });

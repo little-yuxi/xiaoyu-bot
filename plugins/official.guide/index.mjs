@@ -135,9 +135,9 @@ function handle (ctx, message, forcedGame, args) {
     return {
       text: `${card.gameLabel}「${card.name}」的攻略来啦～`,
       image: {
-        filename: `${card.gameLabel}-${card.name}-攻略卡.png`,
+        filename: `${card.gameLabel}-${card.name}-攻略卡.webp`,
         buffer,
-        contentType: 'image/png',
+        contentType: 'image/webp',
       },
     }
   } catch (err) {

@@ -81,6 +81,6 @@ export default {
 1. 运行插件自身测试，再运行 `node --test`、`node scripts/smoke-test.mjs`、`node scripts/check-secrets.mjs`；
 2. PR 说明写清：支持哪个游戏、数据源、需要哪些权限、哪些没做；
 3. 对于官方米哈游系插件（原神 / 崩坏：星穹铁道 / 绝区零 / 后续米游），请先在 Issue 认领，避免和其他人重复；
-4. 其他游戏的插件欢迎作为社区插件提交，也可以先开 [游戏插件请求](../issues/new?template=game-plugin-request.yml) 只提需求/认领，不强制先写代码。
+4. 其他游戏的插件欢迎作为社区插件提交，也可以先开 [游戏插件请求](https://github.com/little-yuxi/xiaoyu-bot/issues/new?template=game-plugin-request.yml) 只提需求/认领，不强制先写代码。
 
 > 小鱼机器人不直接运行云崽插件；但你可以把感兴趣的云崽插件思路/数据逻辑重写成符合上面 `ctx` 契约的小鱼机器人插件。

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// ZZZ score rules are derived from ZZZ-Plugin (AGPL-3.0) via ./zzz-profile-meta.mjs.
+// Distributed as part of the official.miyoushe plugin under AGPL-3.0-only; see LICENSE-AGPL-3.0.txt.
 import {
   ZZZ_PROFILE_SCORE_RULES,
   ZZZ_PROFILE_SCORE_RULE_ALIASES,

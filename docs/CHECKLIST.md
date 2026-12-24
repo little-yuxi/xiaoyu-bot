@@ -1,7 +1,7 @@
 # 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.3.0 开源预览版（2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.3.1 开源预览版（2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 
 ## 0. 发布边界
 
@@ -11,7 +11,7 @@
 - [x] 服务器部署使用独立目录 `/opt/xiaoyu-bot-rehearsal`，不覆盖其他服务。
 - [x] 已在真实服务器完成开源前演练（2026-12-20）：站点/控制台/登录/权限/mock 指令/图鉴/资源占用全部验证，记录见 `docs/REHEARSAL.md`；原微信/Redis 服务保持运行。
 - [x] GitHub 仓库归属和名称：`little-yuxi/xiaoyu-bot`；[ ] 自定义主页域名与 HTTPS 待后续迭代。
-- [x] 开源许可证：Apache-2.0（见 `LICENSE`、`NOTICE`）。
+- [x] 开源许可证：仓库整体 Apache-2.0（见 `LICENSE`、`NOTICE`）；`official.miyoushe` 插件代码单独按 AGPL-3.0-only 发布（见 `plugins/official.miyoushe/LICENSE-AGPL-3.0.txt`）。
 
 ## 1. 命名与边界
 

@@ -4,6 +4,15 @@
 
 ## 未发布
 
+### 许可证
+
+- `official.miyoushe` 插件代码单独标注为 AGPL-3.0-only（因其绝区零评分规则派生自 ZZZ-Plugin）：新增 `plugins/official.miyoushe/LICENSE-AGPL-3.0.txt`，`plugin.json`、插件 README/NOTICE、顶层 `package.json`（`Apache-2.0 AND AGPL-3.0-only`）、README/NOTICE、`CONTRIBUTING.md`、`docs/DSH_PLUGIN.md`、官网与检查清单同步说明；仓库其余代码仍为 Apache-2.0。
+
+### 仓库整理（2026-12-25）
+
+- 统一版本标识为 `0.3.1`（README、官网、检查清单）；`package.json` 的 `homepage` 改为 GitHub 仓库地址；移除 `plugins/official.miyoushe/NOTICE.md` 和 `lib/zzz-profile-meta.mjs` 中的本机路径；修复 `docs/DEVELOP_GAME_PLUGIN.md` 的 Issue 链接。
+- `official.guide` 的 293 张 1360px 攻略卡由 PNG 转为 WebP（质量 90，约 688 MB → 93 MB），同步 `index.mjs`、`manifest.json`、插件说明与测试；`plugins/official.guide/assets` 由 690 MB 降到 94 MB。
+
 ### 新增
 
 - **崩铁角色面板同步 4.8 新角色**：补齐艾莲、耀嘉音的面板元数据、立绘/头像与别名；因与绝区零同名，裸名仍走绝区零，崩铁版使用 `~崩铁艾莲` / `~崩铁耀嘉音`（`星铁` 前缀亦可），本地自用与仓库同步。

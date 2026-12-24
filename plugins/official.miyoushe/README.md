@@ -202,13 +202,17 @@
 
 ## 动态卡片素材
 
-- `assets/templates/*.html`：维护者自用版 HTML/CSS 模板（本次迁入，代码归本项目，随 Apache-2.0）。
+- `assets/templates/*.html`：维护者自用版 HTML/CSS 模板（本次迁入，由本项目作者编写，可单独按 Apache-2.0 使用）。
 - `assets/card-art/`：维护者自用随机底图（64 张 JPEG，按 `card-art/index.json` 选择）与 `assets/regions/` 地区图标（25 张 PNG）——由维护者提供并确认可用于本仓库动态卡片。
 - `assets/gacha-icons/`：原神抽卡角色/武器图标（389 条索引）与 `assets/ZCOOLKuaiLe.ttf`；游戏图标来自米哈游公开资料，版权归原权利人，不随 Apache-2.0 授权。
 - `assets/gs-profile/`：原神角色立绘（splash）、头像（face）与元素图标（element），来自维护者自用素材/官方公开资料；`assets/miao-gs/` 与 `assets/gs-artis/` 为喵喵插件（MIT）评分规则及派生数据，仅用于角色面板评分。
 - `assets/hsr-profile/`：崩铁角色立绘（111 张 splash WebP）、头像（111 张 face WebP）与元素图标（7 张 WebP），来自维护者自用素材/官方公开资料；`lib/miao-sr/artifact/artis-mark.mjs`、`lib/sr-artis.mjs`、`lib/sr-profile-meta.mjs`、`lib/sr-weapon-meta.mjs` 与 `lib/sr-artifact-meta.mjs` 为喵喵插件（MIT）评分规则及派生数据，仅用于角色面板评分。
-- `assets/zzz-profile/`：绝区零元素与属性图标（10 个元素/特性图标目录、147 个属性图标）来自维护者自用素材；`lib/zzz-artis.mjs`、`lib/zzz-profile-meta.mjs` 为 ZZZ-Plugin（AGPL-3.0）评分规则与派生数据，仅用于角色面板评分。
+- `assets/zzz-profile/`：绝区零元素与属性图标（10 个元素/特性图标目录、147 个属性图标）来自维护者自用素材；`lib/zzz-artis.mjs`、`lib/zzz-profile-meta.mjs` 的绝区零评分规则与派生数据来自 ZZZ-Plugin（AGPL-3.0），仅用于角色面板评分；因此本插件代码整体按 AGPL-3.0 发布，见下文「许可证」。
 - `assets/font-body.bin/json` 仍作为无 Chromium 时纯 Node.js 文字卡的回退字库。
+
+## 许可证
+
+本插件代码（`plugins/official.miyoushe/`）整体按 **GNU Affero General Public License v3.0（AGPL-3.0-only）** 发布，许可全文见 [LICENSE-AGPL-3.0.txt](LICENSE-AGPL-3.0.txt)。原因是 `lib/zzz-artis.mjs`、`lib/zzz-profile-meta.mjs` 的绝区零评分规则派生自 ZZZ-Plugin（AGPL-3.0）；`assets/templates/*.html` 由本项目作者编写，可单独按 Apache-2.0 使用。第三方源码、字库与游戏素材按各自许可，见 [NOTICE.md](NOTICE.md)。
 
 ## 测试
 

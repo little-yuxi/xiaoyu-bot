@@ -213,7 +213,7 @@ export async function queryQrLogin (ctx, { deviceId, ticket }) {
   return { status: 'confirmed', cookie }
 }
 
-function signErrText (j) {
+export function signErrText (j) {
   const code = Number(j?.retcode)
   const msg = String(j?.message || '')
   if ([-100, 10001, 10103].includes(code) || msg.includes('登录')) {
@@ -296,7 +296,7 @@ function lunaHeaders (cookie, deviceId, query, body = '', signgame = 'hk4e') {
   }
 }
 
-async function signRoleList (ctx, cookie, deviceId, biz, signgame) {
+export async function signRoleList (ctx, cookie, deviceId, biz, signgame) {
   const query = `game_biz=${biz}`
   const headers = {
     Cookie: cookie,

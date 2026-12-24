@@ -20,7 +20,7 @@
 - [x] README 说明不是什么：不是通用 LLM 聊天框架、不是 QQ 协议端、不强制 DSH/AI。
 - [x] README/网站写清和云崽的差异：不兼容云崽插件，不替代云崽的成熟插件生态。
 - [x] 项目自己带网页控制台，不依赖 DSH 界面或 aurabot。
-- [x] 不打包第三方版权图、游戏立绘或私有素材；示例素材为自己绘制的 SVG。
+- [x] 示例素材为自己绘制的 SVG；动态卡片于 2026-12-24 按维护者要求改为自用版外观，打包官方底图/图标/模板并记录来源与素材声明（见 `NOTICE` 与 `plugins/official.miyoushe/NOTICE.md`）；此前“不打包版权素材”的旧约定已由维护者更新。
 
 ## 2. 核心功能验收
 
@@ -86,6 +86,7 @@
 
 - [x] 单元测试：`node --test`（配置、主题、路径安全、cron、更新校验/切换/回滚、OneBot 归一化）。
 - [x] 集成测试：服务器登录/鉴权、插件启停、mock 指令、图鉴页面与素材路由、设置不回写令牌。
+- [x] 动态卡片 HTML 截图：`tests/gacha-html.test.mjs` 在存在 Chromium 时验证三游戏总览 1200px PNG；无 Chromium / CI 自动跳过并由纯 Node.js Canvas 文字卡回退覆盖。
 - [x] 冒烟测试：`node scripts/smoke-test.mjs` 覆盖 3 个官方插件、4 条指令、1 个页面。
 - [x] 插件模板测试：生成模板后 `node --test` 通过。
 - [x] 控制台 UI：Playwright 检查登录/主体互斥、首页、插件页、设置页、390px 手机宽度无横向溢出。

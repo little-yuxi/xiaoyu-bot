@@ -36,6 +36,8 @@ import { loadZzzEndgame, normalizeZzzEndgamePeriod, ZZZ_ENDGAME_MODES } from './
 import { renderZzzEndgameHtml } from './lib/zzz-endgame-html.mjs'
 import { loadZzzMore, normalizeZzzMorePeriod, ZZZ_MORE_MODES } from './lib/zzz-more.mjs'
 import { renderZzzMoreHtml } from './lib/zzz-more-html.mjs'
+import { loadGsProfile, parseGsProfileRequest } from './lib/gs-profile.mjs'
+import { renderGsProfileHtml } from './lib/gs-profile-html.mjs'
 import { renderEndgameHtml } from './lib/endgame-html.mjs'
 import { renderGachaHtml } from './lib/gacha-html.mjs'
 
@@ -130,6 +132,7 @@ export default {
     const sessions = new Map()
     const signing = new Set()
     const gachaing = new Set()
+    const profiling = new Set()
 
     const cancelSession = (userId) => {
       const s = sessions.get(String(userId))
@@ -808,6 +811,46 @@ export default {
       const m = /^绳匠(?:名片|卡片|资料|面板)?(\d{8,12})$/.exec(bare)
       if (!m) return
       await zzzNamecard(message, m[1])
+    })
+
+    const gsProfile = async (message, req) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      if (profiling.has(userId)) {
+        await ctx.reply(message, '小鱼还在看上一个角色面板呢，等这轮弄完啦～')
+        return
+      }
+      profiling.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, req.targetUid
+          ? `小鱼去看看 UID ${req.targetUid} 的${req.name}面板，稍等一下～`
+          : `小鱼去翻翻${req.name}的角色面板，稍等一下～`)
+        const card = await loadGsProfile(ctx, binding, {
+          name: req.name,
+          targetUid: req.targetUid || undefined,
+          userId,
+          nickname: message.nickname || '',
+          generatedAt: new Date().toISOString(),
+        })
+        const png = await renderGsProfileHtml(card)
+        const filename = req.targetUid ? `原神面板-${req.targetUid}-${card.name}.png` : `原神面板-${card.name}.png`
+        await ctx.sendImage(message, { filename, buffer: png, contentType: 'image/png' })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '原神角色面板没查成，稍后再试试～'))
+      } finally {
+        profiling.delete(userId)
+      }
+    }
+
+    ctx.on('message', async (message) => {
+      const req = parseGsProfileRequest(message?.text)
+      if (!req) return
+      await gsProfile(message, req)
     })
 
     ctx.command('扫码绑定', {

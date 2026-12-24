@@ -8,6 +8,8 @@ import {
   signAccount,
 } from './lib/mihoyo.mjs'
 import { renderQrPng } from './lib/qr.mjs'
+import { renderGachaCard } from './lib/gacha-render.mjs'
+import { resolvePoolArg, loadGachaOverview, loadGachaPool } from './lib/gacha.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -56,12 +58,21 @@ export default {
     const cfg = configOf(ctx)
     const sessions = new Map()
     const signing = new Set()
+    const gachaing = new Set()
 
     const cancelSession = (userId) => {
       const s = sessions.get(String(userId))
       if (!s) return
       s.cancel()
       sessions.delete(String(userId))
+    }
+
+    const clearGachaCache = async (userId) => {
+      const prefix = `gacha:v1:${encodeURIComponent(String(userId))}:`
+      const keys = await ctx.storage.keys()
+      for (const key of keys) {
+        if (String(key).startsWith(prefix)) await ctx.storage.delete(key)
+      }
     }
 
     const persistBinding = async (userId, rawCookie) => {
@@ -79,6 +90,7 @@ export default {
         deviceId: crypto.randomUUID(),
         boundAt: new Date().toISOString(),
       }
+      await clearGachaCache(userId)
       await ctx.storage.set(bindingKey(userId), binding)
       return { ...role, binding }
     }
@@ -250,6 +262,7 @@ export default {
           return
         }
         await ctx.storage.delete(bindingKey(userId))
+        await clearGachaCache(userId)
         await ctx.reply(message, '已解绑你的米游社 Cookie，签到等查询就不会再用它啦。')
       },
     })
@@ -278,6 +291,46 @@ export default {
           await ctx.reply(message, errorText(err, '签到没成功，稍后再试试～'))
         } finally {
           signing.delete(userId)
+        }
+      },
+    })
+
+    ctx.command('原神抽卡记录', {
+      description: '查询原神抽卡记录总览或单个祈愿池',
+      usage: '~原神抽卡记录 [角色/武器/常驻/新手/集录]',
+      handler: async (message, args) => {
+        const userId = String(message.userId || '')
+        if (!userId) return
+        if (gachaing.has(userId)) {
+          await ctx.reply(message, '小鱼还在翻抽卡记录呢，等这轮弄完啦～')
+          return
+        }
+        gachaing.add(userId)
+        try {
+          const binding = await ctx.storage.get(bindingKey(userId))
+          if (!binding || !binding.ck || !binding.uid) {
+            await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+            return
+          }
+          const arg = String(args || '').trim().split(/\s+/)[0] || ''
+          let gid = null
+          if (arg) {
+            gid = resolvePoolArg(arg)
+            if (!gid) {
+              await ctx.reply(message, '不认识这个卡池哦～ 可以发：~原神抽卡记录 角色 / 武器 / 常驻 / 新手 / 集录')
+              return
+            }
+          }
+          await ctx.reply(message, '小鱼去翻翻你的抽卡记录，稍等一下～')
+          const card = gid
+            ? await loadGachaPool(ctx, binding, userId, gid, { delayMs: 250 })
+            : await loadGachaOverview(ctx, binding, userId, { delayMs: 250 })
+          const png = renderGachaCard(card)
+          await ctx.sendImage(message, { filename: '原神抽卡记录.png', buffer: png, contentType: 'image/png' })
+        } catch (err) {
+          await ctx.reply(message, errorText(err, '抽卡记录没翻出来，稍后再试试～'))
+        } finally {
+          gachaing.delete(userId)
         }
       },
     })

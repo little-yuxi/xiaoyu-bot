@@ -943,3 +943,170 @@ export function renderSrGachaCard (data) {
   drawFooter(cv, footerTop, font, data.generatedAt, SR_NOTE)
   return encodePng(W, H, cv.buf)
 }
+
+const ZZZ_POOL_STYLES = {
+  2001: { pill: '#4E7AD8' },
+  3001: { pill: '#CE8823' },
+  5001: { pill: '#746DC8' },
+  1001: { pill: '#2D9B87' },
+  12001: { pill: '#9862C4' },
+  13001: { pill: '#C95B7E' },
+}
+const ZZZ_BASE_POOLS = new Set(['2001', '3001', '5001', '1001'])
+const ZZZ_NOTE = '米游社只保留最近 1 年的抽卡记录，更早的小鱼会帮你存着；发「~绝区零抽卡记录 独家/音擎/邦布/常驻/重映/回响」看单个频段～'
+
+function buildZzzMetrics (data, kind) {
+  if (kind === 'overview') {
+    const s = data.summary || {}
+    const avg = Number.isFinite(s.avg) ? s.avg : null
+    const rate = Number.isFinite(s.rate) ? s.rate : null
+    return [
+      { label: '一共抽了', value: String(s.total ?? 0), unit: '抽', sub: `已读 ${s.seenPools ?? 0} 个频段` },
+      { label: '出了S信号', value: String(s.sTotal ?? 0), unit: '个', sub: 'S 级记录' },
+      { label: '平均每S', value: avg == null ? '—' : fmtOne(avg), unit: avg == null ? '' : '抽', sub: '所有频段平均' },
+      { label: 'S 出率', value: rate == null ? '—' : `${rate.toFixed(1)}%`, unit: '', sub: 'S 数 / 总抽数' },
+    ]
+  }
+  const p = data.pool || {}
+  const totalText = p.complete === false ? `${p.total ?? 0}+` : String(p.total ?? 0)
+  const avg = Number.isFinite(p.avg) ? p.avg : null
+  return [
+    { label: '总抽数', value: totalText, unit: '', sub: p.complete === false ? '按已读记录' : '这个频段' },
+    { label: '出了S信号', value: String(p.sCount ?? 0), unit: '个', sub: 'S 级记录' },
+    { label: '平均每S', value: avg == null ? '—' : fmtOne(avg), unit: avg == null ? '' : '抽', sub: '按完整间隔算' },
+    { label: '当前垫抽', value: String(p.pityDisp ?? p.pity ?? 0), unit: '抽', sub: '下个 S 还差' },
+  ]
+}
+
+function zzzPoolDesc (pool) {
+  const parts = []
+  if (Number.isFinite(pool.avg)) parts.push(`平均每个S ${pool.avg.toFixed(1)} 抽`)
+  if (pool.complete === false) parts.push('记录还没翻完，统计可能不全～')
+  return parts.join(' · ')
+}
+
+function makeZzzTile (h) {
+  return {
+    kind: 'hist',
+    initial: Array.from(String(h.name || '?'))[0] || '?',
+    name: String(h.name || '?'),
+    pull: h.exact ? `${Number(h.pulls) || 0} 抽` : `${Number(h.pulls) || 0}+ 抽`,
+    badge: 'S',
+    up: true,
+    off: false,
+    date: null,
+  }
+}
+
+function layoutZzzPoolSection (pool, font) {
+  const innerX = CARD_X + INNER_PAD
+  const gid = String(pool.gid || '')
+  const desc = zzzPoolDesc(pool)
+  const descWrap = desc ? wrapText(desc, font, INNER_W, 2) : { lines: [] }
+  const descBlock = descWrap.lines.length ? 10 + descWrap.lines.length * LINE_H : 0
+  const allHist = Array.isArray(pool.hist) ? pool.hist : []
+  const shown = allHist.slice(0, 30)
+  const hasData = Number(pool.total) > 0 || allHist.length > 0 || Number(pool.pity) > 0
+  const tiles = hasData
+    ? [
+        {
+          kind: 'pity', initial: '?', name: '当前垫抽',
+          pull: `已垫 ${pool.pityDisp ?? pool.pity ?? 0} 抽`,
+          badge: '', up: false, off: false, date: null,
+        },
+        ...shown.map(makeZzzTile),
+      ]
+    : []
+  const tileW = Math.floor((INNER_W - (COLS - 1) * TILE_GAP) / COLS)
+  const rows = Math.ceil(tiles.length / COLS)
+  const tilesH = rows ? rows * 218 + (rows - 1) * TILE_GAP : 0
+  const notes = []
+  if (hasData && allHist.length === 0) notes.push('还没见到 S 级信号，小鱼继续帮你攒运气～')
+  if (allHist.length > shown.length) notes.push(`只展示最近 ${shown.length} 个 S`)
+  if (pool.complete === false) notes.push('更早的记录没读完，统计可能不全～')
+  const noteWraps = notes.map((n) => wrapText(n, font, INNER_W, 2))
+  const notesH = noteWraps.reduce((a, w) => a + w.lines.length * LINE_H, 0) + Math.max(0, noteWraps.length - 1) * 4
+  const height = 24 + 48 + descBlock + 14 + (tiles.length ? tilesH + (notes.length ? 12 + notesH : 0) : 50) + 24
+
+  return {
+    h: height,
+    draw (cv, top) {
+      cv.borderRect(CARD_X, top, CARD_W, height, 26, THEME.edge, '#FFFFFF')
+      const px = innerX
+      const py = top + 24
+      const style = ZZZ_POOL_STYLES[gid] || { pill: THEME.primary }
+      const name = String(pool.name || '频段')
+      const pillW = pillWidth(name, font, 16)
+      drawPill(cv, name, px, py, font, { bg: style.pill, border: null, fg: '#FFFFFF', padX: 16, height: 48 })
+      const meta = `共 ${Number(pool.total) || 0} 抽 · S ${Number(pool.sCount) || 0} 个 · 已垫 ${pool.pityDisp ?? pool.pity ?? 0} 抽`
+      const metaText = trimEllipsis(meta, font, INNER_W - pillW - 24)
+      drawText(cv, metaText, px + INNER_W - measure(metaText, font), py + 9, font, THEME.muted)
+      let cy = py + 48
+      if (descWrap.lines.length) {
+        cy += 10
+        for (const line of descWrap.lines) {
+          drawText(cv, line, px, cy, font, THEME.muted, INNER_W)
+          cy += LINE_H
+        }
+      }
+      cy += 14
+      if (!tiles.length) {
+        drawText(cv, '还没抽过这个频段呢～', px, cy, font, THEME.muted)
+        drawText(cv, '等小鱼下次来翻，这里就会有啦～', px, cy + 42, font, THEME.muted)
+        return
+      }
+      drawTileGrid(cv, tiles, px, cy, tileW, 218, TILE_GAP, font, false, false)
+      let ny = cy + tilesH + 12
+      for (const w of noteWraps) {
+        for (const line of w.lines) {
+          drawText(cv, line, px, ny, font, THEME.muted, INNER_W)
+          ny += LINE_H
+        }
+        ny += 4
+      }
+    },
+  }
+}
+
+/**
+ * 渲染绝区零抽卡记录卡片（六频段总览或单频段）。
+ * data: see lib/gacha-zzz.mjs loadZzzGachaOverview / loadZzzGachaPool
+ */
+export function renderZzzGachaCard (data) {
+  if (!data || typeof data !== 'object') throw new Error('缺少绝区零抽卡数据')
+  const font = bodyFont()
+  const kind = data.kind === 'zzz-pool' ? 'pool' : 'overview'
+  const blocks = []
+  if (kind === 'overview') {
+    blocks.push(metricsCard(buildZzzMetrics(data, kind), '抽卡小总览', font))
+    const pools = Array.isArray(data.pools) ? data.pools : []
+    for (const p of pools) {
+      if (!p) continue
+      const gid = String(p.gid)
+      const show = ZZZ_BASE_POOLS.has(gid)
+        || ((gid === '12001' || gid === '13001') && (Number(p.total) > 0 || Number(p.sCount) > 0))
+      if (show) blocks.push(layoutZzzPoolSection(p, font))
+    }
+  } else {
+    const p = data.pool && typeof data.pool === 'object' ? data.pool : {}
+    blocks.push(metricsCard(buildZzzMetrics({ pool: p }, kind), `绝区零抽卡 · ${p.name || '频段'}`, font))
+    blocks.push(layoutZzzPoolSection(p, font))
+  }
+
+  let y = HEADER_TOP + HEADER_H + 20
+  let bottom = y
+  for (const b of blocks) bottom += b.h + CARD_GAP
+  bottom -= CARD_GAP
+  const footerTop = bottom + 24
+  const footerBottom = footerTop + wrapText(ZZZ_NOTE, font, CARD_W - 40, 2).lines.length * LINE_H + 14 + LINE_H
+  const H = footerBottom + 40
+  const cv = new Canvas(W, H, THEME.bg)
+  drawBackground(cv, H)
+  drawHeader(cv, data, font, { kicker: '小鱼抽卡记录 · 米游社', title: '绝区零抽卡记录' })
+  for (const b of blocks) {
+    b.draw(cv, y)
+    y += b.h + CARD_GAP
+  }
+  drawFooter(cv, footerTop, font, data.generatedAt, ZZZ_NOTE)
+  return encodePng(W, H, cv.buf)
+}

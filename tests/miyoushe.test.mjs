@@ -82,7 +82,7 @@ function qrFetch({ nickname = '小测试', uid = '10001', roleCount = 1, groupId
 test('official.miyoushe 注册 4 个指令并生成方形二维码 PNG', async () => {
   const state = createCtx(async () => { throw new Error('should not fetch'); });
   await plugin.setup(state.ctx);
-  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录']);
+  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录']);
 
   const png = renderQrPng('https://user.mihoyou.com/qr?ticket=ticket-1', { size: 240 });
   const { width, height } = pngSize(png.buffer);

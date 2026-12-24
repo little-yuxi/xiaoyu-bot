@@ -1,0 +1,2161 @@
+{
+ "generatedAt": "2026-12-24T09:51:13+0800",
+ "game": "xbgd",
+ "category": "creature",
+ "width": 1080,
+ "note": "星布谷地生物图鉴预渲染成品（WebP），素材版权归米哈游及原权利人所有，非商用展示。",
+ "cards": [
+  {
+   "id": "creature-3fa62ab1f0",
+   "name": "一眉道人鱼",
+   "file": "creature-3fa62ab1f0.webp",
+   "aliases": [
+    "一眉道人鱼"
+   ]
+  },
+  {
+   "id": "creature-8a0dc6d83f",
+   "name": "七彩水晶旗",
+   "file": "creature-8a0dc6d83f.webp",
+   "aliases": [
+    "七彩水晶旗"
+   ]
+  },
+  {
+   "id": "creature-346dc92ce2",
+   "name": "三色锦鲤",
+   "file": "creature-346dc92ce2.webp",
+   "aliases": [
+    "三色锦鲤"
+   ]
+  },
+  {
+   "id": "creature-c5a69b8d22",
+   "name": "丑招潮蟹",
+   "file": "creature-c5a69b8d22.webp",
+   "aliases": [
+    "丑招潮蟹"
+   ]
+  },
+  {
+   "id": "creature-46e626ae1c",
+   "name": "东星斑",
+   "file": "creature-46e626ae1c.webp",
+   "aliases": [
+    "东星斑"
+   ]
+  },
+  {
+   "id": "creature-84543a027e",
+   "name": "两点赤锯锹",
+   "file": "creature-84543a027e.webp",
+   "aliases": [
+    "两点赤锯锹"
+   ]
+  },
+  {
+   "id": "creature-7ff76d7404",
+   "name": "主刺盖鱼",
+   "file": "creature-7ff76d7404.webp",
+   "aliases": [
+    "主刺盖鱼"
+   ]
+  },
+  {
+   "id": "creature-1d57de08f1",
+   "name": "云纹蛇鳝",
+   "file": "creature-1d57de08f1.webp",
+   "aliases": [
+    "云纹蛇鳝"
+   ]
+  },
+  {
+   "id": "creature-2a77885fed",
+   "name": "亮朽木甲",
+   "file": "creature-2a77885fed.webp",
+   "aliases": [
+    "亮朽木甲"
+   ]
+  },
+  {
+   "id": "creature-179e3fdb03",
+   "name": "伯氏妊丽鱼",
+   "file": "creature-179e3fdb03.webp",
+   "aliases": [
+    "伯氏妊丽鱼"
+   ]
+  },
+  {
+   "id": "creature-3705c8c596",
+   "name": "六星步甲",
+   "file": "creature-3705c8c596.webp",
+   "aliases": [
+    "六星步甲"
+   ]
+  },
+  {
+   "id": "creature-20e3cab89d",
+   "name": "六腕辐射海星",
+   "file": "creature-20e3cab89d.webp",
+   "aliases": [
+    "六腕辐射海星"
+   ]
+  },
+  {
+   "id": "creature-457ed2de6a",
+   "name": "写鲤",
+   "file": "creature-457ed2de6a.webp",
+   "aliases": [
+    "写鲤"
+   ]
+  },
+  {
+   "id": "creature-77d1690d98",
+   "name": "升天剑凤蝶",
+   "file": "creature-77d1690d98.webp",
+   "aliases": [
+    "升天剑凤蝶"
+   ]
+  },
+  {
+   "id": "creature-23a9d7c371",
+   "name": "半光密光鳃鱼",
+   "file": "creature-23a9d7c371.webp",
+   "aliases": [
+    "半光密光鳃鱼"
+   ]
+  },
+  {
+   "id": "creature-889fb2ec93",
+   "name": "双带狐狸鱼",
+   "file": "creature-889fb2ec93.webp",
+   "aliases": [
+    "双带狐狸鱼"
+   ]
+  },
+  {
+   "id": "creature-be70839c17",
+   "name": "四线拉隆鱼",
+   "file": "creature-be70839c17.webp",
+   "aliases": [
+    "四线拉隆鱼"
+   ]
+  },
+  {
+   "id": "creature-a85c8466bb",
+   "name": "地图鱼",
+   "file": "creature-a85c8466bb.webp",
+   "aliases": [
+    "地图鱼"
+   ]
+  },
+  {
+   "id": "creature-ce840527b6",
+   "name": "多宝鱼",
+   "file": "creature-ce840527b6.webp",
+   "aliases": [
+    "多宝鱼"
+   ]
+  },
+  {
+   "id": "creature-b688523c17",
+   "name": "多鳞沙粒魟",
+   "file": "creature-b688523c17.webp",
+   "aliases": [
+    "多鳞沙粒魟"
+   ]
+  },
+  {
+   "id": "creature-cc0e92cb45",
+   "name": "大头蚓鳗",
+   "file": "creature-cc0e92cb45.webp",
+   "aliases": [
+    "大头蚓鳗"
+   ]
+  },
+  {
+   "id": "creature-2e269fdf31",
+   "name": "大牙斑鲆",
+   "file": "creature-2e269fdf31.webp",
+   "aliases": [
+    "大牙斑鲆"
+   ]
+  },
+  {
+   "id": "creature-eef23bc371",
+   "name": "大王具足虫",
+   "file": "creature-eef23bc371.webp",
+   "aliases": [
+    "大王具足虫"
+   ]
+  },
+  {
+   "id": "creature-64d44eae01",
+   "name": "大王花金龟",
+   "file": "creature-64d44eae01.webp",
+   "aliases": [
+    "大王花金龟"
+   ]
+  },
+  {
+   "id": "creature-ba265364d7",
+   "name": "大马哈鱼",
+   "file": "creature-ba265364d7.webp",
+   "aliases": [
+    "大马哈鱼"
+   ]
+  },
+  {
+   "id": "creature-fc2a517745",
+   "name": "大黄鱼",
+   "file": "creature-fc2a517745.webp",
+   "aliases": [
+    "大黄鱼"
+   ]
+  },
+  {
+   "id": "creature-8df628274b",
+   "name": "大黑鳃金龟",
+   "file": "creature-8df628274b.webp",
+   "aliases": [
+    "大黑鳃金龟"
+   ]
+  },
+  {
+   "id": "creature-2b1079da82",
+   "name": "天使红虾",
+   "file": "creature-2b1079da82.webp",
+   "aliases": [
+    "天使红虾"
+   ]
+  },
+  {
+   "id": "creature-98d298eb5d",
+   "name": "天蓝豆娘",
+   "file": "creature-98d298eb5d.webp",
+   "aliases": [
+    "天蓝豆娘"
+   ]
+  },
+  {
+   "id": "creature-cd42281504",
+   "name": "太阳海星",
+   "file": "creature-cd42281504.webp",
+   "aliases": [
+    "太阳海星"
+   ]
+  },
+  {
+   "id": "creature-fef7414abd",
+   "name": "太阳蛾",
+   "file": "creature-fef7414abd.webp",
+   "aliases": [
+    "太阳蛾"
+   ]
+  },
+  {
+   "id": "creature-7525f9af30",
+   "name": "太阳鱼",
+   "file": "creature-7525f9af30.webp",
+   "aliases": [
+    "太阳鱼"
+   ]
+  },
+  {
+   "id": "creature-d5bcb47ff7",
+   "name": "姬蓝星天牛",
+   "file": "creature-d5bcb47ff7.webp",
+   "aliases": [
+    "姬蓝星天牛"
+   ]
+  },
+  {
+   "id": "creature-47ec259231",
+   "name": "孔雀鲆",
+   "file": "creature-47ec259231.webp",
+   "aliases": [
+    "孔雀鲆"
+   ]
+  },
+  {
+   "id": "creature-b4089fa337",
+   "name": "宝绿灰蝶",
+   "file": "creature-b4089fa337.webp",
+   "aliases": [
+    "宝绿灰蝶"
+   ]
+  },
+  {
+   "id": "creature-a4c7e4fa61",
+   "name": "寄居蟹",
+   "file": "creature-a4c7e4fa61.webp",
+   "aliases": [
+    "寄居蟹"
+   ]
+  },
+  {
+   "id": "creature-330d37b424",
+   "name": "密刺盲龙虾",
+   "file": "creature-330d37b424.webp",
+   "aliases": [
+    "密刺盲龙虾"
+   ]
+  },
+  {
+   "id": "creature-21c416168c",
+   "name": "密毛龙虾",
+   "file": "creature-21c416168c.webp",
+   "aliases": [
+    "密毛龙虾"
+   ]
+  },
+  {
+   "id": "creature-48afe37f92",
+   "name": "小丑鱼",
+   "file": "creature-48afe37f92.webp",
+   "aliases": [
+    "小丑鱼"
+   ]
+  },
+  {
+   "id": "creature-9139c63508",
+   "name": "小丑鼠妇",
+   "file": "creature-9139c63508.webp",
+   "aliases": [
+    "小丑鼠妇"
+   ]
+  },
+  {
+   "id": "creature-3ab1970f57",
+   "name": "小盾鳢",
+   "file": "creature-3ab1970f57.webp",
+   "aliases": [
+    "小盾鳢"
+   ]
+  },
+  {
+   "id": "creature-414cb3b9da",
+   "name": "小鳞犬牙鱼",
+   "file": "creature-414cb3b9da.webp",
+   "aliases": [
+    "小鳞犬牙鱼"
+   ]
+  },
+  {
+   "id": "creature-91fb22e825",
+   "name": "小黄鱼",
+   "file": "creature-91fb22e825.webp",
+   "aliases": [
+    "小黄鱼"
+   ]
+  },
+  {
+   "id": "creature-0d204c9ebf",
+   "name": "巨骨舌鱼",
+   "file": "creature-0d204c9ebf.webp",
+   "aliases": [
+    "巨骨舌鱼"
+   ]
+  },
+  {
+   "id": "creature-47c7c22984",
+   "name": "帝王三间鱼",
+   "file": "creature-47c7c22984.webp",
+   "aliases": [
+    "帝王三间鱼"
+   ]
+  },
+  {
+   "id": "creature-5b7887840d",
+   "name": "帝王彩吉丁",
+   "file": "creature-5b7887840d.webp",
+   "aliases": [
+    "帝王彩吉丁"
+   ]
+  },
+  {
+   "id": "creature-6a354676d7",
+   "name": "帝王鲑",
+   "file": "creature-6a354676d7.webp",
+   "aliases": [
+    "帝王鲑"
+   ]
+  },
+  {
+   "id": "creature-ff1fa87265",
+   "name": "带纹狗鱼",
+   "file": "creature-ff1fa87265.webp",
+   "aliases": [
+    "带纹狗鱼"
+   ]
+  },
+  {
+   "id": "creature-3d5d4da51a",
+   "name": "幽灵蛾",
+   "file": "creature-3d5d4da51a.webp",
+   "aliases": [
+    "幽灵蛾"
+   ]
+  },
+  {
+   "id": "creature-0ab93e1e9f",
+   "name": "弓纹刺盖鱼",
+   "file": "creature-0ab93e1e9f.webp",
+   "aliases": [
+    "弓纹刺盖鱼"
+   ]
+  },
+  {
+   "id": "creature-f881b212da",
+   "name": "弧丽金龟",
+   "file": "creature-f881b212da.webp",
+   "aliases": [
+    "弧丽金龟"
+   ]
+  },
+  {
+   "id": "creature-89b28adc15",
+   "name": "彩石鳑鲏",
+   "file": "creature-89b28adc15.webp",
+   "aliases": [
+    "彩石鳑鲏"
+   ]
+  },
+  {
+   "id": "creature-d931a088fc",
+   "name": "彩虹仙女龙鱼",
+   "file": "creature-d931a088fc.webp",
+   "aliases": [
+    "彩虹仙女龙鱼"
+   ]
+  },
+  {
+   "id": "creature-176f602d09",
+   "name": "彩虹螳螂虾",
+   "file": "creature-176f602d09.webp",
+   "aliases": [
+    "彩虹螳螂虾"
+   ]
+  },
+  {
+   "id": "creature-5fad2564c1",
+   "name": "彩虹雷龙",
+   "file": "creature-5fad2564c1.webp",
+   "aliases": [
+    "彩虹雷龙"
+   ]
+  },
+  {
+   "id": "creature-517ce70827",
+   "name": "彩虹鱥",
+   "file": "creature-517ce70827.webp",
+   "aliases": [
+    "彩虹鱥"
+   ]
+  },
+  {
+   "id": "creature-bf8149c7b7",
+   "name": "彩虹鲷",
+   "file": "creature-bf8149c7b7.webp",
+   "aliases": [
+    "彩虹鲷"
+   ]
+  },
+  {
+   "id": "creature-76b5770c84",
+   "name": "心鸟蛤",
+   "file": "creature-76b5770c84.webp",
+   "aliases": [
+    "心鸟蛤"
+   ]
+  },
+  {
+   "id": "creature-b1905e8799",
+   "name": "扁趾寄居蟹",
+   "file": "creature-b1905e8799.webp",
+   "aliases": [
+    "扁趾寄居蟹"
+   ]
+  },
+  {
+   "id": "creature-dba7278c48",
+   "name": "报喜斑粉蝶",
+   "file": "creature-dba7278c48.webp",
+   "aliases": [
+    "报喜斑粉蝶"
+   ]
+  },
+  {
+   "id": "creature-e89cc67599",
+   "name": "招潮蟹",
+   "file": "creature-e89cc67599.webp",
+   "aliases": [
+    "招潮蟹"
+   ]
+  },
+  {
+   "id": "creature-e02e508f39",
+   "name": "拟海螯虾",
+   "file": "creature-e02e508f39.webp",
+   "aliases": [
+    "拟海螯虾"
+   ]
+  },
+  {
+   "id": "creature-c363fda7ec",
+   "name": "拥剑梭子蟹",
+   "file": "creature-c363fda7ec.webp",
+   "aliases": [
+    "拥剑梭子蟹"
+   ]
+  },
+  {
+   "id": "creature-6a5b3485cb",
+   "name": "掌头海葵",
+   "file": "creature-6a5b3485cb.webp",
+   "aliases": [
+    "掌头海葵"
+   ]
+  },
+  {
+   "id": "creature-f84c20ca14",
+   "name": "收获蚁",
+   "file": "creature-f84c20ca14.webp",
+   "aliases": [
+    "收获蚁"
+   ]
+  },
+  {
+   "id": "creature-119f2d38c2",
+   "name": "斑蘑海胆",
+   "file": "creature-119f2d38c2.webp",
+   "aliases": [
+    "斑蘑海胆"
+   ]
+  },
+  {
+   "id": "creature-0faa8d570b",
+   "name": "斑马螳螂虾",
+   "file": "creature-0faa8d570b.webp",
+   "aliases": [
+    "斑马螳螂虾"
+   ]
+  },
+  {
+   "id": "creature-a9375763e6",
+   "name": "断沟龙虾",
+   "file": "creature-a9375763e6.webp",
+   "aliases": [
+    "断沟龙虾"
+   ]
+  },
+  {
+   "id": "creature-61886a7abe",
+   "name": "晓褐蜻",
+   "file": "creature-61886a7abe.webp",
+   "aliases": [
+    "晓褐蜻"
+   ]
+  },
+  {
+   "id": "creature-09dbb28a8a",
+   "name": "普通黄道蟹",
+   "file": "creature-09dbb28a8a.webp",
+   "aliases": [
+    "普通黄道蟹"
+   ]
+  },
+  {
+   "id": "creature-9b876b1dee",
+   "name": "暗纹东方鲀",
+   "file": "creature-9b876b1dee.webp",
+   "aliases": [
+    "暗纹东方鲀"
+   ]
+  },
+  {
+   "id": "creature-8debfec310",
+   "name": "暴君银板",
+   "file": "creature-8debfec310.webp",
+   "aliases": [
+    "暴君银板"
+   ]
+  },
+  {
+   "id": "creature-a5df457725",
+   "name": "暴风雪豹纹守宫",
+   "file": "creature-a5df457725.webp",
+   "aliases": [
+    "暴风雪豹纹守宫"
+   ]
+  },
+  {
+   "id": "creature-f7c687d271",
+   "name": "曙凤蝶",
+   "file": "creature-f7c687d271.webp",
+   "aliases": [
+    "曙凤蝶"
+   ]
+  },
+  {
+   "id": "creature-e218afaf23",
+   "name": "月亮鱼",
+   "file": "creature-e218afaf23.webp",
+   "aliases": [
+    "月亮鱼"
+   ]
+  },
+  {
+   "id": "creature-3afb80e9b1",
+   "name": "木星鼠妇",
+   "file": "creature-3afb80e9b1.webp",
+   "aliases": [
+    "木星鼠妇"
+   ]
+  },
+  {
+   "id": "creature-f801a1f2be",
+   "name": "机械虾",
+   "file": "creature-f801a1f2be.webp",
+   "aliases": [
+    "机械虾"
+   ]
+  },
+  {
+   "id": "creature-86966b285d",
+   "name": "染雪毒蛾",
+   "file": "creature-86966b285d.webp",
+   "aliases": [
+    "染雪毒蛾"
+   ]
+  },
+  {
+   "id": "creature-419c4fef1b",
+   "name": "桃红颈天牛",
+   "file": "creature-419c4fef1b.webp",
+   "aliases": [
+    "桃红颈天牛"
+   ]
+  },
+  {
+   "id": "creature-2e7bd04dcb",
+   "name": "梭子蟹",
+   "file": "creature-2e7bd04dcb.webp",
+   "aliases": [
+    "梭子蟹"
+   ]
+  },
+  {
+   "id": "creature-fcfc08c193",
+   "name": "椰子螺",
+   "file": "creature-fcfc08c193.webp",
+   "aliases": [
+    "椰子螺"
+   ]
+  },
+  {
+   "id": "creature-1453e7ce23",
+   "name": "横带唇鱼",
+   "file": "creature-1453e7ce23.webp",
+   "aliases": [
+    "横带唇鱼"
+   ]
+  },
+  {
+   "id": "creature-21ddd6a480",
+   "name": "樱鳟",
+   "file": "creature-21ddd6a480.webp",
+   "aliases": [
+    "樱鳟"
+   ]
+  },
+  {
+   "id": "creature-a8fd3926dc",
+   "name": "正直爱洁蟹",
+   "file": "creature-a8fd3926dc.webp",
+   "aliases": [
+    "正直爱洁蟹"
+   ]
+  },
+  {
+   "id": "creature-14303f5e11",
+   "name": "步甲虫",
+   "file": "creature-14303f5e11.webp",
+   "aliases": [
+    "步甲虫"
+   ]
+  },
+  {
+   "id": "creature-281fc005ca",
+   "name": "气步甲",
+   "file": "creature-281fc005ca.webp",
+   "aliases": [
+    "气步甲"
+   ]
+  },
+  {
+   "id": "creature-68d6cbbb13",
+   "name": "水晶蟹",
+   "file": "creature-68d6cbbb13.webp",
+   "aliases": [
+    "水晶蟹"
+   ]
+  },
+  {
+   "id": "creature-839424b444",
+   "name": "水虎鱼",
+   "file": "creature-839424b444.webp",
+   "aliases": [
+    "水虎鱼"
+   ]
+  },
+  {
+   "id": "creature-4ea8378122",
+   "name": "汉堡贝",
+   "file": "creature-4ea8378122.webp",
+   "aliases": [
+    "汉堡贝"
+   ]
+  },
+  {
+   "id": "creature-0fc32b86ce",
+   "name": "池沼公鱼",
+   "file": "creature-0fc32b86ce.webp",
+   "aliases": [
+    "池沼公鱼"
+   ]
+  },
+  {
+   "id": "creature-9ae9cc9a81",
+   "name": "沙丁鱼",
+   "file": "creature-9ae9cc9a81.webp",
+   "aliases": [
+    "沙丁鱼"
+   ]
+  },
+  {
+   "id": "creature-11680bd182",
+   "name": "油画海扇蛤",
+   "file": "creature-11680bd182.webp",
+   "aliases": [
+    "油画海扇蛤"
+   ]
+  },
+  {
+   "id": "creature-43dd5041dc",
+   "name": "波纹扁角叶甲",
+   "file": "creature-43dd5041dc.webp",
+   "aliases": [
+    "波纹扁角叶甲"
+   ]
+  },
+  {
+   "id": "creature-98ab0810c6",
+   "name": "波纹龙虾",
+   "file": "creature-98ab0810c6.webp",
+   "aliases": [
+    "波纹龙虾"
+   ]
+  },
+  {
+   "id": "creature-a4af521a3a",
+   "name": "海仙人掌",
+   "file": "creature-a4af521a3a.webp",
+   "aliases": [
+    "海仙人掌"
+   ]
+  },
+  {
+   "id": "creature-79e160044a",
+   "name": "海燕海星",
+   "file": "creature-79e160044a.webp",
+   "aliases": [
+    "海燕海星"
+   ]
+  },
+  {
+   "id": "creature-fa6fb521e0",
+   "name": "海神后海螯虾",
+   "file": "creature-fa6fb521e0.webp",
+   "aliases": [
+    "海神后海螯虾"
+   ]
+  },
+  {
+   "id": "creature-be18a1b6b8",
+   "name": "海胆",
+   "file": "creature-be18a1b6b8.webp",
+   "aliases": [
+    "海胆"
+   ]
+  },
+  {
+   "id": "creature-66b89ef786",
+   "name": "海草龙鱼",
+   "file": "creature-66b89ef786.webp",
+   "aliases": [
+    "海草龙鱼"
+   ]
+  },
+  {
+   "id": "creature-a6a9010c4e",
+   "name": "海菠萝",
+   "file": "creature-a6a9010c4e.webp",
+   "aliases": [
+    "海菠萝"
+   ]
+  },
+  {
+   "id": "creature-e91efdaee9",
+   "name": "海螯虾",
+   "file": "creature-e91efdaee9.webp",
+   "aliases": [
+    "海螯虾"
+   ]
+  },
+  {
+   "id": "creature-cfa02a5049",
+   "name": "海角蜜蜂",
+   "file": "creature-cfa02a5049.webp",
+   "aliases": [
+    "海角蜜蜂"
+   ]
+  },
+  {
+   "id": "creature-13a2b1f4bd",
+   "name": "淡红墨头鱼",
+   "file": "creature-13a2b1f4bd.webp",
+   "aliases": [
+    "淡红墨头鱼"
+   ]
+  },
+  {
+   "id": "creature-608dd35cd3",
+   "name": "淡黑镊丽鱼",
+   "file": "creature-608dd35cd3.webp",
+   "aliases": [
+    "淡黑镊丽鱼"
+   ]
+  },
+  {
+   "id": "creature-a28979a5da",
+   "name": "深海珊瑚蟹",
+   "file": "creature-a28979a5da.webp",
+   "aliases": [
+    "深海珊瑚蟹"
+   ]
+  },
+  {
+   "id": "creature-9fc4205748",
+   "name": "清白招潮蟹",
+   "file": "creature-9fc4205748.webp",
+   "aliases": [
+    "清白招潮蟹"
+   ]
+  },
+  {
+   "id": "creature-a66ee65491",
+   "name": "火焰海胆",
+   "file": "creature-a66ee65491.webp",
+   "aliases": [
+    "火焰海胆"
+   ]
+  },
+  {
+   "id": "creature-8fd32c411d",
+   "name": "熊蜂",
+   "file": "creature-8fd32c411d.webp",
+   "aliases": [
+    "熊蜂"
+   ]
+  },
+  {
+   "id": "creature-b4c03b8af9",
+   "name": "独角仙",
+   "file": "creature-b4c03b8af9.webp",
+   "aliases": [
+    "独角仙"
+   ]
+  },
+  {
+   "id": "creature-c5e6e2e873",
+   "name": "狮鲆",
+   "file": "creature-c5e6e2e873.webp",
+   "aliases": [
+    "狮鲆"
+   ]
+  },
+  {
+   "id": "creature-3a929ed597",
+   "name": "猩猩海菊蛤",
+   "file": "creature-3a929ed597.webp",
+   "aliases": [
+    "猩猩海菊蛤"
+   ]
+  },
+  {
+   "id": "creature-9e28c0ef89",
+   "name": "猩红蜻蜓",
+   "file": "creature-9e28c0ef89.webp",
+   "aliases": [
+    "猩红蜻蜓"
+   ]
+  },
+  {
+   "id": "creature-eabc6b75af",
+   "name": "猫头鹰环蝶",
+   "file": "creature-eabc6b75af.webp",
+   "aliases": [
+    "猫头鹰环蝶"
+   ]
+  },
+  {
+   "id": "creature-306bac5045",
+   "name": "玫瑰龙虾",
+   "file": "creature-306bac5045.webp",
+   "aliases": [
+    "玫瑰龙虾"
+   ]
+  },
+  {
+   "id": "creature-da1876a72b",
+   "name": "珠贝",
+   "file": "creature-da1876a72b.webp",
+   "aliases": [
+    "珠贝"
+   ]
+  },
+  {
+   "id": "creature-ea0842cd01",
+   "name": "琉璃小灰蝶",
+   "file": "creature-ea0842cd01.webp",
+   "aliases": [
+    "琉璃小灰蝶"
+   ]
+  },
+  {
+   "id": "creature-6353c0117c",
+   "name": "甘薯龟花金虫",
+   "file": "creature-6353c0117c.webp",
+   "aliases": [
+    "甘薯龟花金虫"
+   ]
+  },
+  {
+   "id": "creature-f57290995e",
+   "name": "甲尻鱼",
+   "file": "creature-f57290995e.webp",
+   "aliases": [
+    "甲尻鱼"
+   ]
+  },
+  {
+   "id": "creature-c5438bfa43",
+   "name": "电光毒药灯",
+   "file": "creature-c5438bfa43.webp",
+   "aliases": [
+    "电光毒药灯"
+   ]
+  },
+  {
+   "id": "creature-93d9c395be",
+   "name": "疆星步甲",
+   "file": "creature-93d9c395be.webp",
+   "aliases": [
+    "疆星步甲"
+   ]
+  },
+  {
+   "id": "creature-1081046256",
+   "name": "疙瘩拳蟹",
+   "file": "creature-1081046256.webp",
+   "aliases": [
+    "疙瘩拳蟹"
+   ]
+  },
+  {
+   "id": "creature-ff0bb2ebf3",
+   "name": "白云金丝鱼",
+   "file": "creature-ff0bb2ebf3.webp",
+   "aliases": [
+    "白云金丝鱼"
+   ]
+  },
+  {
+   "id": "creature-bf3b74cfd1",
+   "name": "白对虾",
+   "file": "creature-bf3b74cfd1.webp",
+   "aliases": [
+    "白对虾"
+   ]
+  },
+  {
+   "id": "creature-5852bf7940",
+   "name": "白斑狗鱼",
+   "file": "creature-5852bf7940.webp",
+   "aliases": [
+    "白斑狗鱼"
+   ]
+  },
+  {
+   "id": "creature-a6884c102d",
+   "name": "白玉蜗牛",
+   "file": "creature-a6884c102d.webp",
+   "aliases": [
+    "白玉蜗牛"
+   ]
+  },
+  {
+   "id": "creature-6351c821e4",
+   "name": "白金龟",
+   "file": "creature-6351c821e4.webp",
+   "aliases": [
+    "白金龟"
+   ]
+  },
+  {
+   "id": "creature-1bb7d78d6c",
+   "name": "皇金鲍",
+   "file": "creature-1bb7d78d6c.webp",
+   "aliases": [
+    "皇金鲍"
+   ]
+  },
+  {
+   "id": "creature-1d65f9836a",
+   "name": "盘鲍",
+   "file": "creature-1d65f9836a.webp",
+   "aliases": [
+    "盘鲍"
+   ]
+  },
+  {
+   "id": "creature-040259cb54",
+   "name": "直升机豆娘",
+   "file": "creature-040259cb54.webp",
+   "aliases": [
+    "直升机豆娘"
+   ]
+  },
+  {
+   "id": "creature-8384cd5be6",
+   "name": "真多棘鳞鲀",
+   "file": "creature-8384cd5be6.webp",
+   "aliases": [
+    "真多棘鳞鲀"
+   ]
+  },
+  {
+   "id": "creature-69d51ce2fa",
+   "name": "眼斑龙虾",
+   "file": "creature-69d51ce2fa.webp",
+   "aliases": [
+    "眼斑龙虾"
+   ]
+  },
+  {
+   "id": "creature-007f60865d",
+   "name": "矮酸臭蚁",
+   "file": "creature-007f60865d.webp",
+   "aliases": [
+    "矮酸臭蚁"
+   ]
+  },
+  {
+   "id": "creature-24630e6fc8",
+   "name": "秀丽硬壳寄居蟹",
+   "file": "creature-24630e6fc8.webp",
+   "aliases": [
+    "秀丽硬壳寄居蟹"
+   ]
+  },
+  {
+   "id": "creature-9a7051a35e",
+   "name": "箱鲀",
+   "file": "creature-9a7051a35e.webp",
+   "aliases": [
+    "箱鲀"
+   ]
+  },
+  {
+   "id": "creature-62c1842519",
+   "name": "糖果斑点鳅",
+   "file": "creature-62c1842519.webp",
+   "aliases": [
+    "糖果斑点鳅"
+   ]
+  },
+  {
+   "id": "creature-72ec0c1fa1",
+   "name": "糖果条纹虾",
+   "file": "creature-72ec0c1fa1.webp",
+   "aliases": [
+    "糖果条纹虾"
+   ]
+  },
+  {
+   "id": "creature-e1d715b40f",
+   "name": "紫海扇蛤",
+   "file": "creature-e1d715b40f.webp",
+   "aliases": [
+    "紫海扇蛤"
+   ]
+  },
+  {
+   "id": "creature-4e81e98823",
+   "name": "紫礁螯虾",
+   "file": "creature-4e81e98823.webp",
+   "aliases": [
+    "紫礁螯虾"
+   ]
+  },
+  {
+   "id": "creature-f99aea353e",
+   "name": "红天蛾",
+   "file": "creature-f99aea353e.webp",
+   "aliases": [
+    "红天蛾"
+   ]
+  },
+  {
+   "id": "creature-6733a4eea3",
+   "name": "红斑新岩瓷蟹",
+   "file": "creature-6733a4eea3.webp",
+   "aliases": [
+    "红斑新岩瓷蟹"
+   ]
+  },
+  {
+   "id": "creature-306b1e20b0",
+   "name": "红星梭子蟹",
+   "file": "creature-306b1e20b0.webp",
+   "aliases": [
+    "红星梭子蟹"
+   ]
+  },
+  {
+   "id": "creature-6acfa93b57",
+   "name": "红星蓝弄蝶",
+   "file": "creature-6acfa93b57.webp",
+   "aliases": [
+    "红星蓝弄蝶"
+   ]
+  },
+  {
+   "id": "creature-0406b0abf4",
+   "name": "红月雷龙",
+   "file": "creature-0406b0abf4.webp",
+   "aliases": [
+    "红月雷龙"
+   ]
+  },
+  {
+   "id": "creature-4b624b2a4b",
+   "name": "红点石斑鱼",
+   "file": "creature-4b624b2a4b.webp",
+   "aliases": [
+    "红点石斑鱼"
+   ]
+  },
+  {
+   "id": "creature-b153a99012",
+   "name": "红石蟹",
+   "file": "creature-b153a99012.webp",
+   "aliases": [
+    "红石蟹"
+   ]
+  },
+  {
+   "id": "creature-c98a520df4",
+   "name": "红纹寄居蟹",
+   "file": "creature-c98a520df4.webp",
+   "aliases": [
+    "红纹寄居蟹"
+   ]
+  },
+  {
+   "id": "creature-4fd87e0c9c",
+   "name": "红纹鳜",
+   "file": "creature-4fd87e0c9c.webp",
+   "aliases": [
+    "红纹鳜"
+   ]
+  },
+  {
+   "id": "creature-a5d0f9615e",
+   "name": "红翡翠球马陆",
+   "file": "creature-a5d0f9615e.webp",
+   "aliases": [
+    "红翡翠球马陆"
+   ]
+  },
+  {
+   "id": "creature-d2cf096825",
+   "name": "红衫鱼",
+   "file": "creature-d2cf096825.webp",
+   "aliases": [
+    "红衫鱼"
+   ]
+  },
+  {
+   "id": "creature-61fe9fd068",
+   "name": "红裙伪珍蛱蝶",
+   "file": "creature-61fe9fd068.webp",
+   "aliases": [
+    "红裙伪珍蛱蝶"
+   ]
+  },
+  {
+   "id": "creature-4d29c9c257",
+   "name": "红钻吸鳅",
+   "file": "creature-4d29c9c257.webp",
+   "aliases": [
+    "红钻吸鳅"
+   ]
+  },
+  {
+   "id": "creature-cf0a21c8d0",
+   "name": "红鲑",
+   "file": "creature-cf0a21c8d0.webp",
+   "aliases": [
+    "红鲑"
+   ]
+  },
+  {
+   "id": "creature-5cf6828560",
+   "name": "纱钩蛾",
+   "file": "creature-5cf6828560.webp",
+   "aliases": [
+    "纱钩蛾"
+   ]
+  },
+  {
+   "id": "creature-86aa13ed4a",
+   "name": "细黄胡蜂",
+   "file": "creature-86aa13ed4a.webp",
+   "aliases": [
+    "细黄胡蜂"
+   ]
+  },
+  {
+   "id": "creature-bb67298d4f",
+   "name": "绿岩龙虾",
+   "file": "creature-bb67298d4f.webp",
+   "aliases": [
+    "绿岩龙虾"
+   ]
+  },
+  {
+   "id": "creature-6f9b136a71",
+   "name": "绿缘扁角叶甲",
+   "file": "creature-6f9b136a71.webp",
+   "aliases": [
+    "绿缘扁角叶甲"
+   ]
+  },
+  {
+   "id": "creature-1d2c3aca66",
+   "name": "网丝蛱蝶",
+   "file": "creature-1d2c3aca66.webp",
+   "aliases": [
+    "网丝蛱蝶"
+   ]
+  },
+  {
+   "id": "creature-62287376b6",
+   "name": "罗非鱼",
+   "file": "creature-62287376b6.webp",
+   "aliases": [
+    "罗非鱼"
+   ]
+  },
+  {
+   "id": "creature-865fc553d2",
+   "name": "美丽月蝶鱼",
+   "file": "creature-865fc553d2.webp",
+   "aliases": [
+    "美丽月蝶鱼"
+   ]
+  },
+  {
+   "id": "creature-ba3ec82106",
+   "name": "美人虾",
+   "file": "creature-ba3ec82106.webp",
+   "aliases": [
+    "美人虾"
+   ]
+  },
+  {
+   "id": "creature-4e323eee0d",
+   "name": "美味优游蟹",
+   "file": "creature-4e323eee0d.webp",
+   "aliases": [
+    "美味优游蟹"
+   ]
+  },
+  {
+   "id": "creature-b647471d49",
+   "name": "翡翠斑马鱼",
+   "file": "creature-b647471d49.webp",
+   "aliases": [
+    "翡翠斑马鱼"
+   ]
+  },
+  {
+   "id": "creature-0ed2b08440",
+   "name": "翻车鲀",
+   "file": "creature-0ed2b08440.webp",
+   "aliases": [
+    "翻车鲀"
+   ]
+  },
+  {
+   "id": "creature-7aa12985b4",
+   "name": "老虎斑",
+   "file": "creature-7aa12985b4.webp",
+   "aliases": [
+    "老虎斑"
+   ]
+  },
+  {
+   "id": "creature-e6d5c58659",
+   "name": "肥胖秃头蟹",
+   "file": "creature-e6d5c58659.webp",
+   "aliases": [
+    "肥胖秃头蟹"
+   ]
+  },
+  {
+   "id": "creature-60b7521b2d",
+   "name": "肥角锹甲",
+   "file": "creature-60b7521b2d.webp",
+   "aliases": [
+    "肥角锹甲"
+   ]
+  },
+  {
+   "id": "creature-9e026df2b2",
+   "name": "胜利黎明蟹",
+   "file": "creature-9e026df2b2.webp",
+   "aliases": [
+    "胜利黎明蟹"
+   ]
+  },
+  {
+   "id": "creature-277d253ab9",
+   "name": "脊尾齿指虾蛄",
+   "file": "creature-277d253ab9.webp",
+   "aliases": [
+    "脊尾齿指虾蛄"
+   ]
+  },
+  {
+   "id": "creature-bdc80b719d",
+   "name": "臭巨山蚁",
+   "file": "creature-bdc80b719d.webp",
+   "aliases": [
+    "臭巨山蚁"
+   ]
+  },
+  {
+   "id": "creature-de467c9717",
+   "name": "花园葱蜗牛",
+   "file": "creature-de467c9717.webp",
+   "aliases": [
+    "花园葱蜗牛"
+   ]
+  },
+  {
+   "id": "creature-0bf0cc5642",
+   "name": "花尾燕魟",
+   "file": "creature-0bf0cc5642.webp",
+   "aliases": [
+    "花尾燕魟"
+   ]
+  },
+  {
+   "id": "creature-fc29b4ce9c",
+   "name": "花斑箱蟹",
+   "file": "creature-fc29b4ce9c.webp",
+   "aliases": [
+    "花斑箱蟹"
+   ]
+  },
+  {
+   "id": "creature-942713c1c2",
+   "name": "花鮨",
+   "file": "creature-942713c1c2.webp",
+   "aliases": [
+    "花鮨"
+   ]
+  },
+  {
+   "id": "creature-c3232a8e02",
+   "name": "花鳅",
+   "file": "creature-c3232a8e02.webp",
+   "aliases": [
+    "花鳅"
+   ]
+  },
+  {
+   "id": "creature-f301c00b9e",
+   "name": "茴香凤蝶",
+   "file": "creature-f301c00b9e.webp",
+   "aliases": [
+    "茴香凤蝶"
+   ]
+  },
+  {
+   "id": "creature-c8348854f2",
+   "name": "草绳恐龙鱼",
+   "file": "creature-c8348854f2.webp",
+   "aliases": [
+    "草绳恐龙鱼"
+   ]
+  },
+  {
+   "id": "creature-ece9317510",
+   "name": "草莓蟹",
+   "file": "creature-ece9317510.webp",
+   "aliases": [
+    "草莓蟹"
+   ]
+  },
+  {
+   "id": "creature-aa2d331131",
+   "name": "草鱼",
+   "file": "creature-aa2d331131.webp",
+   "aliases": [
+    "草鱼"
+   ]
+  },
+  {
+   "id": "creature-b167d7f8a7",
+   "name": "萤火虫",
+   "file": "creature-b167d7f8a7.webp",
+   "aliases": [
+    "萤火虫"
+   ]
+  },
+  {
+   "id": "creature-93c76bfd42",
+   "name": "萨维奇锯锹",
+   "file": "creature-93c76bfd42.webp",
+   "aliases": [
+    "萨维奇锯锹"
+   ]
+  },
+  {
+   "id": "creature-6260f304e4",
+   "name": "蓝刺尾鱼",
+   "file": "creature-6260f304e4.webp",
+   "aliases": [
+    "蓝刺尾鱼"
+   ]
+  },
+  {
+   "id": "creature-de44433600",
+   "name": "蓝唐王鱼",
+   "file": "creature-de44433600.webp",
+   "aliases": [
+    "蓝唐王鱼"
+   ]
+  },
+  {
+   "id": "creature-e3d0f69f82",
+   "name": "蓝大角花金龟",
+   "file": "creature-e3d0f69f82.webp",
+   "aliases": [
+    "蓝大角花金龟"
+   ]
+  },
+  {
+   "id": "creature-22d3ea217e",
+   "name": "蓝带荷包鱼",
+   "file": "creature-22d3ea217e.webp",
+   "aliases": [
+    "蓝带荷包鱼"
+   ]
+  },
+  {
+   "id": "creature-6abba10f6a",
+   "name": "蓝斑条尾魟",
+   "file": "creature-6abba10f6a.webp",
+   "aliases": [
+    "蓝斑条尾魟"
+   ]
+  },
+  {
+   "id": "creature-102de781cf",
+   "name": "蓝礼服海胆",
+   "file": "creature-102de781cf.webp",
+   "aliases": [
+    "蓝礼服海胆"
+   ]
+  },
+  {
+   "id": "creature-c78c9a1910",
+   "name": "蓝翼蓝珍珠",
+   "file": "creature-c78c9a1910.webp",
+   "aliases": [
+    "蓝翼蓝珍珠"
+   ]
+  },
+  {
+   "id": "creature-33735851bc",
+   "name": "蓝额疏脉蜻",
+   "file": "creature-33735851bc.webp",
+   "aliases": [
+    "蓝额疏脉蜻"
+   ]
+  },
+  {
+   "id": "creature-b791b60510",
+   "name": "蓝鳍金枪鱼",
+   "file": "creature-b791b60510.webp",
+   "aliases": [
+    "蓝鳍金枪鱼"
+   ]
+  },
+  {
+   "id": "creature-fde002ad40",
+   "name": "薄荷炫彩灯鱼",
+   "file": "creature-fde002ad40.webp",
+   "aliases": [
+    "薄荷炫彩灯鱼"
+   ]
+  },
+  {
+   "id": "creature-71c5ded0c6",
+   "name": "藤豹大蚕蛾",
+   "file": "creature-71c5ded0c6.webp",
+   "aliases": [
+    "藤豹大蚕蛾"
+   ]
+  },
+  {
+   "id": "creature-2071a46eaf",
+   "name": "虎头蜂",
+   "file": "creature-2071a46eaf.webp",
+   "aliases": [
+    "虎头蜂"
+   ]
+  },
+  {
+   "id": "creature-4566ef085f",
+   "name": "虎斑蝶",
+   "file": "creature-4566ef085f.webp",
+   "aliases": [
+    "虎斑蝶"
+   ]
+  },
+  {
+   "id": "creature-a5cf15cfdc",
+   "name": "虎河鲀",
+   "file": "creature-a5cf15cfdc.webp",
+   "aliases": [
+    "虎河鲀"
+   ]
+  },
+  {
+   "id": "creature-022ccf45c4",
+   "name": "虎纹对虾",
+   "file": "creature-022ccf45c4.webp",
+   "aliases": [
+    "虎纹对虾"
+   ]
+  },
+  {
+   "id": "creature-a201bfdf60",
+   "name": "虹彩鹦嘴鱼",
+   "file": "creature-a201bfdf60.webp",
+   "aliases": [
+    "虹彩鹦嘴鱼"
+   ]
+  },
+  {
+   "id": "creature-b9bb021326",
+   "name": "虹鳟",
+   "file": "creature-b9bb021326.webp",
+   "aliases": [
+    "虹鳟"
+   ]
+  },
+  {
+   "id": "creature-6f41bbd501",
+   "name": "蚕蛾",
+   "file": "creature-6f41bbd501.webp",
+   "aliases": [
+    "蚕蛾"
+   ]
+  },
+  {
+   "id": "creature-12a7c30e1d",
+   "name": "蛇仔鱼",
+   "file": "creature-12a7c30e1d.webp",
+   "aliases": [
+    "蛇仔鱼"
+   ]
+  },
+  {
+   "id": "creature-6a599c3051",
+   "name": "蛛蜂",
+   "file": "creature-6a599c3051.webp",
+   "aliases": [
+    "蛛蜂"
+   ]
+  },
+  {
+   "id": "creature-57978acec5",
+   "name": "蜂鸟鹰蛾",
+   "file": "creature-57978acec5.webp",
+   "aliases": [
+    "蜂鸟鹰蛾"
+   ]
+  },
+  {
+   "id": "creature-b840580873",
+   "name": "蜜罐蚁",
+   "file": "creature-b840580873.webp",
+   "aliases": [
+    "蜜罐蚁"
+   ]
+  },
+  {
+   "id": "creature-c4047c9dcc",
+   "name": "蜣螂",
+   "file": "creature-c4047c9dcc.webp",
+   "aliases": [
+    "蜣螂"
+   ]
+  },
+  {
+   "id": "creature-e68a89ec86",
+   "name": "螯龙虾",
+   "file": "creature-e68a89ec86.webp",
+   "aliases": [
+    "螯龙虾"
+   ]
+  },
+  {
+   "id": "creature-ef76443ada",
+   "name": "螳螂",
+   "file": "creature-ef76443ada.webp",
+   "aliases": [
+    "螳螂"
+   ]
+  },
+  {
+   "id": "creature-da4ae9f0c4",
+   "name": "血红环瓢虫",
+   "file": "creature-da4ae9f0c4.webp",
+   "aliases": [
+    "血红环瓢虫"
+   ]
+  },
+  {
+   "id": "creature-d217ce6ba8",
+   "name": "行军蚁",
+   "file": "creature-d217ce6ba8.webp",
+   "aliases": [
+    "行军蚁"
+   ]
+  },
+  {
+   "id": "creature-bf22f3c6eb",
+   "name": "裸掌盾牌蟹",
+   "file": "creature-bf22f3c6eb.webp",
+   "aliases": [
+    "裸掌盾牌蟹"
+   ]
+  },
+  {
+   "id": "creature-5e0cd36a9b",
+   "name": "角扳机鲀",
+   "file": "creature-5e0cd36a9b.webp",
+   "aliases": [
+    "角扳机鲀"
+   ]
+  },
+  {
+   "id": "creature-85f2f939fa",
+   "name": "角鳎",
+   "file": "creature-85f2f939fa.webp",
+   "aliases": [
+    "角鳎"
+   ]
+  },
+  {
+   "id": "creature-7933f2547c",
+   "name": "豹纹守宫",
+   "file": "creature-7933f2547c.webp",
+   "aliases": [
+    "豹纹守宫"
+   ]
+  },
+  {
+   "id": "creature-74c08aa548",
+   "name": "豹纹魟",
+   "file": "creature-74c08aa548.webp",
+   "aliases": [
+    "豹纹魟"
+   ]
+  },
+  {
+   "id": "creature-b446d22b1b",
+   "name": "豹鳎",
+   "file": "creature-b446d22b1b.webp",
+   "aliases": [
+    "豹鳎"
+   ]
+  },
+  {
+   "id": "creature-8633786f0d",
+   "name": "费氏舌鳎",
+   "file": "creature-8633786f0d.webp",
+   "aliases": [
+    "费氏舌鳎"
+   ]
+  },
+  {
+   "id": "creature-b1b62f6787",
+   "name": "赤红",
+   "file": "creature-b1b62f6787.webp",
+   "aliases": [
+    "赤红"
+   ]
+  },
+  {
+   "id": "creature-8901bde4a2",
+   "name": "赤魟",
+   "file": "creature-8901bde4a2.webp",
+   "aliases": [
+    "赤魟"
+   ]
+  },
+  {
+   "id": "creature-6aa6f5fcde",
+   "name": "遮目鱼",
+   "file": "creature-6aa6f5fcde.webp",
+   "aliases": [
+    "遮目鱼"
+   ]
+  },
+  {
+   "id": "creature-c4fb8e84d4",
+   "name": "酢漿灰蝶",
+   "file": "creature-c4fb8e84d4.webp",
+   "aliases": [
+    "酢漿灰蝶"
+   ]
+  },
+  {
+   "id": "creature-bd63323f9b",
+   "name": "金斑黑花金龟",
+   "file": "creature-bd63323f9b.webp",
+   "aliases": [
+    "金斑黑花金龟"
+   ]
+  },
+  {
+   "id": "creature-261c63ee4d",
+   "name": "金鳟",
+   "file": "creature-261c63ee4d.webp",
+   "aliases": [
+    "金鳟"
+   ]
+  },
+  {
+   "id": "creature-d71242c3bd",
+   "name": "金黄突额隆头鱼",
+   "file": "creature-d71242c3bd.webp",
+   "aliases": [
+    "金黄突额隆头鱼"
+   ]
+  },
+  {
+   "id": "creature-3c715428e1",
+   "name": "银目天蚕蛾",
+   "file": "creature-3c715428e1.webp",
+   "aliases": [
+    "银目天蚕蛾"
+   ]
+  },
+  {
+   "id": "creature-4656c2397d",
+   "name": "银鱼",
+   "file": "creature-4656c2397d.webp",
+   "aliases": [
+    "银鱼"
+   ]
+  },
+  {
+   "id": "creature-da3575e3b4",
+   "name": "银鲳",
+   "file": "creature-da3575e3b4.webp",
+   "aliases": [
+    "银鲳"
+   ]
+  },
+  {
+   "id": "creature-84508a7f17",
+   "name": "银龙鱼",
+   "file": "creature-84508a7f17.webp",
+   "aliases": [
+    "银龙鱼"
+   ]
+  },
+  {
+   "id": "creature-98441e2b54",
+   "name": "锦绣龙虾",
+   "file": "creature-98441e2b54.webp",
+   "aliases": [
+    "锦绣龙虾"
+   ]
+  },
+  {
+   "id": "creature-ceab73dc91",
+   "name": "锯角雪萤",
+   "file": "creature-ceab73dc91.webp",
+   "aliases": [
+    "锯角雪萤"
+   ]
+  },
+  {
+   "id": "creature-a90a8765b8",
+   "name": "长喙天蛾",
+   "file": "creature-a90a8765b8.webp",
+   "aliases": [
+    "长喙天蛾"
+   ]
+  },
+  {
+   "id": "creature-1aa92dce32",
+   "name": "长矛龙虾",
+   "file": "creature-1aa92dce32.webp",
+   "aliases": [
+    "长矛龙虾"
+   ]
+  },
+  {
+   "id": "creature-771d9b16f3",
+   "name": "闪光银板",
+   "file": "creature-771d9b16f3.webp",
+   "aliases": [
+    "闪光银板"
+   ]
+  },
+  {
+   "id": "creature-2a285c22e4",
+   "name": "阴影钝鲈",
+   "file": "creature-2a285c22e4.webp",
+   "aliases": [
+    "阴影钝鲈"
+   ]
+  },
+  {
+   "id": "creature-608daef9ce",
+   "name": "雀尾螳螂虾",
+   "file": "creature-608daef9ce.webp",
+   "aliases": [
+    "雀尾螳螂虾"
+   ]
+  },
+  {
+   "id": "creature-5c571da089",
+   "name": "雪丽旗鳉",
+   "file": "creature-5c571da089.webp",
+   "aliases": [
+    "雪丽旗鳉"
+   ]
+  },
+  {
+   "id": "creature-c7cafed5db",
+   "name": "雪人鼠妇",
+   "file": "creature-c7cafed5db.webp",
+   "aliases": [
+    "雪人鼠妇"
+   ]
+  },
+  {
+   "id": "creature-b152fa9e97",
+   "name": "雪虫",
+   "file": "creature-b152fa9e97.webp",
+   "aliases": [
+    "雪虫"
+   ]
+  },
+  {
+   "id": "creature-61da2e3c1d",
+   "name": "霸王叶春蜓",
+   "file": "creature-61da2e3c1d.webp",
+   "aliases": [
+    "霸王叶春蜓"
+   ]
+  },
+  {
+   "id": "creature-26b4799bb0",
+   "name": "青山蜗牛",
+   "file": "creature-26b4799bb0.webp",
+   "aliases": [
+    "青山蜗牛"
+   ]
+  },
+  {
+   "id": "creature-ab54de7a80",
+   "name": "青带凤蝶",
+   "file": "creature-ab54de7a80.webp",
+   "aliases": [
+    "青带凤蝶"
+   ]
+  },
+  {
+   "id": "creature-d4112c59a8",
+   "name": "青点鹦嘴鱼",
+   "file": "creature-d4112c59a8.webp",
+   "aliases": [
+    "青点鹦嘴鱼"
+   ]
+  },
+  {
+   "id": "creature-6299807c2e",
+   "name": "青竹鱼",
+   "file": "creature-6299807c2e.webp",
+   "aliases": [
+    "青竹鱼"
+   ]
+  },
+  {
+   "id": "creature-0daf8338e2",
+   "name": "青蟹",
+   "file": "creature-0daf8338e2.webp",
+   "aliases": [
+    "青蟹"
+   ]
+  },
+  {
+   "id": "creature-e4c141c79f",
+   "name": "青衣鱼",
+   "file": "creature-e4c141c79f.webp",
+   "aliases": [
+    "青衣鱼"
+   ]
+  },
+  {
+   "id": "creature-d941d2b638",
+   "name": "青鱼",
+   "file": "creature-d941d2b638.webp",
+   "aliases": [
+    "青鱼"
+   ]
+  },
+  {
+   "id": "creature-2769d44fd2",
+   "name": "青鳉",
+   "file": "creature-2769d44fd2.webp",
+   "aliases": [
+    "青鳉"
+   ]
+  },
+  {
+   "id": "creature-43b0599b96",
+   "name": "鞭尾魟",
+   "file": "creature-43b0599b96.webp",
+   "aliases": [
+    "鞭尾魟"
+   ]
+  },
+  {
+   "id": "creature-2b61962225",
+   "name": "食蚊鱼",
+   "file": "creature-2b61962225.webp",
+   "aliases": [
+    "食蚊鱼"
+   ]
+  },
+  {
+   "id": "creature-5014dc99ec",
+   "name": "香拟花鮨",
+   "file": "creature-5014dc99ec.webp",
+   "aliases": [
+    "香拟花鮨"
+   ]
+  },
+  {
+   "id": "creature-adf6c6c2d0",
+   "name": "马口鱼",
+   "file": "creature-adf6c6c2d0.webp",
+   "aliases": [
+    "马口鱼"
+   ]
+  },
+  {
+   "id": "creature-023ab8291d",
+   "name": "鲑鱼",
+   "file": "creature-023ab8291d.webp",
+   "aliases": [
+    "鲑鱼"
+   ]
+  },
+  {
+   "id": "creature-6c40340c6e",
+   "name": "鲫鱼",
+   "file": "creature-6c40340c6e.webp",
+   "aliases": [
+    "鲫鱼"
+   ]
+  },
+  {
+   "id": "creature-5f27e0d62a",
+   "name": "鳀鱼",
+   "file": "creature-5f27e0d62a.webp",
+   "aliases": [
+    "鳀鱼"
+   ]
+  },
+  {
+   "id": "creature-7c8e764329",
+   "name": "鳄雀鳝",
+   "file": "creature-7c8e764329.webp",
+   "aliases": [
+    "鳄雀鳝"
+   ]
+  },
+  {
+   "id": "creature-3d96ece1fc",
+   "name": "鳇鱼",
+   "file": "creature-3d96ece1fc.webp",
+   "aliases": [
+    "鳇鱼"
+   ]
+  },
+  {
+   "id": "creature-f98c31ec1d",
+   "name": "鳕鱼",
+   "file": "creature-f98c31ec1d.webp",
+   "aliases": [
+    "鳕鱼"
+   ]
+  },
+  {
+   "id": "creature-a2cf9f3e9a",
+   "name": "鹤顶粉蝶",
+   "file": "creature-a2cf9f3e9a.webp",
+   "aliases": [
+    "鹤顶粉蝶"
+   ]
+  },
+  {
+   "id": "creature-7d99eb68cc",
+   "name": "鹿斑浅黄锦鲤",
+   "file": "creature-7d99eb68cc.webp",
+   "aliases": [
+    "鹿斑浅黄锦鲤"
+   ]
+  },
+  {
+   "id": "creature-2f9966dbfb",
+   "name": "黄脚立",
+   "file": "creature-2f9966dbfb.webp",
+   "aliases": [
+    "黄脚立"
+   ]
+  },
+  {
+   "id": "creature-fa7f90f336",
+   "name": "黄蜻",
+   "file": "creature-fa7f90f336.webp",
+   "aliases": [
+    "黄蜻"
+   ]
+  },
+  {
+   "id": "creature-c20a418369",
+   "name": "黄金鳉",
+   "file": "creature-c20a418369.webp",
+   "aliases": [
+    "黄金鳉"
+   ]
+  },
+  {
+   "id": "creature-b0f1563780",
+   "name": "黄鳍金枪鱼",
+   "file": "creature-b0f1563780.webp",
+   "aliases": [
+    "黄鳍金枪鱼"
+   ]
+  },
+  {
+   "id": "creature-4b5f562417",
+   "name": "黑丽翅蜻",
+   "file": "creature-4b5f562417.webp",
+   "aliases": [
+    "黑丽翅蜻"
+   ]
+  },
+  {
+   "id": "creature-9c98632005",
+   "name": "黑带软棘鱼",
+   "file": "creature-9c98632005.webp",
+   "aliases": [
+    "黑带软棘鱼"
+   ]
+  },
+  {
+   "id": "creature-5cef19c6b9",
+   "name": "黑斑条尾魟",
+   "file": "creature-5cef19c6b9.webp",
+   "aliases": [
+    "黑斑条尾魟"
+   ]
+  },
+  {
+   "id": "creature-d45b050476",
+   "name": "黑斑狗鱼",
+   "file": "creature-d45b050476.webp",
+   "aliases": [
+    "黑斑狗鱼"
+   ]
+  },
+  {
+   "id": "creature-53a17c1321",
+   "name": "黑珍珠鱂",
+   "file": "creature-53a17c1321.webp",
+   "aliases": [
+    "黑珍珠鱂"
+   ]
+  },
+  {
+   "id": "creature-2fb61654f4",
+   "name": "黑紫蛱蝶",
+   "file": "creature-2fb61654f4.webp",
+   "aliases": [
+    "黑紫蛱蝶"
+   ]
+  },
+  {
+   "id": "creature-d091dbcd3d",
+   "name": "黑蜂",
+   "file": "creature-d091dbcd3d.webp",
+   "aliases": [
+    "黑蜂"
+   ]
+  },
+  {
+   "id": "creature-796b10ed54",
+   "name": "黑鱼",
+   "file": "creature-796b10ed54.webp",
+   "aliases": [
+    "黑鱼"
+   ]
+  },
+  {
+   "id": "creature-8faadf7bf4",
+   "name": "黑鲔",
+   "file": "creature-8faadf7bf4.webp",
+   "aliases": [
+    "黑鲔"
+   ]
+  }
+ ]
+}

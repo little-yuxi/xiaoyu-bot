@@ -1,0 +1,1289 @@
+{
+ "generatedAt": "2026-12-24T09:50:54+0800",
+ "game": "xbgd",
+ "category": "dish",
+ "width": 1080,
+ "note": "星布谷地菜肴图鉴预渲染成品（WebP），素材版权归米哈游及原权利人所有，非商用展示。",
+ "cards": [
+  {
+   "id": "dish-8240b01736",
+   "name": "三色果米糕",
+   "file": "dish-8240b01736.webp",
+   "aliases": [
+    "三色果米糕"
+   ]
+  },
+  {
+   "id": "dish-b47f15709c",
+   "name": "三色蔬焗饭",
+   "file": "dish-b47f15709c.webp",
+   "aliases": [
+    "三色蔬焗饭"
+   ]
+  },
+  {
+   "id": "dish-d798fe93bb",
+   "name": "乡蔬小麦面",
+   "file": "dish-d798fe93bb.webp",
+   "aliases": [
+    "乡蔬小麦面"
+   ]
+  },
+  {
+   "id": "dish-2c72dfdbc1",
+   "name": "乡野粥",
+   "file": "dish-2c72dfdbc1.webp",
+   "aliases": [
+    "乡野粥"
+   ]
+  },
+  {
+   "id": "dish-c81822016f",
+   "name": "云朵小饼干",
+   "file": "dish-c81822016f.webp",
+   "aliases": [
+    "云朵小饼干"
+   ]
+  },
+  {
+   "id": "dish-96de5542c0",
+   "name": "健康金玉沙拉",
+   "file": "dish-96de5542c0.webp",
+   "aliases": [
+    "健康金玉沙拉"
+   ]
+  },
+  {
+   "id": "dish-e382bfd7ee",
+   "name": "冬虫夏草煲",
+   "file": "dish-e382bfd7ee.webp",
+   "aliases": [
+    "冬虫夏草煲"
+   ]
+  },
+  {
+   "id": "dish-703dff1752",
+   "name": "刺锅海胆蒸蛋",
+   "file": "dish-703dff1752.webp",
+   "aliases": [
+    "刺锅海胆蒸蛋"
+   ]
+  },
+  {
+   "id": "dish-a9090c2b0f",
+   "name": "卡拉红汁炖肉",
+   "file": "dish-a9090c2b0f.webp",
+   "aliases": [
+    "卡拉红汁炖肉"
+   ]
+  },
+  {
+   "id": "dish-0f455a5b5b",
+   "name": "原香醇麦蛋糕",
+   "file": "dish-0f455a5b5b.webp",
+   "aliases": [
+    "原香醇麦蛋糕"
+   ]
+  },
+  {
+   "id": "dish-5d3f841945",
+   "name": "和煦花果茶",
+   "file": "dish-5d3f841945.webp",
+   "aliases": [
+    "和煦花果茶"
+   ]
+  },
+  {
+   "id": "dish-7ef87698b5",
+   "name": "四时蔬果汤",
+   "file": "dish-7ef87698b5.webp",
+   "aliases": [
+    "四时蔬果汤"
+   ]
+  },
+  {
+   "id": "dish-2ebaec2562",
+   "name": "地三鲜",
+   "file": "dish-2ebaec2562.webp",
+   "aliases": [
+    "地三鲜"
+   ]
+  },
+  {
+   "id": "dish-3931df0387",
+   "name": "塔法果一杯",
+   "file": "dish-3931df0387.webp",
+   "aliases": [
+    "塔法果一杯"
+   ]
+  },
+  {
+   "id": "dish-4010777a23",
+   "name": "外婆菜饭",
+   "file": "dish-4010777a23.webp",
+   "aliases": [
+    "外婆菜饭"
+   ]
+  },
+  {
+   "id": "dish-6b040147e4",
+   "name": "多彩萃蔬汁",
+   "file": "dish-6b040147e4.webp",
+   "aliases": [
+    "多彩萃蔬汁"
+   ]
+  },
+  {
+   "id": "dish-7850935928",
+   "name": "多果流彩捞饭",
+   "file": "dish-7850935928.webp",
+   "aliases": [
+    "多果流彩捞饭"
+   ]
+  },
+  {
+   "id": "dish-1ae383de11",
+   "name": "天然沙拉",
+   "file": "dish-1ae383de11.webp",
+   "aliases": [
+    "天然沙拉"
+   ]
+  },
+  {
+   "id": "dish-1b18beb0bf",
+   "name": "奇迹盛宴丰年饭",
+   "file": "dish-1b18beb0bf.webp",
+   "aliases": [
+    "奇迹盛宴丰年饭"
+   ]
+  },
+  {
+   "id": "dish-304f43261a",
+   "name": "奇迹盛宴大烤串",
+   "file": "dish-304f43261a.webp",
+   "aliases": [
+    "奇迹盛宴大烤串"
+   ]
+  },
+  {
+   "id": "dish-5bf8ed9cf2",
+   "name": "奇迹盛宴大锅炖",
+   "file": "dish-5bf8ed9cf2.webp",
+   "aliases": [
+    "奇迹盛宴大锅炖"
+   ]
+  },
+  {
+   "id": "dish-bb87a4c037",
+   "name": "奇迹盛宴极火炒",
+   "file": "dish-bb87a4c037.webp",
+   "aliases": [
+    "奇迹盛宴极火炒"
+   ]
+  },
+  {
+   "id": "dish-d8a2213f67",
+   "name": "奇迹盛宴炸串碗",
+   "file": "dish-d8a2213f67.webp",
+   "aliases": [
+    "奇迹盛宴炸串碗"
+   ]
+  },
+  {
+   "id": "dish-eb14e9e86a",
+   "name": "奇迹盛宴瓦罐汤",
+   "file": "dish-eb14e9e86a.webp",
+   "aliases": [
+    "奇迹盛宴瓦罐汤"
+   ]
+  },
+  {
+   "id": "dish-b60bfb526c",
+   "name": "奇迹盛宴甜点塔",
+   "file": "dish-b60bfb526c.webp",
+   "aliases": [
+    "奇迹盛宴甜点塔"
+   ]
+  },
+  {
+   "id": "dish-c57f7a1acb",
+   "name": "奇迹盛宴畅饮桶",
+   "file": "dish-c57f7a1acb.webp",
+   "aliases": [
+    "奇迹盛宴畅饮桶"
+   ]
+  },
+  {
+   "id": "dish-eac8594ac4",
+   "name": "姜饼曲奇",
+   "file": "dish-eac8594ac4.webp",
+   "aliases": [
+    "姜饼曲奇"
+   ]
+  },
+  {
+   "id": "dish-6bd6d942e1",
+   "name": "家常什锦烧烤",
+   "file": "dish-6bd6d942e1.webp",
+   "aliases": [
+    "家常什锦烧烤"
+   ]
+  },
+  {
+   "id": "dish-1742f0aa55",
+   "name": "家常什锦砂锅",
+   "file": "dish-1742f0aa55.webp",
+   "aliases": [
+    "家常什锦砂锅"
+   ]
+  },
+  {
+   "id": "dish-3a9c16441d",
+   "name": "家常什锦饮",
+   "file": "dish-3a9c16441d.webp",
+   "aliases": [
+    "家常什锦饮"
+   ]
+  },
+  {
+   "id": "dish-d3c401f01a",
+   "name": "年糕蔬菇面",
+   "file": "dish-d3c401f01a.webp",
+   "aliases": [
+    "年糕蔬菇面"
+   ]
+  },
+  {
+   "id": "dish-8c9720ce9c",
+   "name": "庆祝时刻蛋糕",
+   "file": "dish-8c9720ce9c.webp",
+   "aliases": [
+    "庆祝时刻蛋糕"
+   ]
+  },
+  {
+   "id": "dish-d2cf8f7830",
+   "name": "恬恬米果酿",
+   "file": "dish-d2cf8f7830.webp",
+   "aliases": [
+    "恬恬米果酿"
+   ]
+  },
+  {
+   "id": "dish-b7e59be28c",
+   "name": "恰卡贝羹",
+   "file": "dish-b7e59be28c.webp",
+   "aliases": [
+    "恰卡贝羹"
+   ]
+  },
+  {
+   "id": "dish-cb2b2dd0f6",
+   "name": "拾贝粥",
+   "file": "dish-cb2b2dd0f6.webp",
+   "aliases": [
+    "拾贝粥"
+   ]
+  },
+  {
+   "id": "dish-11053c3833",
+   "name": "握鱼大手卷",
+   "file": "dish-11053c3833.webp",
+   "aliases": [
+    "握鱼大手卷"
+   ]
+  },
+  {
+   "id": "dish-25d1c9b80b",
+   "name": "斑斓桃包",
+   "file": "dish-25d1c9b80b.webp",
+   "aliases": [
+    "斑斓桃包"
+   ]
+  },
+  {
+   "id": "dish-345433cef7",
+   "name": "无限卷心暖汤锅",
+   "file": "dish-345433cef7.webp",
+   "aliases": [
+    "无限卷心暖汤锅"
+   ]
+  },
+  {
+   "id": "dish-623682bc96",
+   "name": "时蔬烧烤派对",
+   "file": "dish-623682bc96.webp",
+   "aliases": [
+    "时蔬烧烤派对"
+   ]
+  },
+  {
+   "id": "dish-b11f5f325c",
+   "name": "时鱼汤",
+   "file": "dish-b11f5f325c.webp",
+   "aliases": [
+    "时鱼汤"
+   ]
+  },
+  {
+   "id": "dish-a2efb91c0b",
+   "name": "晶彩蒸鱼饭",
+   "file": "dish-a2efb91c0b.webp",
+   "aliases": [
+    "晶彩蒸鱼饭"
+   ]
+  },
+  {
+   "id": "dish-d94ede7dd1",
+   "name": "暖暖阳汤面",
+   "file": "dish-d94ede7dd1.webp",
+   "aliases": [
+    "暖暖阳汤面"
+   ]
+  },
+  {
+   "id": "dish-43b875267b",
+   "name": "果味爆米花",
+   "file": "dish-43b875267b.webp",
+   "aliases": [
+    "果味爆米花"
+   ]
+  },
+  {
+   "id": "dish-feb97cb2b8",
+   "name": "果蔬沙拉",
+   "file": "dish-feb97cb2b8.webp",
+   "aliases": [
+    "果蔬沙拉"
+   ]
+  },
+  {
+   "id": "dish-0871f20094",
+   "name": "果酥烤鱼",
+   "file": "dish-0871f20094.webp",
+   "aliases": [
+    "果酥烤鱼"
+   ]
+  },
+  {
+   "id": "dish-c2d8aee3f5",
+   "name": "果香鱼壶",
+   "file": "dish-c2d8aee3f5.webp",
+   "aliases": [
+    "果香鱼壶"
+   ]
+  },
+  {
+   "id": "dish-61d716664c",
+   "name": "树果一号派对",
+   "file": "dish-61d716664c.webp",
+   "aliases": [
+    "树果一号派对"
+   ]
+  },
+  {
+   "id": "dish-c8bbff8751",
+   "name": "梦幻三仙过海鱼",
+   "file": "dish-c8bbff8751.webp",
+   "aliases": [
+    "梦幻三仙过海鱼"
+   ]
+  },
+  {
+   "id": "dish-0a1bb543b2",
+   "name": "梦幻什锦烧烤",
+   "file": "dish-0a1bb543b2.webp",
+   "aliases": [
+    "梦幻什锦烧烤"
+   ]
+  },
+  {
+   "id": "dish-b202b4b07b",
+   "name": "梦幻什锦砂锅",
+   "file": "dish-b202b4b07b.webp",
+   "aliases": [
+    "梦幻什锦砂锅"
+   ]
+  },
+  {
+   "id": "dish-244bf7fb22",
+   "name": "梦幻什锦饮",
+   "file": "dish-244bf7fb22.webp",
+   "aliases": [
+    "梦幻什锦饮"
+   ]
+  },
+  {
+   "id": "dish-c1add72eb7",
+   "name": "梦幻全家福塔可",
+   "file": "dish-c1add72eb7.webp",
+   "aliases": [
+    "梦幻全家福塔可"
+   ]
+  },
+  {
+   "id": "dish-a6592428f4",
+   "name": "梦幻冲击土豆派",
+   "file": "dish-a6592428f4.webp",
+   "aliases": [
+    "梦幻冲击土豆派"
+   ]
+  },
+  {
+   "id": "dish-876835c477",
+   "name": "梦幻卷心仙春卷",
+   "file": "dish-876835c477.webp",
+   "aliases": [
+    "梦幻卷心仙春卷"
+   ]
+  },
+  {
+   "id": "dish-e71a454aad",
+   "name": "梦幻双色升鱼筵",
+   "file": "dish-e71a454aad.webp",
+   "aliases": [
+    "梦幻双色升鱼筵"
+   ]
+  },
+  {
+   "id": "dish-d93d00464d",
+   "name": "梦幻奇迹蒜龙虾",
+   "file": "dish-d93d00464d.webp",
+   "aliases": [
+    "梦幻奇迹蒜龙虾"
+   ]
+  },
+  {
+   "id": "dish-68c43bf743",
+   "name": "梦幻星莓漫游派",
+   "file": "dish-68c43bf743.webp",
+   "aliases": [
+    "梦幻星莓漫游派"
+   ]
+  },
+  {
+   "id": "dish-0c9fe1890c",
+   "name": "梦幻水果烤虾拼盘",
+   "file": "dish-0c9fe1890c.webp",
+   "aliases": [
+    "梦幻水果烤虾拼盘"
+   ]
+  },
+  {
+   "id": "dish-ed03409be8",
+   "name": "梦幻流心火蛋糕",
+   "file": "dish-ed03409be8.webp",
+   "aliases": [
+    "梦幻流心火蛋糕"
+   ]
+  },
+  {
+   "id": "dish-8d8b9015af",
+   "name": "梦幻流心菠萝挞",
+   "file": "dish-8d8b9015af.webp",
+   "aliases": [
+    "梦幻流心菠萝挞"
+   ]
+  },
+  {
+   "id": "dish-cc99522eec",
+   "name": "梦幻海岸虾鱼筵",
+   "file": "dish-cc99522eec.webp",
+   "aliases": [
+    "梦幻海岸虾鱼筵"
+   ]
+  },
+  {
+   "id": "dish-d920384ddf",
+   "name": "梦幻海胆丛林筵",
+   "file": "dish-d920384ddf.webp",
+   "aliases": [
+    "梦幻海胆丛林筵"
+   ]
+  },
+  {
+   "id": "dish-9e1e8b51fb",
+   "name": "梦幻海贝海鲜烩",
+   "file": "dish-9e1e8b51fb.webp",
+   "aliases": [
+    "梦幻海贝海鲜烩"
+   ]
+  },
+  {
+   "id": "dish-4a37410c47",
+   "name": "梦幻炝爆辣鲜饭",
+   "file": "dish-4a37410c47.webp",
+   "aliases": [
+    "梦幻炝爆辣鲜饭"
+   ]
+  },
+  {
+   "id": "dish-e6cddd9488",
+   "name": "梦幻甜瓜莓梦汁",
+   "file": "dish-e6cddd9488.webp",
+   "aliases": [
+    "梦幻甜瓜莓梦汁"
+   ]
+  },
+  {
+   "id": "dish-09d65a52c6",
+   "name": "梦幻番茄汤汁面",
+   "file": "dish-09d65a52c6.webp",
+   "aliases": [
+    "梦幻番茄汤汁面"
+   ]
+  },
+  {
+   "id": "dish-147f969ceb",
+   "name": "梦幻百香溢满杯",
+   "file": "dish-147f969ceb.webp",
+   "aliases": [
+    "梦幻百香溢满杯"
+   ]
+  },
+  {
+   "id": "dish-be7866e057",
+   "name": "梦幻胡萝卜浓汤",
+   "file": "dish-be7866e057.webp",
+   "aliases": [
+    "梦幻胡萝卜浓汤"
+   ]
+  },
+  {
+   "id": "dish-5aa4ca5ed6",
+   "name": "梦幻舒身沙拉",
+   "file": "dish-5aa4ca5ed6.webp",
+   "aliases": [
+    "梦幻舒身沙拉"
+   ]
+  },
+  {
+   "id": "dish-535b7d7507",
+   "name": "梦幻茄鲞丸子宴",
+   "file": "dish-535b7d7507.webp",
+   "aliases": [
+    "梦幻茄鲞丸子宴"
+   ]
+  },
+  {
+   "id": "dish-081f9f102e",
+   "name": "梦幻草莓奶蛋糕",
+   "file": "dish-081f9f102e.webp",
+   "aliases": [
+    "梦幻草莓奶蛋糕"
+   ]
+  },
+  {
+   "id": "dish-69f9281388",
+   "name": "梦幻蒜蓉海鲜咖",
+   "file": "dish-69f9281388.webp",
+   "aliases": [
+    "梦幻蒜蓉海鲜咖"
+   ]
+  },
+  {
+   "id": "dish-5e0b814566",
+   "name": "梦幻蒜辣蟹肉煲",
+   "file": "dish-5e0b814566.webp",
+   "aliases": [
+    "梦幻蒜辣蟹肉煲"
+   ]
+  },
+  {
+   "id": "dish-2fbbcdb97d",
+   "name": "梦幻金玉满堂饭",
+   "file": "dish-2fbbcdb97d.webp",
+   "aliases": [
+    "梦幻金玉满堂饭"
+   ]
+  },
+  {
+   "id": "dish-1f6aad771f",
+   "name": "梦幻锦绣香蔬宴",
+   "file": "dish-1f6aad771f.webp",
+   "aliases": [
+    "梦幻锦绣香蔬宴"
+   ]
+  },
+  {
+   "id": "dish-719e0c3588",
+   "name": "梦幻鱼鲜寿司",
+   "file": "dish-719e0c3588.webp",
+   "aliases": [
+    "梦幻鱼鲜寿司"
+   ]
+  },
+  {
+   "id": "dish-f5543632e3",
+   "name": "梦幻麦千层汉堡",
+   "file": "dish-f5543632e3.webp",
+   "aliases": [
+    "梦幻麦千层汉堡"
+   ]
+  },
+  {
+   "id": "dish-61c49b49c5",
+   "name": "橙香桃包",
+   "file": "dish-61c49b49c5.webp",
+   "aliases": [
+    "橙香桃包"
+   ]
+  },
+  {
+   "id": "dish-ab6b655579",
+   "name": "汤汁番茄鱼",
+   "file": "dish-ab6b655579.webp",
+   "aliases": [
+    "汤汁番茄鱼"
+   ]
+  },
+  {
+   "id": "dish-c86300355e",
+   "name": "沁凉水果面",
+   "file": "dish-c86300355e.webp",
+   "aliases": [
+    "沁凉水果面"
+   ]
+  },
+  {
+   "id": "dish-ccbdfe85b7",
+   "name": "海岸风情烤串",
+   "file": "dish-ccbdfe85b7.webp",
+   "aliases": [
+    "海岸风情烤串"
+   ]
+  },
+  {
+   "id": "dish-21c928d24a",
+   "name": "海烩焗饭",
+   "file": "dish-21c928d24a.webp",
+   "aliases": [
+    "海烩焗饭"
+   ]
+  },
+  {
+   "id": "dish-4a09830874",
+   "name": "海胆龙虾汤",
+   "file": "dish-4a09830874.webp",
+   "aliases": [
+    "海胆龙虾汤"
+   ]
+  },
+  {
+   "id": "dish-8d6f9d22d8",
+   "name": "海鲜大铺面",
+   "file": "dish-8d6f9d22d8.webp",
+   "aliases": [
+    "海鲜大铺面"
+   ]
+  },
+  {
+   "id": "dish-9c8a9faff0",
+   "name": "海鲜粥",
+   "file": "dish-9c8a9faff0.webp",
+   "aliases": [
+    "海鲜粥"
+   ]
+  },
+  {
+   "id": "dish-0590ec4301",
+   "name": "满满大烩菜",
+   "file": "dish-0590ec4301.webp",
+   "aliases": [
+    "满满大烩菜"
+   ]
+  },
+  {
+   "id": "dish-0ddc3dc7d4",
+   "name": "漫香果麦奶",
+   "file": "dish-0ddc3dc7d4.webp",
+   "aliases": [
+    "漫香果麦奶"
+   ]
+  },
+  {
+   "id": "dish-903a1b236c",
+   "name": "潮汐优格",
+   "file": "dish-903a1b236c.webp",
+   "aliases": [
+    "潮汐优格"
+   ]
+  },
+  {
+   "id": "dish-2a54ad83de",
+   "name": "火龙果芒酪酪",
+   "file": "dish-2a54ad83de.webp",
+   "aliases": [
+    "火龙果芒酪酪"
+   ]
+  },
+  {
+   "id": "dish-f448d9ca1f",
+   "name": "炒蟹贝",
+   "file": "dish-f448d9ca1f.webp",
+   "aliases": [
+    "炒蟹贝"
+   ]
+  },
+  {
+   "id": "dish-baaac95b8b",
+   "name": "炒鲜蔬",
+   "file": "dish-baaac95b8b.webp",
+   "aliases": [
+    "炒鲜蔬"
+   ]
+  },
+  {
+   "id": "dish-f1f550441e",
+   "name": "炙鱼烤虾贝",
+   "file": "dish-f1f550441e.webp",
+   "aliases": [
+    "炙鱼烤虾贝"
+   ]
+  },
+  {
+   "id": "dish-c7fee10890",
+   "name": "炽汁多果烤串",
+   "file": "dish-c7fee10890.webp",
+   "aliases": [
+    "炽汁多果烤串"
+   ]
+  },
+  {
+   "id": "dish-60ebdfa597",
+   "name": "烈火萝萝",
+   "file": "dish-60ebdfa597.webp",
+   "aliases": [
+    "烈火萝萝"
+   ]
+  },
+  {
+   "id": "dish-f553a8c46e",
+   "name": "烤米布丁",
+   "file": "dish-f553a8c46e.webp",
+   "aliases": [
+    "烤米布丁"
+   ]
+  },
+  {
+   "id": "dish-bb1a0ea1d4",
+   "name": "独角仙米面包",
+   "file": "dish-bb1a0ea1d4.webp",
+   "aliases": [
+    "独角仙米面包"
+   ]
+  },
+  {
+   "id": "dish-9e0ebe3c67",
+   "name": "珍稀什锦烧烤",
+   "file": "dish-9e0ebe3c67.webp",
+   "aliases": [
+    "珍稀什锦烧烤"
+   ]
+  },
+  {
+   "id": "dish-a403122a33",
+   "name": "珍稀什锦砂锅",
+   "file": "dish-a403122a33.webp",
+   "aliases": [
+    "珍稀什锦砂锅"
+   ]
+  },
+  {
+   "id": "dish-cb47ba0a4f",
+   "name": "珍稀什锦饮",
+   "file": "dish-cb47ba0a4f.webp",
+   "aliases": [
+    "珍稀什锦饮"
+   ]
+  },
+  {
+   "id": "dish-5df2debc72",
+   "name": "珍蔬麦饮",
+   "file": "dish-5df2debc72.webp",
+   "aliases": [
+    "珍蔬麦饮"
+   ]
+  },
+  {
+   "id": "dish-787fca1ce2",
+   "name": "珍蟹腌笃鲜",
+   "file": "dish-787fca1ce2.webp",
+   "aliases": [
+    "珍蟹腌笃鲜"
+   ]
+  },
+  {
+   "id": "dish-526d24f147",
+   "name": "琉璃水果派",
+   "file": "dish-526d24f147.webp",
+   "aliases": [
+    "琉璃水果派"
+   ]
+  },
+  {
+   "id": "dish-f01cdfff78",
+   "name": "甘蔬米酪",
+   "file": "dish-f01cdfff78.webp",
+   "aliases": [
+    "甘蔬米酪"
+   ]
+  },
+  {
+   "id": "dish-1c32918332",
+   "name": "甜瓜珍色花茶",
+   "file": "dish-1c32918332.webp",
+   "aliases": [
+    "甜瓜珍色花茶"
+   ]
+  },
+  {
+   "id": "dish-63ec3e10ec",
+   "name": "甜饼果茶",
+   "file": "dish-63ec3e10ec.webp",
+   "aliases": [
+    "甜饼果茶"
+   ]
+  },
+  {
+   "id": "dish-b95f63acfb",
+   "name": "田园蔬荟披萨",
+   "file": "dish-b95f63acfb.webp",
+   "aliases": [
+    "田园蔬荟披萨"
+   ]
+  },
+  {
+   "id": "dish-ce24331fc1",
+   "name": "番笋红宋汤",
+   "file": "dish-ce24331fc1.webp",
+   "aliases": [
+    "番笋红宋汤"
+   ]
+  },
+  {
+   "id": "dish-3613ef380b",
+   "name": "番茄炸鱼披萨",
+   "file": "dish-3613ef380b.webp",
+   "aliases": [
+    "番茄炸鱼披萨"
+   ]
+  },
+  {
+   "id": "dish-a30fb58d0f",
+   "name": "番茄烤薯饼",
+   "file": "dish-a30fb58d0f.webp",
+   "aliases": [
+    "番茄烤薯饼"
+   ]
+  },
+  {
+   "id": "dish-44e9c067fa",
+   "name": "番茄龙虾汤",
+   "file": "dish-44e9c067fa.webp",
+   "aliases": [
+    "番茄龙虾汤"
+   ]
+  },
+  {
+   "id": "dish-b8f087b0ab",
+   "name": "百果甜甜圈",
+   "file": "dish-b8f087b0ab.webp",
+   "aliases": [
+    "百果甜甜圈"
+   ]
+  },
+  {
+   "id": "dish-bb0b93367f",
+   "name": "神秘的果汁",
+   "file": "dish-bb0b93367f.webp",
+   "aliases": [
+    "神秘的果汁"
+   ]
+  },
+  {
+   "id": "dish-5085fe375d",
+   "name": "神秘的烘焙",
+   "file": "dish-5085fe375d.webp",
+   "aliases": [
+    "神秘的烘焙"
+   ]
+  },
+  {
+   "id": "dish-a40d07f29f",
+   "name": "神秘的菜",
+   "file": "dish-a40d07f29f.webp",
+   "aliases": [
+    "神秘的菜"
+   ]
+  },
+  {
+   "id": "dish-3ca3b535c9",
+   "name": "禾夏果一杯",
+   "file": "dish-3ca3b535c9.webp",
+   "aliases": [
+    "禾夏果一杯"
+   ]
+  },
+  {
+   "id": "dish-aec864e9c9",
+   "name": "禾夏果米酿",
+   "file": "dish-aec864e9c9.webp",
+   "aliases": [
+    "禾夏果米酿"
+   ]
+  },
+  {
+   "id": "dish-300ea01603",
+   "name": "禾夏米麦奶",
+   "file": "dish-300ea01603.webp",
+   "aliases": [
+    "禾夏米麦奶"
+   ]
+  },
+  {
+   "id": "dish-884e4f7d97",
+   "name": "竹香苹果冰",
+   "file": "dish-884e4f7d97.webp",
+   "aliases": [
+    "竹香苹果冰"
+   ]
+  },
+  {
+   "id": "dish-08faa26fac",
+   "name": "红穗绛桃包",
+   "file": "dish-08faa26fac.webp",
+   "aliases": [
+    "红穗绛桃包"
+   ]
+  },
+  {
+   "id": "dish-c58917e76c",
+   "name": "绚烂果汁",
+   "file": "dish-c58917e76c.webp",
+   "aliases": [
+    "绚烂果汁"
+   ]
+  },
+  {
+   "id": "dish-abf33562c9",
+   "name": "绵绵麦奶",
+   "file": "dish-abf33562c9.webp",
+   "aliases": [
+    "绵绵麦奶"
+   ]
+  },
+  {
+   "id": "dish-0dfdb6d3ad",
+   "name": "美味海风披萨",
+   "file": "dish-0dfdb6d3ad.webp",
+   "aliases": [
+    "美味海风披萨"
+   ]
+  },
+  {
+   "id": "dish-47df682909",
+   "name": "肉饼蒸蛋",
+   "file": "dish-47df682909.webp",
+   "aliases": [
+    "肉饼蒸蛋"
+   ]
+  },
+  {
+   "id": "dish-918ca07044",
+   "name": "胡萝卜炖肉",
+   "file": "dish-918ca07044.webp",
+   "aliases": [
+    "胡萝卜炖肉"
+   ]
+  },
+  {
+   "id": "dish-4a1db55ba4",
+   "name": "花果罐罐奶",
+   "file": "dish-4a1db55ba4.webp",
+   "aliases": [
+    "花果罐罐奶"
+   ]
+  },
+  {
+   "id": "dish-672f68d325",
+   "name": "花香蜜瓜派",
+   "file": "dish-672f68d325.webp",
+   "aliases": [
+    "花香蜜瓜派"
+   ]
+  },
+  {
+   "id": "dish-2f66e03aa8",
+   "name": "茄茄擂辣饭",
+   "file": "dish-2f66e03aa8.webp",
+   "aliases": [
+    "茄茄擂辣饭"
+   ]
+  },
+  {
+   "id": "dish-3a21cfd531",
+   "name": "草莓奶蛋糕",
+   "file": "dish-3a21cfd531.webp",
+   "aliases": [
+    "草莓奶蛋糕"
+   ]
+  },
+  {
+   "id": "dish-d9ea3542d7",
+   "name": "莎莎酱辣卷饼",
+   "file": "dish-d9ea3542d7.webp",
+   "aliases": [
+    "莎莎酱辣卷饼"
+   ]
+  },
+  {
+   "id": "dish-314915a7e0",
+   "name": "莓果拌拌碗",
+   "file": "dish-314915a7e0.webp",
+   "aliases": [
+    "莓果拌拌碗"
+   ]
+  },
+  {
+   "id": "dish-d60a610282",
+   "name": "莓莓花乳",
+   "file": "dish-d60a610282.webp",
+   "aliases": [
+    "莓莓花乳"
+   ]
+  },
+  {
+   "id": "dish-9bd71d3d7d",
+   "name": "菌菇汤",
+   "file": "dish-9bd71d3d7d.webp",
+   "aliases": [
+    "菌菇汤"
+   ]
+  },
+  {
+   "id": "dish-3b098dcd0d",
+   "name": "菌菇鲜鱼羹",
+   "file": "dish-3b098dcd0d.webp",
+   "aliases": [
+    "菌菇鲜鱼羹"
+   ]
+  },
+  {
+   "id": "dish-2637717af4",
+   "name": "菠萝烩饭",
+   "file": "dish-2637717af4.webp",
+   "aliases": [
+    "菠萝烩饭"
+   ]
+  },
+  {
+   "id": "dish-6481ab961d",
+   "name": "菠香煨鱼串",
+   "file": "dish-6481ab961d.webp",
+   "aliases": [
+    "菠香煨鱼串"
+   ]
+  },
+  {
+   "id": "dish-e17860b956",
+   "name": "蒜香流心奶面包",
+   "file": "dish-e17860b956.webp",
+   "aliases": [
+    "蒜香流心奶面包"
+   ]
+  },
+  {
+   "id": "dish-33539488b3",
+   "name": "蒸海鲜",
+   "file": "dish-33539488b3.webp",
+   "aliases": [
+    "蒸海鲜"
+   ]
+  },
+  {
+   "id": "dish-8e70752e95",
+   "name": "蓝莓厚乳松饼",
+   "file": "dish-8e70752e95.webp",
+   "aliases": [
+    "蓝莓厚乳松饼"
+   ]
+  },
+  {
+   "id": "dish-aeed193292",
+   "name": "蓝莓桃包",
+   "file": "dish-aeed193292.webp",
+   "aliases": [
+    "蓝莓桃包"
+   ]
+  },
+  {
+   "id": "dish-d255d235ba",
+   "name": "蔬山土豆泥",
+   "file": "dish-d255d235ba.webp",
+   "aliases": [
+    "蔬山土豆泥"
+   ]
+  },
+  {
+   "id": "dish-1cb817db77",
+   "name": "蔬风烤鱼",
+   "file": "dish-1cb817db77.webp",
+   "aliases": [
+    "蔬风烤鱼"
+   ]
+  },
+  {
+   "id": "dish-64ea92162e",
+   "name": "蘑菇果蔬烤串",
+   "file": "dish-64ea92162e.webp",
+   "aliases": [
+    "蘑菇果蔬烤串"
+   ]
+  },
+  {
+   "id": "dish-50d918dc69",
+   "name": "裹裹虾炸鱼",
+   "file": "dish-50d918dc69.webp",
+   "aliases": [
+    "裹裹虾炸鱼"
+   ]
+  },
+  {
+   "id": "dish-cc3fafabd8",
+   "name": "谷物粥",
+   "file": "dish-cc3fafabd8.webp",
+   "aliases": [
+    "谷物粥"
+   ]
+  },
+  {
+   "id": "dish-38dc376098",
+   "name": "轰炸大菇肉",
+   "file": "dish-38dc376098.webp",
+   "aliases": [
+    "轰炸大菇肉"
+   ]
+  },
+  {
+   "id": "dish-fd53894a8e",
+   "name": "辣龙虾过海",
+   "file": "dish-fd53894a8e.webp",
+   "aliases": [
+    "辣龙虾过海"
+   ]
+  },
+  {
+   "id": "dish-e43add3620",
+   "name": "酥脆茄盒",
+   "file": "dish-e43add3620.webp",
+   "aliases": [
+    "酥脆茄盒"
+   ]
+  },
+  {
+   "id": "dish-dbc269a830",
+   "name": "阳光菠菠蛋糕",
+   "file": "dish-dbc269a830.webp",
+   "aliases": [
+    "阳光菠菠蛋糕"
+   ]
+  },
+  {
+   "id": "dish-192613a96c",
+   "name": "露营方便烤鱼",
+   "file": "dish-192613a96c.webp",
+   "aliases": [
+    "露营方便烤鱼"
+   ]
+  },
+  {
+   "id": "dish-39f7555e3c",
+   "name": "青蔬果汁",
+   "file": "dish-39f7555e3c.webp",
+   "aliases": [
+    "青蔬果汁"
+   ]
+  },
+  {
+   "id": "dish-14d82211be",
+   "name": "靓仔鱼虾汤",
+   "file": "dish-14d82211be.webp",
+   "aliases": [
+    "靓仔鱼虾汤"
+   ]
+  },
+  {
+   "id": "dish-4905a978f1",
+   "name": "香米糕",
+   "file": "dish-4905a978f1.webp",
+   "aliases": [
+    "香米糕"
+   ]
+  },
+  {
+   "id": "dish-daafe63fee",
+   "name": "馥郁瓜果茶",
+   "file": "dish-daafe63fee.webp",
+   "aliases": [
+    "馥郁瓜果茶"
+   ]
+  },
+  {
+   "id": "dish-447a9b516f",
+   "name": "鱼蔬大拉面",
+   "file": "dish-447a9b516f.webp",
+   "aliases": [
+    "鱼蔬大拉面"
+   ]
+  },
+  {
+   "id": "dish-b7693cdb9c",
+   "name": "鱼香焗饭",
+   "file": "dish-b7693cdb9c.webp",
+   "aliases": [
+    "鱼香焗饭"
+   ]
+  },
+  {
+   "id": "dish-170b0badba",
+   "name": "鲜果叻沙海鲜",
+   "file": "dish-170b0badba.webp",
+   "aliases": [
+    "鲜果叻沙海鲜"
+   ]
+  },
+  {
+   "id": "dish-68bdd12b1b",
+   "name": "鲜笃鱼汤",
+   "file": "dish-68bdd12b1b.webp",
+   "aliases": [
+    "鲜笃鱼汤"
+   ]
+  },
+  {
+   "id": "dish-c7fb1a39f7",
+   "name": "鲜莓慕雪蛋糕",
+   "file": "dish-c7fb1a39f7.webp",
+   "aliases": [
+    "鲜莓慕雪蛋糕"
+   ]
+  },
+  {
+   "id": "dish-e727500ad5",
+   "name": "鲜风龙虾锅",
+   "file": "dish-e727500ad5.webp",
+   "aliases": [
+    "鲜风龙虾锅"
+   ]
+  },
+  {
+   "id": "dish-11ff5eb984",
+   "name": "麦烘蛋糕",
+   "file": "dish-11ff5eb984.webp",
+   "aliases": [
+    "麦烘蛋糕"
+   ]
+  }
+ ]
+}

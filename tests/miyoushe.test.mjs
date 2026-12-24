@@ -33,6 +33,7 @@ function createCtx(fetchImpl, config = {}) {
       async get(k) { return store.get(k); },
       async set(k, v) { store.set(k, v); },
       async delete(k) { store.delete(k); },
+      async keys() { return [...store.keys()]; },
     },
     fetch: fetchImpl,
     logger: { warn() {}, error() {}, info() {}, debug() {} },
@@ -78,10 +79,10 @@ function qrFetch({ nickname = '小测试', uid = '10001', roleCount = 1, groupId
   return { fetchImpl, calls };
 }
 
-test('official.miyoushe 注册 3 个指令并生成方形二维码 PNG', async () => {
+test('official.miyoushe 注册 4 个指令并生成方形二维码 PNG', async () => {
   const state = createCtx(async () => { throw new Error('should not fetch'); });
   await plugin.setup(state.ctx);
-  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到']);
+  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神抽卡记录']);
 
   const png = renderQrPng('https://user.mihoyou.com/qr?ticket=ticket-1', { size: 240 });
   const { width, height } = pngSize(png.buffer);

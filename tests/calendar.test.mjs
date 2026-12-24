@@ -27,17 +27,22 @@ function sampleData() {
 }
 
 test('official.calendar 注册 ~日历 指令并提示游戏名', async () => {
-  let command;
+  const commands = new Map();
   const ctx = {
-    command(name, def) { command = { name, ...def }; },
+    command(name, def) { commands.set(name, { name, ...def }); },
     fetch: globalThis.fetch,
     logger: { warn() {} },
   };
   await plugin.setup(ctx);
+  const command = commands.get('日历');
   assert.equal(command.name, '日历');
   assert.deepEqual(command.aliases, ['calendar']);
   assert.match(await command.handler({}, ''), /~日历 原神/);
   assert.match(await command.handler({}, '不存在的游戏'), /~日历 原神/);
+  for (const name of ['原神日历', '崩铁日历', '星铁日历', '绝区零日历', '星布谷地日历']) {
+    assert.ok(commands.has(name), `missing command ${name}`);
+    assert.equal(typeof commands.get(name).handler, 'function');
+  }
 });
 
 test('日历卡片渲染为合法 PNG', () => {

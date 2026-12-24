@@ -55,10 +55,10 @@
 
 - 每日签到、米游社动态/公告推送、版本与活动提醒；
 - 抽卡记录（`~原神抽卡记录`、`~崩铁抽卡记录` 等，含本地缓存与跨年合并）；
-- 角色、武器、圣遗物/遗器、深渊/幽境/剧诗、料理等图鉴与查询；
+- 角色、武器、圣遗物/遗器、深渊/幽境/剧诗、料理等图鉴与查询（`official.catalog` 已提供原神武器图鉴）；
 - 角色面板、名片、抽卡/深渊/料理卡片与个人素材图鉴。
 
-**如实说明**：当前仓库里已经可运行的是核心、控制台、调度、更新和 5 个官方插件（`official.menu` / `official.dice` / `official.gallery` / `official.calendar` / `official.guide`）。`official.calendar` 是第一个迁入的米游游戏插件，支持原神、崩坏：星穹铁道、绝区零、星布谷地四个游戏的活动日历；`official.guide` 提供原神、崩坏：星穹铁道、绝区零的角色攻略卡；更多米哈游游戏插件还在从作者自用实现逐步整理、补测试并迁入这套插件接口，欢迎在 Issue 里认领或提建议。不会把“还在迁移”写成“已经可用”。
+**如实说明**：当前仓库里已经可运行的是核心、控制台、调度、更新和 6 个官方插件（`official.menu` / `official.dice` / `official.gallery` / `official.calendar` / `official.guide` / `official.catalog`）。`official.calendar` 是第一个迁入的米游游戏插件，支持原神、崩坏：星穹铁道、绝区零、星布谷地四个游戏的活动日历；`official.guide` 提供原神、崩坏：星穹铁道、绝区零的角色攻略卡；`official.catalog` 首批提供原神武器图鉴卡；更多米哈游游戏插件还在从作者自用实现逐步整理、补测试并迁入这套插件接口，欢迎在 Issue 里认领或提建议。不会把“还在迁移”写成“已经可用”。
 
 **其他游戏（明日方舟、蔚蓝档案、碧蓝航线、鸣潮等）不要求官方开发**：欢迎任何人按插件 API 自行实现游戏插件，或开 Issue 提需求、贴数据和接口资料；也可以先不写代码，只把需求/公开数据源整理成 Issue。插件无需接入 AI 或 DSH，核心只认插件契约。最小示例见 [docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)。
 
@@ -110,8 +110,9 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 | `official.menu` | `~help`、`~status` | 菜单、运行状态 |
 | `official.dice` | `~dice 2d6` | 掷骰子（NdM） |
 | `official.gallery` | `~gallery` | 从素材库随机抽图，并在控制台提供本地图鉴页 |
-| `official.calendar` | `~日历 原神`、`~日历 崩铁`、`~日历 绝区零`、`~日历 星布谷地` | 游戏活动、卡池与深渊日历卡片 |
+| `official.calendar` | `~日历 原神`、`~原神日历`（崩铁/星铁、绝区零、星布谷地同理） | 游戏活动、卡池与深渊日历卡片 |
 | `official.guide` | `~女皇攻略`、`~原神女皇攻略`、`~崩铁流萤攻略`、`~绝区零艾莲攻略` | 原神、崩坏：星穹铁道、绝区零角色攻略卡（293 张预渲染 1360px PNG 成品，与自用版一致） |
+| `official.catalog` | `~雾切`、`~天空弓`、`~武器 雾切`、`~原神武器 雾切` | 原神武器图鉴卡（260 张预渲染 WebP 成品，支持名称/外号直出与旧写法） |
 
 默认前缀是 `~`、`/`、`！`、`!`，可在控制台「自定义」里改。
 
@@ -217,7 +218,7 @@ node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 ```
 src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、适配器
 src/web/       无构建步骤的控制台页面
-plugins/       官方插件（menu/dice/gallery/calendar）
+plugins/       官方插件（menu/dice/gallery/calendar/guide/catalog）
 tests/         Node 内置测试
 examples/      可复制示例（community.ai-chat 等）
 scripts/       冒烟测试、插件脚手架、发布打包、密钥扫描

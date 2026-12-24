@@ -50,6 +50,7 @@ test('official.catalog 支持 ~武器名直出与显式命令，发 WebP 图鉴�
   assert.deepEqual([...state.commands.keys()], [
     '武器', '原神武器', '圣遗物', '原神圣遗物', '料理', '原神料理',
     '光锥', '崩铁光锥', '遗器', '崩铁遗器', '怪物', '原神怪物', '崩铁怪物',
+    '植物', '生物', '菜肴', '家具', '服饰', '友邻', '星布谷地',
   ]);
 
   await say(state, '~雾切');
@@ -309,11 +310,54 @@ test('official.catalog 崩铁怪物支持名称直出、角色名优先与旧写
   assert.match(await state.commands.get('崩铁怪物').handler({}, '不存在的怪物'), /没有找到/);
 });
 
+test('official.catalog 星布谷地支持六类图鉴与名称自动匹配', async () => {
+  const state = createCtx();
+  await plugin.setup(state.ctx);
+
+  const plant = await state.commands.get('植物').handler({}, '胡萝卜');
+  assert.equal(plant.text, '星布谷地植物「胡萝卜」来啦～');
+  assertWebp(plant.image);
+  const creature = await state.commands.get('生物').handler({}, '机械虾');
+  assert.equal(creature.text, '星布谷地生物「机械虾」来啦～');
+  assertWebp(creature.image);
+  const dish = await state.commands.get('菜肴').handler({}, '时蔬烧烤派对');
+  assert.equal(dish.text, '星布谷地菜肴「时蔬烧烤派对」来啦～');
+  assertWebp(dish.image);
+  const furniture = await state.commands.get('家具').handler({}, '塔法繁英地毯');
+  assert.equal(furniture.text, '星布谷地家具「塔法繁英地毯」来啦～');
+  assertWebp(furniture.image);
+  const outfit = await state.commands.get('服饰').handler({}, '勤咖工匠靴');
+  assert.equal(outfit.text, '星布谷地服饰「勤咖工匠靴」来啦～');
+  assertWebp(outfit.image);
+  const friend = await state.commands.get('友邻').handler({}, '云果');
+  assert.equal(friend.text, '星布谷地友邻「云果」来啦～');
+  assertWebp(friend.image);
+
+  const autoFriend = await state.commands.get('星布谷地').handler({}, '云果');
+  assert.equal(autoFriend.text, '星布谷地友邻「云果」来啦～');
+  assertWebp(autoFriend.image);
+  const autoPlant = await state.commands.get('星布谷地').handler({}, '植物 胡萝卜');
+  assert.equal(autoPlant.text, '星布谷地植物「胡萝卜」来啦～');
+  assertWebp(autoPlant.image);
+  const autoDish = await state.commands.get('星布谷地').handler({}, '菜肴 时蔬烧烤派对');
+  assert.equal(autoDish.text, '星布谷地菜肴「时蔬烧烤派对」来啦～');
+  assertWebp(autoDish.image);
+
+  assert.match(await state.commands.get('星布谷地').handler({}, '植物'), /用法/);
+  assert.match(await state.commands.get('星布谷地').handler({}, ''), /用法/);
+  assert.match(await state.commands.get('植物').handler({}, ''), /用法/);
+  assert.match(await state.commands.get('星布谷地').handler({}, '一叶竹溪'), /没找到/);
+  assert.match(await state.commands.get('星布谷地').handler({}, '友邻预设'), /没找到/);
+  assert.match(await state.commands.get('星布谷地').handler({}, '不存在的植物'), /没找到/);
+});
+
 test('official.catalog 索引数量与 WebP 成品完整', () => {
   const expected = {
     'gs-weapons': 260, 'gs-artifacts': 65, 'gs-foods': 1014,
     'sr-weapons': 172, 'sr-artifacts': 64,
     'gs-monsters': 576, 'sr-monsters': 295,
+    'xbgd-plants': 265, 'xbgd-creatures': 269, 'xbgd-dishes': 160,
+    'xbgd-furniture': 1051, 'xbgd-outfits': 744, 'xbgd-friends': 11,
   };
   for (const [dir, count] of Object.entries(expected)) {
     const root = path.join(ASSETS, dir);

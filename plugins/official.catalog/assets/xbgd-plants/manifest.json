@@ -1,0 +1,2129 @@
+{
+ "generatedAt": "2026-12-24T09:49:23+0800",
+ "game": "xbgd",
+ "category": "plant",
+ "width": 1080,
+ "note": "星布谷地植物图鉴预渲染成品（WebP），素材版权归米哈游及原权利人所有，非商用展示。",
+ "cards": [
+  {
+   "id": "plant-a6ff0275c9",
+   "name": "杂草",
+   "file": "plant-a6ff0275c9.webp",
+   "aliases": [
+    "杂草"
+   ]
+  },
+  {
+   "id": "plant-742c443a2f",
+   "name": "瘦小番茄",
+   "file": "plant-742c443a2f.webp",
+   "aliases": [
+    "瘦小番茄"
+   ]
+  },
+  {
+   "id": "plant-2a3eefb34d",
+   "name": "白百合",
+   "file": "plant-2a3eefb34d.webp",
+   "aliases": [
+    "白百合"
+   ]
+  },
+  {
+   "id": "plant-bf95ff1a6f",
+   "name": "银杏树",
+   "file": "plant-bf95ff1a6f.webp",
+   "aliases": [
+    "银杏树"
+   ]
+  },
+  {
+   "id": "plant-9e348d5872",
+   "name": "杉树",
+   "file": "plant-9e348d5872.webp",
+   "aliases": [
+    "杉树"
+   ]
+  },
+  {
+   "id": "plant-f1b760f1d6",
+   "name": "番茄",
+   "file": "plant-f1b760f1d6.webp",
+   "aliases": [
+    "番茄"
+   ]
+  },
+  {
+   "id": "plant-5cd96dc959",
+   "name": "香菇",
+   "file": "plant-5cd96dc959.webp",
+   "aliases": [
+    "香菇"
+   ]
+  },
+  {
+   "id": "plant-fc284515d6",
+   "name": "黄百合",
+   "file": "plant-fc284515d6.webp",
+   "aliases": [
+    "黄百合"
+   ]
+  },
+  {
+   "id": "plant-68c86a5741",
+   "name": "奇异番茄",
+   "file": "plant-68c86a5741.webp",
+   "aliases": [
+    "奇异番茄"
+   ]
+  },
+  {
+   "id": "plant-722bbe824d",
+   "name": "苹果树",
+   "file": "plant-722bbe824d.webp",
+   "aliases": [
+    "苹果树"
+   ]
+  },
+  {
+   "id": "plant-5ec06c0fa8",
+   "name": "金针菇",
+   "file": "plant-5ec06c0fa8.webp",
+   "aliases": [
+    "金针菇"
+   ]
+  },
+  {
+   "id": "plant-761842d31e",
+   "name": "青百合",
+   "file": "plant-761842d31e.webp",
+   "aliases": [
+    "青百合"
+   ]
+  },
+  {
+   "id": "plant-9f1c7f9667",
+   "name": "丰硕番茄",
+   "file": "plant-9f1c7f9667.webp",
+   "aliases": [
+    "丰硕番茄"
+   ]
+  },
+  {
+   "id": "plant-5be9613aef",
+   "name": "平菇",
+   "file": "plant-5be9613aef.webp",
+   "aliases": [
+    "平菇"
+   ]
+  },
+  {
+   "id": "plant-cf67bd6c97",
+   "name": "灌木丛",
+   "file": "plant-cf67bd6c97.webp",
+   "aliases": [
+    "灌木丛"
+   ]
+  },
+  {
+   "id": "plant-da9513cea7",
+   "name": "灿黄百合",
+   "file": "plant-da9513cea7.webp",
+   "aliases": [
+    "灿黄百合"
+   ]
+  },
+  {
+   "id": "plant-a4004897da",
+   "name": "春翠果王番茄",
+   "file": "plant-a4004897da.webp",
+   "aliases": [
+    "春翠果王番茄"
+   ]
+  },
+  {
+   "id": "plant-c546462a4d",
+   "name": "栀子花丛",
+   "file": "plant-c546462a4d.webp",
+   "aliases": [
+    "栀子花丛"
+   ]
+  },
+  {
+   "id": "plant-7dc0c67503",
+   "name": "梦幻果王番茄",
+   "file": "plant-7dc0c67503.webp",
+   "aliases": [
+    "梦幻果王番茄"
+   ]
+  },
+  {
+   "id": "plant-3024ce3f07",
+   "name": "瑰黄果王番茄",
+   "file": "plant-3024ce3f07.webp",
+   "aliases": [
+    "瑰黄果王番茄"
+   ]
+  },
+  {
+   "id": "plant-85d02f84d8",
+   "name": "紫霓果王番茄",
+   "file": "plant-85d02f84d8.webp",
+   "aliases": [
+    "紫霓果王番茄"
+   ]
+  },
+  {
+   "id": "plant-c3fd82ffae",
+   "name": "紫霞百合",
+   "file": "plant-c3fd82ffae.webp",
+   "aliases": [
+    "紫霞百合"
+   ]
+  },
+  {
+   "id": "plant-16674f49e8",
+   "name": "芝粉果王番茄",
+   "file": "plant-16674f49e8.webp",
+   "aliases": [
+    "芝粉果王番茄"
+   ]
+  },
+  {
+   "id": "plant-db597f73e8",
+   "name": "瘦小小麦",
+   "file": "plant-db597f73e8.webp",
+   "aliases": [
+    "瘦小小麦"
+   ]
+  },
+  {
+   "id": "plant-b040d0adb3",
+   "name": "竹子",
+   "file": "plant-b040d0adb3.webp",
+   "aliases": [
+    "竹子"
+   ]
+  },
+  {
+   "id": "plant-c8a6454e5f",
+   "name": "黑绒百合",
+   "file": "plant-c8a6454e5f.webp",
+   "aliases": [
+    "黑绒百合"
+   ]
+  },
+  {
+   "id": "plant-44bed50934",
+   "name": "小麦",
+   "file": "plant-44bed50934.webp",
+   "aliases": [
+    "小麦"
+   ]
+  },
+  {
+   "id": "plant-d7cf93ba40",
+   "name": "杜鹃花丛",
+   "file": "plant-d7cf93ba40.webp",
+   "aliases": [
+    "杜鹃花丛"
+   ]
+  },
+  {
+   "id": "plant-653f96f153",
+   "name": "紫帝王花",
+   "file": "plant-653f96f153.webp",
+   "aliases": [
+    "紫帝王花"
+   ]
+  },
+  {
+   "id": "plant-17c3019cdd",
+   "name": "奇异小麦",
+   "file": "plant-17c3019cdd.webp",
+   "aliases": [
+    "奇异小麦"
+   ]
+  },
+  {
+   "id": "plant-f8f8ea50b2",
+   "name": "李树",
+   "file": "plant-f8f8ea50b2.webp",
+   "aliases": [
+    "李树"
+   ]
+  },
+  {
+   "id": "plant-7e60f4a3bd",
+   "name": "白帝王花",
+   "file": "plant-7e60f4a3bd.webp",
+   "aliases": [
+    "白帝王花"
+   ]
+  },
+  {
+   "id": "plant-951fc64437",
+   "name": "丰硕小麦",
+   "file": "plant-951fc64437.webp",
+   "aliases": [
+    "丰硕小麦"
+   ]
+  },
+  {
+   "id": "plant-f7d520a524",
+   "name": "禾夏花树",
+   "file": "plant-f7d520a524.webp",
+   "aliases": [
+    "禾夏花树"
+   ]
+  },
+  {
+   "id": "plant-90654c5a90",
+   "name": "红帝王花",
+   "file": "plant-90654c5a90.webp",
+   "aliases": [
+    "红帝王花"
+   ]
+  },
+  {
+   "id": "plant-2296d11a58",
+   "name": "塔法花树",
+   "file": "plant-2296d11a58.webp",
+   "aliases": [
+    "塔法花树"
+   ]
+  },
+  {
+   "id": "plant-2197376e8b",
+   "name": "奶桃帝王花",
+   "file": "plant-2197376e8b.webp",
+   "aliases": [
+    "奶桃帝王花"
+   ]
+  },
+  {
+   "id": "plant-70b429c6a5",
+   "name": "春翠果王小麦",
+   "file": "plant-70b429c6a5.webp",
+   "aliases": [
+    "春翠果王小麦"
+   ]
+  },
+  {
+   "id": "plant-cacef64344",
+   "name": "梦幻果王小麦",
+   "file": "plant-cacef64344.webp",
+   "aliases": [
+    "梦幻果王小麦"
+   ]
+  },
+  {
+   "id": "plant-2c143fb9b0",
+   "name": "湖青果王小麦",
+   "file": "plant-2c143fb9b0.webp",
+   "aliases": [
+    "湖青果王小麦"
+   ]
+  },
+  {
+   "id": "plant-ed79e48f68",
+   "name": "芝粉果王小麦",
+   "file": "plant-ed79e48f68.webp",
+   "aliases": [
+    "芝粉果王小麦"
+   ]
+  },
+  {
+   "id": "plant-21e670b0e4",
+   "name": "青云果王小麦",
+   "file": "plant-21e670b0e4.webp",
+   "aliases": [
+    "青云果王小麦"
+   ]
+  },
+  {
+   "id": "plant-87fdbfe8d7",
+   "name": "猴面包树",
+   "file": "plant-87fdbfe8d7.webp",
+   "aliases": [
+    "猴面包树"
+   ]
+  },
+  {
+   "id": "plant-d2239efac6",
+   "name": "瑰茶帝王花",
+   "file": "plant-d2239efac6.webp",
+   "aliases": [
+    "瑰茶帝王花"
+   ]
+  },
+  {
+   "id": "plant-421cb965c4",
+   "name": "瘦小甜瓜",
+   "file": "plant-421cb965c4.webp",
+   "aliases": [
+    "瘦小甜瓜"
+   ]
+  },
+  {
+   "id": "plant-3cabfda098",
+   "name": "炽霞帝王花",
+   "file": "plant-3cabfda098.webp",
+   "aliases": [
+    "炽霞帝王花"
+   ]
+  },
+  {
+   "id": "plant-2a63d00911",
+   "name": "甜瓜",
+   "file": "plant-2a63d00911.webp",
+   "aliases": [
+    "甜瓜"
+   ]
+  },
+  {
+   "id": "plant-4d80d12825",
+   "name": "龙血树",
+   "file": "plant-4d80d12825.webp",
+   "aliases": [
+    "龙血树"
+   ]
+  },
+  {
+   "id": "plant-24cf724b63",
+   "name": "奇异甜瓜",
+   "file": "plant-24cf724b63.webp",
+   "aliases": [
+    "奇异甜瓜"
+   ]
+  },
+  {
+   "id": "plant-425c8a6d6b",
+   "name": "白风铃草",
+   "file": "plant-425c8a6d6b.webp",
+   "aliases": [
+    "白风铃草"
+   ]
+  },
+  {
+   "id": "plant-766435c0ae",
+   "name": "芒果树",
+   "file": "plant-766435c0ae.webp",
+   "aliases": [
+    "芒果树"
+   ]
+  },
+  {
+   "id": "plant-c09ebbd093",
+   "name": "丰硕甜瓜",
+   "file": "plant-c09ebbd093.webp",
+   "aliases": [
+    "丰硕甜瓜"
+   ]
+  },
+  {
+   "id": "plant-b42152cd8c",
+   "name": "牛油果树",
+   "file": "plant-b42152cd8c.webp",
+   "aliases": [
+    "牛油果树"
+   ]
+  },
+  {
+   "id": "plant-2113e05776",
+   "name": "青风铃草",
+   "file": "plant-2113e05776.webp",
+   "aliases": [
+    "青风铃草"
+   ]
+  },
+  {
+   "id": "plant-620a448551",
+   "name": "仙人掌",
+   "file": "plant-620a448551.webp",
+   "aliases": [
+    "仙人掌"
+   ]
+  },
+  {
+   "id": "plant-7e3ec48b46",
+   "name": "梦幻果王甜瓜",
+   "file": "plant-7e3ec48b46.webp",
+   "aliases": [
+    "梦幻果王甜瓜"
+   ]
+  },
+  {
+   "id": "plant-8c548cb567",
+   "name": "湖青果王甜瓜",
+   "file": "plant-8c548cb567.webp",
+   "aliases": [
+    "湖青果王甜瓜"
+   ]
+  },
+  {
+   "id": "plant-bf5ad5e8d2",
+   "name": "芝粉果王甜瓜",
+   "file": "plant-bf5ad5e8d2.webp",
+   "aliases": [
+    "芝粉果王甜瓜"
+   ]
+  },
+  {
+   "id": "plant-1abba5bf52",
+   "name": "莲紫果王甜瓜",
+   "file": "plant-1abba5bf52.webp",
+   "aliases": [
+    "莲紫果王甜瓜"
+   ]
+  },
+  {
+   "id": "plant-3308c96b3a",
+   "name": "蓝霜果王甜瓜",
+   "file": "plant-3308c96b3a.webp",
+   "aliases": [
+    "蓝霜果王甜瓜"
+   ]
+  },
+  {
+   "id": "plant-e27c7a7df5",
+   "name": "黄风铃草",
+   "file": "plant-e27c7a7df5.webp",
+   "aliases": [
+    "黄风铃草"
+   ]
+  },
+  {
+   "id": "plant-5f03e145af",
+   "name": "浅粉风铃草",
+   "file": "plant-5f03e145af.webp",
+   "aliases": [
+    "浅粉风铃草"
+   ]
+  },
+  {
+   "id": "plant-e8e78b204d",
+   "name": "瘦小辣椒",
+   "file": "plant-e8e78b204d.webp",
+   "aliases": [
+    "瘦小辣椒"
+   ]
+  },
+  {
+   "id": "plant-4cf31e5aea",
+   "name": "迎客松",
+   "file": "plant-4cf31e5aea.webp",
+   "aliases": [
+    "迎客松"
+   ]
+  },
+  {
+   "id": "plant-81e0f87f1b",
+   "name": "淡蓝风铃草",
+   "file": "plant-81e0f87f1b.webp",
+   "aliases": [
+    "淡蓝风铃草"
+   ]
+  },
+  {
+   "id": "plant-c003e163d8",
+   "name": "辣椒",
+   "file": "plant-c003e163d8.webp",
+   "aliases": [
+    "辣椒"
+   ]
+  },
+  {
+   "id": "plant-4932053a23",
+   "name": "龙舌兰丛",
+   "file": "plant-4932053a23.webp",
+   "aliases": [
+    "龙舌兰丛"
+   ]
+  },
+  {
+   "id": "plant-901ffbd314",
+   "name": "奇异辣椒",
+   "file": "plant-901ffbd314.webp",
+   "aliases": [
+    "奇异辣椒"
+   ]
+  },
+  {
+   "id": "plant-330eceb606",
+   "name": "沙漠玫瑰丛",
+   "file": "plant-330eceb606.webp",
+   "aliases": [
+    "沙漠玫瑰丛"
+   ]
+  },
+  {
+   "id": "plant-da5c643406",
+   "name": "绯粉风铃草",
+   "file": "plant-da5c643406.webp",
+   "aliases": [
+    "绯粉风铃草"
+   ]
+  },
+  {
+   "id": "plant-3a3eb2d8a3",
+   "name": "丰硕辣椒",
+   "file": "plant-3a3eb2d8a3.webp",
+   "aliases": [
+    "丰硕辣椒"
+   ]
+  },
+  {
+   "id": "plant-a429d0a721",
+   "name": "星漫风铃草",
+   "file": "plant-a429d0a721.webp",
+   "aliases": [
+    "星漫风铃草"
+   ]
+  },
+  {
+   "id": "plant-077085d523",
+   "name": "鹤望兰丛",
+   "file": "plant-077085d523.webp",
+   "aliases": [
+    "鹤望兰丛"
+   ]
+  },
+  {
+   "id": "plant-53ee426534",
+   "name": "南天竹丛",
+   "file": "plant-53ee426534.webp",
+   "aliases": [
+    "南天竹丛"
+   ]
+  },
+  {
+   "id": "plant-5f7b4306a2",
+   "name": "春翠果王辣椒",
+   "file": "plant-5f7b4306a2.webp",
+   "aliases": [
+    "春翠果王辣椒"
+   ]
+  },
+  {
+   "id": "plant-e0acc70bf6",
+   "name": "梦幻果王辣椒",
+   "file": "plant-e0acc70bf6.webp",
+   "aliases": [
+    "梦幻果王辣椒"
+   ]
+  },
+  {
+   "id": "plant-fc65fbd8c3",
+   "name": "橘朱顶红",
+   "file": "plant-fc65fbd8c3.webp",
+   "aliases": [
+    "橘朱顶红"
+   ]
+  },
+  {
+   "id": "plant-311fc6c5a1",
+   "name": "芝粉果王辣椒",
+   "file": "plant-311fc6c5a1.webp",
+   "aliases": [
+    "芝粉果王辣椒"
+   ]
+  },
+  {
+   "id": "plant-8350a31c1d",
+   "name": "莲紫果王辣椒",
+   "file": "plant-8350a31c1d.webp",
+   "aliases": [
+    "莲紫果王辣椒"
+   ]
+  },
+  {
+   "id": "plant-e77aa0b14d",
+   "name": "蓝霜果王辣椒",
+   "file": "plant-e77aa0b14d.webp",
+   "aliases": [
+    "蓝霜果王辣椒"
+   ]
+  },
+  {
+   "id": "plant-892f71c0df",
+   "name": "瘦小水稻",
+   "file": "plant-892f71c0df.webp",
+   "aliases": [
+    "瘦小水稻"
+   ]
+  },
+  {
+   "id": "plant-bad0738deb",
+   "name": "红朱顶红",
+   "file": "plant-bad0738deb.webp",
+   "aliases": [
+    "红朱顶红"
+   ]
+  },
+  {
+   "id": "plant-2d71a077cd",
+   "name": "水稻",
+   "file": "plant-2d71a077cd.webp",
+   "aliases": [
+    "水稻"
+   ]
+  },
+  {
+   "id": "plant-6bc790b738",
+   "name": "白朱顶红",
+   "file": "plant-6bc790b738.webp",
+   "aliases": [
+    "白朱顶红"
+   ]
+  },
+  {
+   "id": "plant-3c1bca90ff",
+   "name": "奇异水稻",
+   "file": "plant-3c1bca90ff.webp",
+   "aliases": [
+    "奇异水稻"
+   ]
+  },
+  {
+   "id": "plant-2f926bca85",
+   "name": "雀黄朱顶红",
+   "file": "plant-2f926bca85.webp",
+   "aliases": [
+    "雀黄朱顶红"
+   ]
+  },
+  {
+   "id": "plant-5ddbba5cb3",
+   "name": "丰硕水稻",
+   "file": "plant-5ddbba5cb3.webp",
+   "aliases": [
+    "丰硕水稻"
+   ]
+  },
+  {
+   "id": "plant-b1ce392ef8",
+   "name": "奶桃朱顶红",
+   "file": "plant-b1ce392ef8.webp",
+   "aliases": [
+    "奶桃朱顶红"
+   ]
+  },
+  {
+   "id": "plant-208c31d864",
+   "name": "春翠果王水稻",
+   "file": "plant-208c31d864.webp",
+   "aliases": [
+    "春翠果王水稻"
+   ]
+  },
+  {
+   "id": "plant-8010d5a3ab",
+   "name": "梦幻果王水稻",
+   "file": "plant-8010d5a3ab.webp",
+   "aliases": [
+    "梦幻果王水稻"
+   ]
+  },
+  {
+   "id": "plant-aa588550cb",
+   "name": "芝粉果王水稻",
+   "file": "plant-aa588550cb.webp",
+   "aliases": [
+    "芝粉果王水稻"
+   ]
+  },
+  {
+   "id": "plant-cd7a17c0c9",
+   "name": "莲紫果王水稻",
+   "file": "plant-cd7a17c0c9.webp",
+   "aliases": [
+    "莲紫果王水稻"
+   ]
+  },
+  {
+   "id": "plant-63d521a0aa",
+   "name": "青云果王水稻",
+   "file": "plant-63d521a0aa.webp",
+   "aliases": [
+    "青云果王水稻"
+   ]
+  },
+  {
+   "id": "plant-1e373a496f",
+   "name": "青夏朱顶红",
+   "file": "plant-1e373a496f.webp",
+   "aliases": [
+    "青夏朱顶红"
+   ]
+  },
+  {
+   "id": "plant-600cc1c2a0",
+   "name": "瘦小百香果",
+   "file": "plant-600cc1c2a0.webp",
+   "aliases": [
+    "瘦小百香果"
+   ]
+  },
+  {
+   "id": "plant-6bc622b5ef",
+   "name": "红向日葵",
+   "file": "plant-6bc622b5ef.webp",
+   "aliases": [
+    "红向日葵"
+   ]
+  },
+  {
+   "id": "plant-2a0ed6b599",
+   "name": "百香果",
+   "file": "plant-2a0ed6b599.webp",
+   "aliases": [
+    "百香果"
+   ]
+  },
+  {
+   "id": "plant-7473830f46",
+   "name": "黄向日葵",
+   "file": "plant-7473830f46.webp",
+   "aliases": [
+    "黄向日葵"
+   ]
+  },
+  {
+   "id": "plant-0d87438b63",
+   "name": "奇异百香果",
+   "file": "plant-0d87438b63.webp",
+   "aliases": [
+    "奇异百香果"
+   ]
+  },
+  {
+   "id": "plant-4186af38bb",
+   "name": "绿向日葵",
+   "file": "plant-4186af38bb.webp",
+   "aliases": [
+    "绿向日葵"
+   ]
+  },
+  {
+   "id": "plant-fbe0d6a48d",
+   "name": "丰硕百香果",
+   "file": "plant-fbe0d6a48d.webp",
+   "aliases": [
+    "丰硕百香果"
+   ]
+  },
+  {
+   "id": "plant-24e100d439",
+   "name": "炽橙向日葵",
+   "file": "plant-24e100d439.webp",
+   "aliases": [
+    "炽橙向日葵"
+   ]
+  },
+  {
+   "id": "plant-7f3304b70d",
+   "name": "奶黄向日葵",
+   "file": "plant-7f3304b70d.webp",
+   "aliases": [
+    "奶黄向日葵"
+   ]
+  },
+  {
+   "id": "plant-25dba328ce",
+   "name": "春翠果王百香果",
+   "file": "plant-25dba328ce.webp",
+   "aliases": [
+    "春翠果王百香果"
+   ]
+  },
+  {
+   "id": "plant-67bf525783",
+   "name": "晴蓝果王百香果",
+   "file": "plant-67bf525783.webp",
+   "aliases": [
+    "晴蓝果王百香果"
+   ]
+  },
+  {
+   "id": "plant-fddfb3582c",
+   "name": "梦幻果王百香果",
+   "file": "plant-fddfb3582c.webp",
+   "aliases": [
+    "梦幻果王百香果"
+   ]
+  },
+  {
+   "id": "plant-f2e8950767",
+   "name": "翠雨果王百香果",
+   "file": "plant-f2e8950767.webp",
+   "aliases": [
+    "翠雨果王百香果"
+   ]
+  },
+  {
+   "id": "plant-911f64ed39",
+   "name": "芝粉果王百香果",
+   "file": "plant-911f64ed39.webp",
+   "aliases": [
+    "芝粉果王百香果"
+   ]
+  },
+  {
+   "id": "plant-4e4121abd1",
+   "name": "淡粉向日葵",
+   "file": "plant-4e4121abd1.webp",
+   "aliases": [
+    "淡粉向日葵"
+   ]
+  },
+  {
+   "id": "plant-620230b58b",
+   "name": "瘦小土豆",
+   "file": "plant-620230b58b.webp",
+   "aliases": [
+    "瘦小土豆"
+   ]
+  },
+  {
+   "id": "plant-d416eb3848",
+   "name": "土豆",
+   "file": "plant-d416eb3848.webp",
+   "aliases": [
+    "土豆"
+   ]
+  },
+  {
+   "id": "plant-642ee697ce",
+   "name": "白雏菊",
+   "file": "plant-642ee697ce.webp",
+   "aliases": [
+    "白雏菊"
+   ]
+  },
+  {
+   "id": "plant-19cc8c2a09",
+   "name": "奇异土豆",
+   "file": "plant-19cc8c2a09.webp",
+   "aliases": [
+    "奇异土豆"
+   ]
+  },
+  {
+   "id": "plant-0cf6ee78de",
+   "name": "黄雏菊",
+   "file": "plant-0cf6ee78de.webp",
+   "aliases": [
+    "黄雏菊"
+   ]
+  },
+  {
+   "id": "plant-31c380de3f",
+   "name": "丰硕土豆",
+   "file": "plant-31c380de3f.webp",
+   "aliases": [
+    "丰硕土豆"
+   ]
+  },
+  {
+   "id": "plant-fa85d1f37d",
+   "name": "青雏菊",
+   "file": "plant-fa85d1f37d.webp",
+   "aliases": [
+    "青雏菊"
+   ]
+  },
+  {
+   "id": "plant-0fa1c36483",
+   "name": "春翠果王土豆",
+   "file": "plant-0fa1c36483.webp",
+   "aliases": [
+    "春翠果王土豆"
+   ]
+  },
+  {
+   "id": "plant-8d79439c0f",
+   "name": "梦幻果王土豆",
+   "file": "plant-8d79439c0f.webp",
+   "aliases": [
+    "梦幻果王土豆"
+   ]
+  },
+  {
+   "id": "plant-ab97444312",
+   "name": "淡粉雏菊",
+   "file": "plant-ab97444312.webp",
+   "aliases": [
+    "淡粉雏菊"
+   ]
+  },
+  {
+   "id": "plant-6c8cf4d8b4",
+   "name": "瑰黄果王土豆",
+   "file": "plant-6c8cf4d8b4.webp",
+   "aliases": [
+    "瑰黄果王土豆"
+   ]
+  },
+  {
+   "id": "plant-04b102d0db",
+   "name": "紫霓果王土豆",
+   "file": "plant-04b102d0db.webp",
+   "aliases": [
+    "紫霓果王土豆"
+   ]
+  },
+  {
+   "id": "plant-22be35fddb",
+   "name": "芝粉果王土豆",
+   "file": "plant-22be35fddb.webp",
+   "aliases": [
+    "芝粉果王土豆"
+   ]
+  },
+  {
+   "id": "plant-e9ceb157ac",
+   "name": "瘦小菠萝",
+   "file": "plant-e9ceb157ac.webp",
+   "aliases": [
+    "瘦小菠萝"
+   ]
+  },
+  {
+   "id": "plant-15cd2c9334",
+   "name": "青夏雏菊",
+   "file": "plant-15cd2c9334.webp",
+   "aliases": [
+    "青夏雏菊"
+   ]
+  },
+  {
+   "id": "plant-892b34e340",
+   "name": "堇紫雏菊",
+   "file": "plant-892b34e340.webp",
+   "aliases": [
+    "堇紫雏菊"
+   ]
+  },
+  {
+   "id": "plant-bf705b1277",
+   "name": "菠萝",
+   "file": "plant-bf705b1277.webp",
+   "aliases": [
+    "菠萝"
+   ]
+  },
+  {
+   "id": "plant-fd69778bb1",
+   "name": "奇异菠萝",
+   "file": "plant-fd69778bb1.webp",
+   "aliases": [
+    "奇异菠萝"
+   ]
+  },
+  {
+   "id": "plant-b1e2568e38",
+   "name": "粉月季",
+   "file": "plant-b1e2568e38.webp",
+   "aliases": [
+    "粉月季"
+   ]
+  },
+  {
+   "id": "plant-b63fe976a9",
+   "name": "丰硕菠萝",
+   "file": "plant-b63fe976a9.webp",
+   "aliases": [
+    "丰硕菠萝"
+   ]
+  },
+  {
+   "id": "plant-1a76723bd1",
+   "name": "蓝月季",
+   "file": "plant-1a76723bd1.webp",
+   "aliases": [
+    "蓝月季"
+   ]
+  },
+  {
+   "id": "plant-2549d0c32c",
+   "name": "春翠果王菠萝",
+   "file": "plant-2549d0c32c.webp",
+   "aliases": [
+    "春翠果王菠萝"
+   ]
+  },
+  {
+   "id": "plant-8a8a25d545",
+   "name": "晴蓝果王菠萝",
+   "file": "plant-8a8a25d545.webp",
+   "aliases": [
+    "晴蓝果王菠萝"
+   ]
+  },
+  {
+   "id": "plant-b46d4f5ce4",
+   "name": "梦幻果王菠萝",
+   "file": "plant-b46d4f5ce4.webp",
+   "aliases": [
+    "梦幻果王菠萝"
+   ]
+  },
+  {
+   "id": "plant-3e50202c24",
+   "name": "翠雨果王菠萝",
+   "file": "plant-3e50202c24.webp",
+   "aliases": [
+    "翠雨果王菠萝"
+   ]
+  },
+  {
+   "id": "plant-de6727d5cf",
+   "name": "芝粉果王菠萝",
+   "file": "plant-de6727d5cf.webp",
+   "aliases": [
+    "芝粉果王菠萝"
+   ]
+  },
+  {
+   "id": "plant-ce06789ddd",
+   "name": "青月季",
+   "file": "plant-ce06789ddd.webp",
+   "aliases": [
+    "青月季"
+   ]
+  },
+  {
+   "id": "plant-b1285854dd",
+   "name": "瘦小卷心菜",
+   "file": "plant-b1285854dd.webp",
+   "aliases": [
+    "瘦小卷心菜"
+   ]
+  },
+  {
+   "id": "plant-fb1d7c30ef",
+   "name": "紫霞月季",
+   "file": "plant-fb1d7c30ef.webp",
+   "aliases": [
+    "紫霞月季"
+   ]
+  },
+  {
+   "id": "plant-a4ad6baaa1",
+   "name": "卷心菜",
+   "file": "plant-a4ad6baaa1.webp",
+   "aliases": [
+    "卷心菜"
+   ]
+  },
+  {
+   "id": "plant-a8cf66560f",
+   "name": "奶黄月季",
+   "file": "plant-a8cf66560f.webp",
+   "aliases": [
+    "奶黄月季"
+   ]
+  },
+  {
+   "id": "plant-993ea6e5d3",
+   "name": "奇异卷心菜",
+   "file": "plant-993ea6e5d3.webp",
+   "aliases": [
+    "奇异卷心菜"
+   ]
+  },
+  {
+   "id": "plant-98722d4c92",
+   "name": "黑绒月季",
+   "file": "plant-98722d4c92.webp",
+   "aliases": [
+    "黑绒月季"
+   ]
+  },
+  {
+   "id": "plant-928c7abbd7",
+   "name": "丰硕卷心菜",
+   "file": "plant-928c7abbd7.webp",
+   "aliases": [
+    "丰硕卷心菜"
+   ]
+  },
+  {
+   "id": "plant-c65c440df3",
+   "name": "黄小丽花",
+   "file": "plant-c65c440df3.webp",
+   "aliases": [
+    "黄小丽花"
+   ]
+  },
+  {
+   "id": "plant-e426a871e8",
+   "name": "晴蓝果王卷心菜",
+   "file": "plant-e426a871e8.webp",
+   "aliases": [
+    "晴蓝果王卷心菜"
+   ]
+  },
+  {
+   "id": "plant-ce8ac3e1b4",
+   "name": "梦幻果王卷心菜",
+   "file": "plant-ce8ac3e1b4.webp",
+   "aliases": [
+    "梦幻果王卷心菜"
+   ]
+  },
+  {
+   "id": "plant-d24860667f",
+   "name": "橙小丽花",
+   "file": "plant-d24860667f.webp",
+   "aliases": [
+    "橙小丽花"
+   ]
+  },
+  {
+   "id": "plant-8fe8796855",
+   "name": "瑰黄果王卷心菜",
+   "file": "plant-8fe8796855.webp",
+   "aliases": [
+    "瑰黄果王卷心菜"
+   ]
+  },
+  {
+   "id": "plant-fcf42bdba7",
+   "name": "芝粉果王卷心菜",
+   "file": "plant-fcf42bdba7.webp",
+   "aliases": [
+    "芝粉果王卷心菜"
+   ]
+  },
+  {
+   "id": "plant-5deabcd63b",
+   "name": "黄雾果王卷心菜",
+   "file": "plant-5deabcd63b.webp",
+   "aliases": [
+    "黄雾果王卷心菜"
+   ]
+  },
+  {
+   "id": "plant-22d6202447",
+   "name": "瘦小玉米",
+   "file": "plant-22d6202447.webp",
+   "aliases": [
+    "瘦小玉米"
+   ]
+  },
+  {
+   "id": "plant-4499010d28",
+   "name": "青小丽花",
+   "file": "plant-4499010d28.webp",
+   "aliases": [
+    "青小丽花"
+   ]
+  },
+  {
+   "id": "plant-2afc296bc1",
+   "name": "淡粉小丽花",
+   "file": "plant-2afc296bc1.webp",
+   "aliases": [
+    "淡粉小丽花"
+   ]
+  },
+  {
+   "id": "plant-8531dc2f3f",
+   "name": "玉米",
+   "file": "plant-8531dc2f3f.webp",
+   "aliases": [
+    "玉米"
+   ]
+  },
+  {
+   "id": "plant-68a0564826",
+   "name": "奇异玉米",
+   "file": "plant-68a0564826.webp",
+   "aliases": [
+    "奇异玉米"
+   ]
+  },
+  {
+   "id": "plant-8d21d01065",
+   "name": "奶黄小丽花",
+   "file": "plant-8d21d01065.webp",
+   "aliases": [
+    "奶黄小丽花"
+   ]
+  },
+  {
+   "id": "plant-1ebe1a3e75",
+   "name": "丰硕玉米",
+   "file": "plant-1ebe1a3e75.webp",
+   "aliases": [
+    "丰硕玉米"
+   ]
+  },
+  {
+   "id": "plant-c048c870a8",
+   "name": "嫣紫小丽花",
+   "file": "plant-c048c870a8.webp",
+   "aliases": [
+    "嫣紫小丽花"
+   ]
+  },
+  {
+   "id": "plant-8ce88bdaa3",
+   "name": "奶桃小丽花",
+   "file": "plant-8ce88bdaa3.webp",
+   "aliases": [
+    "奶桃小丽花"
+   ]
+  },
+  {
+   "id": "plant-6ac6251eb7",
+   "name": "春翠果王玉米",
+   "file": "plant-6ac6251eb7.webp",
+   "aliases": [
+    "春翠果王玉米"
+   ]
+  },
+  {
+   "id": "plant-5f13b49b28",
+   "name": "晴蓝果王玉米",
+   "file": "plant-5f13b49b28.webp",
+   "aliases": [
+    "晴蓝果王玉米"
+   ]
+  },
+  {
+   "id": "plant-4b42c99519",
+   "name": "梦幻果王玉米",
+   "file": "plant-4b42c99519.webp",
+   "aliases": [
+    "梦幻果王玉米"
+   ]
+  },
+  {
+   "id": "plant-565a99022a",
+   "name": "莲紫果王玉米",
+   "file": "plant-565a99022a.webp",
+   "aliases": [
+    "莲紫果王玉米"
+   ]
+  },
+  {
+   "id": "plant-1b0510f93e",
+   "name": "青云果王玉米",
+   "file": "plant-1b0510f93e.webp",
+   "aliases": [
+    "青云果王玉米"
+   ]
+  },
+  {
+   "id": "plant-48cdfabba2",
+   "name": "瘦小草莓",
+   "file": "plant-48cdfabba2.webp",
+   "aliases": [
+    "瘦小草莓"
+   ]
+  },
+  {
+   "id": "plant-4ad6adcb0c",
+   "name": "紫罗兰",
+   "file": "plant-4ad6adcb0c.webp",
+   "aliases": [
+    "紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-d3d7cf3618",
+   "name": "粉紫罗兰",
+   "file": "plant-d3d7cf3618.webp",
+   "aliases": [
+    "粉紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-54658e4758",
+   "name": "草莓",
+   "file": "plant-54658e4758.webp",
+   "aliases": [
+    "草莓"
+   ]
+  },
+  {
+   "id": "plant-8bc5a5fc71",
+   "name": "奇异草莓",
+   "file": "plant-8bc5a5fc71.webp",
+   "aliases": [
+    "奇异草莓"
+   ]
+  },
+  {
+   "id": "plant-59ecdd8a17",
+   "name": "青紫罗兰",
+   "file": "plant-59ecdd8a17.webp",
+   "aliases": [
+    "青紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-188ac95b61",
+   "name": "丰硕草莓",
+   "file": "plant-188ac95b61.webp",
+   "aliases": [
+    "丰硕草莓"
+   ]
+  },
+  {
+   "id": "plant-7eb11d3068",
+   "name": "嫣红紫罗兰",
+   "file": "plant-7eb11d3068.webp",
+   "aliases": [
+    "嫣红紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-084d4f6a02",
+   "name": "晴蓝果王草莓",
+   "file": "plant-084d4f6a02.webp",
+   "aliases": [
+    "晴蓝果王草莓"
+   ]
+  },
+  {
+   "id": "plant-ba3602effb",
+   "name": "梦幻果王草莓",
+   "file": "plant-ba3602effb.webp",
+   "aliases": [
+    "梦幻果王草莓"
+   ]
+  },
+  {
+   "id": "plant-4f7ab4e7c7",
+   "name": "瑰黄果王草莓",
+   "file": "plant-4f7ab4e7c7.webp",
+   "aliases": [
+    "瑰黄果王草莓"
+   ]
+  },
+  {
+   "id": "plant-7df4995b15",
+   "name": "莲紫果王草莓",
+   "file": "plant-7df4995b15.webp",
+   "aliases": [
+    "莲紫果王草莓"
+   ]
+  },
+  {
+   "id": "plant-99d1acd9ff",
+   "name": "蓝霜果王草莓",
+   "file": "plant-99d1acd9ff.webp",
+   "aliases": [
+    "蓝霜果王草莓"
+   ]
+  },
+  {
+   "id": "plant-1cdde4b0e4",
+   "name": "鹅黄紫罗兰",
+   "file": "plant-1cdde4b0e4.webp",
+   "aliases": [
+    "鹅黄紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-36ea14c473",
+   "name": "嫣夜紫罗兰",
+   "file": "plant-36ea14c473.webp",
+   "aliases": [
+    "嫣夜紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-9606bd7c20",
+   "name": "瘦小黄瓜",
+   "file": "plant-9606bd7c20.webp",
+   "aliases": [
+    "瘦小黄瓜"
+   ]
+  },
+  {
+   "id": "plant-b91238d076",
+   "name": "雾绒紫罗兰",
+   "file": "plant-b91238d076.webp",
+   "aliases": [
+    "雾绒紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-a4d8e39c59",
+   "name": "黄瓜",
+   "file": "plant-a4d8e39c59.webp",
+   "aliases": [
+    "黄瓜"
+   ]
+  },
+  {
+   "id": "plant-bb056c3916",
+   "name": "奇异黄瓜",
+   "file": "plant-bb056c3916.webp",
+   "aliases": [
+    "奇异黄瓜"
+   ]
+  },
+  {
+   "id": "plant-ad5b6305c5",
+   "name": "星什紫罗兰",
+   "file": "plant-ad5b6305c5.webp",
+   "aliases": [
+    "星什紫罗兰"
+   ]
+  },
+  {
+   "id": "plant-3ecd1083d7",
+   "name": "丰硕黄瓜",
+   "file": "plant-3ecd1083d7.webp",
+   "aliases": [
+    "丰硕黄瓜"
+   ]
+  },
+  {
+   "id": "plant-eebc509dc8",
+   "name": "橙美人蕉",
+   "file": "plant-eebc509dc8.webp",
+   "aliases": [
+    "橙美人蕉"
+   ]
+  },
+  {
+   "id": "plant-cbe75c4846",
+   "name": "晴蓝果王黄瓜",
+   "file": "plant-cbe75c4846.webp",
+   "aliases": [
+    "晴蓝果王黄瓜"
+   ]
+  },
+  {
+   "id": "plant-9be26d9e7c",
+   "name": "梦幻果王黄瓜",
+   "file": "plant-9be26d9e7c.webp",
+   "aliases": [
+    "梦幻果王黄瓜"
+   ]
+  },
+  {
+   "id": "plant-638e7bfd02",
+   "name": "炽阳果王黄瓜",
+   "file": "plant-638e7bfd02.webp",
+   "aliases": [
+    "炽阳果王黄瓜"
+   ]
+  },
+  {
+   "id": "plant-4f0bad0f5b",
+   "name": "瑰黄果王黄瓜",
+   "file": "plant-4f0bad0f5b.webp",
+   "aliases": [
+    "瑰黄果王黄瓜"
+   ]
+  },
+  {
+   "id": "plant-94f1ecda78",
+   "name": "芝粉果王黄瓜",
+   "file": "plant-94f1ecda78.webp",
+   "aliases": [
+    "芝粉果王黄瓜"
+   ]
+  },
+  {
+   "id": "plant-50fcf32f65",
+   "name": "黄美人蕉",
+   "file": "plant-50fcf32f65.webp",
+   "aliases": [
+    "黄美人蕉"
+   ]
+  },
+  {
+   "id": "plant-a3fbee45d1",
+   "name": "瘦小胡萝卜",
+   "file": "plant-a3fbee45d1.webp",
+   "aliases": [
+    "瘦小胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-b47383e03b",
+   "name": "红美人蕉",
+   "file": "plant-b47383e03b.webp",
+   "aliases": [
+    "红美人蕉"
+   ]
+  },
+  {
+   "id": "plant-6685e6a4ee",
+   "name": "炽金美人蕉",
+   "file": "plant-6685e6a4ee.webp",
+   "aliases": [
+    "炽金美人蕉"
+   ]
+  },
+  {
+   "id": "plant-837782f440",
+   "name": "胡萝卜",
+   "file": "plant-837782f440.webp",
+   "aliases": [
+    "胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-03625e4fa0",
+   "name": "奇异胡萝卜",
+   "file": "plant-03625e4fa0.webp",
+   "aliases": [
+    "奇异胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-b884b07b84",
+   "name": "奶桃美人蕉",
+   "file": "plant-b884b07b84.webp",
+   "aliases": [
+    "奶桃美人蕉"
+   ]
+  },
+  {
+   "id": "plant-eeab9a845b",
+   "name": "丰硕胡萝卜",
+   "file": "plant-eeab9a845b.webp",
+   "aliases": [
+    "丰硕胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-b404525f4c",
+   "name": "玉金美人蕉",
+   "file": "plant-b404525f4c.webp",
+   "aliases": [
+    "玉金美人蕉"
+   ]
+  },
+  {
+   "id": "plant-47490f8e84",
+   "name": "春翠果王胡萝卜",
+   "file": "plant-47490f8e84.webp",
+   "aliases": [
+    "春翠果王胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-f87f80bb6d",
+   "name": "梦幻果王胡萝卜",
+   "file": "plant-f87f80bb6d.webp",
+   "aliases": [
+    "梦幻果王胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-2384a2888b",
+   "name": "湖青果王胡萝卜",
+   "file": "plant-2384a2888b.webp",
+   "aliases": [
+    "湖青果王胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-6c895f020b",
+   "name": "莲紫果王胡萝卜",
+   "file": "plant-6c895f020b.webp",
+   "aliases": [
+    "莲紫果王胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-586bbb78ae",
+   "name": "香槟美人蕉",
+   "file": "plant-586bbb78ae.webp",
+   "aliases": [
+    "香槟美人蕉"
+   ]
+  },
+  {
+   "id": "plant-5ca3067823",
+   "name": "黄雾果王胡萝卜",
+   "file": "plant-5ca3067823.webp",
+   "aliases": [
+    "黄雾果王胡萝卜"
+   ]
+  },
+  {
+   "id": "plant-f074083720",
+   "name": "瘦小茄子",
+   "file": "plant-f074083720.webp",
+   "aliases": [
+    "瘦小茄子"
+   ]
+  },
+  {
+   "id": "plant-21c254b21c",
+   "name": "白大花马齿苋",
+   "file": "plant-21c254b21c.webp",
+   "aliases": [
+    "白大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-ac6410ac02",
+   "name": "紫大花马齿苋",
+   "file": "plant-ac6410ac02.webp",
+   "aliases": [
+    "紫大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-6f9c16de42",
+   "name": "茄子",
+   "file": "plant-6f9c16de42.webp",
+   "aliases": [
+    "茄子"
+   ]
+  },
+  {
+   "id": "plant-f144f1c927",
+   "name": "奇异茄子",
+   "file": "plant-f144f1c927.webp",
+   "aliases": [
+    "奇异茄子"
+   ]
+  },
+  {
+   "id": "plant-3c358b65dd",
+   "name": "黄大花马齿苋",
+   "file": "plant-3c358b65dd.webp",
+   "aliases": [
+    "黄大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-ad79dda4f2",
+   "name": "丰硕茄子",
+   "file": "plant-ad79dda4f2.webp",
+   "aliases": [
+    "丰硕茄子"
+   ]
+  },
+  {
+   "id": "plant-11bb2e07f8",
+   "name": "嫣红大花马齿苋",
+   "file": "plant-11bb2e07f8.webp",
+   "aliases": [
+    "嫣红大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-d2cd990527",
+   "name": "春翠果王茄子",
+   "file": "plant-d2cd990527.webp",
+   "aliases": [
+    "春翠果王茄子"
+   ]
+  },
+  {
+   "id": "plant-8a502d19c5",
+   "name": "梦幻果王茄子",
+   "file": "plant-8a502d19c5.webp",
+   "aliases": [
+    "梦幻果王茄子"
+   ]
+  },
+  {
+   "id": "plant-1ca526ced8",
+   "name": "湖青果王茄子",
+   "file": "plant-1ca526ced8.webp",
+   "aliases": [
+    "湖青果王茄子"
+   ]
+  },
+  {
+   "id": "plant-b9da27487b",
+   "name": "炽橙大花马齿苋",
+   "file": "plant-b9da27487b.webp",
+   "aliases": [
+    "炽橙大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-d36589e102",
+   "name": "炽阳果王茄子",
+   "file": "plant-d36589e102.webp",
+   "aliases": [
+    "炽阳果王茄子"
+   ]
+  },
+  {
+   "id": "plant-b8497dbfc1",
+   "name": "瑰黄果王茄子",
+   "file": "plant-b8497dbfc1.webp",
+   "aliases": [
+    "瑰黄果王茄子"
+   ]
+  },
+  {
+   "id": "plant-96989fb718",
+   "name": "奶桃大花马齿苋",
+   "file": "plant-96989fb718.webp",
+   "aliases": [
+    "奶桃大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-38abdbf613",
+   "name": "瘦小大蒜",
+   "file": "plant-38abdbf613.webp",
+   "aliases": [
+    "瘦小大蒜"
+   ]
+  },
+  {
+   "id": "plant-545f97148d",
+   "name": "大蒜",
+   "file": "plant-545f97148d.webp",
+   "aliases": [
+    "大蒜"
+   ]
+  },
+  {
+   "id": "plant-37dd16ffcc",
+   "name": "霞粉大花马齿苋",
+   "file": "plant-37dd16ffcc.webp",
+   "aliases": [
+    "霞粉大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-27a8aa5d33",
+   "name": "奇异大蒜",
+   "file": "plant-27a8aa5d33.webp",
+   "aliases": [
+    "奇异大蒜"
+   ]
+  },
+  {
+   "id": "plant-2f50c03395",
+   "name": "绮霞大花马齿苋",
+   "file": "plant-2f50c03395.webp",
+   "aliases": [
+    "绮霞大花马齿苋"
+   ]
+  },
+  {
+   "id": "plant-06c7913e06",
+   "name": "丰硕大蒜",
+   "file": "plant-06c7913e06.webp",
+   "aliases": [
+    "丰硕大蒜"
+   ]
+  },
+  {
+   "id": "plant-23aa03d860",
+   "name": "蓝百子莲",
+   "file": "plant-23aa03d860.webp",
+   "aliases": [
+    "蓝百子莲"
+   ]
+  },
+  {
+   "id": "plant-0a0489a8cc",
+   "name": "春翠果王大蒜",
+   "file": "plant-0a0489a8cc.webp",
+   "aliases": [
+    "春翠果王大蒜"
+   ]
+  },
+  {
+   "id": "plant-303501af49",
+   "name": "梦幻果王大蒜",
+   "file": "plant-303501af49.webp",
+   "aliases": [
+    "梦幻果王大蒜"
+   ]
+  },
+  {
+   "id": "plant-06f0706857",
+   "name": "湖青果王大蒜",
+   "file": "plant-06f0706857.webp",
+   "aliases": [
+    "湖青果王大蒜"
+   ]
+  },
+  {
+   "id": "plant-e6c479ee50",
+   "name": "紫百子莲",
+   "file": "plant-e6c479ee50.webp",
+   "aliases": [
+    "紫百子莲"
+   ]
+  },
+  {
+   "id": "plant-e8c7b29413",
+   "name": "莲紫果王大蒜",
+   "file": "plant-e8c7b29413.webp",
+   "aliases": [
+    "莲紫果王大蒜"
+   ]
+  },
+  {
+   "id": "plant-1f4b6470ae",
+   "name": "黄雾果王大蒜",
+   "file": "plant-1f4b6470ae.webp",
+   "aliases": [
+    "黄雾果王大蒜"
+   ]
+  },
+  {
+   "id": "plant-c411f68306",
+   "name": "瘦小火龙果",
+   "file": "plant-c411f68306.webp",
+   "aliases": [
+    "瘦小火龙果"
+   ]
+  },
+  {
+   "id": "plant-36771304f5",
+   "name": "白百子莲",
+   "file": "plant-36771304f5.webp",
+   "aliases": [
+    "白百子莲"
+   ]
+  },
+  {
+   "id": "plant-110df858cd",
+   "name": "火龙果",
+   "file": "plant-110df858cd.webp",
+   "aliases": [
+    "火龙果"
+   ]
+  },
+  {
+   "id": "plant-79af462393",
+   "name": "蓝白百子莲",
+   "file": "plant-79af462393.webp",
+   "aliases": [
+    "蓝白百子莲"
+   ]
+  },
+  {
+   "id": "plant-6da98e1e04",
+   "name": "奇异火龙果",
+   "file": "plant-6da98e1e04.webp",
+   "aliases": [
+    "奇异火龙果"
+   ]
+  },
+  {
+   "id": "plant-3580253140",
+   "name": "奶桃百子莲",
+   "file": "plant-3580253140.webp",
+   "aliases": [
+    "奶桃百子莲"
+   ]
+  },
+  {
+   "id": "plant-48693736b4",
+   "name": "丰硕火龙果",
+   "file": "plant-48693736b4.webp",
+   "aliases": [
+    "丰硕火龙果"
+   ]
+  },
+  {
+   "id": "plant-42201f7f95",
+   "name": "摇蓝百子莲",
+   "file": "plant-42201f7f95.webp",
+   "aliases": [
+    "摇蓝百子莲"
+   ]
+  },
+  {
+   "id": "plant-4a5fa91a7a",
+   "name": "春翠果王火龙果",
+   "file": "plant-4a5fa91a7a.webp",
+   "aliases": [
+    "春翠果王火龙果"
+   ]
+  },
+  {
+   "id": "plant-6066317b67",
+   "name": "晴蓝果王火龙果",
+   "file": "plant-6066317b67.webp",
+   "aliases": [
+    "晴蓝果王火龙果"
+   ]
+  },
+  {
+   "id": "plant-8f0d65ea2e",
+   "name": "梦幻果王火龙果",
+   "file": "plant-8f0d65ea2e.webp",
+   "aliases": [
+    "梦幻果王火龙果"
+   ]
+  },
+  {
+   "id": "plant-4290262e7f",
+   "name": "紫霓果王火龙果",
+   "file": "plant-4290262e7f.webp",
+   "aliases": [
+    "紫霓果王火龙果"
+   ]
+  },
+  {
+   "id": "plant-03cef93558",
+   "name": "莲紫果王火龙果",
+   "file": "plant-03cef93558.webp",
+   "aliases": [
+    "莲紫果王火龙果"
+   ]
+  },
+  {
+   "id": "plant-e67586443d",
+   "name": "黑绒百子莲",
+   "file": "plant-e67586443d.webp",
+   "aliases": [
+    "黑绒百子莲"
+   ]
+  },
+  {
+   "id": "plant-d588abfcd8",
+   "name": "橙冰凌花",
+   "file": "plant-d588abfcd8.webp",
+   "aliases": [
+    "橙冰凌花"
+   ]
+  },
+  {
+   "id": "plant-66f9ea8d4f",
+   "name": "瘦小蓝莓",
+   "file": "plant-66f9ea8d4f.webp",
+   "aliases": [
+    "瘦小蓝莓"
+   ]
+  },
+  {
+   "id": "plant-b9d4085741",
+   "name": "红冰凌花",
+   "file": "plant-b9d4085741.webp",
+   "aliases": [
+    "红冰凌花"
+   ]
+  },
+  {
+   "id": "plant-2bde460afd",
+   "name": "蓝莓",
+   "file": "plant-2bde460afd.webp",
+   "aliases": [
+    "蓝莓"
+   ]
+  },
+  {
+   "id": "plant-f63f67d788",
+   "name": "奇异蓝莓",
+   "file": "plant-f63f67d788.webp",
+   "aliases": [
+    "奇异蓝莓"
+   ]
+  },
+  {
+   "id": "plant-2258cac7af",
+   "name": "白冰凌花",
+   "file": "plant-2258cac7af.webp",
+   "aliases": [
+    "白冰凌花"
+   ]
+  },
+  {
+   "id": "plant-06fb5a9e63",
+   "name": "丰硕蓝莓",
+   "file": "plant-06fb5a9e63.webp",
+   "aliases": [
+    "丰硕蓝莓"
+   ]
+  },
+  {
+   "id": "plant-869852ac87",
+   "name": "奶黄冰凌花",
+   "file": "plant-869852ac87.webp",
+   "aliases": [
+    "奶黄冰凌花"
+   ]
+  },
+  {
+   "id": "plant-125e9b2030",
+   "name": "奶桃冰凌花",
+   "file": "plant-125e9b2030.webp",
+   "aliases": [
+    "奶桃冰凌花"
+   ]
+  },
+  {
+   "id": "plant-b4322e5126",
+   "name": "梦幻果王蓝莓",
+   "file": "plant-b4322e5126.webp",
+   "aliases": [
+    "梦幻果王蓝莓"
+   ]
+  },
+  {
+   "id": "plant-396f0712e5",
+   "name": "湖青果王蓝莓",
+   "file": "plant-396f0712e5.webp",
+   "aliases": [
+    "湖青果王蓝莓"
+   ]
+  },
+  {
+   "id": "plant-e1783af46d",
+   "name": "瑰黄果王蓝莓",
+   "file": "plant-e1783af46d.webp",
+   "aliases": [
+    "瑰黄果王蓝莓"
+   ]
+  },
+  {
+   "id": "plant-b886352eb8",
+   "name": "翠雨果王蓝莓",
+   "file": "plant-b886352eb8.webp",
+   "aliases": [
+    "翠雨果王蓝莓"
+   ]
+  },
+  {
+   "id": "plant-8de0d19573",
+   "name": "莲紫果王蓝莓",
+   "file": "plant-8de0d19573.webp",
+   "aliases": [
+    "莲紫果王蓝莓"
+   ]
+  },
+  {
+   "id": "plant-46b34c806d",
+   "name": "浅蓝冰凌花",
+   "file": "plant-46b34c806d.webp",
+   "aliases": [
+    "浅蓝冰凌花"
+   ]
+  },
+  {
+   "id": "plant-dcbc098ce6",
+   "name": "寒霜冰凌花",
+   "file": "plant-dcbc098ce6.webp",
+   "aliases": [
+    "寒霜冰凌花"
+   ]
+  },
+  {
+   "id": "plant-ef708be955",
+   "name": "竹笋",
+   "file": "plant-ef708be955.webp",
+   "aliases": [
+    "竹笋"
+   ]
+  }
+ ]
+}

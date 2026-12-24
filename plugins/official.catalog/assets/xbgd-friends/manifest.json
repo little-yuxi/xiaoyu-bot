@@ -1,0 +1,97 @@
+{
+ "generatedAt": "2026-12-24T09:33:20+0800",
+ "game": "xbgd",
+ "category": "friend",
+ "width": 1080,
+ "note": "星布谷地友邻图鉴预渲染成品（WebP），素材版权归米哈游及原权利人所有，非商用展示。",
+ "cards": [
+  {
+   "id": "friend-74fd44321a",
+   "name": "云果",
+   "file": "friend-74fd44321a.webp",
+   "aliases": [
+    "云果"
+   ]
+  },
+  {
+   "id": "friend-aa39484e3c",
+   "name": "伊佐奇",
+   "file": "friend-aa39484e3c.webp",
+   "aliases": [
+    "伊佐奇"
+   ]
+  },
+  {
+   "id": "friend-1e7bc69768",
+   "name": "哈佩诺",
+   "file": "friend-1e7bc69768.webp",
+   "aliases": [
+    "哈佩诺"
+   ]
+  },
+  {
+   "id": "friend-a1ee6632a2",
+   "name": "多杰朗",
+   "file": "friend-a1ee6632a2.webp",
+   "aliases": [
+    "多杰朗"
+   ]
+  },
+  {
+   "id": "friend-5a0ef81da2",
+   "name": "幻雪",
+   "file": "friend-5a0ef81da2.webp",
+   "aliases": [
+    "幻雪"
+   ]
+  },
+  {
+   "id": "friend-93ee14b8aa",
+   "name": "热贝尔",
+   "file": "friend-93ee14b8aa.webp",
+   "aliases": [
+    "热贝尔"
+   ]
+  },
+  {
+   "id": "friend-1a61f879b4",
+   "name": "绵朵莉",
+   "file": "friend-1a61f879b4.webp",
+   "aliases": [
+    "绵朵莉"
+   ]
+  },
+  {
+   "id": "friend-05f2900c93",
+   "name": "缇卡",
+   "file": "friend-05f2900c93.webp",
+   "aliases": [
+    "缇卡"
+   ]
+  },
+  {
+   "id": "friend-1998fa8790",
+   "name": "萨飞里",
+   "file": "friend-1998fa8790.webp",
+   "aliases": [
+    "萨飞里"
+   ]
+  },
+  {
+   "id": "friend-d8306bda49",
+   "name": "蛮蛮",
+   "file": "friend-d8306bda49.webp",
+   "aliases": [
+    "蛮蛮"
+   ]
+  },
+  {
+   "id": "friend-5c25430625",
+   "name": "鹤玉",
+   "file": "friend-5c25430625.webp",
+   "aliases": [
+    "鹤玉"
+   ]
+  }
+ ]
+}

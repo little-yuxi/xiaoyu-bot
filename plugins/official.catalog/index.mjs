@@ -69,6 +69,60 @@ const CATALOGS = {
     notFound: (q) => `没有找到叫「${q}」的崩铁怪物～试试完整名字，比如 ~银鬃近卫、~可可利亚。`,
     missing: '这张怪物图鉴卡暂时找不到，过一会儿再试试吧～',
   },
+  xbgdPlant: {
+    dir: 'xbgd-plants',
+    title: '星布谷地植物',
+    noun: '植物',
+    measure: '株',
+    usage: '用法：~植物 胡萝卜，或 ~星布谷地 胡萝卜',
+    notFound: (q) => `没有找到叫「${q}」的星布谷地植物～试试完整名字，比如 ~植物 胡萝卜、~星布谷地 胡萝卜。`,
+    missing: '这张星布谷地植物图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  xbgdCreature: {
+    dir: 'xbgd-creatures',
+    title: '星布谷地生物',
+    noun: '生物',
+    measure: '只',
+    usage: '用法：~生物 一眉道人鱼，或 ~星布谷地 一眉道人鱼',
+    notFound: (q) => `没有找到叫「${q}」的星布谷地生物～试试完整名字，比如 ~生物 一眉道人鱼、~星布谷地 一眉道人鱼。`,
+    missing: '这张星布谷地生物图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  xbgdDish: {
+    dir: 'xbgd-dishes',
+    title: '星布谷地菜肴',
+    noun: '菜肴',
+    measure: '道',
+    usage: '用法：~菜肴 三色果米糕，或 ~星布谷地 三色果米糕',
+    notFound: (q) => `没有找到叫「${q}」的星布谷地菜肴～试试完整名字，比如 ~菜肴 三色果米糕、~星布谷地 三色果米糕。`,
+    missing: '这张星布谷地菜肴图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  xbgdFurniture: {
+    dir: 'xbgd-furniture',
+    title: '星布谷地家具',
+    noun: '家具',
+    measure: '件',
+    usage: '用法：~家具 博古通今椅，或 ~星布谷地 博古通今椅',
+    notFound: (q) => `没有找到叫「${q}」的星布谷地家具～试试完整名字，比如 ~家具 博古通今椅、~星布谷地 博古通今椅。`,
+    missing: '这张星布谷地家具图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  xbgdOutfit: {
+    dir: 'xbgd-outfits',
+    title: '星布谷地服饰',
+    noun: '服饰',
+    measure: '件',
+    usage: '用法：~服饰 一叶龟背竹伞，或 ~星布谷地 一叶龟背竹伞',
+    notFound: (q) => `没有找到叫「${q}」的星布谷地服饰～试试完整名字，比如 ~服饰 一叶龟背竹伞、~星布谷地 一叶龟背竹伞。`,
+    missing: '这张星布谷地服饰图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
+  xbgdFriend: {
+    dir: 'xbgd-friends',
+    title: '星布谷地友邻',
+    noun: '友邻',
+    measure: '位',
+    usage: '用法：~友邻 云果，或 ~星布谷地 云果',
+    notFound: (q) => `没有找到叫「${q}」的星布谷地友邻～试试完整名字，比如 ~友邻 云果、~星布谷地 云果。`,
+    missing: '这张星布谷地友邻图鉴卡暂时找不到，过一会儿再试试吧～',
+  },
 }
 
 function loadManifest (catalog) {
@@ -180,6 +234,64 @@ for (const card of CATALOGS.srMonster.cards) {
 }
 
 const asArray = (map, key) => map.get(normalize(key)) || []
+
+const normalizeXbgd = (value) => String(value ?? '').replace(/\s+/g, '').replace(/[“”"'‘’「」]/g, '').toLowerCase()
+const XBGD_LABELS = {
+  xbgdPlant: '植物', xbgdCreature: '生物', xbgdDish: '菜肴',
+  xbgdFurniture: '家具', xbgdOutfit: '服饰', xbgdFriend: '友邻',
+}
+const xbgdLookup = new Map()
+for (const catalogKey of Object.keys(XBGD_LABELS)) {
+  const catalog = CATALOGS[catalogKey]
+  for (const card of catalog.cards) {
+    const keys = new Set([card.name, ...(card.aliases || [])].map(normalizeXbgd).filter(Boolean))
+    for (const key of keys) {
+      const list = xbgdLookup.get(key) || []
+      if (!list.some((hit) => hit.catalogKey === catalogKey && hit.card.id === card.id && hit.card.file === card.file)) {
+        list.push({ catalogKey, card })
+      }
+      xbgdLookup.set(key, list)
+    }
+  }
+}
+
+function findXbgdIn (catalogKey, query) {
+  return (xbgdLookup.get(normalizeXbgd(query)) || [])
+    .filter((hit) => hit.catalogKey === catalogKey)
+    .map((hit) => hit.card)
+}
+
+function xbgdAnyResult (ctx, query) {
+  const q = clean(query)
+  if (!q) return '用法：~星布谷地 名称（自动匹配植物/生物/菜肴/家具/服饰/友邻），也可以 ~植物 名称、~生物 名称 等'
+  const prefix = /^(\S+)(?:\s+([\s\S]+))?$/.exec(q)
+  const categoryAliases = {
+    植物: 'xbgdPlant', 植物图鉴: 'xbgdPlant',
+    生物: 'xbgdCreature', 生物图鉴: 'xbgdCreature',
+    菜肴: 'xbgdDish', 菜肴图鉴: 'xbgdDish', 食物: 'xbgdDish', 食物图鉴: 'xbgdDish',
+    家具: 'xbgdFurniture', 家具图鉴: 'xbgdFurniture',
+    服饰: 'xbgdOutfit', 服饰图鉴: 'xbgdOutfit',
+    友邻: 'xbgdFriend', 友邻图鉴: 'xbgdFriend',
+  }
+  const aliasKey = prefix && categoryAliases[prefix[1]]
+  if (aliasKey) {
+    if (!prefix[2]) return CATALOGS[aliasKey].usage
+    return explicitResult(ctx, CATALOGS[aliasKey], prefix[2], (q2) => findXbgdIn(aliasKey, q2))
+  }
+  const hits = xbgdLookup.get(normalizeXbgd(q)) || []
+  if (!hits.length) {
+    return `星布谷地图鉴里没找到「${q}」哦，可以按类别找：~植物 名字、~生物 名字、~菜肴 名字、~家具 名字、~服饰 名字、~友邻 名字`
+  }
+  const catalogKeys = [...new Set(hits.map((hit) => hit.catalogKey))]
+  if (catalogKeys.length > 1) {
+    const labels = catalogKeys.map((key) => XBGD_LABELS[key]).join('、')
+    return `星布谷地里叫「${q}」的有好几个：${labels}，说清楚一点嘛，比如 ~${XBGD_LABELS[catalogKeys[0]]} ${q}`
+  }
+  if (hits.length > 1) {
+    return ambiguousText(q, hits.map((hit) => hit.card), CATALOGS[hits[0].catalogKey])
+  }
+  return imageResult(ctx, hits[0].card, CATALOGS[hits[0].catalogKey])
+}
 
 function findWeapons (query) {
   return asArray(weaponLookup, query)
@@ -321,5 +433,19 @@ export default {
     register(ctx, '怪物', ['怪物图鉴'], '查看原神怪物图鉴卡（支持名称直出）', '~怪物 若陀龙王', CATALOGS.gsMonster, findGsMonsters)
     register(ctx, '原神怪物', ['原神怪物图鉴'], '查看原神怪物图鉴卡', '~原神怪物 若陀龙王', CATALOGS.gsMonster, findGsMonsters)
     register(ctx, '崩铁怪物', ['崩铁怪物图鉴', '星铁怪物', '星铁怪物图鉴', '星穹铁道怪物', '星穹铁道怪物图鉴'], '查看崩铁怪物图鉴卡（支持名称直出）', '~崩铁怪物 银鬃近卫', CATALOGS.srMonster, findSrMonsters)
+    register(ctx, '植物', ['植物图鉴', '星布谷地植物', '星布谷地植物图鉴', '星谷植物', '星谷植物图鉴'], '查看星布谷地植物图鉴卡', CATALOGS.xbgdPlant.usage, CATALOGS.xbgdPlant, (q) => findXbgdIn('xbgdPlant', q))
+    register(ctx, '生物', ['生物图鉴', '星布谷地生物', '星布谷地生物图鉴', '星谷生物', '星谷生物图鉴'], '查看星布谷地生物图鉴卡', CATALOGS.xbgdCreature.usage, CATALOGS.xbgdCreature, (q) => findXbgdIn('xbgdCreature', q))
+    register(ctx, '菜肴', ['菜肴图鉴', '星布谷地菜肴', '星布谷地菜肴图鉴', '食物', '食物图鉴', '星布谷地食物', '星布谷地食物图鉴', '星谷菜肴', '星谷菜肴图鉴', '星谷食物', '星谷食物图鉴'], '查看星布谷地菜肴图鉴卡', CATALOGS.xbgdDish.usage, CATALOGS.xbgdDish, (q) => findXbgdIn('xbgdDish', q))
+    register(ctx, '家具', ['家具图鉴', '星布谷地家具', '星布谷地家具图鉴', '星谷家具', '星谷家具图鉴'], '查看星布谷地家具图鉴卡', CATALOGS.xbgdFurniture.usage, CATALOGS.xbgdFurniture, (q) => findXbgdIn('xbgdFurniture', q))
+    register(ctx, '服饰', ['服饰图鉴', '星布谷地服饰', '星布谷地服饰图鉴', '星谷服饰', '星谷服饰图鉴'], '查看星布谷地服饰图鉴卡', CATALOGS.xbgdOutfit.usage, CATALOGS.xbgdOutfit, (q) => findXbgdIn('xbgdOutfit', q))
+    register(ctx, '友邻', ['友邻图鉴', '星布谷地友邻', '星布谷地友邻图鉴', '星谷友邻', '星谷友邻图鉴'], '查看星布谷地友邻图鉴卡', CATALOGS.xbgdFriend.usage, CATALOGS.xbgdFriend, (q) => findXbgdIn('xbgdFriend', q))
+    ctx.command('星布谷地', {
+      aliases: ['星谷', '星布谷地图鉴', '星谷图鉴'],
+      description: '查看星布谷地植物/生物/菜肴/家具/服饰/友邻图鉴卡（自动匹配）',
+      usage: '~星布谷地 云果',
+      async handler (message, args) {
+        return xbgdAnyResult(ctx, args)
+      },
+    })
   },
 }

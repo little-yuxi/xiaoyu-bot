@@ -8,6 +8,7 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 COPY . .
+RUN node scripts/fetch-assets.mjs
 RUN mkdir -p /data && chown -R node:node /data /app
 USER node
 EXPOSE 8730

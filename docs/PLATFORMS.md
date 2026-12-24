@@ -95,6 +95,7 @@ node src/cli.mjs start
 
 完整步骤、预置配置、自定义插件挂载和备份见 [DEPLOY.md](DEPLOY.md)。Docker 的一个理解要点：
 
+- 从源码构建时 Dockerfile 会自动运行 `node scripts/fetch-assets.mjs` 拉取官方素材包（约 700 MB），需要网络；
 - 配置、`admin-token`、插件存储、素材都在命名卷的 `/data` 里；升级镜像不会丢。
 - 控制台保存的配置写的是卷里的 `/data/config.json`，不是仓库里的 `config.json`。
 - Windows 上用 Docker Desktop，命令可在 PowerShell 里执行。

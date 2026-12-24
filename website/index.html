@@ -152,7 +152,8 @@
         <div class="step">
           <span class="step-num">2</span>
           <h3>设置口令并启动</h3>
-          <pre class="term"><code>cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
+          <pre class="term"><code>node scripts/fetch-assets.mjs   # 仅源码 clone 需要：下载官方素材包（约 700 MB）
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 node src/cli.mjs start</code></pre>
           <p>首次启动后打开 <code>http://127.0.0.1:8730/console/</code>。Windows / macOS / Linux / Docker 步骤见 <a class="text-link" href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/docs/PLATFORMS.md" rel="noopener">docs/PLATFORMS.md</a>，配置见 <a class="text-link" href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/docs/CONFIGURATION.md" rel="noopener">docs/CONFIGURATION.md</a>。</p>
         </div>

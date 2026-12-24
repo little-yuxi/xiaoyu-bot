@@ -38,6 +38,8 @@ import { loadZzzMore, normalizeZzzMorePeriod, ZZZ_MORE_MODES } from './lib/zzz-m
 import { renderZzzMoreHtml } from './lib/zzz-more-html.mjs'
 import { loadGsProfile, parseGsProfileRequest } from './lib/gs-profile.mjs'
 import { renderGsProfileHtml } from './lib/gs-profile-html.mjs'
+import { loadSrProfile, parseSrProfileRequest } from './lib/sr-profile.mjs'
+import { renderSrProfileHtml } from './lib/sr-profile-html.mjs'
 import { renderEndgameHtml } from './lib/endgame-html.mjs'
 import { renderGachaHtml } from './lib/gacha-html.mjs'
 
@@ -851,6 +853,46 @@ export default {
       const req = parseGsProfileRequest(message?.text)
       if (!req) return
       await gsProfile(message, req)
+    })
+
+    const srProfile = async (message, req) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      if (profiling.has(userId)) {
+        await ctx.reply(message, '小鱼还在看上一个角色面板呢，等这轮弄完啦～')
+        return
+      }
+      profiling.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, req.targetUid
+          ? `小鱼去看看 UID ${req.targetUid} 的${req.name}角色面板，稍等一下～`
+          : `小鱼去翻翻${req.name}的角色面板，稍等一下～`)
+        const card = await loadSrProfile(ctx, binding, {
+          name: req.name,
+          targetUid: req.targetUid || undefined,
+          userId,
+          nickname: message.nickname || '',
+          generatedAt: new Date().toISOString(),
+        })
+        const png = await renderSrProfileHtml(card)
+        const filename = req.targetUid ? `崩铁面板-${req.targetUid}-${card.name}.png` : `崩铁面板-${card.name}.png`
+        await ctx.sendImage(message, { filename, buffer: png, contentType: 'image/png' })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '崩铁角色面板没查成，稍后再试试～'))
+      } finally {
+        profiling.delete(userId)
+      }
+    }
+
+    ctx.on('message', async (message) => {
+      const req = parseSrProfileRequest(message?.text)
+      if (!req) return
+      await srProfile(message, req)
     })
 
     ctx.command('扫码绑定', {

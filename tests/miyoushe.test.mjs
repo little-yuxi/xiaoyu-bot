@@ -79,10 +79,10 @@ function qrFetch({ nickname = '小测试', uid = '10001', roleCount = 1, groupId
   return { fetchImpl, calls };
 }
 
-test('official.miyoushe 注册 4 个指令并生成方形二维码 PNG', async () => {
+test('official.miyoushe 注册全部指令并生成方形二维码 PNG', async () => {
   const state = createCtx(async () => { throw new Error('should not fetch'); });
   await plugin.setup(state.ctx);
-  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神深渊', '原神剧诗', '原神幽境', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片', '崩铁名片', '星铁名片', '绳匠']);
+  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神深渊', '原神剧诗', '原神幽境', '崩铁混沌', '崩铁虚构', '崩铁末日', '崩铁异相', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片', '崩铁名片', '星铁名片', '绳匠']);
 
   const png = renderQrPng('https://user.mihoyou.com/qr?ticket=ticket-1', { size: 240 });
   const { width, height } = pngSize(png.buffer);

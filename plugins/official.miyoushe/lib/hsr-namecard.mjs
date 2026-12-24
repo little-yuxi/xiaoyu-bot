@@ -58,7 +58,7 @@ function fpBody (deviceId) {
   })
 }
 
-async function getFp (ctx, cookie, deviceId) {
+export async function getHsrFp (ctx, cookie, deviceId) {
   const body = fpBody(deviceId)
   const j = await fetchObject(ctx, HSR_NAMECARD_FP_URL, {
     method: 'POST',
@@ -78,7 +78,7 @@ async function getFp (ctx, cookie, deviceId) {
   return fp
 }
 
-function recordHeaders (cookie, deviceId, fp, query) {
+export function hsrRecordHeaders (cookie, deviceId, fp, query) {
   return {
     'x-rpc-app_version': '2.73.1',
     'x-rpc-client_type': '5',
@@ -95,7 +95,7 @@ function recordHeaders (cookie, deviceId, fp, query) {
   }
 }
 
-async function ownHsrRole (ctx, binding) {
+export async function ownHsrRole (ctx, binding) {
   const { cookie, deviceId } = await buildFullCookie(ctx, binding)
   const roles = (await signRoleList(ctx, cookie, deviceId, 'hkrpg_cn', 'hkrpg'))
     .filter((r) => /^\d+$/.test(String(r?.game_uid || '')))
@@ -116,14 +116,14 @@ async function ownHsrRole (ctx, binding) {
 async function queryIndex (ctx, cookie, deviceId, fp, uid, region) {
   const query = `role_id=${encodeURIComponent(uid)}&server=${encodeURIComponent(region)}`
   return fetchObject(ctx, `${HSR_NAMECARD_API}index?${query}`, {
-    headers: recordHeaders(cookie, deviceId, fp, query),
+    headers: hsrRecordHeaders(cookie, deviceId, fp, query),
   }, '崩铁战绩接口没连上，稍后再试试～', '崩铁战绩接口返回的数据看不懂，稍后再试试～')
 }
 
 async function queryEndgame (ctx, cookie, deviceId, fp, uid, region, spec) {
   const query = `role_id=${encodeURIComponent(uid)}&schedule_type=${spec.schedule}&server=${encodeURIComponent(region)}`
   return fetchObject(ctx, `${HSR_NAMECARD_API}${spec.endpoint}?${query}`, {
-    headers: recordHeaders(cookie, deviceId, fp, query),
+    headers: hsrRecordHeaders(cookie, deviceId, fp, query),
   }, '崩铁终局战绩接口没连上，稍后再试试～', '崩铁终局战绩接口返回的数据看不懂，稍后再试试～')
 }
 
@@ -208,7 +208,7 @@ export async function loadHsrNamecard (ctx, binding, options = {}) {
     deviceId = own.deviceId
   }
 
-  const fp = await getFp(ctx, cookie, deviceId)
+  const fp = await getHsrFp(ctx, cookie, deviceId)
   const q = await queryWithCookie(ctx, cookie, deviceId, fp, uid, regions, target)
   if (q.result) {
     const endgames = await fetchEndgames(ctx, cookie, deviceId, fp, uid, q.result.region)

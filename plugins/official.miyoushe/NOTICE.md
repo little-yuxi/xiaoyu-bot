@@ -1,6 +1,6 @@
 # 第三方声明
 
-本插件在 2026-12-24 按维护者要求将 15 类动态卡片按自用版外观返工，新增绝区零危局强袭战/拟境湮灭战/拟真鏖战试炼三张、临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域五张同风格终局卡及原神、崩铁角色面板（共 25 类）：包含游戏底图、官方角色/装备/地区图标与维护者自用 HTML/CSS 模板。详情：
+本插件在 2026-12-24 按维护者要求将 15 类动态卡片按自用版外观返工，新增绝区零危局强袭战/拟境湮灭战/拟真鏖战试炼三张、临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域五张同风格终局卡及原神、崩铁、绝区零角色面板（共 26 类）：包含游戏底图、官方角色/装备/地区图标与维护者自用 HTML/CSS 模板。详情：
 
 - `assets/templates/`：维护者自用卡片 HTML/CSS 模板，随本仓库 Apache-2.0 代码许可。
 - `assets/card-art/`：维护者提供的随机卡片底图（64 张 JPEG 与 `index.json`），仅用于卡片渲染。
@@ -8,8 +8,9 @@
 - `assets/gacha-icons/gs/`：原神抽卡角色/武器图标（389 条索引）。游戏图标与底图来自米哈游公开资料/维护者自用素材，版权归原权利人；仅在维护者确认的展示范围内随仓库打包，不随 Apache-2.0 代码许可授权。
 - `assets/gs-profile/`：原神角色立绘/头像/元素图标（127 张 splash WebP、129 张 face WebP 与元素 PNG），来自维护者自用素材与米哈游官方公开资料；`assets/miao-gs/` 与 `assets/gs-artis/`、`lib/gs-artis.mjs` 基于 miao-plugin（MIT，`/root/workspace/assets/miao-plugin`）的评分规则与数据整理，版权归原权利人，仅用于面板评分展示。
 - `assets/hsr-profile/`：崩铁角色立绘/头像/元素图标（109 张 splash WebP、109 张 face WebP 与 7 张 element WebP），来自维护者自用素材与米哈游官方公开资料；`lib/miao-sr/artifact/artis-mark.mjs` 与 `lib/sr-artis.mjs`、`lib/sr-profile-meta.mjs`、`lib/sr-weapon-meta.mjs`、`lib/sr-artifact-meta.mjs` 基于 miao-plugin（MIT）的评分规则与数据整理，版权归原权利人，仅用于面板评分展示。
+- `assets/zzz-profile/`：绝区零元素/属性图标（10 个元素与特性图标目录、147 个属性图标），来自维护者自用素材；`lib/zzz-artis.mjs`、`lib/zzz-profile-meta.mjs` 基于 ZZZ-Plugin（AGPL-3.0）的评分规则与派生数据，仅用于角色面板评分。
 - `assets/ZCOOLKuaiLe.ttf` 与 `assets/OFL-ZCOOLKuaiLe.txt`：ZCOOL KuaiLe（站酷快乐体），SIL Open Font License 1.1。
-- 动态卡片由内置 HTML 模板经宿主机无头 Chromium 截图为 1200px PNG；其中原有 15 类在无 Chromium 时回退内置字库绘制的纯 Node.js 文字卡，原神/崩铁角色面板与绝区零 8 张同风格终局卡（危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域）目前只有 HTML 版。
+- 动态卡片由内置 HTML 模板经宿主机无头 Chromium 截图为 1200px PNG；其中原有 15 类在无 Chromium 时回退内置字库绘制的纯 Node.js 文字卡，原神/崩铁/绝区零角色面板与绝区零 8 张同风格终局卡（危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域，共 11 类）目前只有 HTML 版。
 
 本插件还内置了 [unjs/uqr](https://github.com/unjs/uqr) 的源码副本（版本 0.1.3）用于离线生成二维码：
 

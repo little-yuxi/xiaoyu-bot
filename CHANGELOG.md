@@ -6,6 +6,7 @@
 
 ### 新增
 
+- **米游社插件新增绝区零抽卡记录**：`official.miyoushe` 新增 `~绝区零抽卡记录`，支持独家/音擎/邦布/常驻/独家重映/音擎回响六频段总览或指定频段；经 `stoken` 换票并找到绝区零角色后以 `nap_cn` 换取抽卡 `authkey`，分页拉取记录并统计总抽数、S 数、S 出率、平均每 S、当前垫抽与每个 S 的抽数间隔，用纯 Node.js 绘制 1200px PNG（文字/色块，不打包图标）；复用米游社绑定，缓存同样在 `ctx.storage` 的 `gacha:v1:<用户ID>:<uid>:<gid>` 按记录 id 合并，解除/重新绑定时清理；配套 `tests/gacha-zzz.test.mjs` 7 项，更新 `tests/miyoushe.test.mjs`、`tests/gacha.test.mjs`、`tests/gacha-sr.test.mjs`、`tests/app.test.mjs` 命令表/计数与全量测试（69 项）。
 - **米游社插件新增崩铁抽卡记录**：`official.miyoushe` 新增 `~崩铁抽卡记录` 与 `~星铁抽卡记录`，支持角色/光锥/常驻/新手/联动六池总览或指定池；经 `stoken` 换票并完成崩铁徽章登录后分页拉取五星出金和当前垫抽，统计总抽数、五星数、每金与不歪/歪、UP 光锥，并用纯 Node.js 绘制 1200px PNG（文字/色块，不打包图标）；复用米游社绑定，缓存同样在 `ctx.storage` 的 `gacha:v1:<用户ID>:<uid>:<gid>` 按记录 id 合并，解除/重新绑定时清理；配套 `tests/gacha-sr.test.mjs` 7 项，更新 `tests/miyoushe.test.mjs`、`tests/gacha.test.mjs` 命令表与全量测试（62 项）。
 - **米游社插件新增原神抽卡记录 `official.miyoushe`**：新增 `~原神抽卡记录 [角色/武器/常驻/新手/集录]`，一次查询五池总览或指定池详情；卡片由插件内纯 Node.js 绘制为 1200px PNG（文字/色块布局，不打包游戏图标、不回显 Cookie），展示总抽数、五星数、平均每金、小保底不歪率、出金历史、每 UP 角色花费折算原石与最近 40 条记录；复用已有米游社绑定，未绑定自动发起扫码；抽卡数据按 `gacha:v1:<用户ID>:<uid>:<gid>` 缓存在插件私有存储并按记录 id 合并，解除绑定或重新绑定时清理该用户缓存；配套 `tests/gacha.test.mjs` 8 项、`tests/miyoushe.test.mjs` 更新命令列表。
 - **米游社绑定与签到插件 `official.miyoushe`**：新增 `~扫码绑定`、`~签到`、`~解除绑定`；支持二维码登录（纯 Node.js + 内置 MIT uqr 生成 PNG，二维码不落盘）和私聊发送完整 Cookie 两种绑定方式，群里出现 Cookie 会拒绝并提示撤回；绑定信息只写入 `ctx.storage`（`binding:<QQ>`），签到同时查询原神与星布谷地角色并返回各自结果；`~签到` 未绑定时自动发起二维码流程；配套 `tests/miyoushe.test.mjs` 覆盖扫码轮询、群聊隐私、Cookie 监听、签到双游戏和解除绑定。

@@ -705,7 +705,7 @@ function emptyDetailCard (font) {
   }
 }
 
-function drawFooter (cv, y, font, generatedAt, note = '米游社只保留最近 1 年的抽卡记录，更早的小鱼会帮你存着哦') {
+function drawFooter (cv, y, font, generatedAt, note = '米游社只保留最近 1 年的抽卡记录，更早的小鱼会帮你存着哦', source = '数据来自米游社抽卡记录接口') {
   const noteWrap = wrapText(note, font, CARD_W - 40, 2)
   let cy = y
   for (const line of noteWrap.lines) {
@@ -713,7 +713,7 @@ function drawFooter (cv, y, font, generatedAt, note = '米游社只保留最近 
     cy += LINE_H
   }
   cy += 14
-  const footer = `Created By 小鱼 · 数据来自米游社抽卡记录接口 · ${formatLocal(generatedAt)}`
+  const footer = `Created By 小鱼 · ${source} · ${formatLocal(generatedAt)}`
   drawText(cv, footer, (W - measure(footer, font)) / 2, cy, font, THEME.muted)
   return cy + LINE_H
 }
@@ -1109,4 +1109,20 @@ export function renderZzzGachaCard (data) {
   }
   drawFooter(cv, footerTop, font, data.generatedAt, ZZZ_NOTE)
   return encodePng(W, H, cv.buf)
+}
+
+// 供角色名片等纯文字卡片复用的基础绘制原语；不影响抽卡卡片本身的行为。
+export {
+  THEME,
+  Canvas,
+  bodyFont,
+  drawText,
+  drawScaledText,
+  measure,
+  trimEllipsis,
+  wrapText,
+  fmtInt,
+  drawHeader,
+  drawBackground,
+  drawFooter,
 }

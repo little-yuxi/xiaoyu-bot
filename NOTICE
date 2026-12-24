@@ -8,7 +8,7 @@ Copyright 2026 XiaoyuBot contributors
 - fanfan-icons（https://github.com/TangfanOVO/fanfan-icons）：MIT License，Copyright (c) 2026 唐幡。若使用其图标，请保留该版权与许可声明。
 - 项目中的代码全部为本项目原创，不包含第三方运行时 npm 依赖。
 
-游戏素材说明：`official.guide` 与 `official.catalog` 中的预渲染角色攻略卡、原神武器图鉴卡包含米哈游官方公开资料及社区 Wiki 整理的游戏素材，版权归米哈游及原权利人所有；本仓库仅在维护者确认的非商业展示范围内打包，具体见对应插件的 `assets/NOTICE.md`，这些素材不随 Apache-2.0 代码许可授权。
+游戏素材说明：`official.guide` 与 `official.catalog` 中的预渲染角色攻略卡、原神武器/圣遗物/料理图鉴卡包含米哈游官方公开资料及社区 Wiki 整理的游戏素材，版权归米哈游及原权利人所有；本仓库仅在维护者确认的非商业展示范围内打包，具体见对应插件的 `assets/NOTICE.md`，这些素材不随 Apache-2.0 代码许可授权。
 
 如果你希望为项目添加第三方素材/图标/字体，请同时提交来源、许可证文本和署名信息；不要提交未经授权的游戏立绘或二次创作图片。
 

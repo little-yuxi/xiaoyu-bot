@@ -82,7 +82,7 @@ function qrFetch({ nickname = '小测试', uid = '10001', roleCount = 1, groupId
 test('official.miyoushe 注册全部指令并生成方形二维码 PNG', async () => {
   const state = createCtx(async () => { throw new Error('should not fetch'); });
   await plugin.setup(state.ctx);
-  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神深渊', '原神剧诗', '原神幽境', '崩铁混沌', '崩铁虚构', '崩铁末日', '崩铁异相', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片', '崩铁名片', '星铁名片', '绳匠', '绝区零深渊', '绝区零危局', '绝区零拟境', '绝区零爬塔']);
+  assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神深渊', '原神剧诗', '原神幽境', '崩铁混沌', '崩铁虚构', '崩铁末日', '崩铁异相', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片', '崩铁名片', '星铁名片', '绳匠', '绝区零深渊', '绝区零危局', '绝区零拟境', '绝区零爬塔', '绝区零临界推演', '绝区零启幕编演', '绝区零枯萎苗圃', '绝区零迷失之地', '绝区零迷宫诡域']);
 
   const png = renderQrPng('https://user.mihoyou.com/qr?ticket=ticket-1', { size: 240 });
   const { width, height } = pngSize(png.buffer);

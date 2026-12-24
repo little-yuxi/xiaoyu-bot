@@ -34,6 +34,8 @@ import { loadZzzAbyss, normalizeZzzAbyssPeriod } from './lib/zzz-abyss.mjs'
 import { renderZzzAbyss, buildZzzAbyssView } from './lib/zzz-abyss-render.mjs'
 import { loadZzzEndgame, normalizeZzzEndgamePeriod, ZZZ_ENDGAME_MODES } from './lib/zzz-endgame.mjs'
 import { renderZzzEndgameHtml } from './lib/zzz-endgame-html.mjs'
+import { loadZzzMore, normalizeZzzMorePeriod, ZZZ_MORE_MODES } from './lib/zzz-more.mjs'
+import { renderZzzMoreHtml } from './lib/zzz-more-html.mjs'
 import { renderEndgameHtml } from './lib/endgame-html.mjs'
 import { renderGachaHtml } from './lib/gacha-html.mjs'
 
@@ -725,6 +727,75 @@ export default {
       }
     }
 
+    const zzzMoreHandler = (mode) => async (message, argRaw) => {
+      const def = ZZZ_MORE_MODES[mode]
+      const userId = String(message.userId || '')
+      if (!userId || !def) return
+      const tokens = String(argRaw || '').trim().split(/\s+/).filter(Boolean)
+      let period = 'current'
+      let target = ''
+      let seenPeriod = false
+      let invalid = false
+      for (const token of tokens) {
+        if (/^\d+$/.test(token)) {
+          if (target) invalid = true
+          else target = token
+          continue
+        }
+        const p = normalizeZzzMorePeriod(token)
+        if (p && !seenPeriod) {
+          if (def.periodic) period = p
+          seenPeriod = true
+        } else {
+          invalid = true
+        }
+      }
+      if (target && !/^\d{8,12}$/.test(target)) {
+        await ctx.reply(message, 'UID 好像写得不对哦～ 应该是 8-12 位数字～')
+        return
+      }
+      if (invalid) {
+        await ctx.reply(message, def.periodic
+          ? `绝区零${def.label}战绩只分本期和上期，还能带 8-12 位 UID 查公开战绩哦～ 可以发：~绝区零${def.short} [上期] [UID]`
+          : `绝区零${def.label}是常驻玩法，还能带 8-12 位 UID 查公开战绩哦～ 可以发：~绝区零${def.short} [UID]`)
+        return
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, `还在翻上一条绝区零${def.label}战绩，等小鱼一下下～`)
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, target
+          ? `小鱼去翻翻 UID ${target} 的绝区零${def.label}战绩，稍等一下～`
+          : (def.periodic && period === 'prev')
+            ? `小鱼去翻翻上期绝区零${def.label}战绩，稍等一下～`
+            : `小鱼去翻翻绝区零${def.label}战绩，稍等一下～`)
+        const card = await loadZzzMore(ctx, binding, {
+          mode,
+          period,
+          targetUid: target || undefined,
+          generatedAt: new Date().toISOString(),
+        })
+        const png = await renderZzzMoreHtml(card)
+        const filename = target
+          ? `绝区零${def.short}-${target}.png`
+          : (def.periodic && period === 'prev')
+              ? `绝区零${def.short}-上期.png`
+              : `绝区零${def.short}.png`
+        await ctx.sendImage(message, { filename, buffer: png, contentType: 'image/png' })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, `绝区零${def.label}战绩没查成，稍后再试试～`))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
     ctx.on('message', async (message) => {
       const bare = bareText(message?.text).trim()
       const m = /^(?:崩铁|星铁)(?:名片|卡片)?(\d{9})$/.exec(bare)
@@ -1035,6 +1106,36 @@ export default {
       usage: '~绝区零爬塔 [UID]',
       aliases: ['绝区零鏖战', '绝区零拟真鏖战试炼', '拟真鏖战试炼', '爬塔', '鏖战'],
       handler: (message, args) => zzzEndgameHandler('tower')(message, args),
+    })
+    ctx.command('绝区零临界推演', {
+      description: '查询绝区零临界推演战绩（默认本期，可带上期或历史，也可带 8-12 位 UID 查公开战绩）',
+      usage: '~绝区零临界推演 [上期] [UID]',
+      aliases: ['绝区零临界', '临界推演', '临界', '推演'],
+      handler: (message, args) => zzzMoreHandler('front')(message, args),
+    })
+    ctx.command('绝区零启幕编演', {
+      description: '查询绝区零启幕编演战绩（默认本期，可带上期或历史，也可带 8-12 位 UID 查公开战绩）',
+      usage: '~绝区零启幕编演 [上期] [UID]',
+      aliases: ['绝区零启幕', '启幕编演', '启幕', '编演'],
+      handler: (message, args) => zzzMoreHandler('front2')(message, args),
+    })
+    ctx.command('绝区零枯萎苗圃', {
+      description: '查询绝区零枯萎苗圃战绩（常驻玩法，可带 8-12 位 UID 查公开战绩）',
+      usage: '~绝区零枯萎苗圃 [UID]',
+      aliases: ['绝区零枯萎', '枯萎苗圃', '枯萎', '苗圃'],
+      handler: (message, args) => zzzMoreHandler('nursery')(message, args),
+    })
+    ctx.command('绝区零迷失之地', {
+      description: '查询绝区零迷失之地战绩（常驻玩法，可带 8-12 位 UID 查公开战绩）',
+      usage: '~绝区零迷失之地 [UID]',
+      aliases: ['绝区零迷失', '迷失之地', '迷失'],
+      handler: (message, args) => zzzMoreHandler('lost')(message, args),
+    })
+    ctx.command('绝区零迷宫诡域', {
+      description: '查询绝区零迷宫诡域战绩（常驻玩法，可带 8-12 位 UID 查公开战绩）',
+      usage: '~绝区零迷宫诡域 [UID]',
+      aliases: ['绝区零迷宫', '迷宫诡域', '迷宫'],
+      handler: (message, args) => zzzMoreHandler('maze')(message, args),
     })
   },
 

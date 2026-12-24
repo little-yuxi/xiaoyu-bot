@@ -318,14 +318,14 @@ function drawPill (cv, text, x, y, font, opts = {}) {
   return w
 }
 
-function drawHeader (cv, data, font) {
+function drawHeader (cv, data, font, opts = {}) {
   const x = CARD_X
   const y = HEADER_TOP
   const w = CARD_W
   cv.borderRect(x, y, w, HEADER_H, 32, '#E0EDFA', '#FFFFFF')
   cv.roundRect(x, y, 14, HEADER_H, 7, THEME.primary)
-  drawText(cv, '小鱼抽卡记录 · 米游社', x + 34, y + 20, font, THEME.primary)
-  drawScaledText(cv, '原神抽卡记录', x + 32, y + 54, font, THEME.text, 2)
+  drawText(cv, opts.kicker || '小鱼抽卡记录 · 米游社', x + 34, y + 20, font, THEME.primary)
+  drawScaledText(cv, opts.title || '原神抽卡记录', x + 32, y + 54, font, THEME.text, 2)
 
   const uidText = `UID ${data.uid || ''}`
   const uidW = pillWidth(uidText, font)
@@ -705,8 +705,7 @@ function emptyDetailCard (font) {
   }
 }
 
-function drawFooter (cv, y, font, generatedAt) {
-  const note = '米游社只保留最近 1 年的抽卡记录，更早的小鱼会帮你存着哦'
+function drawFooter (cv, y, font, generatedAt, note = '米游社只保留最近 1 年的抽卡记录，更早的小鱼会帮你存着哦') {
   const noteWrap = wrapText(note, font, CARD_W - 40, 2)
   let cy = y
   for (const line of noteWrap.lines) {
@@ -762,5 +761,185 @@ export function renderGachaCard (data) {
     y += b.h + CARD_GAP
   }
   drawFooter(cv, footerTop, font, data.generatedAt)
+  return encodePng(W, H, cv.buf)
+}
+
+const SR_NOTE = '星铁官方小程序只给五星记录和当前垫抽，没有每抽明细哦'
+const SR_LIMITED = new Set(['11', '12', '21', '22'])
+const SR_BASE_POOLS = new Set(['11', '12', '1'])
+const SR_POOL_STYLES = {
+  11: { pill: '#4E7AD8' },
+  12: { pill: '#CE8823' },
+  1: { pill: '#746DC8' },
+  2: { pill: '#2D9B87' },
+  21: { pill: '#B8664C' },
+  22: { pill: '#9A61B8' },
+}
+
+function srRateText (wins, losses) {
+  const den = Number(wins) + Number(losses)
+  if (!den) return { value: '—', sub: '暂无记录' }
+  return { value: `${(wins / den * 100).toFixed(1)}%`, sub: `${wins}胜${losses}歪` }
+}
+
+function buildSrMetrics (data, kind) {
+  if (kind === 'overview') {
+    const s = data.summary || {}
+    const rate = srRateText(Number(s.wins) || 0, Number(s.losses) || 0)
+    const avg = Number.isFinite(s.avg) ? s.avg : null
+    return [
+      { label: '一共抽了', value: String(s.total ?? 0), unit: '抽', sub: `已读 ${s.seenPools ?? 0} 个池子` },
+      { label: '出了五星', value: String(s.fiveTotal ?? 0), unit: '个', sub: '金色小星星' },
+      { label: '平均每金', value: avg == null ? '—' : fmtOne(avg), unit: avg == null ? '' : '抽', sub: '所有池子平均' },
+      { label: '小保底不歪', value: rate.value, unit: '', sub: rate.sub },
+    ]
+  }
+  const p = data.pool || {}
+  const totalText = p.complete === false ? `${p.total ?? 0}+` : String(p.total ?? 0)
+  const avg = Number.isFinite(p.avg) ? p.avg : null
+  const rate = srRateText(Number(p.wins) || 0, Number(p.losses) || 0)
+  const base = [
+    { label: '总抽数', value: totalText, unit: '', sub: p.complete === false ? '按已读记录' : '这个池子' },
+    { label: '五星数量', value: String(p.fiveCount ?? 0), unit: '金', sub: '只算已出五星' },
+    { label: '平均每金', value: avg == null ? '—' : fmtOne(avg), unit: avg == null ? '' : '抽', sub: '总抽 ÷ 五星' },
+    { label: '当前垫抽', value: String(p.pity ?? 0), unit: '抽', sub: '下个五星还差' },
+  ]
+  if (String(p.gid) === '11') return [{ label: '小保底不歪', value: rate.value, unit: '', sub: rate.sub }, ...base.slice(0, 3)]
+  return [base[2], base[0], base[1], base[3]]
+}
+
+function srPoolDesc (pool) {
+  const parts = []
+  const gid = String(pool.gid)
+  const wins = Number(pool.wins) || 0
+  const losses = Number(pool.losses) || 0
+  if (gid === '11' && wins + losses) parts.push(`小保底不歪 ${(wins / (wins + losses) * 100).toFixed(1)}%（${wins}胜${losses}歪）`)
+  if (Number.isFinite(pool.avg)) parts.push(`平均每金 ${pool.avg.toFixed(1)} 抽`)
+  if (pool.complete === false) parts.push('记录还没翻完，统计可能不全～')
+  return parts.join(' · ')
+}
+
+function makeSrTile (h, gid) {
+  const limited = SR_LIMITED.has(String(gid))
+  const up = limited && Boolean(h.is_up)
+  const off = limited && !up
+  return {
+    kind: 'hist',
+    initial: Array.from(String(h.name || '?'))[0] || '?',
+    name: String(h.name || '?'),
+    pull: `${Number(h.pulls) || 0} 抽`,
+    badge: off ? '歪' : (up ? 'UP' : ''),
+    up,
+    off,
+    date: null,
+  }
+}
+
+function layoutSrPoolSection (pool, font) {
+  const innerX = CARD_X + INNER_PAD
+  const gid = String(pool.gid || '')
+  const desc = srPoolDesc(pool)
+  const descWrap = desc ? wrapText(desc, font, INNER_W, 2) : { lines: [] }
+  const descBlock = descWrap.lines.length ? 10 + descWrap.lines.length * LINE_H : 0
+  const records = Array.isArray(pool.records) ? pool.records : []
+  const shown = records.slice(0, 30)
+  const hasData = records.length > 0 || Number(pool.pity) > 0 || Number(pool.total) > 0
+  const tiles = hasData
+    ? [
+        { kind: 'pity', initial: '?', name: '当前垫抽', pull: `已垫 ${Number(pool.pity) || 0} 抽`, badge: '', up: false, off: false, date: null },
+        ...shown.map((h) => makeSrTile(h, gid)),
+      ]
+    : []
+  const tileW = Math.floor((INNER_W - (COLS - 1) * TILE_GAP) / COLS)
+  const rows = Math.ceil(tiles.length / COLS)
+  const tilesH = rows ? rows * 218 + (rows - 1) * TILE_GAP : 0
+  const notes = []
+  if (hasData && SR_LIMITED.has(gid)) notes.push('金卡是 UP，红卡是歪；绿色为当前垫抽')
+  if (records.length > shown.length) notes.push(`只展示最近 ${shown.length} 个金`)
+  if (pool.complete === false) notes.push('更早的记录没读完，统计可能不全～')
+  const noteWraps = notes.map((n) => wrapText(n, font, INNER_W, 2))
+  const notesH = noteWraps.reduce((a, w) => a + w.lines.length * LINE_H, 0) + Math.max(0, noteWraps.length - 1) * 4
+  const bodyTop = 24 + 48 + descBlock + 14
+  const height = 24 + 48 + descBlock + 14 + (tiles.length ? tilesH + (notes.length ? 12 + notesH : 0) : 50) + 24
+
+  return {
+    h: height,
+    draw (cv, top) {
+      cv.borderRect(CARD_X, top, CARD_W, height, 26, THEME.edge, '#FFFFFF')
+      const px = innerX
+      const py = top + 24
+      const style = SR_POOL_STYLES[gid] || { pill: THEME.primary }
+      const name = String(pool.name || '跃迁')
+      const pillW = pillWidth(name, font, 16)
+      drawPill(cv, name, px, py, font, { bg: style.pill, border: null, fg: '#FFFFFF', padX: 16, height: 48 })
+      const meta = `共 ${Number(pool.total) || 0} 抽 · ${Number(pool.fiveCount) || 0} 金 · 已垫 ${Number(pool.pity) || 0} 抽`
+      const metaText = trimEllipsis(meta, font, INNER_W - pillW - 24)
+      drawText(cv, metaText, px + INNER_W - measure(metaText, font), py + 9, font, THEME.muted)
+      let cy = py + 48
+      if (descWrap.lines.length) {
+        cy += 10
+        for (const line of descWrap.lines) {
+          drawText(cv, line, px, cy, font, THEME.muted, INNER_W)
+          cy += LINE_H
+        }
+      }
+      cy += 14
+      if (!tiles.length) {
+        drawText(cv, '这个池子还是空白呢～', px, cy, font, THEME.muted)
+        drawText(cv, '等小鱼下次来翻，这里就会有啦～', px, cy + 42, font, THEME.muted)
+        return
+      }
+      drawTileGrid(cv, tiles, px, cy, tileW, 218, TILE_GAP, font, false, false)
+      let ny = cy + tilesH + 12
+      for (const w of noteWraps) {
+        for (const line of w.lines) {
+          drawText(cv, line, px, ny, font, THEME.muted, INNER_W)
+          ny += LINE_H
+        }
+        ny += 4
+      }
+    },
+  }
+}
+
+/**
+ * 渲染崩铁抽卡记录卡片（六池总览或单池）。
+ * data: see lib/gacha-sr.mjs loadSrGachaOverview / loadSrGachaPool
+ */
+export function renderSrGachaCard (data) {
+  if (!data || typeof data !== 'object') throw new Error('缺少崩铁抽卡数据')
+  const font = bodyFont()
+  const kind = data.kind === 'sr-pool' ? 'pool' : 'overview'
+  const blocks = []
+  if (kind === 'overview') {
+    blocks.push(metricsCard(buildSrMetrics(data, kind), '抽卡小总览', font))
+    const pools = Array.isArray(data.pools) ? data.pools : []
+    for (const p of pools) {
+      if (!p) continue
+      const gid = String(p.gid)
+      const show = SR_BASE_POOLS.has(gid) || ((gid === '2' || gid === '21' || gid === '22') && (Number(p.fiveCount) > 0 || Number(p.pity) > 0))
+      if (show) blocks.push(layoutSrPoolSection(p, font))
+    }
+  } else {
+    const p = data.pool && typeof data.pool === 'object' ? data.pool : {}
+    blocks.push(metricsCard(buildSrMetrics({ pool: p }, kind), `崩铁抽卡 · ${p.name || '跃迁'}`, font))
+    blocks.push(layoutSrPoolSection(p, font))
+  }
+
+  let y = HEADER_TOP + HEADER_H + 20
+  let bottom = y
+  for (const b of blocks) bottom += b.h + CARD_GAP
+  bottom -= CARD_GAP
+  const footerTop = bottom + 24
+  const footerBottom = footerTop + wrapText(SR_NOTE, font, CARD_W - 40, 2).lines.length * LINE_H + 14 + LINE_H
+  const H = footerBottom + 40
+  const cv = new Canvas(W, H, THEME.bg)
+  drawBackground(cv, H)
+  drawHeader(cv, data, font, { kicker: '小鱼抽卡记录 · 米游社', title: '崩铁抽卡记录' })
+  for (const b of blocks) {
+    b.draw(cv, y)
+    y += b.h + CARD_GAP
+  }
+  drawFooter(cv, footerTop, font, data.generatedAt, SR_NOTE)
   return encodePng(W, H, cv.buf)
 }

@@ -10,6 +10,7 @@
 - 原神幽境危战战绩（`~原神幽境 [上期]` / `~幽境 [上期]`，只用自己的绑定查本期或上期幽境）
 - 原神角色面板（动态角色名 `~甘雨 [UID]`，只用自己的绑定，解析角色别名；展示面板属性、武器与被动、圣遗物评分/词条和喵喵评分权重）
 - 崩铁角色面板（动态角色名 `~流萤 [UID]` / `~昔涟 [UID]`，只用自己的绑定，解析崩铁角色别名；展示行迹/星魂、面板属性、光锥与叠影被动、遗器评分/词条/套装和喵喵评分权重）
+- 崩铁角色面板已补齐 4.8 的艾莲/耀嘉音；因与绝区零重名，裸名 `~艾莲` 仍归绝区零，崩铁版用 `~崩铁艾莲` / `~崩铁耀嘉音`（也可 `星铁` 前缀）
 - 绝区零角色面板（动态角色名 `~艾莲 [UID]` / `~雅 [UID]`，只用自己的绑定，解析绝区零角色别名；展示立绘/属性、武器与技能、驱动盘主副属性/评分/词条/套装和评分权重）
 - 崩铁开拓者名片（`~崩铁名片` / `~星铁名片 [UID]`，默认查绑定角色，也可带 9 位 UID 查公开战绩）
 - 崩铁终局战绩：混沌回忆 `~崩铁混沌 [上期] [UID]` / `~混沌`、虚构叙事 `~崩铁虚构` / `~虚构`、末日幻影 `~崩铁末日` / `~末日`、异相仲裁 `~崩铁异相` / `~异相`（默认本期，带上期或 9 位 UID 查公开战绩）
@@ -205,7 +206,7 @@
 - `assets/card-art/`：维护者自用随机底图（64 张 JPEG，按 `card-art/index.json` 选择）与 `assets/regions/` 地区图标（25 张 PNG）——由维护者提供并确认可用于本仓库动态卡片。
 - `assets/gacha-icons/`：原神抽卡角色/武器图标（389 条索引）与 `assets/ZCOOLKuaiLe.ttf`；游戏图标来自米哈游公开资料，版权归原权利人，不随 Apache-2.0 授权。
 - `assets/gs-profile/`：原神角色立绘（splash）、头像（face）与元素图标（element），来自维护者自用素材/官方公开资料；`assets/miao-gs/` 与 `assets/gs-artis/` 为喵喵插件（MIT）评分规则及派生数据，仅用于角色面板评分。
-- `assets/hsr-profile/`：崩铁角色立绘（109 张 splash WebP）、头像（109 张 face WebP）与元素图标（7 张 WebP），来自维护者自用素材/官方公开资料；`lib/miao-sr/artifact/artis-mark.mjs`、`lib/sr-artis.mjs`、`lib/sr-profile-meta.mjs`、`lib/sr-weapon-meta.mjs` 与 `lib/sr-artifact-meta.mjs` 为喵喵插件（MIT）评分规则及派生数据，仅用于角色面板评分。
+- `assets/hsr-profile/`：崩铁角色立绘（111 张 splash WebP）、头像（111 张 face WebP）与元素图标（7 张 WebP），来自维护者自用素材/官方公开资料；`lib/miao-sr/artifact/artis-mark.mjs`、`lib/sr-artis.mjs`、`lib/sr-profile-meta.mjs`、`lib/sr-weapon-meta.mjs` 与 `lib/sr-artifact-meta.mjs` 为喵喵插件（MIT）评分规则及派生数据，仅用于角色面板评分。
 - `assets/zzz-profile/`：绝区零元素与属性图标（10 个元素/特性图标目录、147 个属性图标）来自维护者自用素材；`lib/zzz-artis.mjs`、`lib/zzz-profile-meta.mjs` 为 ZZZ-Plugin（AGPL-3.0）评分规则与派生数据，仅用于角色面板评分。
 - `assets/font-body.bin/json` 仍作为无 Chromium 时纯 Node.js 文字卡的回退字库。
 

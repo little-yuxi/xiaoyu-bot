@@ -167,6 +167,10 @@ def main():
         n = p.parent.name
         out_aliases['gs'].setdefault(n.lower(), n)
     for n in metas:
+        # 同名角色若已在其他游戏别名表中（如绝区零的艾莲/耀嘉音），
+        # 不覆盖裸名；用“崩铁/星铁+角色名”可精确调用崩铁面板。
+        if n.lower() in out_aliases['gs'] or n.lower() in out_aliases['zzz']:
+            continue
         out_aliases['sr'].setdefault(n.lower(), n)
     # ZZZ canonical names are already in state aliases; keep no extra guesses here.
     (LIB / 'character-aliases.mjs').write_text(

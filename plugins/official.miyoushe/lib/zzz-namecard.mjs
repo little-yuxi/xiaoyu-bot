@@ -51,7 +51,7 @@ function fpBody (deviceId) {
   })
 }
 
-async function getFp (ctx, cookie, deviceId) {
+export async function getZzzFp (ctx, cookie, deviceId) {
   const body = fpBody(deviceId)
   const j = await fetchObject(ctx, ZZZ_NAMECARD_FP_URL, {
     method: 'POST',
@@ -71,7 +71,7 @@ async function getFp (ctx, cookie, deviceId) {
   return fp
 }
 
-function recordHeaders (cookie, deviceId, fp, query) {
+export function zzzRecordHeaders (cookie, deviceId, fp, query) {
   return {
     'x-rpc-app_version': '2.73.1',
     'x-rpc-client_type': '5',
@@ -88,7 +88,7 @@ function recordHeaders (cookie, deviceId, fp, query) {
   }
 }
 
-async function ownZzzRole (ctx, binding) {
+export async function ownZzzRole (ctx, binding) {
   const { cookie, deviceId } = await buildFullCookie(ctx, binding)
   const roles = (await signRoleList(ctx, cookie, deviceId, 'nap_cn', 'nap'))
     .filter((r) => /^\d+$/.test(String(r?.game_uid || '')))
@@ -109,7 +109,7 @@ async function ownZzzRole (ctx, binding) {
 async function queryIndex (ctx, cookie, deviceId, fp, uid, region) {
   const query = `lang=zh-cn&role_id=${encodeURIComponent(uid)}&server=${encodeURIComponent(region)}`
   return fetchObject(ctx, `${ZZZ_NAMECARD_API}index?${query}`, {
-    headers: recordHeaders(cookie, deviceId, fp, query),
+    headers: zzzRecordHeaders(cookie, deviceId, fp, query),
   }, '米游社绝区零面板接口没连上，稍后再试试～', '米游社绝区零面板接口返回的数据看不懂，稍后再试试～')
 }
 
@@ -138,7 +138,7 @@ export async function loadZzzNamecard (ctx, binding, options = {}) {
     info = await ownZzzRole(ctx, binding)
   }
 
-  const fp = await getFp(ctx, info.cookie, info.deviceId)
+  const fp = await getZzzFp(ctx, info.cookie, info.deviceId)
   const j = await queryIndex(ctx, info.cookie, info.deviceId, fp, info.uid, info.region)
   const ret = Number(j.retcode)
   const msg = String(j.message || '')

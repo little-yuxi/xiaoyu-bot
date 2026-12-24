@@ -26,6 +26,8 @@ import { loadGsEndgame, normalizeGsEndgamePeriod } from './lib/gs-endgame.mjs'
 import { renderGsEndgame } from './lib/gs-endgame-render.mjs'
 import { loadHsrEndgame, normalizeHsrEndgamePeriod, HSR_ENDGAME_MODES } from './lib/hsr-endgame.mjs'
 import { renderHsrEndgame } from './lib/hsr-endgame-render.mjs'
+import { loadZzzAbyss, normalizeZzzAbyssPeriod } from './lib/zzz-abyss.mjs'
+import { renderZzzAbyss } from './lib/zzz-abyss-render.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -540,6 +542,69 @@ export default {
       }
     }
 
+    const zzzAbyssHandler = async (message, argRaw) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      const tokens = String(argRaw || '').trim().split(/\s+/).filter(Boolean)
+      let period = 'current'
+      let target = ''
+      let seenPeriod = false
+      let invalid = false
+      for (const token of tokens) {
+        if (/^\d+$/.test(token)) {
+          if (target) invalid = true
+          else target = token
+          continue
+        }
+        const p = normalizeZzzAbyssPeriod(token)
+        if (p && !seenPeriod) {
+          period = p
+          seenPeriod = true
+        } else {
+          invalid = true
+        }
+      }
+      if (target && !/^\d{8,12}$/.test(target)) {
+        await ctx.reply(message, 'UID 好像写得不对哦～ 应该是 8-12 位数字～')
+        return
+      }
+      if (invalid) {
+        await ctx.reply(message, '绝区零深渊战绩只分本期和上期，还能带 8-12 位 UID 查公开战绩哦～ 可以发：~绝区零深渊 [上期] [UID]')
+        return
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '还在翻上一条绝区零深渊战绩，等小鱼一下下～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, target
+          ? `小鱼去翻翻 UID ${target} 的绝区零式舆防卫战战绩，稍等一下～`
+          : period === 'prev'
+            ? '小鱼去翻翻上期绝区零式舆防卫战战绩，稍等一下～'
+            : '小鱼去翻翻绝区零式舆防卫战战绩，稍等一下～')
+        const card = await loadZzzAbyss(ctx, binding, {
+          period,
+          targetUid: target || undefined,
+          generatedAt: new Date().toISOString(),
+        })
+        const png = renderZzzAbyss(card)
+        const filename = target
+          ? `绝区零深渊-${target}.png`
+          : period === 'prev' ? '绝区零深渊-上期.png' : '绝区零深渊.png'
+        await ctx.sendImage(message, { filename, buffer: png, contentType: 'image/png' })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '绝区零深渊战绩没查成，稍后再试试～'))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
     ctx.on('message', async (message) => {
       const bare = bareText(message?.text).trim()
       const m = /^(?:崩铁|星铁)(?:名片|卡片)?(\d{9})$/.exec(bare)
@@ -826,6 +891,12 @@ export default {
       usage: '~绳匠 [UID]',
       aliases: ['绳匠名片', '绳匠卡片', '绳匠资料', '绳匠面板'],
       handler: (message, args) => zzzNamecard(message, args),
+    })
+    ctx.command('绝区零深渊', {
+      description: '查询绝区零式舆防卫战战绩（默认本期，可带上期或历史，也可带 8-12 位 UID 查公开战绩）',
+      usage: '~绝区零深渊 [上期] [UID]',
+      aliases: ['绝区零式舆', '绝区零防卫战', '绝区零式舆防卫战', '式舆', '防卫战', '式舆防卫战', '绝深渊'],
+      handler: (message, args) => zzzAbyssHandler(message, args),
     })
   },
 

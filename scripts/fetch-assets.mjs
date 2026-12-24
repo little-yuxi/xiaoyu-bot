@@ -163,9 +163,7 @@ export async function ensureAssets({ force = false, quiet = false } = {}) {
   }
 
   if (needsDownload) {
-    if (!quiet) {
-      console.log(`官方素材包未安装或已更新（约 ${formatMB(meta.size)}），开始下载：${url}`);
-    }
+    console.log(`官方素材包未安装或已更新（约 ${formatMB(meta.size)}），开始下载：${url}`);
     await download(url, cached, meta);
   }
 

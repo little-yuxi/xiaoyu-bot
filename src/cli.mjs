@@ -42,6 +42,17 @@ function loadProjectEnv() {
   }
 }
 
+async function ensureOfficialAssetsBeforeStart() {
+  try {
+    const { ensureAssets } = await import('../scripts/fetch-assets.mjs');
+    const result = await ensureAssets({ quiet: true });
+    if (!result.skipped) console.log(`官方素材已自动安装：${result.asset}`);
+  } catch (error) {
+    console.warn(`官方素材自动下载失败：${error.message}`);
+    console.warn('机器人会继续启动；可稍后运行 node scripts/fetch-assets.mjs 重试。素材缺失时 official.catalog / official.guide / official.miyoushe 的相关功能不可用。');
+  }
+}
+
 function readManifests(root, config) {
   const dir = path.resolve(root, config.plugins.dir || 'plugins');
   const out = [];
@@ -138,6 +149,7 @@ async function main() {
   if (cmd === 'update') return cmdUpdate(sub, flags);
   if (cmd === 'start' || cmd === 'dev') {
     if (cmd === 'dev') process.env.XIAOYU_BOT_DEV = '1';
+    await ensureOfficialAssetsBeforeStart();
     const app = await createApp();
     console.log(`\n请在浏览器打开 http://127.0.0.1:${app.port}/console/`);
     console.log('首次启动管理员令牌在 data/admin-token，或通过 XIAOYU_BOT_ADMIN_TOKEN 设置。\n');

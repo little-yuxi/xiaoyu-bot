@@ -3,11 +3,12 @@
 ## 本地运行
 
 ```bash
-node scripts/fetch-assets.mjs  # 仅源码 clone 需要：下载官方素材包（约 700 MB）
 cp .env.example .env
 # 修改 XIAOYU_BOT_ADMIN_TOKEN 为随机长串
 node src/cli.mjs start
 ```
+
+首次启动如果缺少官方素材会自动下载并解压（约 698 MB，需要联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`。
 
 Windows PowerShell 用 `Copy-Item .env.example .env`；`.env` 会被 CLI 自动读取。打开 `http://127.0.0.1:8730/console/`。系统差异（Windows / macOS / Linux / WSL / Docker）见 [PLATFORMS.md](PLATFORMS.md)，全部配置项见 [CONFIGURATION.md](CONFIGURATION.md)。
 

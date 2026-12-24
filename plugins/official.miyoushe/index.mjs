@@ -14,6 +14,8 @@ import { resolveSrPoolArg, loadSrGachaOverview, loadSrGachaPool } from './lib/ga
 import { resolveZzzPoolArg, loadZzzGachaOverview, loadZzzGachaPool } from './lib/gacha-zzz.mjs'
 import { loadGsNamecard } from './lib/namecard.mjs'
 import { renderGsNamecard } from './lib/namecard-render.mjs'
+import { loadHygNamecard } from './lib/hyg-namecard.mjs'
+import { renderHygNamecard } from './lib/hyg-namecard-render.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -277,6 +279,47 @@ export default {
       await gsNamecard(message, m[1])
     })
 
+    const hygNamecard = async (message, targetRaw) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      const target = String(targetRaw || '').trim().split(/\s+/)[0] || ''
+      if (target && !/^\d{9}$/.test(target)) {
+        await ctx.reply(message, 'UID 好像写得不对哦～ 应该是 9 位数字～')
+        return
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '小鱼还在查米游社数据呢，等这轮弄完啦～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, target ? `小鱼去翻翻 UID ${target} 的星布谷地名片，稍等一下～` : '小鱼去找找你的星布谷地名片，稍等一下～')
+        const card = await loadHygNamecard(ctx, binding, { targetUid: target || undefined, generatedAt: new Date().toISOString() })
+        const png = renderHygNamecard(card)
+        await ctx.sendImage(message, {
+          filename: target ? `星布谷地名片-${target}.png` : '星布谷地名片.png',
+          buffer: png,
+          contentType: 'image/png',
+        })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '星布谷地名片没查成，稍后再试试～'))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
+    ctx.on('message', async (message) => {
+      const bare = bareText(message?.text).trim()
+      const m = /^(?:杏鲍菇|星布谷地)(?:名片|卡片)?(\d{9})$/.exec(bare)
+      if (!m) return
+      await hygNamecard(message, m[1])
+    })
+
     ctx.command('扫码绑定', {
       description: '扫码绑定米游社账号（也可私聊发完整 Cookie）',
       usage: '~扫码绑定',
@@ -477,6 +520,18 @@ export default {
       description: '查询绝区零抽卡记录总览或单个频段',
       usage: '~绝区零抽卡记录 [独家/音擎/邦布/常驻/重映/回响]',
       handler: zzzGachaHandler,
+    })
+    ctx.command('杏鲍菇名片', {
+      description: '查询星布谷地种星人名片（默认查绑定角色，可带 9 位 UID 查公开名片）',
+      usage: '~杏鲍菇名片 [UID]',
+      aliases: ['杏鲍菇卡片'],
+      handler: (message, args) => hygNamecard(message, args),
+    })
+    ctx.command('星布谷地名片', {
+      description: '查询星布谷地种星人名片（可带 9 位 UID 查公开名片）',
+      usage: '~星布谷地名片 [UID]',
+      aliases: ['星布谷地卡片'],
+      handler: (message, args) => hygNamecard(message, args),
     })
   },
 

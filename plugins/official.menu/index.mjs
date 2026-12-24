@@ -5,15 +5,21 @@ export default {
       description: '查看当前可用的指令',
       usage: '~help',
       async handler() {
-        const cmds = ctx.listCommands().filter((cmd) => cmd.pluginId !== 'official.guide');
+        const cmds = ctx.listCommands().filter((cmd) => !['official.guide', 'official.calendar', 'official.catalog'].includes(cmd.pluginId));
         const lines = ['🐟 小鱼机器人指令菜单'];
         for (const cmd of cmds) {
           const alias = cmd.aliases?.length ? `（别名：${cmd.aliases.join('、')}）` : '';
           lines.push(`· ~${cmd.name} ${cmd.usage ? `${cmd.usage} ` : ''}— ${cmd.description || '暂无说明'}${alias}`);
         }
         const plugins = ctx.listPlugins();
+        if (plugins.some((p) => p.id === 'official.calendar')) {
+          lines.push('· ~日历 原神 / ~原神日历（崩铁、绝区零、星布谷地同理） — 游戏活动、卡池与深渊日历');
+        }
         if (plugins.some((p) => p.id === 'official.guide')) {
           lines.push('· ~女皇攻略 / ~原神女皇攻略 — 角色攻略卡（崩铁：~崩铁艾莲攻略；绝区零：~绝区零艾莲攻略）');
+        }
+        if (plugins.some((p) => p.id === 'official.catalog')) {
+          lines.push('· ~雾切 / ~天空弓（或 ~武器 雾切） — 原神武器图鉴卡');
         }
         lines.push('', `已启用插件：${plugins.length ? plugins.map((p) => `${p.name}@${p.version}`).join('、') : '无'}`);
         lines.push('提示：如果你改了指令前缀，把 ~ 换成你设置的前缀即可。');

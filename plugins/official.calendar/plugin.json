@@ -8,5 +8,5 @@
   "license": "Apache-2.0",
   "entry": "./index.mjs",
   "permissions": ["messages:read", "messages:send", "network:http", "assets:read"],
-  "contributes": { "commands": ["日历"] }
+  "contributes": { "commands": ["日历", "原神日历", "崩铁日历", "星铁日历", "绝区零日历", "星布谷地日历"] }
 }

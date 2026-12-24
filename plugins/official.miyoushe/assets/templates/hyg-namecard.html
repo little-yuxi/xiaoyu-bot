@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=600, initial-scale=1">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+@font-face{font-family:'ZCOOL KuaiLe';src:url('__FONT__') format('truetype');font-display:swap}
+html,body{margin:0;padding:0;background:transparent}
+body{width:600px;font-family:'ZCOOL KuaiLe',"Noto Color Emoji","Noto Sans CJK SC",sans-serif;color:#355486;font-weight:700}
+.frame{position:relative;width:600px;border-radius:36px;overflow:hidden;
+  background:linear-gradient(158deg,#f4faff 0%,#e0efff 45%,#cfe4ff 100%);
+  padding:26px 24px 20px;box-shadow:0 0 0 3px rgba(255,255,255,.92) inset}
+.frame::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+   radial-gradient(circle at 9% 5%,rgba(255,255,255,.95) 0 6%,transparent 7%),
+   radial-gradient(circle at 92% 11%,rgba(255,255,255,.6) 0 7%,transparent 8%),
+   radial-gradient(circle at 83% 90%,rgba(255,255,255,.42) 0 10%,transparent 11%)}
+.frame::after{content:'';position:absolute;inset:0;border-radius:36px;
+  border:3px solid rgba(255,255,255,.78);pointer-events:none}
+.content{position:relative;z-index:2}
+h1{margin-top:2px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:42px;line-height:1.25;color:#3d5f95;font-weight:800;
+  -webkit-text-stroke:1.1px #3d5f95;paint-order:stroke fill;
+  text-shadow:0 2px 0 #fff,0 6px 16px rgba(110,150,220,.28)}
+h1 .fish{display:inline-block;width:30px;text-align:center;font-size:22px;flex:none}
+h1 .tt{display:inline-block;letter-spacing:2px;margin-right:-2px}
+.acct{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.pill{background:rgba(255,255,255,.84);border:2px solid rgba(165,197,238,.6);border-radius:999px;
+  padding:4px 13px;font-size:14px;color:#4f76aa;letter-spacing:.3px;
+  box-shadow:0 3px 8px rgba(120,160,215,.12)}
+.ov,.sec{position:relative;background:rgba(255,255,255,.66);border:2px solid rgba(165,197,238,.65);
+  border-radius:24px;padding:14px 15px 14px;margin-top:12px;
+  box-shadow:0 6px 16px rgba(120,160,215,.13),inset 0 1px 0 rgba(255,255,255,.9)}
+.ov{margin-top:13px;padding:15px 16px 14px}
+.ttl{font-size:22px;color:#3d5f95;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.ttl .bar{width:6px;height:20px;border-radius:4px;background:linear-gradient(180deg,#62b5f2,#4a8ee0);box-shadow:0 1px 3px rgba(80,110,170,.25)}
+.ttl .right{margin-left:auto;font-size:13px;color:#6b87ad;font-weight:700;white-space:nowrap}
+.hero{display:flex;align-items:center;gap:14px;padding:15px 16px}
+.hero-ava{flex:none;width:82px;height:82px;border-radius:50%;padding:3px;overflow:hidden;
+  background:linear-gradient(145deg,#c6e8ff,#72b7f0);box-shadow:0 4px 12px rgba(70,110,170,.25)}
+.hero-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#e8f5ff}
+.hero-txt{min-width:0;line-height:1.25}
+.hero-name{font-size:30px;color:#3d5f95;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-sub{font-size:14px;color:#6b87ad;margin-top:5px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.htag{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:12px;color:#4f76aa;background:rgba(255,255,255,.8);border:1.5px solid rgba(165,197,238,.62);white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metric{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(230,241,255,.22));border-radius:15px;padding:9px 4px 8px;
+  text-align:center;min-width:0;border:1.5px solid rgba(255,255,255,.9)}
+.metric .k{font-size:14px;color:#7f9cc3;white-space:nowrap}
+.metric .v{font-size:29px;line-height:1.25;color:#3d5f95;margin-top:1px;white-space:nowrap}
+.metric .v small{font-size:13px;color:#7f9cc3}
+.metric .s{font-size:12px;color:#8aa5c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.narr{margin-top:10px;background:linear-gradient(90deg,rgba(255,236,200,.82),rgba(255,249,235,.58));
+  border:1px solid rgba(242,190,105,.48);border-radius:14px;padding:9px 12px;
+  font-size:15px;color:#80561f;line-height:1.65}
+.narr b{color:#734810}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.52);
+  border:1.5px solid rgba(255,255,255,.88);border-radius:14px;padding:8px 11px;min-width:0}
+.meta .k{font-size:13px;color:#7f9cc3;white-space:nowrap}
+.meta .v{font-size:15px;color:#3d5f95;white-space:nowrap}
+.meta .v.on{color:#2f9464}
+.npc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.npc{display:flex;align-items:center;gap:10px;min-width:0;background:linear-gradient(180deg,rgba(247,251,255,.42),rgba(234,243,255,.26));
+  border:1.5px solid rgba(255,255,255,.95);border-radius:16px;padding:8px 10px;box-shadow:0 2px 7px rgba(120,160,215,.09)}
+.npc-ava{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;padding:2px;background:linear-gradient(145deg,#c6e8ff,#72b7f0)}
+.npc-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#eef8ff}
+.npc-txt{min-width:0;line-height:1.25}
+.npc-name{font-size:18px;color:#3d5f95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npc-lv{font-size:12px;color:#6b87ad;margin-top:4px;white-space:nowrap}
+.npc-lv b{color:#e09a3a;font-size:14px}
+.npc-none{grid-column:span 2;text-align:center;padding:12px;color:#6b87ad;font-size:14px}
+.codex{display:flex;flex-direction:column;gap:8px}
+.cx-row{display:grid;grid-template-columns:46px 1fr 92px;align-items:center;gap:8px}
+.cx-name{font-size:15px;color:#3d5f95;white-space:nowrap}
+.cx-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(165,197,238,.55);overflow:hidden}
+.cx-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#7fc3f5,#4a8ee0);min-width:4px}
+.cx-val{font-size:12px;color:#5f84b7;text-align:right;white-space:nowrap}
+.cx-val b{font-size:13px;color:#3d5f95}
+.note{margin-top:10px;text-align:center;font-size:12px;color:rgba(255,255,255,.94);line-height:1.6;text-shadow:0 1px 3px rgba(28,48,88,.45)}
+.footer{margin-top:6px;text-align:center;font-size:14px;color:rgba(255,255,255,.96);letter-spacing:.3px;text-shadow:0 1px 3px rgba(28,48,88,.45)}
+</style></head>
+<body>
+<div class="frame"><div class="content">__CONTENT__</div></div>
+__ART_STYLE__
+</body>
+</html>

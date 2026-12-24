@@ -22,6 +22,8 @@ import { loadZzzNamecard } from './lib/zzz-namecard.mjs'
 import { renderZzzNamecard } from './lib/zzz-namecard-render.mjs'
 import { loadGsAbyss } from './lib/gs-abyss.mjs'
 import { renderGsAbyss } from './lib/gs-abyss-render.mjs'
+import { loadGsEndgame, normalizeGsEndgamePeriod } from './lib/gs-endgame.mjs'
+import { renderGsEndgame } from './lib/gs-endgame-render.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -325,6 +327,46 @@ export default {
       }
     }
 
+    const gsEndgameHandler = (mode) => async (message, argRaw) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      const isTheater = mode === 'theater'
+      const commandName = isTheater ? '剧诗' : '幽境'
+      const arg = String(argRaw || '').trim().split(/\s+/)[0] || ''
+      const period = normalizeGsEndgamePeriod(arg)
+      if (!period) {
+        await ctx.reply(message, `${commandName}记录只分本期和上期哦，可以发：~原神${commandName} / ~原神${commandName} 上期`)
+        return
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '还在翻上一条终局战绩，等小鱼一下下～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        const label = isTheater ? '幻想真境剧诗' : '幽境危战'
+        await ctx.reply(message, period === 'prev'
+          ? `小鱼去翻翻上期${label}战绩，稍等一下～`
+          : `小鱼去翻翻${label}战绩，稍等一下～`)
+        const card = await loadGsEndgame(ctx, binding, { kind: mode, period, generatedAt: new Date().toISOString() })
+        const png = renderGsEndgame(card)
+        await ctx.sendImage(message, {
+          filename: `原神${commandName}${period === 'prev' ? '-上期' : ''}.png`,
+          buffer: png,
+          contentType: 'image/png',
+        })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, isTheater ? '剧诗战绩没查成，稍后再试试～' : '幽境战绩没查成，稍后再试试～'))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
     const hygNamecard = async (message, targetRaw) => {
       const userId = String(message.userId || '')
       if (!userId) return
@@ -527,6 +569,18 @@ export default {
       usage: '~原神深渊 [上期]',
       aliases: ['深渊'],
       handler: (message, args) => gsAbyss(message, args),
+    })
+    ctx.command('原神剧诗', {
+      description: '查询原神幻想真境剧诗战绩（默认本期，可带上期或历史）',
+      usage: '~原神剧诗 [上期]',
+      aliases: ['剧诗'],
+      handler: gsEndgameHandler('theater'),
+    })
+    ctx.command('原神幽境', {
+      description: '查询原神幽境危战战绩（默认本期，可带上期或历史）',
+      usage: '~原神幽境 [上期]',
+      aliases: ['幽境'],
+      handler: gsEndgameHandler('saga'),
     })
 
     ctx.command('原神抽卡记录', {

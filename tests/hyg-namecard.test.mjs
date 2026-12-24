@@ -266,7 +266,7 @@ test('插件指令：杏鲍菇名片/星布谷地名片与粘连 UID 监听', as
   const state = createCtx(mock.fetchImpl)
   await plugin.setup(state.ctx)
   assert.deepEqual([...state.commands.keys()], [
-    '扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神深渊', '原神抽卡记录',
+    '扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神深渊', '原神剧诗', '原神幽境', '原神抽卡记录',
     '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片', '崩铁名片', '星铁名片', '绳匠',
   ])
   await state.store.set(bindingKey('40001'), makeBinding())

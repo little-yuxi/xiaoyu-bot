@@ -3,7 +3,7 @@
   "name": "米游社",
   "version": "0.1.0",
   "apiVersion": "1",
-  "description": "米游社账号扫码绑定与每日签到（原神、星布谷地）",
+  "description": "米游社账号扫码绑定、每日签到与原神抽卡记录查询",
   "author": "XiaoyuBot",
   "license": "Apache-2.0",
   "entry": "./index.mjs",
@@ -14,5 +14,5 @@
     "qrTtlMs": 300000,
     "qrPixelSize": 720
   },
-  "contributes": { "commands": ["扫码绑定", "解除绑定", "签到"] }
+  "contributes": { "commands": ["扫码绑定", "解除绑定", "签到", "原神抽卡记录"] }
 }

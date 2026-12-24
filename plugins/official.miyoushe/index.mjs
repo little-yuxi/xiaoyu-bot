@@ -8,9 +8,10 @@ import {
   signAccount,
 } from './lib/mihoyo.mjs'
 import { renderQrPng } from './lib/qr.mjs'
-import { renderGachaCard, renderSrGachaCard } from './lib/gacha-render.mjs'
+import { renderGachaCard, renderSrGachaCard, renderZzzGachaCard } from './lib/gacha-render.mjs'
 import { resolvePoolArg, loadGachaOverview, loadGachaPool } from './lib/gacha.mjs'
 import { resolveSrPoolArg, loadSrGachaOverview, loadSrGachaPool } from './lib/gacha-sr.mjs'
+import { resolveZzzPoolArg, loadZzzGachaOverview, loadZzzGachaPool } from './lib/gacha-zzz.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -380,6 +381,47 @@ export default {
       description: '查询崩坏：星穹铁道抽卡记录（崩铁抽卡记录别名）',
       usage: '~星铁抽卡记录 [角色/光锥/常驻/新手/联动角色/联动光锥]',
       handler: srGachaHandler,
+    })
+
+    const zzzGachaHandler = async (message, args) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '小鱼还在翻抽卡记录呢，等这轮弄完啦～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        const arg = String(args || '').trim().split(/\s+/)[0] || ''
+        let gid = null
+        if (arg) {
+          gid = resolveZzzPoolArg(arg)
+          if (!gid) {
+            await ctx.reply(message, '不认识这个卡池哦～ 可以发：~绝区零抽卡记录 独家 / 音擎 / 邦布 / 常驻 / 重映 / 回响')
+            return
+          }
+        }
+        await ctx.reply(message, '小鱼去翻翻绝区零抽卡记录，稍等一下～')
+        const card = gid
+          ? await loadZzzGachaPool(ctx, binding, userId, gid, { delayMs: 250 })
+          : await loadZzzGachaOverview(ctx, binding, userId, { delayMs: 250 })
+        const png = renderZzzGachaCard(card)
+        await ctx.sendImage(message, { filename: '绝区零抽卡记录.png', buffer: png, contentType: 'image/png' })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '绝区零抽卡记录没查成，稍后再试试～'))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+    ctx.command('绝区零抽卡记录', {
+      description: '查询绝区零抽卡记录总览或单个频段',
+      usage: '~绝区零抽卡记录 [独家/音擎/邦布/常驻/重映/回响]',
+      handler: zzzGachaHandler,
     })
   },
 

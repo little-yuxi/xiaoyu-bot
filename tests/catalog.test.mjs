@@ -49,7 +49,7 @@ test('official.catalog 支持 ~武器名直出与显式命令，发 WebP 图鉴�
   assert.equal(state.listeners.has('message'), true);
   assert.deepEqual([...state.commands.keys()], [
     '武器', '原神武器', '圣遗物', '原神圣遗物', '料理', '原神料理',
-    '光锥', '崩铁光锥', '遗器', '崩铁遗器',
+    '光锥', '崩铁光锥', '遗器', '崩铁遗器', '怪物', '原神怪物', '崩铁怪物',
   ]);
 
   await say(state, '~雾切');
@@ -238,10 +238,82 @@ test('official.catalog 崩铁遗器支持直出/旧写法、冲突与跨游戏�
   assert.match(await state.commands.get('遗器').handler({}, '不存在的遗器'), /没有找到/);
 });
 
+test('official.catalog 原神怪物支持名称直出、与料理/角色别称冲突与显式写法', async () => {
+  const state = createCtx();
+  await plugin.setup(state.ctx);
+
+  await say(state, '~若陀龙王');
+  assert.equal(state.replies.at(-1).text, '原神怪物「若陀龙王」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  await say(state, '~火深渊法师');
+  assert.equal(state.replies.at(-1).text, '原神怪物「火深渊法师」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  // 同名异种的异种魔兽只保留一张同名称卡；单字名不直出，但显式命令可用
+  await say(state, '~重甲蟹');
+  assert.equal(state.replies.at(-1).text, '原神怪物「重甲蟹」来啦～');
+  await say(state, '~狐');
+  assert.equal(state.replies.length, 0);
+  assert.equal(state.images.length, 0);
+  const fox = await state.commands.get('怪物').handler({}, '狐');
+  assert.equal(fox.text, '原神怪物「狐」来啦～');
+  assertWebp(fox.image);
+
+  // 与料理同名的「黄金蟹」按自用顺序先走料理，显式 ~怪物 才查怪物
+  await say(state, '~黄金蟹');
+  assert.equal(state.replies.at(-1).text, '原神料理「美味的黄金蟹」来啦～');
+  const crab = await state.commands.get('怪物').handler({}, '黄金蟹');
+  assert.equal(crab.text, '原神怪物「黄金蟹」来啦～');
+  assertWebp(crab.image);
+
+  // 「柴犬」同时是五郎的角色别称，直出不触发，显式命令仍可查
+  await say(state, '~柴犬');
+  assert.equal(state.replies.length, 0);
+  assert.equal(state.images.length, 0);
+  const dog = await state.commands.get('原神怪物').handler({}, '柴犬');
+  assert.equal(dog.text, '原神怪物「柴犬」来啦～');
+  assertWebp(dog.image);
+
+  assert.match(await state.commands.get('怪物').handler({}, ''), /用法/);
+  assert.match(await state.commands.get('怪物').handler({}, '不存在的怪物'), /没有找到/);
+});
+
+test('official.catalog 崩铁怪物支持名称直出、角色名优先与旧写法', async () => {
+  const state = createCtx();
+  await plugin.setup(state.ctx);
+
+  await say(state, '~银鬃近卫');
+  assert.equal(state.replies.at(-1).text, '崩铁怪物「银鬃近卫」来啦～');
+  assertWebp(state.images.at(-1).image);
+  await say(state, '~可可利亚');
+  assert.equal(state.replies.at(-1).text, '崩铁怪物「可可利亚」来啦～');
+  assertWebp(state.images.at(-1).image);
+
+  // 角色名/别称优先，直出不触发怪物图鉴
+  for (const word of ['史瓦罗', '布洛妮娅', '杰帕德', '流浪者', '银枝']) {
+    await say(state, `~${word}`);
+    assert.equal(state.replies.length, 0, `${word} should not direct`);
+    assert.equal(state.images.length, 0, `${word} should not send image`);
+  }
+
+  const steller = await state.commands.get('崩铁怪物').handler({}, '史瓦罗');
+  assert.equal(steller.text, '崩铁怪物「史瓦罗」来啦～');
+  assertWebp(steller.image);
+  const bronya = await state.commands.get('崩铁怪物').handler({}, '布洛妮娅');
+  assert.equal(bronya.text, '崩铁怪物「布洛妮娅」来啦～');
+  assertWebp(bronya.image);
+  const starRail = await state.commands.get('崩铁怪物').handler({}, '可可利亚');
+  assertWebp(starRail.image);
+  assert.match(await state.commands.get('崩铁怪物').handler({}, ''), /用法/);
+  assert.match(await state.commands.get('崩铁怪物').handler({}, '不存在的怪物'), /没有找到/);
+});
+
 test('official.catalog 索引数量与 WebP 成品完整', () => {
   const expected = {
     'gs-weapons': 260, 'gs-artifacts': 65, 'gs-foods': 1014,
     'sr-weapons': 172, 'sr-artifacts': 64,
+    'gs-monsters': 576, 'sr-monsters': 295,
   };
   for (const [dir, count] of Object.entries(expected)) {
     const root = path.join(ASSETS, dir);

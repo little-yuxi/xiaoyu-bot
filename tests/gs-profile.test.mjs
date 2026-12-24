@@ -251,7 +251,7 @@ test('角色面板渲染：视图、原神 HTML 模板出图与监听接线', as
   assert.ok(registered >= 20)
   const listeners = state.events.get('message') || []
   assert.ok(listeners.length >= 1)
-  const handler = listeners[listeners.length - 1]
+  const handler = async (message) => { for (const fn of listeners) await fn(message) }
   state.store.set('binding:40001', makeBinding({ uid: '197924318' }))
   await handler({ ...PRIVATE, text: '~甘雨' })
   assert.match(state.replies[0].text, /去翻翻甘雨的角色面板/)
@@ -259,7 +259,8 @@ test('角色面板渲染：视图、原神 HTML 模板出图与监听接线', as
   if (chrome) {
     const state2 = createCtx(gsFetch().fetchImpl)
     plugin.setup(state2.ctx)
-    const listener2 = (state2.events.get('message') || []).at(-1)
+    const listeners2 = state2.events.get('message') || []
+    const listener2 = async (message) => { for (const fn of listeners2) await fn(message) }
     state2.store.set('binding:40001', makeBinding({ uid: '197924318' }))
     await listener2({ ...PRIVATE, text: '~甘雨' })
     const image = state2.images.at(-1)

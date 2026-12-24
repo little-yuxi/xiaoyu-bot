@@ -1,0 +1,290 @@
+import crypto from 'node:crypto'
+import {
+  createQrLogin,
+  queryQrLogin,
+  queryRoles,
+  normCookie,
+  makeAuthCookie,
+  signAccount,
+} from './lib/mihoyo.mjs'
+import { renderQrPng } from './lib/qr.mjs'
+
+const BINDING_PREFIX = 'binding:'
+const activeControllers = new Set()
+const DEFAULTS = { pollIntervalMs: 3000, pollMax: 102, qrTtlMs: 300000, qrPixelSize: 720 }
+
+export function bindingKey (userId) {
+  return BINDING_PREFIX + String(userId)
+}
+
+function privateMessage (message) {
+  return !message?.groupId
+}
+
+function cookieLike (text) {
+  return /(?:stoken|ltoken)[a-z0-9_]*\s*[=:]/i.test(String(text || '')) && String(text || '').includes('=')
+}
+
+function bareText (text) {
+  return String(text || '').trim().replace(/^[^\p{L}\p{N}]+/u, '')
+}
+
+function errorText (err, fallback) {
+  const msg = String(err?.message || '').trim()
+  return msg && msg.length <= 180 ? msg : fallback
+}
+
+function configOf (ctx) {
+  const c = { ...DEFAULTS, ...(ctx?.config || {}) }
+  return {
+    pollIntervalMs: Math.max(1, Number.isFinite(Number(c.pollIntervalMs)) ? Number(c.pollIntervalMs) : DEFAULTS.pollIntervalMs),
+    pollMax: Math.max(1, Number.isFinite(Number(c.pollMax)) ? Math.floor(Number(c.pollMax)) : DEFAULTS.pollMax),
+    qrTtlMs: Math.max(1000, Number.isFinite(Number(c.qrTtlMs)) ? Number(c.qrTtlMs) : DEFAULTS.qrTtlMs),
+    qrPixelSize: Math.max(160, Math.min(1600, Number.isFinite(Number(c.qrPixelSize)) ? Number(c.qrPixelSize) : DEFAULTS.qrPixelSize)),
+  }
+}
+
+function bindSuccessText (role, isPrivate) {
+  if (isPrivate) {
+    return `绑定成功啦～ 原神角色：${role.nickname || '旅行者'}（UID ${role.uid}）\nCookie 只保存在小鱼这里，不会在群里发出来，也不会写进日志哦。`
+  }
+  return '绑定成功啦～ 米游社账号已经绑定到这个 QQ 啦。\nCookie 只保存在小鱼这里，不在群里发出来哦～'
+}
+
+export default {
+  async setup (ctx) {
+    const cfg = configOf(ctx)
+    const sessions = new Map()
+    const signing = new Set()
+
+    const cancelSession = (userId) => {
+      const s = sessions.get(String(userId))
+      if (!s) return
+      s.cancel()
+      sessions.delete(String(userId))
+    }
+
+    const persistBinding = async (userId, rawCookie) => {
+      const parsed = normCookie(rawCookie)
+      if (!parsed.raw || !parsed.parts || !Object.keys(parsed.parts).length) {
+        throw new Error('没看到有效的 Cookie，请把米游社登录后的完整 Cookie 复制过来再试～')
+      }
+      const auth = makeAuthCookie(parsed.parts)
+      const role = await queryRoles(ctx, parsed.raw)
+      const binding = {
+        uid: role.uid,
+        nickname: role.nickname,
+        region: role.region,
+        ck: auth.cookie,
+        deviceId: crypto.randomUUID(),
+        boundAt: new Date().toISOString(),
+      }
+      await ctx.storage.set(bindingKey(userId), binding)
+      return { ...role, binding }
+    }
+
+    const bindAndReply = async (message, rawCookie) => {
+      const userId = String(message.userId || '')
+      try {
+        const role = await persistBinding(userId, rawCookie)
+        await ctx.reply(message, bindSuccessText(role, privateMessage(message)))
+      } catch (err) {
+        await ctx.reply(message, errorText(err, 'Cookie 无效或过期啦，重新获取完整 Cookie 再私聊发给小鱼～'))
+      }
+    }
+
+    const startQr = async (message, intro) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      if (sessions.has(userId)) {
+        await ctx.reply(message, '刚才的二维码还在等着扫呢～ 扫那张就行；也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定。')
+        return
+      }
+      let qr
+      try {
+        qr = await createQrLogin(ctx)
+      } catch (err) {
+        await ctx.reply(message, errorText(err, '二维码没生成出来，稍后再试试～'))
+        return
+      }
+      let png
+      try {
+        png = renderQrPng(qr.url, { size: cfg.qrPixelSize })
+      } catch {
+        await ctx.reply(message, '二维码图片没画出来，稍后再试试～')
+        return
+      }
+      const text = intro || (privateMessage(message)
+        ? '可以扫这张二维码绑定，也可以把米游社登录后的完整 Cookie（要含 stoken）直接发在这里～ 两种方式都可以；Cookie 只保存在小鱼这里，不在群里发哦。'
+        : '二维码只给发指令的本人扫哦～ 也可以在私聊里把完整 Cookie（含 stoken）发给小鱼，收到会自动绑定～')
+      await ctx.reply(message, text)
+      await ctx.sendImage(message, { filename: 'miyoushe-qr.png', buffer: png.buffer, contentType: 'image/png' })
+      startPoll(message, qr)
+    }
+
+    const startPoll = (message, qr) => {
+      const userId = String(message.userId || '')
+      if (sessions.has(userId)) return
+      const session = {
+        cancelled: false,
+        finished: false,
+        chatId: message.chatId,
+        timer: null,
+        wake: null,
+        cancel () {
+          if (this.cancelled) return
+          this.cancelled = true
+          if (this.wake) this.wake()
+        },
+        sleep (ms) {
+          return new Promise((resolve) => {
+            this.wake = () => { clearTimeout(this.timer); this.timer = null; this.wake = null; resolve() }
+            this.timer = setTimeout(() => { this.timer = null; this.wake = null; resolve() }, ms)
+          })
+        },
+      }
+      sessions.set(userId, session)
+      activeControllers.add(session)
+      const startedAt = Date.now()
+      const { pollIntervalMs, pollMax, qrTtlMs } = cfg
+      const expiredText = '二维码过期啦～ 重新发一次「~扫码绑定」就行；也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定。'
+
+      const loop = async () => {
+        let scanned = false
+        let errors = 0
+        try {
+          for (let i = 0; i < pollMax; i++) {
+            await session.sleep(pollIntervalMs)
+            if (session.cancelled) return
+            if (Date.now() - startedAt > qrTtlMs) {
+              await ctx.reply(message, expiredText)
+              return
+            }
+            let result
+            try {
+              result = await queryQrLogin(ctx, qr)
+            } catch (err) {
+              if (err?.fatal) {
+                await ctx.reply(message, errorText(err, '扫码绑定出了点小状况，稍后再试试～'))
+                return
+              }
+              errors++
+              if (errors >= 3) {
+                await ctx.reply(message, errorText(err, '扫码绑定出了点小状况，稍后再试试～'))
+                return
+              }
+              continue
+            }
+            if (session.cancelled) return
+            if (result.status === 'expired') {
+              await ctx.reply(message, expiredText)
+              return
+            }
+            if (result.status === 'scanned') {
+              if (!scanned) {
+                scanned = true
+                await ctx.reply(message, '扫到啦～ 在手机上点一下「确认登录」就好')
+              }
+              continue
+            }
+            if (result.status === 'confirmed') {
+              try {
+                const role = await persistBinding(userId, result.cookie)
+                await ctx.reply(message, bindSuccessText(role, privateMessage(message)))
+              } catch (err) {
+                await ctx.reply(message, errorText(err, '扫码绑定没成功，稍后再试试～'))
+              }
+              return
+            }
+          }
+          await ctx.reply(message, expiredText)
+        } finally {
+          session.finished = true
+          if (sessions.get(userId) === session) sessions.delete(userId)
+          activeControllers.delete(session)
+        }
+      }
+      void loop()
+    }
+
+    ctx.on('message', async (message) => {
+      const text = String(message?.text || '').trim()
+      if (!text || !cookieLike(text)) return
+      const bare = bareText(text)
+      if (/^(?:扫码绑定|解除绑定|签到)(?:\s|$)/.test(bare)) return
+      if (!privateMessage(message)) {
+        await ctx.reply(message, 'Cookie 不要发在群里哦！快撤回，然后私聊发给小鱼～')
+        return
+      }
+      cancelSession(message.userId)
+      await bindAndReply(message, text)
+    })
+
+    ctx.command('扫码绑定', {
+      description: '扫码绑定米游社账号（也可私聊发完整 Cookie）',
+      usage: '~扫码绑定',
+      handler: async (message, args) => {
+        const userId = String(message.userId || '')
+        if (cookieLike(args)) {
+          if (!privateMessage(message)) {
+            await ctx.reply(message, 'Cookie 不要发在群里哦！快撤回，然后私聊发给小鱼～')
+            return
+          }
+          cancelSession(userId)
+          await bindAndReply(message, args)
+          return
+        }
+        await startQr(message)
+      },
+    })
+
+    ctx.command('解除绑定', {
+      description: '解除已绑定的米游社账号',
+      usage: '~解除绑定',
+      handler: async (message) => {
+        const userId = String(message.userId || '')
+        cancelSession(userId)
+        const existed = await ctx.storage.get(bindingKey(userId))
+        if (!existed) {
+          await ctx.reply(message, '你还没有绑定 Cookie 哦～')
+          return
+        }
+        await ctx.storage.delete(bindingKey(userId))
+        await ctx.reply(message, '已解绑你的米游社 Cookie，签到等查询就不会再用它啦。')
+      },
+    })
+
+    ctx.command('签到', {
+      description: '米游社每日签到（原神 + 星布谷地）',
+      usage: '~签到',
+      handler: async (message) => {
+        const userId = String(message.userId || '')
+        if (!userId) return
+        if (signing.has(userId)) {
+          await ctx.reply(message, '小鱼正在签到呢，等这一轮弄完啦～')
+          return
+        }
+        signing.add(userId)
+        try {
+          const binding = await ctx.storage.get(bindingKey(userId))
+          if (!binding || !binding.ck || !binding.uid) {
+            await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+            return
+          }
+          await ctx.reply(message, '小鱼去米游社签到啦，稍等一下～')
+          const text = await signAccount(ctx, binding)
+          await ctx.reply(message, '米游社签到结果：\n' + text)
+        } catch (err) {
+          await ctx.reply(message, errorText(err, '签到没成功，稍后再试试～'))
+        } finally {
+          signing.delete(userId)
+        }
+      },
+    })
+  },
+
+  async dispose () {
+    for (const s of activeControllers) s.cancel()
+    activeControllers.clear()
+  },
+}

@@ -1,0 +1,773 @@
+{
+  "kind": "sr-profile",
+  "uid": "153151177",
+  "region": "prod_gf_cn",
+  "target": false,
+  "qq": "40001",
+  "nickname": "测试",
+  "name": "昔涟",
+  "element": "ice",
+  "elementRaw": "ice",
+  "data": {
+    "property_info": {
+      "1": {
+        "property_type": 1,
+        "name": "生命值",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1a11f84ac824b95f844418a7fae0a369.png",
+        "property_name_relic": "生命值",
+        "property_name_filter": "生命值"
+      },
+      "2": {
+        "property_type": 2,
+        "name": "攻击力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/98e99484c33f02321a54c8801593cb7d.png",
+        "property_name_relic": "攻击力",
+        "property_name_filter": "攻击力"
+      },
+      "3": {
+        "property_type": 3,
+        "name": "防御力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/c09874650b9a6eae65666210a61227fe.png",
+        "property_name_relic": "防御力",
+        "property_name_filter": "防御力"
+      },
+      "4": {
+        "property_type": 4,
+        "name": "速度",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/b0ebaf34c8acaae34d44c51525fb8741.png",
+        "property_name_relic": "速度",
+        "property_name_filter": "速度"
+      },
+      "5": {
+        "property_type": 5,
+        "name": "暴击率",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1204427295f1ae52110676d9235d580f.png",
+        "property_name_relic": "暴击率",
+        "property_name_filter": "暴击率"
+      },
+      "6": {
+        "property_type": 6,
+        "name": "暴击伤害",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1be26da766bceb008294b8945df542ef.png",
+        "property_name_relic": "暴击伤害",
+        "property_name_filter": "暴击伤害"
+      },
+      "7": {
+        "property_type": 7,
+        "name": "治疗量加成",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/9142622f5c142283df63261a6e3de4e4.png",
+        "property_name_relic": "治疗量加成",
+        "property_name_filter": "治疗量加成"
+      },
+      "8": {
+        "property_type": 8,
+        "name": "",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/ceca12db82d2c51481936e14d7d88ec2.png",
+        "property_name_relic": "",
+        "property_name_filter": ""
+      },
+      "9": {
+        "property_type": 9,
+        "name": "能量恢复效率",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/0f3435a2282eb508571532ee5e930608.png",
+        "property_name_relic": "能量恢复效率",
+        "property_name_filter": "能量恢复效率"
+      },
+      "10": {
+        "property_type": 10,
+        "name": "效果命中",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/18d3f74219511b15904226d2edddde6e.png",
+        "property_name_relic": "效果命中",
+        "property_name_filter": "效果命中"
+      },
+      "11": {
+        "property_type": 11,
+        "name": "效果抵抗",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/4e60ef5166bd2dddea9d6256bf4b1959.png",
+        "property_name_relic": "效果抵抗",
+        "property_name_filter": "效果抵抗"
+      },
+      "12": {
+        "property_type": 12,
+        "name": "物理属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/9085e0657a0b7f84e52cbcfc72ae514b.png",
+        "property_name_relic": "物理属性伤害提高",
+        "property_name_filter": "物理属性伤害提高"
+      },
+      "13": {
+        "property_type": 13,
+        "name": "物理属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/a3d74b9ad505da5247e82faf2305a36e.png",
+        "property_name_relic": "物理属性抗性提高",
+        "property_name_filter": "物理属性抗性提高"
+      },
+      "14": {
+        "property_type": 14,
+        "name": "火属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/eaba19adc30e52f9982e4229381a84db.png",
+        "property_name_relic": "火属性伤害提高",
+        "property_name_filter": "火属性伤害提高"
+      },
+      "15": {
+        "property_type": 15,
+        "name": "火属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/3286ad6390bae0b58d96ebb412ec8de5.png",
+        "property_name_relic": "火属性抗性提高",
+        "property_name_filter": "火属性抗性提高"
+      },
+      "16": {
+        "property_type": 16,
+        "name": "冰属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/ec8354422f24aa9791f32938c99a9627.png",
+        "property_name_relic": "冰属性伤害提高",
+        "property_name_filter": "冰属性伤害提高"
+      },
+      "17": {
+        "property_type": 17,
+        "name": "冰属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/fc36c230e7afd6fbbdedb55984233eac.png",
+        "property_name_relic": "冰属性抗性提高",
+        "property_name_filter": "冰属性抗性提高"
+      },
+      "18": {
+        "property_type": 18,
+        "name": "雷属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/0699811c6727c19a0bc855e6ff173a2e.png",
+        "property_name_relic": "雷属性伤害提高",
+        "property_name_filter": "雷属性伤害提高"
+      },
+      "19": {
+        "property_type": 19,
+        "name": "雷属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/a7c19a2e9dcb7b7bc276cb3625f1af7e.png",
+        "property_name_relic": "雷属性抗性提高",
+        "property_name_filter": "雷属性抗性提高"
+      },
+      "20": {
+        "property_type": 20,
+        "name": "风属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/f0d778d3ee5e9b5b5923dea49a570b03.png",
+        "property_name_relic": "风属性伤害提高",
+        "property_name_filter": "风属性伤害提高"
+      },
+      "21": {
+        "property_type": 21,
+        "name": "风属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/c93db7fd26da54eb08387953bd93ab19.png",
+        "property_name_relic": "风属性抗性提高",
+        "property_name_filter": "风属性抗性提高"
+      },
+      "22": {
+        "property_type": 22,
+        "name": "量子属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/8afc6ac9c2f1b5b4e978d5a8c44de4d8.png",
+        "property_name_relic": "量子属性伤害提高",
+        "property_name_filter": "量子属性伤害提高"
+      },
+      "23": {
+        "property_type": 23,
+        "name": "量子属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/14d1742289568b604b36332cc3d8381e.png",
+        "property_name_relic": "量子属性抗性提高",
+        "property_name_filter": "量子属性抗性提高"
+      },
+      "24": {
+        "property_type": 24,
+        "name": "虚数属性伤害提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/6cceaf3549f9a07ce783ac7ba3e40c26.png",
+        "property_name_relic": "虚数属性伤害提高",
+        "property_name_filter": "虚数属性伤害提高"
+      },
+      "25": {
+        "property_type": 25,
+        "name": "虚数属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/acd65e508515a4f0c1af05e67b094060.png",
+        "property_name_relic": "虚数属性抗性提高",
+        "property_name_filter": "虚数属性抗性提高"
+      },
+      "26": {
+        "property_type": 26,
+        "name": "基础生命值",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1a11f84ac824b95f844418a7fae0a369.png",
+        "property_name_relic": "基础生命值提高#1[i]",
+        "property_name_filter": "基础生命值提高#1[i]"
+      },
+      "27": {
+        "property_type": 27,
+        "name": "生命值",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1a11f84ac824b95f844418a7fae0a369.png",
+        "property_name_relic": "生命值",
+        "property_name_filter": "生命值"
+      },
+      "28": {
+        "property_type": 28,
+        "name": "基础攻击力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/98e99484c33f02321a54c8801593cb7d.png",
+        "property_name_relic": "基础攻击力提高#1[i]",
+        "property_name_filter": "基础攻击力提高#1[i]"
+      },
+      "29": {
+        "property_type": 29,
+        "name": "攻击力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/98e99484c33f02321a54c8801593cb7d.png",
+        "property_name_relic": "攻击力",
+        "property_name_filter": "攻击力"
+      },
+      "30": {
+        "property_type": 30,
+        "name": "基础防御力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/c09874650b9a6eae65666210a61227fe.png",
+        "property_name_relic": "基础防御力提高#1[i]",
+        "property_name_filter": "基础防御力提高#1[i]"
+      },
+      "31": {
+        "property_type": 31,
+        "name": "防御力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/c09874650b9a6eae65666210a61227fe.png",
+        "property_name_relic": "防御力",
+        "property_name_filter": "防御力"
+      },
+      "32": {
+        "property_type": 32,
+        "name": "生命值",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1a11f84ac824b95f844418a7fae0a369.png",
+        "property_name_relic": "生命值",
+        "property_name_filter": "生命值百分比"
+      },
+      "33": {
+        "property_type": 33,
+        "name": "攻击力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/98e99484c33f02321a54c8801593cb7d.png",
+        "property_name_relic": "攻击力",
+        "property_name_filter": "攻击力百分比"
+      },
+      "34": {
+        "property_type": 34,
+        "name": "防御力",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/c09874650b9a6eae65666210a61227fe.png",
+        "property_name_relic": "防御力",
+        "property_name_filter": "防御力百分比"
+      },
+      "35": {
+        "property_type": 35,
+        "name": "速度",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/b0ebaf34c8acaae34d44c51525fb8741.png",
+        "property_name_relic": "速度",
+        "property_name_filter": "速度"
+      },
+      "36": {
+        "property_type": 36,
+        "name": "受治疗量提高#1[f1]%",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/9142622f5c142283df63261a6e3de4e4.png",
+        "property_name_relic": "治疗量加成",
+        "property_name_filter": "治疗量加成"
+      },
+      "37": {
+        "property_type": 37,
+        "name": "物理属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/a3d74b9ad505da5247e82faf2305a36e.png",
+        "property_name_relic": "物理属性抗性提高",
+        "property_name_filter": "物理属性抗性提高"
+      },
+      "38": {
+        "property_type": 38,
+        "name": "火属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/3286ad6390bae0b58d96ebb412ec8de5.png",
+        "property_name_relic": "火属性抗性提高",
+        "property_name_filter": "火属性抗性提高"
+      },
+      "39": {
+        "property_type": 39,
+        "name": "冰属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/fc36c230e7afd6fbbdedb55984233eac.png",
+        "property_name_relic": "冰属性抗性提高",
+        "property_name_filter": "冰属性抗性提高"
+      },
+      "40": {
+        "property_type": 40,
+        "name": "雷属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/a7c19a2e9dcb7b7bc276cb3625f1af7e.png",
+        "property_name_relic": "雷属性抗性提高",
+        "property_name_filter": "雷属性抗性提高"
+      },
+      "41": {
+        "property_type": 41,
+        "name": "风属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/c93db7fd26da54eb08387953bd93ab19.png",
+        "property_name_relic": "风属性抗性提高",
+        "property_name_filter": "风属性抗性提高"
+      },
+      "42": {
+        "property_type": 42,
+        "name": "量子属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/14d1742289568b604b36332cc3d8381e.png",
+        "property_name_relic": "量子属性抗性提高",
+        "property_name_filter": "量子属性抗性提高"
+      },
+      "43": {
+        "property_type": 43,
+        "name": "虚数属性抗性提高",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/acd65e508515a4f0c1af05e67b094060.png",
+        "property_name_relic": "虚数属性抗性提高",
+        "property_name_filter": "虚数属性抗性提高"
+      },
+      "51": {
+        "property_type": 51,
+        "name": "速度",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/b0ebaf34c8acaae34d44c51525fb8741.png",
+        "property_name_relic": "速度",
+        "property_name_filter": "速度"
+      },
+      "52": {
+        "property_type": 52,
+        "name": "暴击率",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1204427295f1ae52110676d9235d580f.png",
+        "property_name_relic": "暴击率",
+        "property_name_filter": "暴击率"
+      },
+      "53": {
+        "property_type": 53,
+        "name": "暴击伤害",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/1be26da766bceb008294b8945df542ef.png",
+        "property_name_relic": "暴击伤害",
+        "property_name_filter": "暴击伤害"
+      },
+      "54": {
+        "property_type": 54,
+        "name": "能量恢复效率",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/0f3435a2282eb508571532ee5e930608.png",
+        "property_name_relic": "能量恢复效率",
+        "property_name_filter": "能量恢复效率"
+      },
+      "55": {
+        "property_type": 55,
+        "name": "治疗量加成",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/9142622f5c142283df63261a6e3de4e4.png",
+        "property_name_relic": "治疗量加成",
+        "property_name_filter": "治疗量加成"
+      },
+      "56": {
+        "property_type": 56,
+        "name": "效果命中",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/18d3f74219511b15904226d2edddde6e.png",
+        "property_name_relic": "效果命中",
+        "property_name_filter": "效果命中"
+      },
+      "57": {
+        "property_type": 57,
+        "name": "效果抵抗",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/4e60ef5166bd2dddea9d6256bf4b1959.png",
+        "property_name_relic": "效果抵抗",
+        "property_name_filter": "效果抵抗"
+      },
+      "58": {
+        "property_type": 58,
+        "name": "击破特攻",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/2e1ee7e707a3daf2b67f42a1c735a198.png",
+        "property_name_relic": "击破特攻",
+        "property_name_filter": "击破特攻"
+      },
+      "59": {
+        "property_type": 59,
+        "name": "击破特攻",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/2e1ee7e707a3daf2b67f42a1c735a198.png",
+        "property_name_relic": "击破特攻",
+        "property_name_filter": "击破特攻"
+      },
+      "60": {
+        "property_type": 60,
+        "name": "能量上限",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/a731fbd751b1d19c69f3292653bcd7da.png",
+        "property_name_relic": "能量上限",
+        "property_name_filter": "能量上限"
+      },
+      "61": {
+        "property_type": 61,
+        "name": "",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/15cfef1851283b08b58d34a7617a6b15.png",
+        "property_name_relic": "",
+        "property_name_filter": ""
+      },
+      "71": {
+        "property_type": 71,
+        "name": "欢愉度",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/e6bc21d4206b61e9df37cbeec31e0876.png",
+        "property_name_relic": "欢愉度",
+        "property_name_filter": "欢愉度"
+      },
+      "72": {
+        "property_type": 72,
+        "name": "欢愉度",
+        "icon": "https://act-webstatic.mihoyo.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u82ase/e6bc21d4206b61e9df37cbeec31e0876.png",
+        "property_name_relic": "欢愉度",
+        "property_name_filter": "欢愉度"
+      }
+    },
+    "avatar_list": [
+      {
+        "name": "昔涟",
+        "level": 80,
+        "rarity": 5,
+        "rank": 0,
+        "element": "ice",
+        "image": "",
+        "icon": ""
+      },
+      {
+        "name": "流萤",
+        "level": 80,
+        "rarity": 5,
+        "rank": 0,
+        "element": "fire",
+        "image": "",
+        "icon": ""
+      }
+    ]
+  },
+  "avatar": {
+    "name": "昔涟",
+    "level": 80,
+    "rarity": 5,
+    "rank": 0,
+    "element": "ice",
+    "image": "",
+    "icon": "",
+    "skills": [
+      {
+        "remake": "普攻",
+        "level": 6,
+        "is_activated": true
+      },
+      {
+        "remake": "战技",
+        "level": 10,
+        "is_activated": true
+      },
+      {
+        "remake": "终结技",
+        "level": 10,
+        "is_activated": true
+      },
+      {
+        "remake": "天赋",
+        "level": 10,
+        "is_activated": true
+      },
+      {
+        "remake": "秘技",
+        "level": 1,
+        "is_activated": true
+      },
+      {
+        "remake": "额外能力",
+        "level": 1,
+        "is_activated": true
+      }
+    ],
+    "ranks": [
+      {
+        "name": "空白，在诗篇的起点",
+        "is_unlocked": false,
+        "icon": ""
+      },
+      {
+        "name": "十三种光彩，倒映明天",
+        "is_unlocked": false,
+        "icon": ""
+      },
+      {
+        "name": "因你而在，如我所书",
+        "is_unlocked": false,
+        "icon": ""
+      },
+      {
+        "name": "请笑着，写就下一页",
+        "is_unlocked": false,
+        "icon": ""
+      },
+      {
+        "name": "目光，流溢昨日的花圃",
+        "is_unlocked": false,
+        "icon": ""
+      },
+      {
+        "name": "记忆，化作涟漪片片♪",
+        "is_unlocked": false,
+        "icon": ""
+      }
+    ],
+    "properties": [
+      {
+        "property_type": 1,
+        "final": "4647"
+      },
+      {
+        "property_type": 2,
+        "final": "1222"
+      },
+      {
+        "property_type": 3,
+        "final": "1087"
+      },
+      {
+        "property_type": 4,
+        "final": "149"
+      },
+      {
+        "property_type": 5,
+        "final": "33.3%"
+      },
+      {
+        "property_type": 6,
+        "final": "228.5%"
+      },
+      {
+        "property_type": 16,
+        "final": "38.8%"
+      },
+      {
+        "property_type": 58,
+        "final": "29.8%"
+      },
+      {
+        "property_type": 71,
+        "final": "0.0%"
+      },
+      {
+        "property_type": 7,
+        "final": "0.0%"
+      },
+      {
+        "property_type": 9,
+        "final": "100.0%"
+      },
+      {
+        "property_type": 10,
+        "final": "0.0%"
+      },
+      {
+        "property_type": 11,
+        "final": "11.2%"
+      }
+    ],
+    "equip": {
+      "name": "焚影",
+      "level": 80,
+      "rank": 5,
+      "rarity": 3,
+      "icon": ""
+    },
+    "relics": [
+      {
+        "name": "救世主的登程风帽",
+        "pos": 1,
+        "level": 15,
+        "icon": "",
+        "main_property": {
+          "property_type": 27,
+          "value": "705"
+        },
+        "properties": [
+          {
+            "property_type": 33,
+            "value": "4.3%",
+            "times": 1
+          },
+          {
+            "property_type": 52,
+            "value": "3.2%",
+            "times": 1
+          },
+          {
+            "property_type": 53,
+            "value": "29.8%",
+            "times": 5
+          },
+          {
+            "property_type": 57,
+            "value": "3.8%",
+            "times": 1
+          }
+        ]
+      },
+      {
+        "name": "救世主的执剑护手",
+        "pos": 2,
+        "level": 15,
+        "icon": "",
+        "main_property": {
+          "property_type": 29,
+          "value": "352"
+        },
+        "properties": [
+          {
+            "property_type": 52,
+            "value": "5.8%",
+            "times": 2
+          },
+          {
+            "property_type": 53,
+            "value": "18.1%",
+            "times": 3
+          },
+          {
+            "property_type": 59,
+            "value": "6.4%",
+            "times": 1
+          },
+          {
+            "property_type": 34,
+            "value": "9.7%",
+            "times": 2
+          }
+        ]
+      },
+      {
+        "name": "救世主的传承战袍",
+        "pos": 3,
+        "level": 15,
+        "icon": "",
+        "main_property": {
+          "property_type": 53,
+          "value": "64.8%"
+        },
+        "properties": [
+          {
+            "property_type": 32,
+            "value": "7.3%",
+            "times": 2
+          },
+          {
+            "property_type": 33,
+            "value": "7.3%",
+            "times": 2
+          },
+          {
+            "property_type": 34,
+            "value": "9.7%",
+            "times": 2
+          },
+          {
+            "property_type": 51,
+            "value": "7",
+            "times": 3
+          }
+        ]
+      },
+      {
+        "name": "救世主的拓荒长靴",
+        "pos": 4,
+        "level": 15,
+        "icon": "",
+        "main_property": {
+          "property_type": 51,
+          "value": "25"
+        },
+        "properties": [
+          {
+            "property_type": 52,
+            "value": "3.2%",
+            "times": 1
+          },
+          {
+            "property_type": 57,
+            "value": "7.3%",
+            "times": 2
+          },
+          {
+            "property_type": 59,
+            "value": "5.1%",
+            "times": 1
+          },
+          {
+            "property_type": 32,
+            "value": "15.1%",
+            "times": 4
+          }
+        ]
+      }
+    ],
+    "ornaments": [
+      {
+        "name": "翁法罗斯的西风尽途",
+        "pos": 5,
+        "level": 15,
+        "icon": "",
+        "main_property": {
+          "property_type": 16,
+          "value": "38.8%"
+        },
+        "properties": [
+          {
+            "property_type": 29,
+            "value": "16",
+            "times": 1
+          },
+          {
+            "property_type": 31,
+            "value": "59",
+            "times": 3
+          },
+          {
+            "property_type": 59,
+            "value": "6.4%",
+            "times": 1
+          },
+          {
+            "property_type": 53,
+            "value": "18.1%",
+            "times": 3
+          }
+        ]
+      },
+      {
+        "name": "翁法罗斯的永恒诗篇",
+        "pos": 6,
+        "level": 15,
+        "icon": "",
+        "main_property": {
+          "property_type": 32,
+          "value": "43.2%"
+        },
+        "properties": [
+          {
+            "property_type": 31,
+            "value": "16",
+            "times": 1
+          },
+          {
+            "property_type": 53,
+            "value": "10.3%",
+            "times": 2
+          },
+          {
+            "property_type": 59,
+            "value": "11.6%",
+            "times": 2
+          },
+          {
+            "property_type": 51,
+            "value": "6",
+            "times": 3
+          }
+        ]
+      }
+    ],
+    "servant_detail": {
+      "servant_name": "德谬歌",
+      "servant_skills": [
+        {
+          "remake": "忆灵技",
+          "level": 6,
+          "is_activated": true
+        },
+        {
+          "remake": "忆灵天赋",
+          "level": 6,
+          "is_activated": true
+        }
+      ]
+    }
+  },
+  "generatedAt": "2026-12-24T12:00:00.000Z"
+}

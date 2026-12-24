@@ -24,6 +24,8 @@ import { loadGsAbyss } from './lib/gs-abyss.mjs'
 import { renderGsAbyss } from './lib/gs-abyss-render.mjs'
 import { loadGsEndgame, normalizeGsEndgamePeriod } from './lib/gs-endgame.mjs'
 import { renderGsEndgame } from './lib/gs-endgame-render.mjs'
+import { loadHsrEndgame, normalizeHsrEndgamePeriod, HSR_ENDGAME_MODES } from './lib/hsr-endgame.mjs'
+import { renderHsrEndgame } from './lib/hsr-endgame-render.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const activeControllers = new Set()
@@ -367,6 +369,68 @@ export default {
       }
     }
 
+    const hsrEndgameHandler = (mode) => async (message, argRaw) => {
+      const userId = String(message.userId || '')
+      if (!userId) return
+      const spec = HSR_ENDGAME_MODES[mode]
+      const label = spec.label
+      const shortName = { chaos: '混沌', story: '虚构', boss: '末日', peak: '异相' }[mode]
+      const tokens = String(argRaw || '').trim().split(/\s+/).filter(Boolean)
+      let period = 'current'
+      let target = ''
+      let seenPeriod = false
+      let invalid = false
+      for (const token of tokens) {
+        if (/^\d+$/.test(token)) {
+          if (target) invalid = true
+          else target = token
+          continue
+        }
+        const p = normalizeHsrEndgamePeriod(token)
+        if (p && !seenPeriod) {
+          period = p
+          seenPeriod = true
+        } else {
+          invalid = true
+        }
+      }
+      if (target && !/^\d{9}$/.test(target)) {
+        await ctx.reply(message, 'UID 好像写得不对哦～ 应该是 9 位数字～')
+        return
+      }
+      if (invalid) {
+        await ctx.reply(message, `${label}记录只分本期和上期，还能带 9 位 UID 查公开战绩哦～ 可以发：~崩铁${shortName} [上期] [UID]`)
+        return
+      }
+      if (gachaing.has(userId)) {
+        await ctx.reply(message, '还在翻上一条崩铁终局战绩，等小鱼一下下～')
+        return
+      }
+      gachaing.add(userId)
+      try {
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck || !binding.uid) {
+          await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，先扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+          return
+        }
+        await ctx.reply(message, target
+          ? `小鱼去翻翻 UID ${target} 的${label}战绩，稍等一下～`
+          : period === 'prev'
+            ? `小鱼去翻翻上期${label}战绩，稍等一下～`
+            : `小鱼去翻翻${label}战绩，稍等一下～`)
+        const card = await loadHsrEndgame(ctx, binding, { mode, period, targetUid: target || undefined, generatedAt: new Date().toISOString() })
+        const png = renderHsrEndgame(card)
+        const filename = target
+          ? `崩铁${shortName}-${target}.png`
+          : period === 'prev' ? `崩铁${shortName}-上期.png` : `崩铁${shortName}.png`
+        await ctx.sendImage(message, { filename, buffer: png, contentType: 'image/png' })
+      } catch (err) {
+        await ctx.reply(message, errorText(err, `${label}战绩没查成，稍后再试试～`))
+      } finally {
+        gachaing.delete(userId)
+      }
+    }
+
     const hygNamecard = async (message, targetRaw) => {
       const userId = String(message.userId || '')
       if (!userId) return
@@ -581,6 +645,30 @@ export default {
       usage: '~原神幽境 [上期]',
       aliases: ['幽境'],
       handler: gsEndgameHandler('saga'),
+    })
+    ctx.command('崩铁混沌', {
+      description: '查询崩铁混沌回忆战绩（默认本期，可带上期和 9 位 UID 查公开战绩；别名 ~混沌）',
+      usage: '~崩铁混沌 [上期] [UID]',
+      aliases: ['混沌', '崩铁混沌回忆', '混沌回忆', '星铁混沌'],
+      handler: hsrEndgameHandler('chaos'),
+    })
+    ctx.command('崩铁虚构', {
+      description: '查询崩铁虚构叙事战绩（默认本期，可带上期和 9 位 UID 查公开战绩；别名 ~虚构）',
+      usage: '~崩铁虚构 [上期] [UID]',
+      aliases: ['虚构', '崩铁虚构叙事', '虚构叙事', '星铁虚构'],
+      handler: hsrEndgameHandler('story'),
+    })
+    ctx.command('崩铁末日', {
+      description: '查询崩铁末日幻影战绩（默认本期，可带上期和 9 位 UID 查公开战绩；别名 ~末日）',
+      usage: '~崩铁末日 [上期] [UID]',
+      aliases: ['末日', '崩铁末日幻影', '末日幻影', '星铁末日'],
+      handler: hsrEndgameHandler('boss'),
+    })
+    ctx.command('崩铁异相', {
+      description: '查询崩铁异相仲裁战绩（默认本期，可带上期和 9 位 UID 查公开战绩；别名 ~异相/~崩铁仲裁/~仲裁）',
+      usage: '~崩铁异相 [上期] [UID]',
+      aliases: ['异相', '崩铁仲裁', '仲裁', '崩铁异相仲裁', '异相仲裁', '星铁异相'],
+      handler: hsrEndgameHandler('peak'),
     })
 
     ctx.command('原神抽卡记录', {

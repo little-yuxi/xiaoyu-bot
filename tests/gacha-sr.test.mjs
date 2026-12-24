@@ -306,7 +306,7 @@ test('插件指令：崩铁抽卡记录与星铁别名、总览/单池/未知池
   const state = createCtx(mock.fetchImpl)
   await plugin.setup(state.ctx)
   try {
-    assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片'])
+    assert.deepEqual([...state.commands.keys()], ['扫码绑定', '解除绑定', '签到', '原神名片', '原神', '原神抽卡记录', '崩铁抽卡记录', '星铁抽卡记录', '绝区零抽卡记录', '杏鲍菇名片', '星布谷地名片', '崩铁名片', '星铁名片'])
     state.store.set(bindingKey('40001'), makeBinding())
 
     await state.commands.get('崩铁抽卡记录').handler({ ...PRIVATE, text: '~崩铁抽卡记录' }, '')

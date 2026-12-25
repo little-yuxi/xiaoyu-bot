@@ -2,7 +2,7 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-## 未发布
+## 0.3.7（2026-12-26）
 
 ### 功能
 

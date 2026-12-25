@@ -14,6 +14,7 @@
 - `official.guide` 的 293 张 1360px 攻略卡由 PNG 转为 WebP（质量 90，约 688 MB → 93 MB），同步 `index.mjs`、`manifest.json`、插件说明与测试；`plugins/official.guide/assets` 由 690 MB 降到 94 MB。
 - 官方素材拆出 git 仓库：三大素材目录（约 714 MB）改为从 GitHub Release `assets-1` 的单个素材包下载；新增 `scripts/fetch-assets.mjs`（`node src/cli.mjs start`、DSH 首次启动、Docker 构建自动拉取并校验，失败不阻止核心启动）与 `scripts/pack-assets.mjs`（维护者打包、发布、更新 `scripts/assets-meta.json`）；`make-release` 缺素材时拒绝打包；重写 git 历史移除旧的大素材对象，CI 与 Docker 构建先拉素材再跑测试。
 - README「截图」区改为维护者自用的「小鱼驾驶舱」截图（首页、定时任务、插件管理、手机端首页；首页的私人状态与运行记录已打码），并注明驾驶舱是维护者扩展面板、仓库自带控制台仍是 `/console/`；指令截图保持不变。
+- README 与官网导航/页脚增加更新日志入口，指向 `CHANGELOG.md`。
 
 ### 新增
 

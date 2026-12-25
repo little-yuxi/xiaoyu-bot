@@ -9,6 +9,8 @@
 
 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 
+更新日志：<https://github.com/little-yuxi/xiaoyu-bot/blob/main/CHANGELOG.md>
+
 <img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">
 
 ## 声明

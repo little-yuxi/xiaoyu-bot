@@ -17,15 +17,15 @@
 
 ## 截图
 
-控制台截图来自当前版本（v0.3.1，8 个官方插件、65 条可用指令）：
+以下截图来自小鱼自己正在使用的「小鱼驾驶舱」（维护者自用的管理面板，不包含在本仓库里；本仓库自带控制台可在启动后打开 `/console/` 体验）：
 
-| 控制台首页 | 插件管理 |
+| 驾驶舱首页 | 定时任务 |
 |---|---|
-| ![控制台首页](website/screenshots/console-home.png) | ![插件管理](website/screenshots/console-plugins.png) |
+| ![驾驶舱首页](website/screenshots/cockpit-home.png) | ![定时任务](website/screenshots/cockpit-tasks.png) |
 
-| 自定义主题与管理员口令 | 手机端自适应 |
+| 插件管理 | 手机端自适应 |
 |---|---|
-| ![自定义与管理员口令](website/screenshots/console-settings.png) | ![手机端控制台](website/screenshots/console-mobile.png) |
+| ![插件管理](website/screenshots/cockpit-plugins.png) | ![手机端驾驶舱](website/screenshots/cockpit-mobile.png) |
 
 ### 指令截图
 

@@ -17,6 +17,8 @@
 
 ## 截图
 
+控制台截图来自当前版本（v0.3.1，8 个官方插件、65 条可用指令）：
+
 | 控制台首页 | 插件管理 |
 |---|---|
 | ![控制台首页](website/screenshots/console-home.png) | ![插件管理](website/screenshots/console-plugins.png) |
@@ -25,7 +27,19 @@
 |---|---|
 | ![自定义与管理员口令](website/screenshots/console-settings.png) | ![手机端控制台](website/screenshots/console-mobile.png) |
 
-截图均来自仓库自带的网页控制台（`/console/`），可在本地 `node src/cli.mjs start` 后直接体验。
+### 指令截图
+
+以下截图来自小鱼自己正在用的机器人（QQ 号、UID 和昵称已打码）：
+
+| 指令菜单（节选） | 原神抽卡记录 |
+|---|---|
+| ![指令菜单（节选）](website/screenshots/command-menu.webp) | ![原神抽卡记录](website/screenshots/command-genshin-gacha.webp) |
+
+| 崩铁抽卡记录 | 绝区零角色面板 |
+|---|---|
+| ![崩铁抽卡记录](website/screenshots/command-hsr-gacha.webp) | ![绝区零角色面板](website/screenshots/command-zzz-panel.webp) |
+
+控制台可在本地 `node src/cli.mjs start` 后通过 `/console/` 直接体验；`~菜单` 卡片会按当前启用的插件动态生成。
 
 ## 为什么是小鱼机器人：米游优先、插件驱动、轻、可控
 

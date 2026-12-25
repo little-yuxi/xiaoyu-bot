@@ -9,6 +9,7 @@
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
 4. 需要真实 QQ 时，另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；没有 QQ 也能用 mock 适配器演练指令。
 5. 从 git 源码运行时，`node src/cli.mjs start` 检测到官方素材缺失会自动下载（约 698 MB，需联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`；带素材的发布安装包无需此步。
+6. 动态卡片用无头 Chromium 截图：Windows/macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`（如 `sudo apt install chromium`），也可用 `CHROME_BIN` 指定浏览器路径。缺少浏览器时日历/热榜/指令菜单回退文字卡，米游社部分卡片会提示安装。
 
 ```bash
 node --version     # 需要 v22.14+；Windows PowerShell 同样

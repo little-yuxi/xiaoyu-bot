@@ -8,25 +8,64 @@ import { pathToFileURL } from 'node:url'
 
 function findChrome () {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN
+  const exists = (p) => Boolean(p && fsSync.existsSync(p))
+
   try {
     const base = path.join(os.homedir(), '.cache', 'ms-playwright')
     for (const name of fsSync.readdirSync(base).sort().reverse()) {
       if (!name.startsWith('chromium-')) continue
-      for (const sub of fsSync.readdirSync(path.join(base, name))) {
-        const bin = path.join(base, name, sub, 'chrome')
-        if (fsSync.existsSync(bin)) return bin
+      const dir = path.join(base, name)
+      for (const sub of fsSync.readdirSync(dir)) {
+        const subDir = path.join(dir, sub)
+        for (const rel of [
+          ['chrome'], ['chrome.exe'],
+          ['Chromium.app', 'Contents', 'MacOS', 'Chromium'],
+          ['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'],
+        ]) {
+          const bin = path.join(subDir, ...rel)
+          if (exists(bin)) return bin
+        }
       }
     }
   } catch {}
-  const candidates = [
-    '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/local/bin/chromium',
-    ...(process.env.PATH || '').split(path.delimiter).flatMap((dir) =>
-      ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'].map((name) => path.join(dir, name))),
-  ]
-  for (const bin of candidates) {
-    if (bin && fsSync.existsSync(bin)) return bin
+
+  const candidates = []
+  if (process.platform === 'win32') {
+    const roots = [
+      process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env['ProgramFiles(x86)'],
+      process.env.LOCALAPPDATA,
+    ].filter(Boolean)
+    for (const root of roots) {
+      candidates.push(
+        path.join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        path.join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+        path.join(root, 'Chromium', 'Application', 'chrome.exe'),
+      )
+    }
+  } else if (process.platform === 'darwin') {
+    candidates.push(
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+      path.join(os.homedir(), 'Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
+      path.join(os.homedir(), 'Applications/Chromium.app/Contents/MacOS/Chromium'),
+      path.join(os.homedir(), 'Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'),
+    )
+  } else {
+    candidates.push(
+      '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable',
+      '/usr/local/bin/chromium', '/usr/local/bin/google-chrome', '/snap/bin/chromium',
+      '/usr/bin/microsoft-edge', '/usr/bin/microsoft-edge-stable',
+    )
   }
-  return process.env.CHROME_BIN || 'chromium'
+  const names = process.platform === 'win32'
+    ? ['chrome.exe', 'msedge.exe', 'chromium.exe']
+    : ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'microsoft-edge', 'microsoft-edge-stable']
+  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+    for (const name of names) candidates.push(path.join(dir, name))
+  }
+  for (const bin of candidates) if (exists(bin)) return bin
+  return 'chromium'
 }
 
 function connect (url) {

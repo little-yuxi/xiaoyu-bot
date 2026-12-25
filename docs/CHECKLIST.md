@@ -1,7 +1,7 @@
 # 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.3.2 开源预览版（2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.3.3 开源预览版（2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 
 ## 0. 发布边界
 
@@ -86,7 +86,7 @@
 
 - [x] 单元测试：`node --test`（配置、主题、路径安全、cron、更新校验/切换/回滚、OneBot 归一化）。
 - [x] 集成测试：服务器登录/鉴权、插件启停、mock 指令、图鉴页面与素材路由、设置不回写令牌。
-- [x] 动态卡片 HTML 截图：`tests/gacha-html.test.mjs` 在存在 Chromium 时验证三游戏总览 1200px PNG；`tests/zzz-endgame.test.mjs`、`tests/zzz-more.test.mjs` 在存在 Chromium 时验证绝区零 8 张纯 HTML 终局卡为 1200px PNG；无 Chromium / CI 自动跳过，原有 15 类由纯 Node.js Canvas 文字卡回退覆盖；`tests/gs-profile.test.mjs` 在存在 Chromium 时验证原神角色面板 HTML 出图（1200px），并覆盖动态角色名解析与监听；`tests/sr-profile.test.mjs` 在存在 Chromium 时验证崩铁角色面板 HTML 出图（1200px），并覆盖崩铁角色名解析、FP/DS/目标区服回退与监听；`tests/zzz-profile.test.mjs` 在存在 Chromium 时验证绝区零角色面板 HTML 出图（1200px），并覆盖绝区零角色名解析、FP/DS、指定 UID 官服查询与监听。
+- [x] 动态卡片 HTML 截图：`tests/gacha-html.test.mjs` 在存在 Chromium 时验证三游戏总览 1200px PNG；`tests/zzz-endgame.test.mjs`、`tests/zzz-more.test.mjs` 在存在 Chromium 时验证绝区零 8 张纯 HTML 终局卡为 1200px PNG；CI 显式选择 Chromium/Chrome 并设置 `CHROME_BIN`（找不到会失败），本地无 Chromium 时这些测试跳过；原有 15 类由纯 Node.js Canvas 文字卡回退覆盖；`tests/gs-profile.test.mjs` 在存在 Chromium 时验证原神角色面板 HTML 出图（1200px），并覆盖动态角色名解析与监听；`tests/sr-profile.test.mjs` 在存在 Chromium 时验证崩铁角色面板 HTML 出图（1200px），并覆盖崩铁角色名解析、FP/DS/目标区服回退与监听；`tests/zzz-profile.test.mjs` 在存在 Chromium 时验证绝区零角色面板 HTML 出图（1200px），并覆盖绝区零角色名解析、FP/DS、指定 UID 官服查询与监听。
 - [x] 冒烟测试：`node scripts/smoke-test.mjs` 覆盖 3 个官方插件、4 条指令、1 个页面。
 - [x] 插件模板测试：生成模板后 `node --test` 通过。
 - [x] 控制台 UI：Playwright 检查登录/主体互斥、首页、插件页、设置页、390px 手机宽度无横向溢出。

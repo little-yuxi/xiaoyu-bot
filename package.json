@@ -1,6 +1,6 @@
 {
   "name": "xiaoyu-bot",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "小鱼机器人 XiaoyuBot — 米游游戏插件优先的开源 QQ 群插件平台",
   "homepage": "https://github.com/little-yuxi/xiaoyu-bot",
   "type": "module",

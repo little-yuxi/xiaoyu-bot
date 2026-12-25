@@ -2,6 +2,13 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.3（2026-12-25）
+
+### 浏览器自动识别
+
+- 四个内置 HTML 卡片插件的 `findChrome()` 现在会在 Windows 自动查找已安装的 Chrome、Chromium 与 Edge（常见 `Program Files` / `LocalAppData` 路径），在 macOS 自动查找 `/Applications` 与 `~/Applications` 下的 Chrome、Chromium 与 Edge；仍优先使用 `CHROME_BIN`，Linux 行为保持不变。README 与 `docs/PLATFORMS.md` 补充了各系统说明。
+- 修正 `docs/CHECKLIST.md` 中「无 Chromium / CI 自动跳过」的旧描述，改为与当前 CI 显式选择 Chromium 的行为一致。
+
 ## 0.3.2（2026-12-25）
 
 ### 发布与更新

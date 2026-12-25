@@ -410,6 +410,10 @@ test('原神幽境视图：单/组队、强敌、角色与已得伤害及未开�
   assert.equal(currentEmpty.empty, true)
   assert.equal(currentEmpty.emptyMessage, '本期「霜锋之役」还没开启哦～ 1月5日 10:00 开始，开启后再来看看吧～')
 
+  const openedEmpty = buildGsEndgameView({ ...info, period: 'current', generatedAt: '2027-01-06T00:00:00.000Z' })
+  assert.equal(openedEmpty.empty, true)
+  assert.equal(openedEmpty.emptyMessage, '这一期还没有幽境危战记录，等挑战之后再来看看吧～')
+
   const prevEmpty = buildGsEndgameView({
     ...info,
     period: 'prev',

@@ -83,6 +83,18 @@ function periodWord (period) {
   return period === 'prev' ? '上期' : '本期'
 }
 
+function scheduleStartMs (sched) {
+  const st = sched?.start_date_time
+  if (!isObject(st)) return null
+  const year = num(st.year, NaN)
+  const month = num(st.month, NaN)
+  const day = num(st.day, NaN)
+  const hour = num(st.hour, NaN)
+  const minute = num(st.minute, NaN)
+  if (![year, month, day, hour, minute].every(Number.isFinite)) return null
+  return Date.UTC(year, month - 1, day, hour, minute) - 8 * 3600 * 1000
+}
+
 function buildTheaterView (info, period) {
   const arr = Array.isArray(info?.data?.data) ? info.data.data : []
   const item = arr[period === 'prev' ? 1 : 0] || null
@@ -236,8 +248,10 @@ function buildSagaView (info, period) {
       message = '上期没有幽境危战挑战记录～'
     } else {
       const st = sched.start_date_time || {}
-      const ready = ['year', 'month', 'day', 'hour', 'minute'].every((k) => st[k] !== undefined)
-      message = ready
+      const startMs = scheduleStartMs(sched)
+      const genMs = Date.parse(info.generatedAt || '')
+      const nowMs = Number.isFinite(genMs) ? genMs : Date.now()
+      message = startMs !== null && nowMs < startMs
         ? `本期「${sched.name || '幽境危战'}」还没开启哦～ ${st.month}月${st.day}日 ${pad2(st.hour)}:${pad2(st.minute)} 开始，开启后再来看看吧～`
         : '这一期还没有幽境危战记录，等挑战之后再来看看吧～'
     }

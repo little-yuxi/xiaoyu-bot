@@ -2,6 +2,14 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.6（2026-12-25）
+
+### 性能
+
+- 四个内置插件的 HTML 卡片截图模块改为**常驻复用同一个无头 Chromium**（通过 `--remote-debugging-pipe` 直连，空闲 120 秒自动关闭），不再每张卡片都重新启动浏览器；浏览器崩溃、断连或渲染失败时会回收残留进程、清掉临时文件并在下次调用时自动重启，当前卡片重试一次，仍失败才走原有文字卡回退。四个插件自带的 `lib/html-shot.mjs` 在同一进程里共享同一个浏览器实例与缓存。
+- 新增并发闸门（默认最多 3 张同时渲染）、按 HTML 内容哈希的内存 LRU 结果缓存（默认 24 条 / 64 MB），并缩短页面就绪轮询、用字体/图片就绪 + 短等待替代固定 150ms 延迟、精简启动参数、启用 `optimizeForSpeed`；`~热搜` 的 B站/知乎两张卡改为并行渲染。可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整。
+- 新增 `tests/html-shot.test.mjs`：覆盖相同内容命中缓存、不同内容复用同一浏览器、三张卡并行出图、浏览器崩溃后自动恢复；全量测试 145 项。README、`docs/PLATFORMS.md`、网站与检查清单同步说明；版本号更新为 `0.3.6`。
+
 ## 0.3.5（2026-12-25）
 
 ### 修复

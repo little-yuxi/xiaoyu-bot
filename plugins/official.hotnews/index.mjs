@@ -87,8 +87,11 @@ export default {
         let biliPng
         let zhihuPng
         try {
-          biliPng = await renderHotCardHtml({ source: 'bilibili', title: 'B站热搜', badge: '综合热门', items: bili.items, dateText, stampText })
-          zhihuPng = await renderHotCardHtml({ source: 'zhihu', title: '知乎热搜', badge: '实时热榜', items: zhihu.items, dateText, stampText })
+          // 两张卡互不依赖，并行出图；常驻浏览器会在内部排队并复用
+          ;[biliPng, zhihuPng] = await Promise.all([
+            renderHotCardHtml({ source: 'bilibili', title: 'B站热搜', badge: '综合热门', items: bili.items, dateText, stampText }),
+            renderHotCardHtml({ source: 'zhihu', title: '知乎热搜', badge: '实时热榜', items: zhihu.items, dateText, stampText }),
+          ])
         } catch (err) {
           ctx.logger?.warn?.(`HTML 热搜卡失败，改用旧版：${err?.message || err}`)
           biliPng = renderHotCard({ source: 'bilibili', title: 'B站热搜', badge: '综合热门', items: bili.items, dateText, stampText })

@@ -6,6 +6,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 function findChrome () {
@@ -98,9 +99,108 @@ const stats = {
 const cache = new Map() // key -> Buffer（Map 插入顺序即 LRU 顺序）
 let cacheBytes = 0
 
+// 外部本地资源（图片、CSS、字体、脚本等）的变更指纹：
+// 只看修改时间和大小，不读文件内容；只处理本地引用，跳过 http/data/blob 等。
+// CSS 里通过 url()/@import 引用的资源会递归检查。
+function localResourceFingerprint (html, baseDir) {
+  const records = []
+  const seen = new Set()
+  const MAX_DEPTH = 4
+  const MAX_CSS_BYTES = 1024 * 1024
+
+  const decodeRaw = (raw) => {
+    let s = String(raw || '').trim()
+    if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) s = s.slice(1, -1)
+    return s.replace(/&amp;/gi, '&')
+  }
+
+  const resolveLocal = (raw, base) => {
+    let s = decodeRaw(raw)
+    if (!s || s.startsWith('#')) return null
+    if (/^(?:https?:|data:|blob:|about:|javascript:|mailto:|tel:|\/\/)/i.test(s)) return null
+    const cut = s.search(/[?#]/)
+    if (cut >= 0) s = s.slice(0, cut)
+    if (!s) return null
+    try { s = decodeURIComponent(s) } catch {}
+    if (/^file:\/\//i.test(s)) {
+      try { return path.normalize(fileURLToPath(s)) } catch { return null }
+    }
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return null
+    if (path.isAbsolute(s)) return path.normalize(s)
+    if (!base) return null
+    return path.normalize(path.resolve(base, s))
+  }
+
+  let scanCss
+  const addResource = (raw, base, depth) => {
+    const fp = resolveLocal(raw, base)
+    if (!fp || seen.has(fp)) return
+    seen.add(fp)
+    let info = 'missing'
+    try {
+      const st = fsSync.statSync(fp)
+      info = `${st.mtimeMs}:${st.size}`
+    } catch {}
+    records.push(`${fp}\0${info}`)
+    if (depth < MAX_DEPTH && /\.css$/i.test(fp)) {
+      try {
+        const st = fsSync.statSync(fp)
+        if (st.isFile() && st.size <= MAX_CSS_BYTES) {
+          const css = fsSync.readFileSync(fp, 'utf8')
+          scanCss(css, path.dirname(fp), depth + 1)
+        }
+      } catch {}
+    }
+  }
+
+  scanCss = (css, base, depth) => {
+    let m
+    const urlRe = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"\s]+))\s*\)/gi
+    while ((m = urlRe.exec(css))) addResource(m[1] ?? m[2] ?? m[3], base, depth)
+    const importRe = /@import\s+(?:url\(\s*)?["']([^"']+)["']/gi
+    while ((m = importRe.exec(css))) addResource(m[1], base, depth)
+  }
+
+  if (!html || typeof html !== 'string') return ''
+  const tagRe = /<(?:link|script|img|source|video|audio|iframe|embed|object|image)\b[^>]*>/gi
+  let m
+  while ((m = tagRe.exec(html))) {
+    const tag = m[0]
+    const tagName = tag.slice(1).split(/[\s>]/)[0].toLowerCase()
+    const attr = (name) => {
+      const re = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')
+      const r = re.exec(tag)
+      return r ? (r[1] ?? r[2] ?? r[3]) : null
+    }
+    if (tagName === 'link') {
+      const href = attr('href')
+      if (href) addResource(href, baseDir, 0)
+    } else if (tagName === 'script') {
+      const src = attr('src')
+      if (src) addResource(src, baseDir, 0)
+    } else if (tagName === 'image') {
+      const href = attr('href') || attr('xlink:href')
+      if (href) addResource(href, baseDir, 0)
+    } else {
+      const src = attr('src')
+      if (src) addResource(src, baseDir, 0)
+      if (tagName === 'video') {
+        const poster = attr('poster')
+        if (poster) addResource(poster, baseDir, 0)
+      }
+    }
+  }
+  const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi
+  while ((m = styleRe.exec(html))) scanCss(m[1], baseDir, 0)
+  const styleAttrRe = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi
+  while ((m = styleAttrRe.exec(html))) scanCss(m[1] ?? m[2], baseDir, 0)
+  return records.join('\n')
+}
+
 function cacheKey (html, { width, scale, baseDir }) {
+  const resourceKey = localResourceFingerprint(html, baseDir)
   return crypto.createHash('sha256')
-    .update(`${width}\0${scale}\0${baseDir || ''}\0${html}`)
+    .update(`${width}\0${scale}\0${baseDir || ''}\0${html}\0${resourceKey}`)
     .digest('hex')
 }
 

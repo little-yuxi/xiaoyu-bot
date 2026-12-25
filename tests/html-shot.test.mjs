@@ -2,6 +2,9 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { screenshotHtml, getShotStats, shutdownShot } from '../plugins/official.hotnews/lib/html-shot.mjs';
 
 const hasChrome = Boolean(process.env.CHROME_BIN) || ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']
@@ -89,4 +92,34 @@ test('浏览器崩溃后下一次截图自动重启并恢复', { skip: !hasChrom
   assert.notEqual(s.browserPid, before.browserPid);
   assert.ok(s.browserPid);
   assert.ok(s.browserCrashes >= before.browserCrashes + 1);
+});
+
+test('外部本地资源改动会让缓存失效', { skip: !hasChrome }, async () => {
+  await shutdownShot();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoyu-shot-res-'));
+  const img = path.join(dir, 'dot.svg');
+  const css = path.join(dir, 'style.css');
+  const svg = (color) => `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="${color}"/></svg>`;
+  fs.writeFileSync(img, svg('red'));
+  fs.writeFileSync(css, '.frame{background-image:url("dot.svg")}');
+  const page = '<!DOCTYPE html><html><head><link rel="stylesheet" href="style.css"></head><body style="margin:0"><div class="frame" style="width:600px;height:320px;background:#eee">res</div></body></html>';
+  const opts = { width: 600, scale: 2, baseDir: dir };
+  try {
+    await screenshotHtml(page, opts);
+    const s1 = getShotStats();
+    await screenshotHtml(page, opts);
+    const s2 = getShotStats();
+    assert.equal(s2.cacheHits, s1.cacheHits + 1);
+    assert.equal(s2.renders, s1.renders);
+
+    fs.writeFileSync(img, svg('blue'));
+    fs.utimesSync(img, new Date(), new Date(Date.now() + 2000));
+    await screenshotHtml(page, opts);
+    const s3 = getShotStats();
+    assert.equal(s3.cacheMisses, s2.cacheMisses + 1);
+    assert.equal(s3.renders, s2.renders + 1);
+    assert.equal(s3.cacheHits, s2.cacheHits);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

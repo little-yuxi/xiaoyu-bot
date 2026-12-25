@@ -49,7 +49,7 @@ export const DEFAULTS = {
     mockChat: true,
   },
   update: {
-    manifestUrl: '',
+    manifestUrl: 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json',
     channel: 'stable',
   },
 };

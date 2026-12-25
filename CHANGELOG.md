@@ -2,7 +2,11 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-## 未发布
+## 0.3.2（2026-12-25）
+
+### 发布与更新
+
+- 版本号更新为 `0.3.2`；默认 `update.manifestUrl` 指向 `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json`，控制台「检查更新」无需手动配置即可使用；CI 显式选择 Chromium 并设置 `CHROME_BIN`，避免 HTML 截图测试静默跳过；素材大小统一写明下载约 698 MB、解压约 714 MB。
 
 ### 许可证
 

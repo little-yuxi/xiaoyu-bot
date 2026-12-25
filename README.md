@@ -4,7 +4,7 @@
 
 推荐使用 [NapCat](https://napneko.github.io/) 作为 QQ 前端（任意 OneBot 11 正向 WebSocket 实现均可）；只需 Node.js 22.14+，不需要安装 npm 依赖，也不需要数据库，Windows、macOS、Linux 都能直接运行。安装与配置只需要少量命令行操作，跟着教程，计算机小白也能在半小时内完成配置，进行愉快的玩耍。自带网页控制台，手机也能管理；AI 和 DSH 都是可选项，不装也能完整使用内置功能。
 
-> 状态：**0.3.1 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。  
+> 状态：**0.3.2 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。  
 > 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
@@ -52,7 +52,7 @@
 - **数据与品牌自己掌握**：本地 JSON 与素材目录、OneBot 11/NapCat 接 QQ，可选 AI/DSH；代码以 Apache-2.0 为主（`official.miyoushe` 插件为 AGPL-3.0），配置/口令/插件数据不进仓库。
 - **更新有后路**：发布清单 sha256 校验、临时目录校验后原子切换、保留 `previous`，一行命令回滚。
 
-## 现在就能用的功能（0.3.1，不画饼）
+## 现在就能用的功能（0.3.2，不画饼）
 
 | 能力 | 当前仓库可直接用/已验证 |
 |---|---|
@@ -237,11 +237,11 @@ node src/cli.mjs update apply --manifest dist/update.json --dir /opt/xiaoyu-bot/
 node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 ```
 
-更新清单包含版本、下载地址、sha256、最低版本、说明和频道。下载后会校验 sha256，解压校验 `package.json` 版本，原子切换 `current` 软链接并保留 `previous` 以便回滚。**更新不会自动重启进程**，切换后重启服务生效。
+默认更新清单地址是 `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json`，指向最新 Release 的 `update.json`，可在 `config.json` 的 `update.manifestUrl` 或 `XIAOYU_BOT_UPDATE_URL` 覆盖；控制台「检查更新」开箱可用。更新清单包含版本、下载地址、sha256、最低版本、说明和频道。下载后会校验 sha256，解压校验 `package.json` 版本，原子切换 `current` 软链接并保留 `previous` 以便回滚。**更新不会自动重启进程**，切换后重启服务生效。从 git 源码部署的用户也可以直接 `git pull` 后重启。
 
 ## 官方素材包
 
-`official.catalog`、`official.guide`、`official.miyoushe` 三个插件的预渲染素材（约 714 MB）不进 git 历史，统一放在 GitHub Release `assets-1` 的单个素材包 `xiaoyu-bot-assets-20261225.tar.gz` 里：
+`official.catalog`、`official.guide`、`official.miyoushe` 三个插件的预渲染素材（下载约 698 MB，解压约 714 MB）不进 git 历史，统一放在 GitHub Release `assets-1` 的单个素材包 `xiaoyu-bot-assets-20261225.tar.gz` 里：
 
 - 源码使用者运行 `node src/cli.mjs start` 时，检测到素材缺失或 `scripts/assets-meta.json` 更新会自动下载；也可以手动运行 `node scripts/fetch-assets.mjs`，脚本会校验 sha256 后解压到 `plugins/official.*/assets/`；本地已是最新时自动跳过，下载过的包会缓存到 `~/.cache/xiaoyu-bot/assets/`（可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不会阻止核心启动，会给出重试提示。
 - 维护者更新素材后运行 `node scripts/pack-assets.mjs --publish`（需要环境变量 `GITHUB_TOKEN`）：重新打包并上传到 Release、更新 `scripts/assets-meta.json`。素材包文件名不要复用，旧的素材包也请保留，方便旧提交继续下载。

@@ -25,6 +25,17 @@ jobs:
             .assets-installed.json
           key: official-assets-${{ hashFiles('scripts/assets-meta.json') }}
       - run: node scripts/fetch-assets.mjs
+      - name: Select Chromium for HTML card tests
+        run: |
+          for bin in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$bin" >/dev/null 2>&1; then
+              echo "CHROME_BIN=$(command -v "$bin")" >> "$GITHUB_ENV"
+              "$bin" --version
+              exit 0
+            fi
+          done
+          echo "未找到 Chromium/Chrome，HTML 截图测试将无法运行" >&2
+          exit 1
       - run: node --test
       - run: node scripts/smoke-test.mjs
       - run: node scripts/check-secrets.mjs

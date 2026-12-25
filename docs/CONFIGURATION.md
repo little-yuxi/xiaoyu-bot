@@ -87,7 +87,7 @@ node src\cli.mjs start
 | `plugins.disabled` | `[]` | 被停用的插件 id；控制台插件开关会写入这里 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
 | `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“模拟聊天”依赖它 |
-| `update.manifestUrl` | 空 | 更新清单 URL；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖 |
+| `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查 |
 | `update.channel` | `stable` | 清单声明的更新频道（展示/策略用） |
 
 访问控制示例：

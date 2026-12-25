@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { screenshotHtml } from './html-shot.mjs'
-import { artCss, assetUri, pickArt } from './card-assets.mjs'
+import { SHARED_ASSETS, artCss, assetUri, pickArt } from './card-assets.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const WIDTH = 760
@@ -50,9 +50,9 @@ function esc (v) {
 
 function nowText (d = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
   }).formatToParts(d).filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]))
-  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`
+  return `${parts.year}-${parts.month}-${parts.day}`
 }
 
 function gameOfMiyoushe (name) {
@@ -163,10 +163,13 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
 export async function renderMenuCardHtml ({ commands = [], plugins = [], now = new Date(), art } = {}) {
   if (!templateCache) templateCache = fs.readFileSync(path.join(HERE, 'menu-card.html'), 'utf8')
   const chosen = art || pickArt()
+  const fpath = path.join(SHARED_ASSETS, 'fanfan-emoji.js')
+  const fanfan = fs.existsSync(fpath) ? `<script src="${assetUri('fanfan-emoji.js')}"></script>` : ''
   const html = templateCache
     .replaceAll('__WIDTH__', String(WIDTH))
     .replaceAll('__FONT__', assetUri('ZCOOLKuaiLe.ttf'))
     .replaceAll('__CONTENT__', buildMenuContent({ commands, plugins, now }))
     .replaceAll('__ART_CSS__', artCss(chosen))
+    .replaceAll('__FANFAN__', fanfan)
   return screenshotHtml(html, { width: WIDTH, scale: 2 })
 }

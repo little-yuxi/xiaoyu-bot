@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { screenshotHtml } from './html-shot.mjs'
-import { artCss, assetUri, pickArt } from './card-assets.mjs'
+import { SHARED_ASSETS, artCss, assetUri, pickArt } from './card-assets.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const TZ_SHIFT = 8 * 3600 * 1000
@@ -279,9 +279,12 @@ export async function renderCalendarCardHtml (data, game = 'gs', { art } = {}) {
   if (!GAMES[game]) throw new Error('只看原神、崩铁、绝区零或星布谷地日历哦～')
   if (!templateCache) templateCache = fs.readFileSync(path.join(HERE, 'calendar.html'), 'utf8')
   const chosen = art || pickArt()
+  const fpath = path.join(SHARED_ASSETS, 'fanfan-emoji.js')
+  const fanfan = fs.existsSync(fpath) ? `<script src="${assetUri('fanfan-emoji.js')}"></script>` : ''
   const html = templateCache
     .replaceAll('__FONT__', assetUri('ZCOOLKuaiLe.ttf'))
     .replaceAll('__CONTENT__', buildCalendarContent(data, game))
     .replaceAll('__ART_CSS__', artCss(chosen))
+    .replaceAll('__FANFAN__', fanfan)
   return screenshotHtml(html, { width: 600, scale: 2 })
 }

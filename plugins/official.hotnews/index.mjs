@@ -1,4 +1,5 @@
 import { formatHotCount, renderHotCard } from './lib/render.mjs'
+import { renderHotCardHtml } from './lib/render-html.mjs'
 
 const UA = 'Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36'
 
@@ -83,8 +84,16 @@ export default {
       async handler (message) {
         const [bili, zhihu] = await Promise.all([getBilibiliHot(ctx), getZhihuHot(ctx)])
         const { dateText, stampText } = timeText(new Date())
-        const biliPng = renderHotCard({ source: 'bilibili', title: 'B站热搜', badge: '综合热门', items: bili.items, dateText, stampText })
-        const zhihuPng = renderHotCard({ source: 'zhihu', title: '知乎热搜', badge: '实时热榜', items: zhihu.items, dateText, stampText })
+        let biliPng
+        let zhihuPng
+        try {
+          biliPng = await renderHotCardHtml({ source: 'bilibili', title: 'B站热搜', badge: '综合热门', items: bili.items, dateText, stampText })
+          zhihuPng = await renderHotCardHtml({ source: 'zhihu', title: '知乎热搜', badge: '实时热榜', items: zhihu.items, dateText, stampText })
+        } catch (err) {
+          ctx.logger?.warn?.(`HTML 热搜卡失败，改用旧版：${err?.message || err}`)
+          biliPng = renderHotCard({ source: 'bilibili', title: 'B站热搜', badge: '综合热门', items: bili.items, dateText, stampText })
+          zhihuPng = renderHotCard({ source: 'zhihu', title: '知乎热搜', badge: '实时热榜', items: zhihu.items, dateText, stampText })
+        }
         await ctx.sendImage(message, { filename: 'hot-bili.png', buffer: biliPng, contentType: 'image/png' })
         await ctx.sendImage(message, { filename: 'hot-zhihu.png', buffer: zhihuPng, contentType: 'image/png' })
       },

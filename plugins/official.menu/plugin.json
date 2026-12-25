@@ -7,6 +7,6 @@
   "author": "XiaoyuBot",
   "license": "Apache-2.0",
   "entry": "./index.mjs",
-  "permissions": ["messages:read", "messages:send"],
+  "permissions": ["messages:read", "messages:send", "assets:read"],
   "contributes": { "commands": ["help", "status"] }
 }

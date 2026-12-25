@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import plugin, { getBilibiliHot, getZhihuHot } from '../plugins/official.hotnews/index.mjs';
 import { formatHotCount, renderHotCard } from '../plugins/official.hotnews/lib/render.mjs';
+import { renderHotCardHtml } from '../plugins/official.hotnews/lib/render-html.mjs';
+
+const hasChrome = Boolean(process.env.CHROME_BIN) || ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']
+  .some((name) => spawnSync('which', [name]).status === 0);
 
 function createCtx(fetchImpl) {
   const commands = new Map();
@@ -77,4 +82,16 @@ test('formatHotCount 取整亿/万，异常值返回空', () => {
   assert.equal(formatHotCount(150000000), '2亿');
   assert.equal(formatHotCount(-1), '');
   assert.equal(formatHotCount('abc'), '');
+});
+
+test('HTML 热榜卡片输出 1200px PNG', { skip: !hasChrome }, async () => {
+  const png = await renderHotCardHtml({
+    source: 'bilibili', title: 'B站热搜', badge: '综合热门',
+    items: Array.from({ length: 10 }, (_, i) => ({ rank: i + 1, title: `B站条目${i + 1}`, hot: '12.3万播放' })),
+    dateText: '2026年12月25日', stampText: '12月25日 13:00', art: '20261220-night-hoodie',
+  });
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.ok(png.readUInt32BE(20) > 600);
+  assert.ok(png.length > 10000);
 });

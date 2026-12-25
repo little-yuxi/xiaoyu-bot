@@ -1,5 +1,6 @@
 import { getGameCalendar, setHttpFetch } from './lib/game-calendar.mjs'
 import { renderCalendarCard } from './lib/render.mjs'
+import { renderCalendarCardHtml } from './lib/render-html.mjs'
 
 const RULES = [
   { id: 'gs', names: ['原神', 'genshin', 'ys'] },
@@ -42,7 +43,13 @@ export default {
         ctx.logger.warn('日历接口暂时连不上:', err?.message || err)
         return '日历接口暂时连不上了，过一会儿再试试吧～'
       }
-      const png = renderCalendarCard(data)
+      let png
+      try {
+        png = await renderCalendarCardHtml(data, game)
+      } catch (err) {
+        ctx.logger.warn('HTML 日历卡失败，改用旧版：', err?.message || err)
+        png = renderCalendarCard(data)
+      }
       const stamp = String(data.nowText || '').slice(0, 10).replace(/-/g, '')
       return {
         text: `${data.name}日历生成好啦～`,

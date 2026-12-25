@@ -120,7 +120,13 @@ test('自定义设置生效并写入磁盘，令牌不会落盘', async () => {
     assert.equal(disk.server.adminToken, '');
     assert.equal(disk.brand.name, '我的群助理');
     const help = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '!help' }) });
-    assert.match(help.body.replies[0].text, /我的群助理|小鱼机器人指令菜单/);
+    assert.equal(help.body.replies.length, 1);
+    const menuReply = help.body.replies[0];
+    if (menuReply.type === 'image') {
+      assert.ok(menuReply.bytes > 1000);
+    } else {
+      assert.match(menuReply.text, /我的群助理|小鱼机器人指令菜单/);
+    }
   } finally { await app.close(); }
 });
 

@@ -32,7 +32,9 @@ try {
   const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 3d6' }) });
   assert.match(dice.body.replies[0].text, /^🎲/);
   const help = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~help' }) });
-  assert.match(help.body.replies[0].text, /小鱼机器人指令菜单/);
+  const helpReply = help.body.replies[0];
+  if (helpReply.type === 'image') assert.ok(helpReply.bytes > 1000);
+  else assert.match(helpReply.text, /小鱼机器人指令菜单/);
   const gallery = await call('/api/plugins/official.gallery/list');
   assert.equal(gallery.body.count, 6);
   const page = await fetch(`${base}/p/official.gallery/index`, { headers: { cookie } });

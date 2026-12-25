@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import plugin from '../plugins/official.calendar/index.mjs';
 import { renderCalendarCard } from '../plugins/official.calendar/lib/render.mjs';
+import { buildCalendarContent, renderCalendarCardHtml } from '../plugins/official.calendar/lib/render-html.mjs';
+
+const hasChrome = Boolean(process.env.CHROME_BIN) || ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']
+  .some((name) => spawnSync('which', [name]).status === 0);
 
 function sampleData() {
   const now = Date.parse('2026-12-22T12:00:00+08:00');
@@ -53,4 +58,43 @@ test('日历卡片渲染为合法 PNG', () => {
   assert.equal(width, 1200);
   assert.ok(height > 800 && height < 3000, `unexpected height ${height}`);
   assert.ok(png.length > 10000);
+});
+
+test('原神日历 HTML 把三个深渊玩法放进深渊挑战重点块', () => {
+  const data = sampleData();
+  const now = data.nowMs;
+  const item = (title, extra = {}) => ({
+    title, start: '12-20 04:00', end: '12-31 03:59', startMs: now - 86400000, endMs: now + 86400000 * 8,
+    label: '12-31 03:59 结束 · 8 天后', ongoing: true, upcoming: false, ...extra,
+  });
+  data.categories.push(
+    { key: 'newAbyss', label: '幻想真境剧诗', items: [item('「幻想真境剧诗」')] },
+    { key: 'abyss', label: '深境螺旋', items: [item('「深境螺旋」')] },
+  );
+  data.days = Array.from({ length: 7 }, (_, i) => ({
+    date: `2026-12-${String(22 + i).padStart(2, '0')}`, month: 12, day: 22 + i, wdText: '一二三四五六日'[i], isToday: i === 0,
+  }));
+  const html = buildCalendarContent(data, 'gs');
+  assert.match(html, /深渊挑战/);
+  assert.match(html, /3 个玩法/);
+  assert.match(html, /深境螺旋/);
+  assert.match(html, /幻想真境剧诗/);
+  assert.match(html, /幽境危战/);
+  assert.match(html, /cgl-modes three/);
+  // 三个玩法已从「正在进行 / 即将开始」中移出，只作为重点块出现
+  assert.equal((html.match(/class="cgl-mode(?=[ "])/g) || []).length, 3);
+  assert.equal((html.match(/title="「幽境危战」活动/g) || []).length, 1);
+  assert.equal((html.match(/title="「深境螺旋」/g) || []).length, 1);
+  assert.equal((html.match(/title="「幻想真境剧诗」/g) || []).length, 1);
+});
+
+test('原神/崩铁日历 HTML 卡片输出 1200px PNG', { skip: !hasChrome }, async () => {
+  const gs = sampleData();
+  const png = await renderCalendarCardHtml(gs, 'gs', { art: '20261220-night-hoodie' });
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.ok(png.readUInt32BE(20) > 800);
+  assert.ok(png.length > 10000);
+  const srPng = await renderCalendarCardHtml({ ...gs, game: 'sr', name: '崩坏：星穹铁道' }, 'sr', { art: '20261220-night-hoodie' });
+  assert.equal(srPng.readUInt32BE(16), 1200);
 });

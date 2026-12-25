@@ -162,8 +162,7 @@ export function extractRelease({ archivePath, manifest, installDir }) {
   const releaseDir = path.join(releases, manifest.version);
   if (fs.existsSync(releaseDir)) fs.rmSync(releaseDir, { recursive: true, force: true });
   fs.renameSync(root, releaseDir);
-  if (root === tmp) fs.rmSync(tmp, { recursive: true, force: true });
-  else fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(tmp, { recursive: true, force: true });
   const current = path.join(installDir, 'current');
   const previous = path.join(installDir, 'previous');
   fs.rmSync(`${current}.tmp-${process.pid}`, { force: true });

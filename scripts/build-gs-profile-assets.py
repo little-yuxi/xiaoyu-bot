@@ -11,6 +11,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -33,7 +34,10 @@ def write_webp(src, dst, max_width, quality):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', default='/root/workspace/assets/miao-plugin/resources/meta-gs')
+    ap.add_argument('--src', default=str(ROOT / 'assets' / 'miao-plugin' / 'resources' / 'meta-gs'))
+    ap.add_argument('--aliases', default=str(ROOT / 'state' / 'xiaoyu-char-aliases.json'))
+    ap.add_argument('--element-dir', default=str(ROOT / 'assets' / 'genshin' / 'resources' / 'img' / 'element'))
+    ap.add_argument('--template', default=str(ROOT / 'scripts' / 'xiaoyu-profile-card.html'))
     args = ap.parse_args()
     src = Path(args.src)
     char_root = src / 'character'
@@ -78,7 +82,7 @@ def main():
         encoding='utf-8')
 
     # 3. aliases for all three games (only gs is consumed for now)
-    alias_path = Path('/root/workspace/state/xiaoyu-char-aliases.json')
+    alias_path = Path(args.aliases)
     raw = json.loads(alias_path.read_text(encoding='utf-8')).get('aliases', {})
     out_aliases = {'gs': {}, 'sr': {}, 'zzz': {}}
     for k, v in raw.items():
@@ -113,12 +117,12 @@ def main():
     # 5. element icons and template
     elem_dst = ASSETS / 'gs-profile' / 'element'
     elem_dst.mkdir(parents=True, exist_ok=True)
-    elem_src = Path('/root/workspace/assets/genshin/resources/img/element')
+    elem_src = Path(args.element_dir)
     for p in sorted(elem_src.glob('*.png')):
         shutil.copy2(p, elem_dst / p.name)
 
-    tpl = Path('/root/workspace/scripts/xiaoyu-profile-card.html').read_text(encoding='utf-8')
-    tpl = tpl.replace("url('file:///root/workspace/assets/ZCOOLKuaiLe.ttf')", "url('__FONT__')")
+    tpl = Path(args.template).read_text(encoding='utf-8')
+    tpl = re.sub(r"""url\((['"])file://[^'"]*ZCOOLKuaiLe\.ttf\1\)""", "url('__FONT__')", tpl)
     (ASSETS / 'templates' / 'gs-profile.html').write_text(tpl, encoding='utf-8')
 
     print(json.dumps({

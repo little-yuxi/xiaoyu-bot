@@ -973,7 +973,7 @@ export default {
     })
 
     ctx.command('签到', {
-      description: '米游社每日签到（原神 + 星布谷地）',
+      description: '米游社每日签到（原神 + 星布谷地 + 崩铁）',
       usage: '~签到',
       handler: async (message) => {
         const userId = String(message.userId || '')

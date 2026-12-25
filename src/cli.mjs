@@ -151,8 +151,9 @@ async function main() {
     if (cmd === 'dev') process.env.XIAOYU_BOT_DEV = '1';
     await ensureOfficialAssetsBeforeStart();
     const app = await createApp();
-    console.log(`\n请在浏览器打开 http://127.0.0.1:${app.port}/console/`);
-    console.log('首次启动管理员令牌在 data/admin-token，或通过 XIAOYU_BOT_ADMIN_TOKEN 设置。\n');
+    const host = app.config.server.host || '127.0.0.1';
+    console.log(`\n请在浏览器打开 http://${host}:${app.port}/console/`);
+    console.log(`首次启动管理员令牌在 ${path.join(app.dataDir, 'admin-token')}，或通过 XIAOYU_BOT_ADMIN_TOKEN 设置。\n`);
     let stopping = false;
     const stop = async () => {
       if (stopping) return;

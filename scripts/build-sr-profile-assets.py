@@ -23,7 +23,7 @@ LIB = PLUGIN / 'lib'
 ASSETS = PLUGIN / 'assets'
 FEET_Y = {'银狼LV.999': 0.67, '星神★阿哈': 0.66, '昔涟': 0.80}
 FEET_MARGIN = {'星神★阿哈': 0.10}
-CASCADE = Path('/root/workspace/scripts/lbpcascade_animeface.xml')
+CASCADE = Path(os.environ.get('XIAOYU_ANIMEFACE_CASCADE') or ROOT / 'scripts' / 'lbpcascade_animeface.xml')
 
 try:
     import cv2
@@ -87,7 +87,9 @@ def art_positions(path, cname):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', default='/root/workspace/assets/miao-plugin/resources/meta-sr')
+    ap.add_argument('--src', default=str(ROOT / 'assets' / 'miao-plugin' / 'resources' / 'meta-sr'))
+    ap.add_argument('--aliases', default=str(ROOT / 'state' / 'xiaoyu-char-aliases.json'))
+    ap.add_argument('--gs-chars', default='')
     args = ap.parse_args()
     src = Path(args.src)
     char_root = src / 'character'
@@ -153,7 +155,7 @@ def main():
         encoding='utf-8')
 
     # 5. aliases: add canonical names for all three games (keeps existing state aliases)
-    alias_path = Path('/root/workspace/state/xiaoyu-char-aliases.json')
+    alias_path = Path(args.aliases)
     raw = json.loads(alias_path.read_text(encoding='utf-8')).get('aliases', {})
     out_aliases = {'gs': {}, 'sr': {}, 'zzz': {}}
     for k, v in raw.items():
@@ -162,7 +164,7 @@ def main():
         g = v.get('game') or 'gs'
         if g in out_aliases:
             out_aliases[g][str(k).lower()] = v['name']
-    gs_chars = Path('/root/workspace/assets/miao-plugin/resources/meta-gs/character')
+    gs_chars = Path(args.gs_chars) if args.gs_chars else src.parent / 'meta-gs' / 'character'
     for p in gs_chars.glob('*/data.json'):
         n = p.parent.name
         out_aliases['gs'].setdefault(n.lower(), n)

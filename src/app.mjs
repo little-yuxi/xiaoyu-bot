@@ -265,7 +265,12 @@ export async function createApp({
 
   async function handle(req, res) {
     const url = new URL(req.url, 'http://localhost');
-    const pathname = decodeURIComponent(url.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      return sendJson(res, 400, { ok: false, error: 'URL 编码无效' });
+    }
     const method = req.method.toUpperCase();
 
     if (pathname === '/healthz' && method === 'GET') {

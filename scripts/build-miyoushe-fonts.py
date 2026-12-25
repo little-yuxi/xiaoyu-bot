@@ -14,7 +14,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / 'plugins' / 'official.miyoushe' / 'assets'
-PRIMARY = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/root/workspace/assets/ZCOOLKuaiLe.ttf')
+PRIMARY = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assets' / 'ZCOOLKuaiLe.ttf'
 FALLBACK = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf')
 
 def build(name, size, codepoints, primary_cmap, cols=128):

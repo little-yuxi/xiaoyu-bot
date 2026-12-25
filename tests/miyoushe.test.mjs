@@ -167,7 +167,7 @@ test('群聊扫码绑定不展示昵称/UID，Cookie 私聊监听可绑定、群
   }
 });
 
-test('签到同步原神与星布谷地结果，不带出 Cookie/Token', async () => {
+test('签到同步原神与星布谷地结果（无崩铁角色时跳过），不带出 Cookie/Token', async () => {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -178,7 +178,10 @@ test('签到同步原神与星布谷地结果，不带出 Cookie/Token', async (
     }
     if (u.pathname === '/event/luna/hk4e/info') return jsonResponse({ retcode: 0, data: { total_sign_day: 5, is_sign: false } });
     if (u.pathname === '/event/luna/hk4e/sign') return jsonResponse({ retcode: 0, data: { success: 1 } });
-    if (u.pathname === '/binding/api/getUserGameRolesByCookie') return jsonResponse({ retcode: 0, data: { list: [{ game_uid: '20001', region: 'prod_gf_cn' }] } });
+    if (u.pathname === '/binding/api/getUserGameRolesByCookie') {
+      if (u.searchParams.get('game_biz') === 'hkrpg_cn') return jsonResponse({ retcode: 0, data: { list: [] } });
+      return jsonResponse({ retcode: 0, data: { list: [{ game_uid: '20001', region: 'prod_gf_cn' }] } });
+    }
     if (u.pathname === '/event/luna/info') return jsonResponse({ retcode: 0, data: { total_sign_day: 2, is_sign: false } });
     if (u.pathname === '/event/luna/sign') return jsonResponse({ retcode: 0, data: { success: 1 } });
     throw new Error(`unexpected fetch: ${u}`);
@@ -192,7 +195,7 @@ test('签到同步原神与星布谷地结果，不带出 Cookie/Token', async (
     await state.commands.get('签到').handler({ ...PRIVATE, userId: '30004', text: '~签到' }, '');
     assert.equal(state.replies.length, 2);
     assert.equal(state.replies[0].text, '小鱼去米游社签到啦，稍等一下～');
-    assert.equal(state.replies[1].text, '米游社签到结果：\n原神：签到成功 ✅（本月累计 6 天）\n星布谷地：签到成功 ✅（本月累计 3 天）');
+    assert.equal(state.replies[1].text, '米游社签到结果：\n原神：签到成功 ✅（本月累计 6 天）\n星布谷地：签到成功 ✅（本月累计 3 天）\n崩铁：没有找到角色，跳过啦');
 
     const signCalls = calls.filter((c) => c.path.endsWith('/sign'));
     assert.equal(signCalls.length, 2);

@@ -16,7 +16,7 @@
     "font": "system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif"
   },
   "server": {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 8730
   },
   "adapter": {

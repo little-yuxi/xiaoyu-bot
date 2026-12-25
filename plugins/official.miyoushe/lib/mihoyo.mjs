@@ -8,6 +8,7 @@ export const PASS_SALT = 'JwYDpKvLj6MrMqqYU6jTKF17KNO2PXoS'
 export const SIGN_SALT = 'xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs'
 export const GS_SIGN_ACT = 'e202311201442471'
 export const HYG_SIGN_ACT = 'e202611241658231'
+export const HSR_SIGN_ACT = 'e202304121516551'
 
 const APP_ID = 'bll8iq97cem8'
 const UA_OKHTTP = 'okhttp/4.8.0'
@@ -316,7 +317,7 @@ export async function signRoleList (ctx, cookie, deviceId, biz, signgame) {
   return Array.isArray(j?.data?.list) ? j.data.list : []
 }
 
-async function signLuna (ctx, pathKind, actId, uid, region, signgame, cookie, deviceId) {
+async function signLunaDetail (ctx, pathKind, actId, uid, region, signgame, cookie, deviceId) {
   const base = String(pathKind || '').replace(/\/+$/, '')
   const infoQuery = `lang=zh-cn&act_id=${actId}&uid=${uid}&region=${region}`
   const infoPath = base ? `${base}/info` : 'info'
@@ -326,7 +327,7 @@ async function signLuna (ctx, pathKind, actId, uid, region, signgame, cookie, de
   if (Number(j.retcode) !== 0) throw new MiHoYoError(signErrText(j))
   const info = j?.data && typeof j.data === 'object' ? j.data : {}
   const days = Number(info.total_sign_day) || 0
-  if (info.is_sign) return `今天已经签到过啦（本月累计 ${days} 天）`
+  if (info.is_sign) return { text: `今天已经签到过啦（本月累计 ${days} 天）`, day: days }
   const body = JSON.stringify({ act_id: actId, region, uid, lang: 'zh-cn' })
   const signPath = base ? `${base}/sign` : 'sign'
   const j2 = await fetchJson(ctx, `${LUNA_URL}/${signPath}`, {
@@ -335,14 +336,80 @@ async function signLuna (ctx, pathKind, actId, uid, region, signgame, cookie, de
     body,
   }, '签到请求没发出去，稍后再试试')
   if (Number(j2.retcode) === 0) {
-    if (j2?.data?.success === 0) return `今天已经签到过啦（本月累计 ${days} 天）`
-    return `签到成功 ✅（本月累计 ${days + 1} 天）`
+    if (j2?.data?.success === 0) return { text: `今天已经签到过啦（本月累计 ${days} 天）`, day: days }
+    return { text: `签到成功 ✅（本月累计 ${days + 1} 天）`, day: days + 1 }
   }
-  if (Number(j2.retcode) === -5003) return `今天已经签到过啦（本月累计 ${days} 天）`
+  if (Number(j2.retcode) === -5003) return { text: `今天已经签到过啦（本月累计 ${days} 天）`, day: days }
   throw new MiHoYoError(signErrText(j2))
 }
 
-/** 原神 + 星布谷地签到，返回多行结果（单边失败不影响另一边）。 */
+async function signLuna (ctx, pathKind, actId, uid, region, signgame, cookie, deviceId) {
+  return (await signLunaDetail(ctx, pathKind, actId, uid, region, signgame, cookie, deviceId)).text
+}
+
+function pickHsrRole (roles) {
+  const list = (Array.isArray(roles) ? roles : []).filter((r) => /^\d+$/.test(String(r?.game_uid || '')))
+  if (!list.length) return null
+  return list.find((r) => /^(?:prod_gf|prod_official)/.test(String(r?.region || ''))) ||
+    list.find((r) => r?.is_chosen) ||
+    list[0]
+}
+
+/** 查询崩铁签到某一天的奖励（接口异常时返回空串，不影响签到结果）。 */
+async function lunaTodayReward (ctx, actId, day, signgame, cookie, deviceId) {
+  if (!(Number(day) > 0)) return ''
+  const query = `act_id=${actId}&lang=zh-cn`
+  const j = await fetchJson(ctx, `${LUNA_URL}/home?${query}`, {
+    headers: lunaHeaders(cookie, deviceId, query, '', signgame),
+  }, '米游社连不上，稍后再试试')
+  if (Number(j.retcode) !== 0) return ''
+  const awards = Array.isArray(j?.data?.awards) ? j.data.awards : []
+  if (!awards.length) return ''
+  const aw = awards[(Number(day) - 1) % awards.length] || {}
+  const name = String(aw.name || '')
+  if (!name) return ''
+  return `${name}×${Number(aw.cnt) || 0}`
+}
+
+/** 角色列表没带昵称时，用游戏记录卡接口兜底查崩铁昵称。 */
+async function fetchHsrNickname (ctx, cookie, uid) {
+  const { parts } = normCookie(cookie)
+  const ltuid = pick(parts, ['ltuid', 'stuid', 'ltuid_v2', 'account_id', 'account_id_v2'])
+  if (!ltuid) return ''
+  const query = `uid=${ltuid}`
+  const j = await fetchJson(ctx, `https://api-takumi-record.mihoyo.com/game_record/card/wapi/getGameRecordCard?${query}`, {
+    headers: {
+      Cookie: cookie,
+      DS: genDs(SIGN_SALT, { query, kind: 'alnum' }),
+      'x-rpc-app_version': '2.73.1',
+      'x-rpc-client_type': '5',
+      'x-rpc-channel': 'miyousheluodi',
+      'x-rpc-platform': 'android',
+      'User-Agent': UA_SIGN,
+    },
+  }, '米游社连不上，稍后再试试')
+  if (Number(j.retcode) !== 0) return ''
+  const list = Array.isArray(j?.data?.list) ? j.data.list : []
+  const item = list.find((r) => String(r?.game_role_id || '') === String(uid))
+  return String(item?.nickname || '')
+}
+
+async function signHsr (ctx, cookie, deviceId, role) {
+  const uid = String(role.game_uid)
+  const region = String(role.region || 'prod_gf_cn')
+  const { text, day } = await signLunaDetail(ctx, '', HSR_SIGN_ACT, uid, region, 'hkrpg', cookie, deviceId)
+  const nickname = String(role.nickname || '').trim() || await fetchHsrNickname(ctx, cookie, uid).catch(() => '')
+  let reward = ''
+  try {
+    reward = await lunaTodayReward(ctx, HSR_SIGN_ACT, day, 'hkrpg', cookie, deviceId)
+  } catch {}
+  const extras = []
+  if (nickname) extras.push(`开拓者：${nickname}`)
+  if (reward) extras.push(`今日奖励：${reward}`)
+  return extras.length ? `${text}｜${extras.join('｜')}` : text
+}
+
+/** 原神 + 星布谷地 + 崩铁签到，返回多行结果（单边失败不影响另一边）。 */
 export async function signAccount (ctx, binding) {
   const { cookie, deviceId } = await buildFullCookie(ctx, binding)
   const lines = []
@@ -361,6 +428,17 @@ export async function signAccount (ctx, binding) {
     }
   } catch (err) {
     lines.push('星布谷地：❌ ' + (err?.message || '签到失败'))
+  }
+  try {
+    const roles = await signRoleList(ctx, cookie, deviceId, 'hkrpg_cn', 'hkrpg')
+    const role = pickHsrRole(roles)
+    if (!role) {
+      lines.push('崩铁：没有找到角色，跳过啦')
+    } else {
+      lines.push('崩铁：' + await signHsr(ctx, cookie, deviceId, role))
+    }
+  } catch (err) {
+    lines.push('崩铁：❌ ' + (err?.message || '签到失败'))
   }
   return lines.join('\n')
 }

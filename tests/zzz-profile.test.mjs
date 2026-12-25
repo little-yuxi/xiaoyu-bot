@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import plugin from '../plugins/official.miyoushe/index.mjs'
 import {
   loadZzzProfile,
@@ -125,16 +126,56 @@ function zzzProfileFetch ({ roles = [sampleRole()], basic = null, info = null, f
 }
 
 function findChrome () {
+  const exists = (p) => {
+    try { return Boolean(p) && fs.statSync(p).isFile() } catch { return false }
+  }
   const candidates = [
+    process.env.CHROME_PATH,
     process.env.CHROME_BIN,
     '/root/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome',
+  ].filter(Boolean)
+  // ms-playwright 缓存里的 Chromium：兼容 x64/arm64 与 Linux/macOS/Windows
+  for (const base of [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    `${os.homedir()}/.cache/ms-playwright`,
+    `${os.homedir()}/Library/Caches/ms-playwright`,
+    process.env.LOCALAPPDATA && `${process.env.LOCALAPPDATA}/ms-playwright`,
+  ].filter(Boolean)) {
+    let names = []
+    try { names = fs.readdirSync(base) } catch { continue }
+    for (const name of names.sort().reverse()) {
+      if (!name.startsWith('chromium-')) continue
+      let subs = []
+      try { subs = fs.readdirSync(`${base}/${name}`) } catch { continue }
+      for (const sub of subs) {
+        const dir = `${base}/${name}/${sub}`
+        candidates.push(
+          `${dir}/chrome`,
+          `${dir}/chrome.exe`,
+          `${dir}/Chromium.app/Contents/MacOS/Chromium`,
+          `${dir}/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`,
+        )
+      }
+    }
+  }
+  // PATH 里的常见 chrome/chromium 命令
+  const names = process.platform === 'win32'
+    ? ['chrome.exe', 'chromium.exe', 'msedge.exe']
+    : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome']
+  for (const dir of (process.env.PATH || process.env.Path || '').split(process.platform === 'win32' ? ';' : ':')) {
+    for (const name of names) candidates.push(`${dir}/${name}`)
+  }
+  candidates.push(
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
     '/usr/bin/google-chrome',
-  ].filter(Boolean)
-  return candidates.find((p) => {
-    try { return fs.statSync(p).isFile() } catch { return false }
-  }) || ''
+    '/usr/bin/google-chrome-stable',
+    '/usr/local/bin/chromium',
+    '/snap/bin/chromium',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  )
+  return candidates.find(exists) || ''
 }
 const chrome = findChrome()
 

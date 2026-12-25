@@ -67,6 +67,10 @@ export default {
 | `ctx.fetch(url, init)` | `network:http` | 带 15 秒超时与权限检查的 fetch |
 | `ctx.manifest` / `ctx.version` / `ctx.pluginId` / `ctx.logger` | — | 只读元数据与日志 |
 
+### 定时任务（`ctx.job`）
+
+`cron` 只有 5 段：`分 时 日 月 周`，按运行进程的本地时区计算（当前部署环境为 `Asia/Shanghai`）。「日」和「星期」同时给出时按 **AND** 判定，两个字段都匹配才会触发（标准 cron 在这两个字段都受限时是 OR）；例如 `0 8 1 * 1` 只在「每月 1 号且是周一」的 8:00 触发。
+
 约定：
 
 - 插件只依赖 `ctx`，不要直接读取核心内部文件或其他插件目录；

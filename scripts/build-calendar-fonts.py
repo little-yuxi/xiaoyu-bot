@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / 'plugins' / 'official.calendar' / 'assets'
-FONT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/root/workspace/assets/ZCOOLKuaiLe.ttf')
+FONT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assets' / 'ZCOOLKuaiLe.ttf'
 
 HEAD_TEXT = (
     '原神日历崩坏星穹铁道绝区零星布谷地小鱼陪你安排游戏日常进行中即将开始天内结束更新月日周'

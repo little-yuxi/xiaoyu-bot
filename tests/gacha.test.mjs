@@ -46,6 +46,12 @@ function createCtx (fetchImpl, config = {}) {
     storage: {
       async get (k) { return store.get(k) },
       async set (k, v) { store.set(k, v) },
+      update (k, fn, fallback) {
+        const next = fn(store.has(k) ? store.get(k) : fallback)
+        if (next === undefined) store.delete(k)
+        else store.set(k, next)
+        return next
+      },
       async delete (k) { store.delete(k) },
       async keys () { return [...store.keys()] },
     },

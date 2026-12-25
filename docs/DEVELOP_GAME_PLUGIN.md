@@ -63,7 +63,7 @@ export default {
 ## 4. 接入真实数据
 
 - 用 `await ctx.fetch('https://example.com/api')` 拉公开数据（需要 `network:http`），加超时、错误提示和基本缓存；
-- 用 `ctx.storage.get/set` 缓存最近结果/游戏 UID 绑定（`storage:own`）；
+- 用 `ctx.storage.get/set` 缓存最近结果/游戏 UID 绑定（`storage:own`）；同一键可能被并发请求同时改写时，用 `ctx.storage.update(key, (old) => next, fallback)` 让读改写在锁内同步完成，避免后写覆盖先写；
 - 用 `ctx.job('daily', { cron: '0 8 * * *', handler: async () => { ... } })` 注册每日签到/推送任务（`scheduler:job`），它不依赖 AI 或 DSH；
 - 要出图：`await ctx.sendImage(message, { filename: 'card.png', data: pngBuffer })`（`messages:send`）；模板和字体资源请使用有合法许可的素材；
 - 要加本地页面：`ctx.web.page({ slug: 'index', title: '查询页', nav: 'main', html: '<!doctype html>...' })`（`messages:read` + `web:page`，路由/登录由核心处理）。

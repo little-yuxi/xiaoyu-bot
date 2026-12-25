@@ -59,7 +59,7 @@ export default {
 | `ctx.sendImage(message, { filename, data })` | `messages:send` | 发送图片（核心会校验文件名与数据） |
 | `ctx.job(name, { cron | intervalMs, handler, runOnStart })` | `scheduler:job` | 注册独立定时任务，不依赖 AI/DSH |
 | `ctx.config` | — | 只读插件配置：`manifest.configDefaults` 与 `config.plugins.config[插件id]` 的合并对象 |
-| `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/delete/keys/all/clear`，自动限命名空间 |
+| `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/update/delete/keys/all/clear`，自动限命名空间；`update(key, fn, fallback)` 在存储锁内同步读改写，`fn` 不要写成 async |
 | `ctx.dataDir` | `storage:own` | 插件私有数据目录 |
 | `ctx.assetDir(sub)` | `assets:read` | 插件私有素材目录（可带子目录） |
 | `ctx.web.route(method, path, handler)` | `web:api` | 注册 `/api/plugins/<id>/<path>` JSON 路由 |
@@ -70,6 +70,7 @@ export default {
 约定：
 
 - 插件只依赖 `ctx`，不要直接读取核心内部文件或其他插件目录；
+- 同一键需要并发的读改写（计数、缓存合并等）时用 `ctx.storage.update(key, (old) => next, fallback)`，不要自己 `get` 后再 `set`；
 - 命令名称不区分大小写，首尾空白会被清理；
 - `ctx.web.route` 的 `:name` 参数会作为字符串传给 handler，URL 解码后也会做边界检查；
 - 插件页获得与核心控制台相同的主题 CSS 变量，可直接使用；

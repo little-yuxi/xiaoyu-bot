@@ -52,6 +52,27 @@ export class Storage {
         save(data);
         return value;
       },
+      update: (key, updater, fallback) => {
+        if (typeof updater !== 'function') throw new TypeError('storage.update 需要更新函数');
+        const data = load();
+        const k = String(key);
+        const has = Object.prototype.hasOwnProperty.call(data, k);
+        const current = has ? data[k] : fallback;
+        const next = updater(current);
+        if (next && typeof next.then === 'function') {
+          throw new TypeError('storage.update 的更新函数必须是同步的，不要在里面 await');
+        }
+        if (next === undefined) {
+          if (has) {
+            delete data[k];
+            save(data);
+          }
+          return undefined;
+        }
+        data[k] = next;
+        save(data);
+        return next;
+      },
       delete: (key) => {
         const data = load();
         const had = Object.prototype.hasOwnProperty.call(data, key);

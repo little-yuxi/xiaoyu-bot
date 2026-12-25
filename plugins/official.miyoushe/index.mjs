@@ -149,7 +149,7 @@ export default {
       const prefix = `gacha:v1:${encodeURIComponent(String(userId))}:`
       const keys = await ctx.storage.keys()
       for (const key of keys) {
-        if (String(key).startsWith(prefix)) await ctx.storage.delete(key)
+        if (String(key).startsWith(prefix)) ctx.storage.delete(key)
       }
     }
 

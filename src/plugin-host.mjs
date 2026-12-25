@@ -205,6 +205,10 @@ export class PluginHost {
         ensure('storage:own');
         return this.storage.pluginStore(id).set(key, value);
       },
+      update: (key, updater, fallback) => {
+        ensure('storage:own');
+        return this.storage.pluginStore(id).update(key, updater, fallback);
+      },
       delete: (key) => {
         ensure('storage:own');
         return this.storage.pluginStore(id).delete(key);

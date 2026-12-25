@@ -243,19 +243,14 @@ export async function fetchSrPool (ctx, session, gid, options = {}) {
   return { records, pity, complete }
 }
 
-async function readCache (ctx, key) {
-  try {
-    return await ctx.storage.get(key)
-  } catch {
-    return null
-  }
-}
-
 async function fetchSrPoolWithCache (ctx, binding, userId, session, gid, options) {
   const fresh = await fetchSrPool(ctx, session, gid, options)
   const key = gachaCacheKey(userId, session.uid, gid)
-  const merged = mergeSrRecords(await readCache(ctx, key), fresh.records)
-  await ctx.storage.set(key, { records: merged, updatedAt: new Date().toISOString() })
+  const cached = await ctx.storage.update(key, (old) => ({
+    records: mergeSrRecords(old, fresh.records),
+    updatedAt: new Date().toISOString(),
+  }), null)
+  const merged = cached.records
   return srComputePoolStats(merged, fresh.pity, gid, fresh.complete)
 }
 

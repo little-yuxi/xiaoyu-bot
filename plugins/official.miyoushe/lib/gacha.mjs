@@ -291,19 +291,14 @@ export function gachaCacheKey (userId, uid, gid) {
   return `gacha:v1:${encodeURIComponent(String(userId))}:${encodeURIComponent(String(uid))}:${gid}`
 }
 
-async function readCache (ctx, key) {
-  try {
-    return await ctx.storage.get(key)
-  } catch {
-    return null
-  }
-}
-
 async function fetchPoolWithCache (ctx, binding, userId, gid, authkey, options) {
   const fresh = await fetchGachaPool(ctx, authkey, binding, gid, options)
   const key = gachaCacheKey(userId, binding.uid, gid)
-  const merged = mergeGachaRecords(await readCache(ctx, key), fresh.records)
-  await ctx.storage.set(key, { records: merged, updatedAt: new Date().toISOString() })
+  const cached = await ctx.storage.update(key, (old) => ({
+    records: mergeGachaRecords(old, fresh.records),
+    updatedAt: new Date().toISOString(),
+  }), null)
+  const merged = cached.records
   return computePoolStats(merged, fresh.complete, gid)
 }
 

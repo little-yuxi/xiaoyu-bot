@@ -28,7 +28,7 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <div class="badge">代码 Apache-2.0（official.miyoushe 为 AGPL-3.0）· 0.3.3 开源预览 · 米哈游游戏插件主战场</div>
+        <div class="badge">代码 Apache-2.0（official.miyoushe 为 AGPL-3.0）· 0.3.4 开源预览 · 米哈游游戏插件主战场</div>
         <h1>把群里的<br><span class="grad">小日常</span>，装进你的<br>私人小鱼机器人。</h1>
         <p class="lead">小鱼机器人是一个米游游戏插件优先的开源 QQ 群插件平台，可自托管。当前官方重点做米哈游系游戏插件（原神 / 崩坏：星穹铁道 / 绝区零）：签到、抽卡记录、图鉴、热榜、卡片与推送；其他游戏欢迎社区自己写插件或提 Issue。AI 和 DSH 都只是可选项。</p>
         <div class="hero-actions">
@@ -91,7 +91,7 @@
       <div>
         <span class="kicker">PLUGIN FIRST</span>
         <h2>给会写 JS 的人，<br>一个不复杂的入口</h2>
-        <p>插件就是一个目录：<code>plugin.json</code> 声明权限，<code>index.mjs</code> 导出 <code>setup(ctx)</code>。指令、事件、定时任务、页面、存储和素材，全都可以通过 <code>ctx</code> 拿到。</p>
+        <p>插件就是一个目录：<code>plugin.json</code> 声明权限，<code>index.mjs</code> 导出 <code>setup(ctx)</code>。指令、事件、定时任务、页面、存储和素材，全都可以通过 <code>ctx</code> 拿到；需要并发安全时用 <code>ctx.storage.update</code> 原子合并数据。</p>
         <ul class="check-list">
           <li>未声明的权限调用时直接报错</li>
           <li>启用/停用不影响数据，随时切回</li>
@@ -219,7 +219,7 @@ node src/cli.mjs start</code></pre>
   <footer class="site-footer">
     <div class="footer-brand"><svg class="brand-logo" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path d="M8 32c9-13 25-18 39-11 5 2 8 6 9 10-5 8-17 14-30 13-8-1-14-5-18-12z" fill="currentColor"/><circle cx="42" cy="29" r="2.6" fill="#fff"/><path d="M57 32l6-8v16z" fill="currentColor"/></svg> 小鱼机器人 XiaoyuBot</div>
     <p>可自托管、插件化的 QQ 群生活助理平台 · 代码 Apache-2.0（official.miyoushe 为 AGPL-3.0）· 非官方项目</p>
-    <p class="fine">当前为 0.3.3 开源预览版 · 仓库：<a href="https://github.com/little-yuxi/xiaoyu-bot" rel="noopener">github.com/little-yuxi/xiaoyu-bot</a> · <a href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/CHANGELOG.md" rel="noopener">更新日志</a> · 官方插件重点是米哈游系游戏。</p>
+    <p class="fine">当前为 0.3.4 开源预览版 · 仓库：<a href="https://github.com/little-yuxi/xiaoyu-bot" rel="noopener">github.com/little-yuxi/xiaoyu-bot</a> · <a href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/CHANGELOG.md" rel="noopener">更新日志</a> · 官方插件重点是米哈游系游戏。</p>
   </footer>
 
   <script>

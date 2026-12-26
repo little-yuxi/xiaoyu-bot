@@ -12,7 +12,7 @@
 
 ### 修复
 
-- Windows 一键 QQ 接入改为独立 QQNT 登录数据：启动 NapCat 时把 `PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 指向 `data/napcat/profile/`，登录库不再与电脑上同时运行/登录过的桌面 QQ 共用；启动时用 `-q <QQ号>` 指定快速登录账号，使重启或更新后免扫码（升级到这版因登录数据目录切换，需要再扫一次码）。
+- Windows 一键 QQ 接入改为独立 QQNT 登录数据：启动 NapCat 时把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 指向 `data/napcat/profile/`，登录库不再与电脑上同时运行/登录过的桌面 QQ 共用；启动时用 `-q <QQ号>` 指定快速登录账号，使重启或更新后免扫码（升级到这版因登录数据目录切换，需要再扫一次码）。
 - 修复 Windows 一键 QQ 接入扫码登录后仍可能没记住 QQ、重启又要扫码：改为服务端定时轮询 NapCat 登录状态（关闭或切走控制台页面也会继续检测），扫码成功后登录信息未就绪时会自动重试获取 QQ 号，写入失败也会重试；NapCat 的登录、快速登录提示和失败原因会显示在终端和控制台错误栏。
 - Windows 一键 QQ 接入：扫码登录成功后把 QQ 写入 NapCat 的 `autoLoginAccount`（优先调用 `SetQuickLoginQQ`，失败时回退直接更新 `webui.json`），启动时带快速登录账号，重启或更新后不必默认重新扫码；快速登录失败或登录记录失效时仍回退二维码。补充 1 项回归测试（全量 171 项）。
 - `official.miyoushe` 与自用版绝区零角色面板补齐特性 `7 = 锋御`（挽昼），以及属性 `流明`（300，粉色 Lumiflux 图标）和副属性 `燎源`（201 副属性 5，火图标）映射；补充 1 项回归测试（全量 155 项）。

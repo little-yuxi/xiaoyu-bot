@@ -120,7 +120,7 @@ node src/cli.mjs start
 小鱼机器人在 Windows 上运行时，控制台「QQ 接入」页顶部会显示「一键接入 QQ（Windows）」：
 
 1. 点「下载并安装 NapCat（约 118MB）」：下载 NapCat v4.18.42 便携包（XingYunStar/NapCatQQ 归档，优先走 `gh-proxy.com` 镜像并校验 sha256），解压到数据目录 `data/napcat/`，写入 `webui.json`（只监听 `127.0.0.1:6099`）和启用本机 `127.0.0.1:3001` WebSocket 服务器的 `onebot11.json`；
-2. 点「启动 NapCat」，用手机 QQ 扫页面上的二维码登录机器人 QQ 小号（二维码由控制台在本地渲染，登录与验证码都在 NapCat 中完成，控制台不保存 QQ 密码）；登录成功后会把该 QQ 记到 NapCat 的 `webui.json`（`autoLoginAccount`），下次启动用 `-q` 自动快速登录。NapCat 的 QQNT 登录数据隔离在 `data/napcat/profile/`（通过 `PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP` 环境变量设置），不再和电脑上同时开着的桌面 QQ 共用登录库（升级后第一次需再扫一次码）；失败或登录记录失效时仍回退二维码；
+2. 点「启动 NapCat」，用手机 QQ 扫页面上的二维码登录机器人 QQ 小号（二维码由控制台在本地渲染，登录与验证码都在 NapCat 中完成，控制台不保存 QQ 密码）；登录成功后会把该 QQ 记到 NapCat 的 `webui.json`（`autoLoginAccount`），下次启动用 `-q` 自动快速登录。NapCat 的 QQNT 登录数据隔离在 `data/napcat/profile/`（通过 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP` 环境变量设置），不再和电脑上同时开着的桌面 QQ 共用登录库（升级后第一次需再扫一次码）；失败或登录记录失效时仍回退二维码；
 3. 登录成功后控制台会自动把适配器切到「接入 QQ」，不需要手改配置或重启；页面也会显示昵称/QQ 号、PID 和自动切换结果。
 
 需要退出时点「停止 NapCat」。一键接入目前只支持 Windows；其他系统或想用自己安装的协议端时，按下面的手动方式接上任意 OneBot 11 正向 WebSocket 实现（NapCat、LuckyLillia 等都可以）。

@@ -354,8 +354,9 @@ export function createNapcatManager(options = {}) {
 
   // QQNT 在 Windows 默认从全机共享的 %PUBLIC%\Documents\Tencent\QQ\UserDataInfo.ini
   // 找数据根目录，会和电脑上同时开着的桌面 QQ 共用登录库，导致登录态互相覆盖、
-  // 重启后无法快速登录。给 NapCat 单独的 PUBLIC/AppData/Temp 后，登录库落到
-  // data/napcat/profile 下，桌面 QQ 和机器人互不干扰。
+  // 重启后无法快速登录。给 NapCat 单独的 USERPROFILE/PUBLIC/AppData/Temp 后，
+  // 找不到共享 ini 时会回落到私有用户目录（profile/Documents/Tencent Files），
+  // 桌面 QQ 和机器人互不干扰。
   function prepareProfileEnv() {
     const publicDir = path.join(profileDir, 'Public');
     const roamingDir = path.join(profileDir, 'AppData', 'Roaming');
@@ -365,6 +366,8 @@ export function createNapcatManager(options = {}) {
       fs.mkdirSync(dir, { recursive: true });
     }
     return {
+      USERPROFILE: profileDir,
+      HOME: profileDir,
       PUBLIC: publicDir,
       APPDATA: roamingDir,
       LOCALAPPDATA: localDir,

@@ -293,6 +293,8 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   // 用 -q 指定快速登录账号，并把 QQNT 的登录数据隔离到 data/napcat/profile
   assert.deepEqual(spawnedAgain[0].args, [path.join(dataDir, 'napcat', 'index.js'), '-q', '123456789']);
   const profileDir = path.join(dataDir, 'napcat', 'profile');
+  assert.equal(spawnedAgain[0].opts.env.USERPROFILE, profileDir);
+  assert.equal(spawnedAgain[0].opts.env.HOME, profileDir);
   assert.equal(spawnedAgain[0].opts.env.PUBLIC, path.join(profileDir, 'Public'));
   assert.equal(spawnedAgain[0].opts.env.APPDATA, path.join(profileDir, 'AppData', 'Roaming'));
   assert.equal(spawnedAgain[0].opts.env.LOCALAPPDATA, path.join(profileDir, 'AppData', 'Local'));

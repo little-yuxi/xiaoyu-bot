@@ -1,6 +1,6 @@
 # 配置与环境变量
 
-小鱼机器人运行时是纯 Node.js（ESM），**没有 npm 运行时依赖、没有数据库、没有构建步骤**。所有配置来自 JSON 文件和环境变量。
+小鱼机器人运行时是纯 Node.js（ESM），**没有数据库、没有构建步骤**。默认 mock / OneBot 模式不需要 npm 运行时依赖；使用官方机器人适配器时需 `npm install --omit=dev --no-package-lock` 安装 `@tencent-connect/qqbot-nodejs`（已列为 optionalDependencies）。所有配置来自 JSON 文件和环境变量。
 
 > 0.3.0 更名为小鱼机器人后环境变量使用 `XIAOYU_BOT_*` 前缀。已有部署继续兼容旧 `MIYOUCABIN_*` 与更早的 `YUCABIN_*` 变量（`CONFIG` / `DATA_DIR` / `DATA` / `HOST` / `PORT` / `ADMIN_TOKEN` / `UPDATE_URL` / `ADAPTER` / `INSTALL_DIR`）；三者同时存在时 `XIAOYU_BOT_*` 优先。建议升级时把 `.env` 或 compose 文件里的旧前缀改成新前缀。
 
@@ -32,7 +32,9 @@
 | `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
 | `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/` |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
-| `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock` 或 `onebot` |
+| `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
+| `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用，不落盘到 config.json） |
+| `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用，只从环境变量读取，控制台保存时不会写入 config.json） |
 | `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
 | `XIAOYU_BOT_INSTALL_DIR` | `cli update apply/rollback` | 默认安装目录，默认 `~/.xiaoyu-bot/app`；也可传 `--dir` |
 | `XIAOYU_BOT_PUBLIC_PORT` | Docker Compose 示例 | 宿主机公开端口，默认 `80`（在 `deploy/.env` 或当前环境设置） |
@@ -75,14 +77,17 @@ node src\cli.mjs start
 | `theme.font` | 系统字体栈 | CSS 字体字符串，会过滤 `;{}<>` |
 | `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖 |
 | `server.adminToken` | 空 | 不推荐写进文件；用 `XIAOYU_BOT_ADMIN_TOKEN` 或 `data/admin-token` |
-| `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket；可在控制台「QQ 接入」页在线切换并立即生效 |
+| `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket；`official` 接入腾讯 QQ 官方机器人（需先 npm install）；可在控制台「QQ 接入」页在线切换并立即生效 |
 | `adapter.wsUrl` | 空 | `onebot` 时必填，如 `ws://127.0.0.1:3001` |
 | `adapter.accessToken` | 空 | OneBot 的 access token；「QQ 接入」页可写/清除，其他页面保存保留磁盘已有值 |
+| `adapter.appId` | 空 | 官方机器人 AppID；优先使用 `XIAOYU_BOT_APP_ID` 环境变量 |
+| `adapter.appSecret` | 空 | 官方机器人 AppSecret；只接受环境变量 `XIAOYU_BOT_APP_SECRET`，不会写入磁盘配置 |
+| `adapter.markdownSupport` | `false` | 官方机器人是否发送 Markdown 消息（群聊/单聊需平台支持） |
 | `access.allowAll` | `false` | 放开所有真实消息，仅测试/私用环境使用 |
 | `access.allowPrivate` | `true` | 白名单用户私聊是否可用 |
-| `access.allowedUsers` | `[]` | 允许私聊的 QQ 号字符串列表 |
-| `access.allowedGroups` | `[]` | 允许响应的群号字符串列表 |
-| `access.ownerUsers` | `[]` | 主人 QQ 号列表；主人私聊自动放行，并可使用 `~主人` / `~插件` / `~指令` 等主人指令 |
+| `access.allowedUsers` | `[]` | 允许私聊的 QQ 号或 32 位官方 openid 字符串列表 |
+| `access.allowedGroups` | `[]` | 允许响应的群号或 32 位官方群 openid 字符串列表 |
+| `access.ownerUsers` | `[]` | 主人 QQ 号或官方 openid 列表；主人私聊自动放行，并可使用 `~主人` / `~插件` / `~指令` 等主人指令 |
 | `command.prefixes` | `["~","/","！","!"]` | 指令前缀，最多 3 字符，可在控制台改 |
 | `command.disabled` | `[]` | 被主人关闭的指令名（小写）；不响应也不出现在公开菜单里，可用 `~指令 开启` 恢复 |
 | `plugins.dir` | `plugins` | 插件目录，相对项目根或绝对路径 |
@@ -107,7 +112,7 @@ node src\cli.mjs start
 }
 ```
 
-`mock` 消息始终允许便于本地演练；`onebot` 等真实平台默认拒绝未授权用户/群，必须显式配置白名单或 `allowAll`。`ownerUsers` 里的主人 QQ 私聊自动放行（不受 `allowPrivate` 限制，也不必再写进 `allowedUsers`），群聊仍按 `allowedGroups` 判断；主人指令只在主人私聊里生效。`command.disabled` 一般不用手改，由主人私聊 `~指令 关闭 <指令名>` 自动写入；保留的主人指令本身不能被关闭。
+`mock` 消息始终允许便于本地演练；`onebot` / `official` 等真实平台默认拒绝未授权用户/群，必须显式配置白名单或 `allowAll`。`ownerUsers` 里的主人私聊自动放行（不受 `allowPrivate` 限制，也不必再写进 `allowedUsers`），群聊仍按 `allowedGroups` 判断；主人指令只在主人私聊里生效。官方机器人的 openid 为 32 位十六进制（大小写不敏感，保存为大写）；QQ 号与 openid 不能混用，白名单里要填对应平台实际收到的 id。`command.disabled` 一般不用手改，由主人私聊 `~指令 关闭 <指令名>` 自动写入；保留的主人指令本身不能被关闭。
 
 ## 4. 数据目录
 
@@ -126,6 +131,6 @@ node src\cli.mjs start
 - **改了端口访问不了**：确认 `XIAOYU_BOT_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
 - **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `XIAOYU_BOT_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
 - **控制台设置重启后丢失**：确认 `XIAOYU_BOT_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
-- **保存「QQ 接入」后连不上**：看页面的最近错误和「测试连接」结果；地址必须以 `ws://` 或 `wss://` 开头，端口与 token 要和 NapCat 的正向 WebSocket 服务器一致；页面保存后立即生效，无需重启。要临时回演练模式，切回 `mock` 保存即可。
+- **保存「QQ 接入」后连不上**：看页面的最近错误和「测试连接」结果；OneBot 地址必须以 `ws://` 或 `wss://` 开头，端口与 token 要和 NapCat 的正向 WebSocket 服务器一致；官方机器人要确认已执行 `npm install`、设置了 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`、机器人已被添加到对应 QQ 并启用相应事件权限；页面保存后立即生效，无需重启。要临时回演练模式，切回 `mock` 保存即可。
 - **Docker 里改了配置没生效**：检查 `deploy/.env` 是否随 compose 传入（`--env-file`），以及命名卷中的 `/data/config.json`。
 - **Windows 路径**：JSON 里用 `C:/xiaoyu-bot/config.json` 或 `C:\\xiaoyu-bot\\config.json`；环境变量用 PowerShell 引号包裹。

@@ -53,6 +53,15 @@ async function ensureOfficialAssetsBeforeStart() {
   }
 }
 
+async function warnIfChromiumMissing() {
+  try {
+    const { findChrome, CHROMIUM_MISSING_HINT } = await import('../plugins/official.menu/lib/html-shot.mjs');
+    const bin = findChrome();
+    if (fs.existsSync(bin)) return;
+    console.warn(`\n未检测到 Chromium：指令菜单、日历、热榜和角色面板的图片卡片需要 Chromium 才能生成。${CHROMIUM_MISSING_HINT}\n`);
+  } catch {}
+}
+
 function readManifests(root, config) {
   const dir = path.resolve(root, config.plugins.dir || 'plugins');
   const out = [];
@@ -150,6 +159,7 @@ async function main() {
   if (cmd === 'start' || cmd === 'dev') {
     if (cmd === 'dev') process.env.XIAOYU_BOT_DEV = '1';
     await ensureOfficialAssetsBeforeStart();
+    await warnIfChromiumMissing();
     const app = await createApp();
     const host = app.config.server.host || '127.0.0.1';
     console.log(`\n请在浏览器打开 http://${host}:${app.port}/console/`);

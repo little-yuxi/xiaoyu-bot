@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { normalizeAccessId } from './config.mjs';
 import { resolveWithin } from './storage.mjs';
 
 const API_VERSIONS = new Set(['1']);
@@ -88,7 +89,7 @@ export class PluginHost {
     if (message?.platform === 'mock') return true;
     const userId = String(message?.userId ?? '').trim();
     if (!userId) return false;
-    return (this.config.access?.ownerUsers || []).map(String).includes(userId);
+    return (this.config.access?.ownerUsers || []).map(normalizeAccessId).includes(normalizeAccessId(userId));
   }
 
   isCommandDisabled(name) {
@@ -463,7 +464,7 @@ export class PluginHost {
       '· ~插件 列表 / 停用 <插件id> / 启用 <插件id>',
       '· ~指令 列表 / 关闭 <指令名> / 开启 <指令名>',
       '',
-      `当前主人 QQ：${owners.length ? owners.join('、') : '未设置（去控制台「QQ 接入 → 连接与白名单」里填主人 QQ 号）'}`,
+      `当前主人（QQ / openid）：${owners.length ? owners.join('、') : '未设置（去控制台「QQ 接入 → 连接与白名单」里填主人 QQ 号或 openid）'}`,
       '提示：演练聊天（mock）默认视为主人；主人指令本身不会被关闭，修改立即生效并写回 config.json。',
     ].join('\n');
   }

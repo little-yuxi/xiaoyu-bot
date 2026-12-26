@@ -5,8 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   PROJECT_ROOT,
+  ACCESS_ID_RE,
   defaultConfigPath,
   loadConfig,
+  normalizeAccessId,
   saveConfig,
   sanitizePrefixes,
   sanitizeTheme,
@@ -145,10 +147,13 @@ function parseIdList(value, label, unit) {
   const raw = Array.isArray(value) ? value : String(value ?? '').split(/[\s,，;；]+/);
   const out = [];
   for (const item of raw) {
-    const s = String(item ?? '').trim();
-    if (!s) continue;
-    if (!/^\d{1,20}$/.test(s)) throw badRequest(`${label}只能填纯数字${unit}（发现「${s.slice(0, 20)}」）`);
-    if (!out.includes(s)) out.push(s);
+    const rawItem = String(item ?? '').trim();
+    if (!rawItem) continue;
+    const id = normalizeAccessId(rawItem);
+    if (!ACCESS_ID_RE.test(id)) {
+      throw badRequest(`${label}只能填纯数字${unit}或 32 位十六进制 openid（发现「${rawItem.slice(0, 20)}」）`);
+    }
+    if (!out.includes(id)) out.push(id);
   }
   if (out.length > 500) throw badRequest(`${label}一次最多 500 个`);
   return out;
@@ -240,7 +245,7 @@ export async function createApp({
 
   function isOwner(message) {
     if (!message?.userId) return false;
-    return (config.access.ownerUsers || []).map(String).includes(String(message.userId));
+    return (config.access.ownerUsers || []).map(normalizeAccessId).includes(normalizeAccessId(message.userId));
   }
 
   function isAllowed(message) {
@@ -248,18 +253,21 @@ export async function createApp({
     if (config.access.allowAll) return true;
     // 主人 QQ 的私聊始终放行，方便不额外占白名单也能管理人指令；群聊仍按 allowedGroups。
     if (!message.groupId && isOwner(message)) return true;
-    const users = new Set((config.access.allowedUsers || []).map(String));
-    const groups = new Set((config.access.allowedGroups || []).map(String));
-    if (message.groupId) return groups.has(String(message.groupId));
-    return config.access.allowPrivate !== false && users.has(String(message.userId));
+    const users = new Set((config.access.allowedUsers || []).map(normalizeAccessId));
+    const groups = new Set((config.access.allowedGroups || []).map(normalizeAccessId));
+    if (message.groupId) return groups.has(normalizeAccessId(message.groupId));
+    return config.access.allowPrivate !== false && users.has(normalizeAccessId(message.userId));
   }
 
   function parseAdapterPayload(body) {
     const mode = body.mode === undefined ? config.adapter.type : String(body.mode);
-    if (mode !== 'mock' && mode !== 'onebot') throw badRequest('mode 只能是 mock 或 onebot');
+    if (mode !== 'mock' && mode !== 'onebot' && mode !== 'official') {
+      throw badRequest('mode 只能是 mock、onebot 或 official');
+    }
     const wsInput = body.wsUrl !== undefined ? String(body.wsUrl ?? '').trim() : String(config.adapter.wsUrl || '').trim();
     let wsUrl = '';
     if (mode === 'onebot') wsUrl = validateWsUrl(wsInput);
+    else if (mode === 'official') wsUrl = String(config.adapter.wsUrl || '').trim();
     else if (wsInput) wsUrl = validateWsUrl(wsInput);
     const typedToken = typeof body.accessToken === 'string' ? body.accessToken.trim() : '';
     const clearToken = body.clearAccessToken === true;
@@ -331,11 +339,12 @@ export async function createApp({
       log.error('新适配器启动失败:', err.stack || err);
       return { ok: false, status: 500, error: `配置已保存，但新适配器启动失败：${err.message}` };
     }
-    log.info(`适配器已切换：${parsed.mode}${parsed.mode === 'onebot' ? `（${maskWsUrl(parsed.wsUrl)}）` : ''}`);
+    log.info(`适配器已切换：${parsed.mode}${parsed.mode === 'onebot' ? `（${maskWsUrl(parsed.wsUrl)}）` : parsed.mode === 'official' ? '（官方机器人）' : ''}`);
     return { ok: true };
   }
 
   async function autoSwitchToNapcat() {
+    if (config.adapter.type === 'official') return { ok: true, skipped: true };
     const target = napcat.wsUrl;
     if (config.adapter.type === 'onebot' && config.adapter.wsUrl === target && !config.adapter.accessToken) {
       return { ok: true, already: true };
@@ -417,6 +426,9 @@ export async function createApp({
         type: config.adapter.type,
         wsUrl: String(config.adapter.wsUrl || ''),
         hasAccessToken: Boolean(config.adapter.accessToken),
+        appId: String(config.adapter.appId || ''),
+        hasAppSecret: Boolean(config.adapter.appSecret),
+        markdownSupport: config.adapter.markdownSupport === true,
       },
       connection: {
         state: status.state || (config.adapter.type === 'mock' ? 'mock' : 'idle'),

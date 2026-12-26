@@ -30,6 +30,9 @@ export const DEFAULTS = {
     type: 'mock',
     wsUrl: '',
     accessToken: '',
+    appId: '',
+    appSecret: '',
+    markdownSupport: false,
   },
   access: {
     allowAll: false,
@@ -93,6 +96,9 @@ export function loadConfig({ configPath = defaultConfigPath(), env = process.env
   if (pick('ADMIN_TOKEN')) cfg.server.adminToken = pick('ADMIN_TOKEN');
   if (pick('UPDATE_URL')) cfg.update.manifestUrl = pick('UPDATE_URL');
   if (pick('ADAPTER')) cfg.adapter.type = pick('ADAPTER');
+  if (pick('APP_ID')) cfg.adapter.appId = String(pick('APP_ID')).trim();
+  if (pick('APP_SECRET')) cfg.adapter.appSecret = String(pick('APP_SECRET')).trim();
+  cfg.adapter.markdownSupport = cfg.adapter.markdownSupport === true;
   cfg.theme = sanitizeTheme(cfg.theme);
   cfg.server.port = Number.isInteger(cfg.server.port) && cfg.server.port >= 0 ? cfg.server.port : 8730;
   cfg.command.prefixes = sanitizePrefixes(cfg.command.prefixes);
@@ -107,6 +113,7 @@ export function configForDisk(config) {
   // 令牌只从环境变量或 data/admin-token 读取，不写进可提交的配置。
   out.server.adminToken = '';
   out.adapter.accessToken = '';
+  out.adapter.appSecret = '';
   return out;
 }
 
@@ -155,9 +162,20 @@ export function sanitizeCommandNames(names) {
   return [...new Set(names.map((n) => String(n ?? '').trim().toLowerCase()).filter(Boolean))];
 }
 
+export const ACCESS_ID_RE = /^(?:\d{1,20}|[0-9a-fA-F]{32})$/;
+
+export function normalizeAccessId(value) {
+  const s = String(value ?? '').trim();
+  return /^[0-9a-fA-F]{32}$/.test(s) ? s.toUpperCase() : s;
+}
+
 export function sanitizeOwnerUsers(value) {
   const raw = Array.isArray(value) ? value : String(value ?? '').split(/[\s,，;；]+/);
-  return [...new Set(raw.map((id) => String(id ?? '').trim()).filter((id) => /^\d{1,20}$/.test(id)))];
+  return [...new Set(
+    raw
+      .map((id) => normalizeAccessId(id))
+      .filter((id) => ACCESS_ID_RE.test(id)),
+  )];
 }
 
 export function themeCss(theme) {

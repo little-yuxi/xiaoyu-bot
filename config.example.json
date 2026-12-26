@@ -22,7 +22,9 @@
   "adapter": {
     "type": "mock",
     "wsUrl": "",
-    "accessToken": ""
+    "accessToken": "",
+    "appId": "",
+    "markdownSupport": false
   },
   "access": {
     "allowAll": false,

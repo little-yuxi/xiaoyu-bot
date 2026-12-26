@@ -11,9 +11,9 @@
 | QQ 小号（接 QQ 才需要） | 建议专门注册/使用一个小号当机器人，不要用主号；同时准备好你要放进白名单的个人 QQ 号和群号 |
 | NapCat（接 QQ 才需要） | 见 <https://napneko.github.io/>；也可以用任意 OneBot 11 正向 WebSocket 实现 |
 | 约 1 GB 磁盘 | 官方素材包下载约 698 MB、解压约 714 MB |
-| Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字 |
+| Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字；启动时会提醒安装 |
 
-不需要 `npm install`、数据库、Redis、AI 服务或 Docker。也不要单独执行 `npm install`（项目没有需要安装的运行时依赖）。
+不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`，并设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`。
 
 ## 第 1 步：拿到代码
 
@@ -82,6 +82,8 @@ node src/cli.mjs start
 3. 「NapCat WebSocket 地址」填 `ws://127.0.0.1:3001`（Host 和端口与第 3 步一致）；NapCat 里设了 Token 就填进「访问 token」，没设就留空。
 4. 「允许私聊的 QQ 号」和「允许的群号」填你的号，多个用换行或逗号分隔；勾选「允许已填写 QQ 号的私聊」（群消息靠群号放行）。
 5. 可以先点「测试连接」确认能握手，再点「保存并应用」。保存后会立即切换适配器并开始连接，**不需要重启**；页面会显示连接状态（`连接中 / 已连接 / 重连中`）、最近消息时间和最近错误。
+
+> **用腾讯官方 QQ 机器人**：不需要 NapCat。先在项目目录执行 `npm install --omit=dev --no-package-lock`，在环境变量或 /etc/systemd 的 EnvironmentFile 里配置 `XIAOYU_BOT_APP_ID`、`XIAOYU_BOT_APP_SECRET`，然后在「QQ 接入」页选「接入 QQ（官方机器人 / AppID + AppSecret）」保存。官方机器人群里默认只响应 @ 机器人，白名单用 QQ 号或 32 位 openid；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次），详见 [CONFIGURATION.md](CONFIGURATION.md)。
 
 也可以随时在「QQ 接入」页切回 **演练模式（mock）** 并保存，旧连接会立刻断开，首页的「演练聊天」会重新出现。
 

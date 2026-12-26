@@ -107,12 +107,14 @@ function renderChrome() {
 function adapterLabel() {
   const type = state.adapter?.type || 'mock';
   if (type === 'mock') return 'mock · 演练';
+  const name = type === 'official' ? 'official' : 'onebot';
   const cs = state.connection?.state;
   const suffix = cs === 'connected' ? '已连接'
     : cs === 'connecting' ? '连接中'
       : cs === 'reconnecting' ? '重连中'
-        : cs === 'stopped' ? '已停止' : '未连接';
-  return `onebot · ${suffix}`;
+        : cs === 'stopped' ? '已停止'
+          : cs === 'disconnected' ? '已断开' : '未连接';
+  return `${name} · ${suffix}`;
 }
 
 function renderStats() {
@@ -212,18 +214,27 @@ function renderQQConnection() {
     connected: ['已连接', 'good'],
     reconnecting: ['重连中…', 'warn'],
     stopped: ['已停止', ''],
+    disconnected: ['已断开', 'warn'],
     unknown: ['未知', 'warn'],
   };
   const [label, tone] = labels[cState] || [cState, ''];
   const tag = $('#qqStateTag');
   tag.textContent = label;
   tag.className = `tag${tone ? ` ${tone}` : ''}`;
+  const official = type === 'official';
+  const typeLabel = official ? '官方机器人' : 'OneBot 11';
   $('#qqModeDesc').textContent = type === 'mock'
     ? '演练模式：消息只在本地模拟，不会连接真实 QQ。'
-    : `接入 QQ：OneBot 11，当前${label}${cState === 'reconnecting' && conn.reconnectAttempts ? `（第 ${conn.reconnectAttempts} 次重连）` : ''}。`;
-  $('#qqModeValue').textContent = type === 'mock' ? '演练模式（mock）' : '接入 QQ（onebot）';
-  $('#qqWsValue').textContent = state.adapter?.wsUrl || '—';
-  $('#qqTokenValue').textContent = state.adapter?.hasAccessToken ? '已保存（留空保持不变）' : '未设置';
+    : `接入 QQ：${typeLabel}，当前${label}${cState === 'reconnecting' && conn.reconnectAttempts ? `（第 ${conn.reconnectAttempts} 次重连）` : ''}。`;
+  $('#qqModeValue').textContent = type === 'mock' ? '演练模式（mock）' : `接入 QQ（${official ? 'official 官方机器人' : 'onebot'}）`;
+  $('#qqWsLabel').textContent = official ? '官方 AppID' : 'WebSocket 地址';
+  $('#qqWsValue').textContent = official
+    ? (state.adapter?.appId || '未设置（环境变量 XIAOYU_BOT_APP_ID）')
+    : (state.adapter?.wsUrl || '—');
+  $('#qqTokenLabel').textContent = official ? 'AppSecret' : '访问 token';
+  $('#qqTokenValue').textContent = official
+    ? (state.adapter?.hasAppSecret ? '已配置（环境变量）' : '未设置（环境变量 XIAOYU_BOT_APP_SECRET）')
+    : (state.adapter?.hasAccessToken ? '已保存（留空保持不变）' : '未设置');
   $('#qqConnectedAt').textContent = fmtTime(conn.connectedAt || conn.lastConnectAt);
   $('#qqLastMessageAt').textContent = fmtTime(conn.lastMessageAt);
   const errEl = $('#qqLastError');
@@ -241,8 +252,16 @@ function renderQQForm() {
   if (!state) return;
   const f = $('#qqForm');
   if (!f) return;
-  const type = state.adapter?.type === 'onebot' ? 'onebot' : 'mock';
+  const type = ['onebot', 'official'].includes(state.adapter?.type) ? state.adapter.type : 'mock';
   for (const radio of $$('input[name="mode"]', f)) radio.checked = radio.value === type;
+  const official = type === 'official';
+  for (const name of ['wsUrl', 'accessToken', 'clearAccessToken']) {
+    const el = f.elements?.[name] || f.querySelector(`[name="${name}"]`);
+    const label = el?.closest('label');
+    if (label) label.hidden = official;
+  }
+  const testBtn = $('#qqTestBtn');
+  if (testBtn) testBtn.hidden = official;
   f.wsUrl.value = state.adapter?.wsUrl || '';
   f.accessToken.value = '';
   f.clearAccessToken.checked = false;
@@ -608,7 +627,11 @@ function bindEvents() {
     try {
       state = await api('/api/adapter/config', { method: 'POST', body: JSON.stringify(payload) });
       renderAll();
-      $('#qqHint').textContent = state.adapter.type === 'onebot' ? '已保存并应用，正在连接 QQ…' : '已保存并应用，当前是演练模式';
+      $('#qqHint').textContent = state.adapter.type === 'onebot'
+        ? '已保存并应用，正在连接 QQ…'
+        : state.adapter.type === 'official'
+          ? '已保存并应用，官方机器人正在启动连接…'
+          : '已保存并应用，当前是演练模式';
       toast('QQ 接入配置已保存');
     } catch (err) {
       $('#qqHint').textContent = `保存失败：${err.message}`;
@@ -623,6 +646,11 @@ function bindEvents() {
     const wsUrl = f.wsUrl.value.trim();
     const accessToken = f.accessToken.value.trim();
     const hint = $('#qqHint');
+    const mode = $('input[name="mode"]:checked', f)?.value || 'mock';
+    if (mode === 'official') {
+      hint.textContent = '官方机器人使用 AppID / AppSecret 直连，无需测试 WebSocket 地址';
+      return;
+    }
     if (!wsUrl) {
       hint.textContent = '先填 NapCat 的 WebSocket 地址再测试';
       return;

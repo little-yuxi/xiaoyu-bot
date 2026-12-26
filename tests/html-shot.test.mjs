@@ -123,3 +123,18 @@ test('外部本地资源改动会让缓存失效', { skip: !hasChrome }, async (
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('缺少 Chromium 时错误信息提示部署者安装', async () => {
+  await shutdownShot();
+  const prev = process.env.CHROME_BIN;
+  process.env.CHROME_BIN = path.join(os.tmpdir(), 'xiaoyu-bot-chromium-missing');
+  try {
+    await assert.rejects(
+      screenshotHtml(html('missing-chromium'), { width: 600, scale: 2 }),
+      /找不到可用的 Chromium.*请部署者.*安装.*Chromium/,
+    );
+  } finally {
+    if (prev === undefined) delete process.env.CHROME_BIN;
+    else process.env.CHROME_BIN = prev;
+  }
+});

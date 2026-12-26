@@ -2,14 +2,14 @@
 
 第一次部署、或者只想先跑起来看看效果，可以跟着 [QUICKSTART.md](QUICKSTART.md) 从零走一遍；这里按操作系统列出差异和常见问题。
 
-小鱼机器人是一个无构建、无 npm 运行时依赖的 Node.js (ESM) 程序，Windows / macOS / Linux 都可以直接运行；Docker 方式见 [DEPLOY.md](DEPLOY.md)。所有配置键和环境变量见 [CONFIGURATION.md](CONFIGURATION.md)。
+小鱼机器人是一个无构建的 Node.js (ESM) 程序，Windows / macOS / Linux 都可以直接运行；默认 mock / OneBot 模式无 npm 运行时依赖，官方机器人适配器需安装 `@tencent-connect/qqbot-nodejs`。Docker 方式见 [DEPLOY.md](DEPLOY.md)。所有配置键和环境变量见 [CONFIGURATION.md](CONFIGURATION.md)。
 
 ## 通用前提
 
 1. 安装 **Node.js 22.14 或更新版本**（<https://nodejs.org/>，Windows/macOS 用官方安装包，Linux 用发行版或 Node 官方二进制）。
-2. 不需要 `npm install`、数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
+2. 默认不需要 `npm install`；只有使用官方机器人适配器时运行 `npm install --omit=dev --no-package-lock`。不需要数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
-4. 需要真实 QQ 时，Windows 可在控制台「QQ 接入」页一键下载并启动 NapCat，其他系统另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；没有 QQ 也能用 mock 适配器演练指令。
+4. 需要真实 QQ 时，Windows 可在控制台「QQ 接入」页一键下载并启动 NapCat，其他系统另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；也可以用腾讯官方 QQ 机器人（AppID/AppSecret，不需要 NapCat）；没有 QQ 也能用 mock 适配器演练指令。
 5. 从 git 源码运行时，`node src/cli.mjs start` 检测到官方素材缺失会自动下载（约 698 MB，需联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`；带素材的发布安装包无需此步。
 6. 动态卡片用无头 Chromium 截图：Windows/macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`（如 `sudo apt install chromium`），也可用 `CHROME_BIN` 指定浏览器路径。缺少浏览器时日历/热榜/指令菜单回退文字卡，米游社部分卡片会提示安装。截图进程会常驻复用（空闲 120 秒自动关闭、崩溃自动重启）、多卡并行并带内存 LRU 缓存，可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整。
 
@@ -131,6 +131,7 @@ node src/cli.mjs start
 2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（正向 WS），记下地址（常见是 `ws://127.0.0.1:3001`）和 access token（没设就留空）；
 3. 打开控制台顶部 **「QQ 接入」**，选「接入 QQ（OneBot 11 / NapCat）」，填入 WebSocket 地址、访问 token、允许私聊的 QQ 号、允许的群号和主人 QQ 号，可先点「测试连接」再点「保存并应用」；
 4. 保存后立即切换适配器并开始连接，**不需要重启**；页面显示连接状态与最近错误，顶栏变为 `onebot · 已连接` 后，私聊机器人或直接在群里发 `~help`（群消息开头不用 @）；
+   - **腾讯官方机器人**：在控制台选「接入 QQ（官方机器人 / AppID + AppSecret）」，先 `npm install --omit=dev --no-package-lock` 并设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`；官方机器人的 id 是 32 位 openid（白名单与主人列表可填它），群聊默认只响应 @，全量群消息需平台开启权限；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次/60 分钟）。
 5. 要手改或用于自动化部署时，也可以把 `config.example.json` 复制为 `config.json`（Windows 用 `Copy-Item config.example.json config.json` / `copy config.example.json config.json`），填入下面两段（其余保持默认即可），改完重启：
 
 ```json

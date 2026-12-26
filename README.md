@@ -14,7 +14,7 @@
 ## 它是什么，不是什么
 
 - **是**：可自托管的插件化 QQ 群助理底座，自带控制台、调度、素材、发图和插件扩展接口。
-- **不是**：QQ 协议端本身，需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也不强制使用 AI 或 DSH。
+- **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
 ## 现在能做什么（0.3.7 已可用）
@@ -26,7 +26,7 @@
 | 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单/主人 QQ、测试连接、Windows 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
-| 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过，**真实 QQ 全链路联调仍待完成**） |
+| 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过，**真实 QQ 全链路联调仍待完成**）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单） |
 | 更新与部署 | sha256 更新清单、原子切换、保留上一版本可回滚；Docker/Compose、nginx 示例、GitHub Actions |
 | 可选扩展 | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle（非必需） |
 
@@ -59,7 +59,7 @@
 
 ## 快速开始
 
-需要 **Node.js 22.14+**；项目**没有**需要安装的 npm 运行时依赖。
+需要 **Node.js 22.14+**。默认 mock / OneBot 模式不需要 npm 运行时依赖；用「官方机器人」适配器时需要先在项目目录运行 `npm install --omit=dev --no-package-lock`（安装 `optionalDependencies` 里的 QQ 官方机器人 SDK）。
 
 ```bash
 cp .env.example .env
@@ -96,15 +96,18 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 3. 打开控制台「QQ 接入」页，选择「接入 QQ（OneBot 11）」，填 WebSocket 地址（如 `ws://127.0.0.1:3001`）、token（NapCat 没设就留空）和允许私聊的 QQ 号 / 群号 / 主人 QQ 号，先点「测试连接」再「保存并应用」；也可以在项目目录把 `config.example.json` 复制为 `config.json` 手改 `adapter` 与 `access`；
 4. 保存后立即切换适配器并开始连接，页面会显示连接状态（顶栏也会变成 `onebot · 已连接/重连中/未连接`），不需要重启；用白名单里的 QQ 私聊机器人，或在群里直接发 `~help` 测试（群消息开头不要带 `@`，指令前缀必须位于最前面）。
 
+**用腾讯官方 QQ 机器人（不需要 NapCat）**：在 [q.qq.com](https://q.qq.com/) 创建机器人拿到 AppID / AppSecret，在项目目录运行 `npm install --omit=dev --no-package-lock`，把凭据放进环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`（不写进 `config.json`），然后在控制台「QQ 接入」页选「接入 QQ（官方机器人 / AppID + AppSecret）」并保存。私聊/群白名单填 QQ 号或官方 32 位十六进制 openid；凭据不落盘，`adapter.appId` 也可写在 `config.json`。注意官方机器人群里默认只响应 @ 机器人，全量群消息需在 QQ 开放平台开启相应权限；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次/60 分钟，群主/管理员更高）。
+
 `access` 默认最安全：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式 `allowAll` 或填白名单。`QQ 接入`页把 `adapter.accessToken` 与白名单保存在 `config.json`（文件权限 0600），可勾选清除已保存的 token；其他页面的保存不会覆盖已有 token。不要把带 token 的 `config.json` 提交到公开仓库。完整 JSON 示例和排错见 [docs/QUICKSTART.md](docs/QUICKSTART.md) 与 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
-**主人 QQ 与权限**：在「QQ 接入」页或 `config.json` 的 `access.ownerUsers` 里填上主人 QQ 号后，主人的私聊会自动放行（不用占 `allowedUsers` 名额，也不受 `allowPrivate` 限制），可以在私聊里使用上面提到的 `~主人` / `~插件` / `~指令` 主人指令；群聊里不触发主人指令。插件指令可声明 `permission: "owner"`，这类指令只有主人能触发；被关闭的指令不再响应，也不会出现在公开菜单里。演练聊天（mock）默认视为主人。
+**主人 QQ 与权限**：在「QQ 接入」页或 `config.json` 的 `access.ownerUsers` 里填上主人 QQ 号（官方机器人填 openid）后，主人的私聊会自动放行（不用占 `allowedUsers` 名额，也不受 `allowPrivate` 限制），可以在私聊里使用上面提到的 `~主人` / `~插件` / `~指令` 主人指令；群聊里不触发主人指令。插件指令可声明 `permission: "owner"`，这类指令只有主人能触发；被关闭的指令不再响应，也不会出现在公开菜单里。演练聊天（mock）默认视为主人。
 
 ## HTML 卡片与 Chromium
 
 `official.miyoushe` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）、`official.calendar` 的四游戏日历、`official.hotnews` 热榜和 `official.menu` 菜单卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
 
 - Windows 与 macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`，也可用 `CHROME_BIN` 指定路径。
+- 部署时没装 Chromium：启动时终端会提醒安装；受影响指令的回复和日志也会带上安装提示（Linux 可装系统 `chromium`、运行 `npx playwright install chromium`，或设置 `CHROME_BIN`），装好后重启即可。
 - 缺少 Chromium、截图失败或 `XIAOYU_DISABLE_HTML_CARD=1` 时：日历、热榜回退纯 Node.js 文字卡，菜单回退文字菜单；`official.miyoushe` 的 15 类（4 张名片、原神深渊/剧诗/幽境、崩铁四终局、绝区零式舆防卫战、3 类抽卡记录）回退文字卡。原神/崩铁/绝区零角色面板与绝区零危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域共 11 类目前只有 HTML 版，缺 Chromium 时会提示安装后重试。
 - 截图共用常驻 Chromium（空闲 120 秒自动关闭，崩溃自动重启），支持多卡并行与内存 LRU 缓存；并发、空闲与缓存可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整（见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)）。
 

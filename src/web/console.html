@@ -188,8 +188,8 @@
             </div>
             <dl class="kv">
               <div><dt>运行模式</dt><dd id="qqModeValue">—</dd></div>
-              <div><dt>WebSocket 地址</dt><dd id="qqWsValue">—</dd></div>
-              <div><dt>访问 token</dt><dd id="qqTokenValue">—</dd></div>
+              <div><dt id="qqWsLabel">WebSocket 地址</dt><dd id="qqWsValue">—</dd></div>
+              <div><dt id="qqTokenLabel">访问 token</dt><dd id="qqTokenValue">—</dd></div>
               <div><dt>最近连接</dt><dd id="qqConnectedAt">—</dd></div>
               <div><dt>最近消息</dt><dd id="qqLastMessageAt">—</dd></div>
               <div><dt>最近错误</dt><dd id="qqLastError">—</dd></div>
@@ -215,6 +215,7 @@
               <legend>运行模式</legend>
               <label class="radio"><input type="radio" name="mode" value="mock"><span>演练模式（mock，不连真实 QQ）</span></label>
               <label class="radio"><input type="radio" name="mode" value="onebot"><span>接入 QQ（OneBot 11 / NapCat）</span></label>
+              <label class="radio"><input type="radio" name="mode" value="official"><span>接入 QQ（官方机器人 / AppID + AppSecret）</span></label>
             </fieldset>
             <label class="span-2">NapCat WebSocket 地址<input name="wsUrl" maxlength="512" placeholder="ws://127.0.0.1:3001"></label>
             <label class="span-2">访问 token（可选）<input name="accessToken" type="password" maxlength="512" autocomplete="new-password"></label>
@@ -225,7 +226,7 @@
             <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写 QQ 号的私聊</span></label>
             <label class="inline-check"><input name="allowAll" type="checkbox"><span>允许全部来源（不推荐）</span></label>
           </div>
-          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人 QQ 的私聊会自动放行。内容写错会直接提示，不会改动现有配置。</p>
+          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人私聊会自动放行。官方机器人模式从环境变量 XIAOYU_BOT_APP_ID / XIAOYU_BOT_APP_SECRET 读取凭据（不写进 config.json），白名单可填 QQ 号或 32 位官方 openid。内容写错会直接提示，不会改动现有配置。</p>
           <div class="form-actions">
             <button type="button" class="ghost" id="qqTestBtn">测试连接</button>
             <button type="submit" class="primary" id="qqSaveBtn">保存并应用</button>

@@ -12,6 +12,8 @@ services:
       XIAOYU_BOT_PORT: "8730"
       XIAOYU_BOT_CONFIG: /data/config.json
       XIAOYU_BOT_DATA_DIR: /data
+      XIAOYU_BOT_APP_ID: ${XIAOYU_BOT_APP_ID:-}
+      XIAOYU_BOT_APP_SECRET: ${XIAOYU_BOT_APP_SECRET:-}
     volumes:
       - xiaoyu-bot-data:/data
     expose:

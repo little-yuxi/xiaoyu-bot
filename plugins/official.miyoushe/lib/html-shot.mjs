@@ -9,7 +9,9 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-function findChrome () {
+export const CHROMIUM_MISSING_HINT = '请部署者在运行机器人的设备上安装 Chromium 或 Chrome（Linux 可装系统 chromium，或运行 npx playwright install chromium；也可设置 CHROME_BIN 指向浏览器路径），装好后重启再试。'
+
+export function findChrome () {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN
   const exists = (p) => Boolean(p && fsSync.existsSync(p))
 
@@ -543,7 +545,7 @@ async function launchBrowser (timeoutMs) {
   } catch (err) {
     const e = new Error(
       browser.launchError?.code === 'ENOENT'
-        ? `找不到可用的 Chromium（${bin}）`
+        ? `找不到可用的 Chromium（${bin}）。${CHROMIUM_MISSING_HINT}`
         : `浏览器启动失败 (${stderr.trim().split('\n').slice(-1)[0] || err?.message || err})`,
     )
     e.launchFailure = true

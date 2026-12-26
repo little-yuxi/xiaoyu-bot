@@ -111,6 +111,39 @@ test('控制台保存主人 QQ 白名单并校验，状态接口回传命令开�
   } finally { await app.close(); }
 });
 
+test('官方机器人 openid 可以进白名单并统一大写', async () => {
+  const { app, call, diskConfig } = await boot();
+  try {
+    const openid = '0a1b2c3d4e5f60718293a4b5c6d7e8f9';
+    const saved = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: 'mock',
+        wsUrl: '',
+        access: {
+          allowedUsers: openid,
+          allowedGroups: openid.toUpperCase(),
+          ownerUsers: `810590512\n${openid}`,
+          allowPrivate: true,
+          allowAll: false,
+        },
+      }),
+    });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.access.ownerUsers, ['810590512', openid.toUpperCase()]);
+    assert.deepEqual(saved.body.access.allowedUsers, [openid.toUpperCase()]);
+    assert.deepEqual(diskConfig().access.allowedGroups, [openid.toUpperCase()]);
+    assert.equal(app.manager.isOwner({ platform: 'qq', userId: openid }), true);
+
+    const bad = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'mock', wsUrl: '', access: { allowedUsers: '', allowedGroups: '', ownerUsers: 'not-an-openid' } }),
+    });
+    assert.equal(bad.status, 400);
+    assert.match(bad.body.error, /纯数字|openid/);
+  } finally { await app.close(); }
+});
+
 test('主人私聊自动放行、群聊和管理指令只认主人，指令/插件开关写回配置', async () => {
   const pluginsDir = makePluginDir();
   const { app, diskConfig } = await boot({

@@ -49,6 +49,9 @@
     "node": ">=22.14.0",
     "dsh": "^0.3.0-rc.2"
   },
+  "optionalDependencies": {
+    "@tencent-connect/qqbot-nodejs": "^1.1.0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

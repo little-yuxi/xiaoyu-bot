@@ -8,6 +8,7 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 COPY . .
+RUN npm install --omit=dev --no-package-lock --no-audit --no-fund
 RUN node scripts/fetch-assets.mjs
 RUN mkdir -p /data && chown -R node:node /data /app
 USER node

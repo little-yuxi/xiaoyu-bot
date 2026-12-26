@@ -1,8 +1,9 @@
-const CACHE = 'xiaoyu-bot-console-v2';
+const CACHE = 'xiaoyu-bot-console-v3';
 const SHELL = [
   '/console/',
   '/console/console.css',
   '/console/console.js',
+  '/console/uqr.mjs',
   '/console/manifest.webmanifest',
   '/console/icons/icon-192.png',
   '/console/icons/icon-512.png',

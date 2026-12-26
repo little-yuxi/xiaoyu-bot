@@ -1,3 +1,5 @@
+import { renderSVG } from './uqr.mjs';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -7,6 +9,10 @@ let state = null;
 let activeTab = 'home';
 let toastTimer = null;
 let installPrompt = null;
+let napcat = null;
+let napcatQrShown = '';
+let napcatRefreshing = false;
+let napcatBusy = false;
 const DEFAULT_THEME = {
   accent: '#5b9bff', accentSoft: '#eaf4ff', background: '#f3f9ff', surface: '#ffffff',
   text: '#1f2e52', muted: '#7383a6', radius: 24, font: 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif',
@@ -67,6 +73,8 @@ function applyTheme(theme = {}) {
 
 function showLogin() {
   state = null;
+  napcat = null;
+  napcatQrShown = '';
   $('#appView').hidden = true;
   $('#loginView').hidden = false;
   $('#tokenInput').focus();
@@ -78,6 +86,7 @@ function showApp() {
   renderChrome();
   renderAll();
   switchTab(activeTab);
+  refreshNapcat();
 }
 
 function renderChrome() {
@@ -244,6 +253,134 @@ function renderQQForm() {
   $('#qqHint').textContent = '';
 }
 
+function fmtBytes(n) {
+  const v = Number(n) || 0;
+  if (v >= 1024 * 1024) return `${(v / 1024 / 1024).toFixed(1)} MB`;
+  if (v >= 1024) return `${(v / 1024).toFixed(1)} KB`;
+  return `${v} B`;
+}
+
+function renderNapcat() {
+  if (!state) return;
+  const card = $('#napcatCard');
+  if (!card) return;
+  const tag = $('#napcatTag');
+  const desc = $('#napcatDesc');
+  const progress = $('#napcatProgress');
+  const errorEl = $('#napcatError');
+  const info = $('#napcatInfo');
+  const qrWrap = $('#napcatQrWrap');
+  const qrBox = $('#napcatQrBox');
+  const installBtn = $('#napcatInstallBtn');
+  const startBtn = $('#napcatStartBtn');
+  const stopBtn = $('#napcatStopBtn');
+  const refreshBtn = $('#napcatRefreshQrBtn');
+  const webuiLink = $('#napcatWebuiLink');
+  if (!napcat) {
+    tag.textContent = '检查中…';
+    tag.className = 'tag';
+    desc.textContent = '正在检查本机 NapCat 状态…';
+    return;
+  }
+  const install = napcat.install || {};
+  const dl = install.download || {};
+  const login = napcat.login || {};
+  const downloading = Boolean(dl.active) || install.phase === 'downloading';
+  const extracting = install.phase === 'extracting';
+  const installed = Boolean(napcat.installed);
+  const running = Boolean(napcat.running);
+  const errorText = install.error || login.error || napcat.processError || '';
+
+  if (!napcat.featureSupported) {
+    tag.textContent = '仅 Windows';
+    tag.className = 'tag';
+    desc.textContent = '一键接入目前只支持 Windows 电脑；当前系统请按下方「三步连上 QQ」手动接入。';
+    for (const el of [installBtn, startBtn, stopBtn, refreshBtn, webuiLink, info, qrWrap, progress, errorEl]) el.hidden = true;
+    return;
+  }
+
+  progress.hidden = !(downloading || extracting);
+  if (!progress.hidden) {
+    const pct = extracting ? 100 : Math.max(0, Math.min(100, Number(dl.percent) || 0));
+    $('#napcatBarFill').style.width = `${pct}%`;
+    $('#napcatProgressText').textContent = extracting
+      ? '正在解压 NapCat 便携包…'
+      : `正在下载 NapCat：${pct}%（${fmtBytes(dl.received)} / ${fmtBytes(dl.total)}）${dl.resumedFrom ? ' · 已从上次进度续传' : ''}${dl.attempt > 1 ? ` · 来源 ${dl.attempt}` : ''}`;
+  }
+  errorEl.hidden = !errorText;
+  errorEl.textContent = errorText;
+  info.hidden = false;
+
+  let label = '未安装';
+  let tone = '';
+  if (downloading) { label = '下载中…'; tone = 'warn'; }
+  else if (extracting) { label = '解压中…'; tone = 'warn'; }
+  else if (!installed) { label = install.error ? '安装失败' : '未安装'; tone = install.error ? 'warn' : ''; }
+  else if (!running) { label = '已安装未启动'; tone = ''; }
+  else if (login.loggedIn) { label = '已登录'; tone = 'good'; }
+  else { label = login.phase ? '等待登录' : '运行中'; tone = 'warn'; }
+  tag.textContent = label;
+  tag.className = `tag${tone ? ` ${tone}` : ''}`;
+  desc.textContent = !installed
+    ? '控制台会下载 NapCat 便携包（约 118MB）、校验后解压到数据目录，并写好在 127.0.0.1:3001 上的 OneBot 11 WebSocket 配置。'
+    : !running
+      ? 'NapCat 已装好，点「启动 NapCat」开始；启动后在本页扫码登录 QQ 小号。'
+      : login.loggedIn
+        ? 'NapCat 运行中，QQ 已登录；小鱼会自动接入 ws://127.0.0.1:3001，切换结果见下方。'
+        : 'NapCat 正在运行，等待登录：在下方用手机 QQ 扫码，登录后会自动切到本机 OneBot WebSocket。';
+
+  installBtn.hidden = installed || downloading || extracting;
+  installBtn.disabled = napcatBusy;
+  installBtn.textContent = install.error ? '重新下载并安装 NapCat' : '下载并安装 NapCat（约 118MB）';
+  startBtn.hidden = !installed || running;
+  startBtn.disabled = napcatBusy;
+  stopBtn.hidden = !running;
+  stopBtn.disabled = napcatBusy;
+  refreshBtn.hidden = !(running && !login.loggedIn);
+  refreshBtn.disabled = napcatBusy;
+  webuiLink.hidden = !running;
+  webuiLink.href = napcat.webuiUrl || 'http://127.0.0.1:6099/webui';
+
+  $('#napcatInstalledValue').textContent = installed ? `已安装（NapCat ${napcat.version || ''}）` : '未安装';
+  $('#napcatProcessValue').textContent = running ? `运行中（PID ${napcat.pid ?? '—'}）` : '未运行';
+  const who = login.info;
+  $('#napcatLoginValue').textContent = login.loggedIn
+    ? `${who?.nick || 'QQ'}${who?.uin ? `（${who.uin}）` : ''} 已登录${login.isOffline ? ' · 离线' : ''}`
+    : (login.phase ? `未登录（${login.phase}）` : '未登录');
+  const sw = napcat.autoSwitch || {};
+  $('#napcatAutoSwitchValue').textContent = sw.attempted
+    ? (sw.ok === true ? '已自动切到本机 OneBot' : sw.ok === false ? `失败：${sw.message || '未知原因'}` : (sw.message || '切换中…'))
+    : '尚未触发';
+
+  const qr = running && !login.loggedIn && login.qr ? login.qr : '';
+  qrWrap.hidden = !qr;
+  if (qr) {
+    if (qr !== napcatQrShown) {
+      qrBox.innerHTML = renderSVG(qr, { pixelSize: 6, whiteColor: '#ffffff', blackColor: '#1b2b52', border: 2 });
+      napcatQrShown = qr;
+    }
+  } else if (napcatQrShown) {
+    napcatQrShown = '';
+    qrBox.innerHTML = '';
+  }
+}
+
+async function refreshNapcat() {
+  if (!state || document.hidden || napcatRefreshing) return;
+  napcatRefreshing = true;
+  try {
+    const data = await api('/api/napcat/status');
+    napcat = data;
+    renderNapcat();
+    if (data?.login?.loggedIn && state.adapter?.type !== 'onebot') {
+      state = await api('/api/state');
+      renderAll();
+    }
+  } catch {} finally {
+    napcatRefreshing = false;
+  }
+}
+
 function renderAll() {
   if (!state) return;
   applyTheme(state.theme);
@@ -255,6 +392,7 @@ function renderAll() {
   renderUpdate();
   renderQQForm();
   renderQQConnection();
+  renderNapcat();
   const chatCard = $('#chatCard');
   chatCard.hidden = !(state.features?.mockChat && state.adapter.type === 'mock');
   $('#chatModeTag').textContent = state.adapter.type === 'mock' ? 'mock' : state.adapter.type;
@@ -264,6 +402,7 @@ function switchTab(tab) {
   activeTab = tab;
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
+  if (tab === 'qq' && state) refreshNapcat();
 }
 
 async function loadState() {
@@ -506,6 +645,27 @@ function bindEvents() {
       btn.disabled = false;
     }
   });
+
+  const napcatAction = async (path, okText, failText) => {
+    if (napcatBusy) return;
+    napcatBusy = true;
+    renderNapcat();
+    try {
+      const data = await api(path, { method: 'POST', body: '{}' });
+      napcat = data;
+      if (okText) toast(okText);
+    } catch (err) {
+      toast(`${failText}：${err.message}`);
+      await refreshNapcat();
+    } finally {
+      napcatBusy = false;
+      renderNapcat();
+    }
+  };
+  $('#napcatInstallBtn').addEventListener('click', () => napcatAction('/api/napcat/install', '已开始下载 NapCat，完成后点「启动 NapCat」', '安装失败'));
+  $('#napcatStartBtn').addEventListener('click', () => napcatAction('/api/napcat/start', 'NapCat 已启动，请看二维码登录', '启动失败'));
+  $('#napcatStopBtn').addEventListener('click', () => napcatAction('/api/napcat/stop', 'NapCat 已停止', '停止失败'));
+  $('#napcatRefreshQrBtn').addEventListener('click', () => napcatAction('/api/napcat/refresh-qr', '', '刷新二维码失败'));
 }
 
 async function refreshLive() {
@@ -533,4 +693,7 @@ function hexToRgb(h) {
 
 bindEvents();
 setInterval(refreshLive, 5000);
+setInterval(() => {
+  if (state && !document.hidden && activeTab === 'qq') refreshNapcat();
+}, 2000);
 loadState();

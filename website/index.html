@@ -72,7 +72,7 @@
         <article class="feature">
           <div class="ficon">04</div>
           <h3>网页控制台与主题可自定义</h3>
-          <p>自带 <code>/console/</code> 网页控制台：登录、QQ 接入（填 OneBot 地址/token 与白名单，测试连接并即时切换）、插件开关、插件页、品牌/主题/口令、更新检查与演练聊天；支持 PWA 安装到桌面。上传/裁剪/分类的素材库管理将在后续版本提供。</p>
+          <p>自带 <code>/console/</code> 网页控制台：登录、QQ 接入（填 OneBot 地址/token 与白名单，测试连接并即时切换；Windows 可在页面一键下载并启动 NapCat、扫码登录后自动切换）、插件开关、插件页、品牌/主题/口令、更新检查与演练聊天；支持 PWA 安装到桌面。上传/裁剪/分类的素材库管理将在后续版本提供。</p>
         </article>
         <article class="feature">
           <div class="ficon">05</div>
@@ -160,10 +160,10 @@ node src/cli.mjs start</code></pre>
         <div class="step">
           <span class="step-num">3</span>
           <h3>接上 QQ 适配器</h3>
-          <p>在控制台「QQ 接入」页填入 NapCat / OneBot 11 正向 WebSocket 地址、token 和访问白名单，测试连接后保存即生效，不用手改 <code>config.json</code> 也不用重启；没有真实 QQ 也可以先用默认 mock 适配器在「演练聊天」里试指令。</p>
+          <p>Windows 可直接在「QQ 接入」页一键下载并启动 NapCat，扫码登录后自动接上；其他系统填 NapCat / OneBot 11 正向 WebSocket 地址、token 和访问白名单，测试连接后保存即生效，不用手改 <code>config.json</code> 也不用重启；没有真实 QQ 也可以先用默认 mock 适配器在「演练聊天」里试指令。</p>
         </div>
       </div>
-      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 163 tests passed · secret scan passed</div>
+      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 168 tests passed · secret scan passed</div>
       <div class="qr-card">
         <img src="qr-github.svg" width="132" height="132" alt="小鱼机器人 GitHub 仓库二维码" loading="lazy">
         <div>
@@ -201,6 +201,10 @@ node src/cli.mjs start</code></pre>
       <details>
         <summary>我的素材和立绘会被打包进项目吗？</summary>
         <p>不会。你自己的素材放在自己的数据目录。仓库只应包含有明确许可或作者自制的示例素材。</p>
+      </details>
+      <details>
+        <summary>NapCat 和 OneBot 11 是一回事吗？</summary>
+        <p>不是。OneBot 11 是协议标准，规定机器人怎么收发消息，本身不会登录 QQ；NapCat 是实现 OneBot 11 协议的 QQ 协议端，负责登录 QQ 并把消息转出来。小鱼机器人是 OneBot 11 客户端，连的是协议端提供的正向 WebSocket；也可以用 LuckyLillia 等其他 OneBot 11 实现。Windows 上控制台可以一键下载并启动 NapCat。</p>
       </details>
     </section>
 

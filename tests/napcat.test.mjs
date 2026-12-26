@@ -1,0 +1,286 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PassThrough } from 'node:stream';
+import { createApp } from '../src/app.mjs';
+import {
+  NAPCAT_ASSET_NAME,
+  NAPCAT_ASSET_SHA256,
+  NAPCAT_ASSET_SIZE,
+  NAPCAT_VERSION,
+  createNapcatManager,
+  onebot11Config,
+} from '../src/napcat.mjs';
+
+const logger = { debug() {}, info() {}, warn() {}, error() {}, child() { return this; } };
+
+const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'yc-napcat-'));
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+function streamOf(buf) {
+  return (async function* gen() {
+    const mid = Math.max(1, Math.floor(buf.length / 2));
+    yield buf.subarray(0, mid);
+    yield buf.subarray(mid);
+  })();
+}
+
+function prepareInstalled(dataDir, { name = NAPCAT_ASSET_NAME, sha = NAPCAT_ASSET_SHA256, size = NAPCAT_ASSET_SIZE } = {}) {
+  const root = path.join(dataDir, 'napcat');
+  fs.mkdirSync(path.join(root, 'napcat'), { recursive: true });
+  for (const rel of ['node.exe', 'index.js', 'napcat/napcat.mjs']) fs.writeFileSync(path.join(root, rel), 'x');
+  fs.writeFileSync(path.join(root, '.xiaoyu-napcat.json'), JSON.stringify({ asset: name, version: NAPCAT_VERSION, sha256: sha, size }));
+  return root;
+}
+
+class FakeProcess extends EventEmitter {
+  constructor() {
+    super();
+    this.pid = 4242;
+    this.stdout = new PassThrough();
+    this.stderr = new PassThrough();
+    this.killCalls = [];
+  }
+
+  kill(signal) {
+    this.killCalls.push(signal);
+    setImmediate(() => this.emit('exit', 0, null));
+  }
+}
+
+test('createNapcatManager：默认配置与非 Windows 提示手动接入', async () => {
+  const dataDir = tmpDir();
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'linux',
+    fetchImpl: async () => { throw new Error('不应该发请求'); },
+    spawnImpl: () => { throw new Error('不应该启动进程'); },
+  });
+  assert.equal(manager.supported, false);
+  assert.equal(manager.wsUrl, 'ws://127.0.0.1:3001');
+  const st = manager.status();
+  assert.equal(st.featureSupported, false);
+  assert.equal(st.installed, false);
+  assert.equal(st.version, NAPCAT_VERSION);
+  assert.equal(st.webuiUrl, 'http://127.0.0.1:6099/webui');
+  assert.equal(st.onebotConfig, 'missing');
+  assert.equal(st.install.phase, 'idle');
+  assert.equal(st.running, false);
+  assert.throws(() => manager.startInstall(), /只支持 Windows/);
+  await assert.rejects(() => manager.start(), /只支持 Windows/);
+  await assert.rejects(() => manager.refreshQr(), /只支持 Windows/);
+  await manager.close();
+
+  const cfg = onebot11Config();
+  const server = cfg.network.websocketServers[0];
+  assert.equal(server.enable, true);
+  assert.equal(server.host, '127.0.0.1');
+  assert.equal(server.port, 3001);
+  assert.equal(server.token, '');
+  assert.equal(cfg.network.httpServers.length, 0);
+});
+
+test('NapCat 安装：下载校验、解压、写入 WebUI/OneBot 配置与安装标记', async () => {
+  const dataDir = tmpDir();
+  const content = Buffer.from('fake-napcat-archive-content');
+  const digest = sha256(content);
+  const requests = [];
+  const fakeFetch = async (url, opts = {}) => {
+    requests.push({ url, headers: opts.headers || {} });
+    return { ok: true, status: 200, body: streamOf(content) };
+  };
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    assetUrl: 'https://example.test/NapCat.zip',
+    archiveName: 'NapCat.test.zip',
+    archiveSize: content.length,
+    archiveSha256: digest,
+    webuiPort: 6199,
+    wsPort: 3101,
+    fetchImpl: fakeFetch,
+    extractZip: async (zipPath, destDir) => {
+      assert.equal(zipPath, path.join(dataDir, 'napcat', 'NapCat.test.zip'));
+      fs.mkdirSync(path.join(destDir, 'napcat'), { recursive: true });
+      for (const rel of ['node.exe', 'index.js', 'napcat/napcat.mjs']) fs.writeFileSync(path.join(destDir, rel), 'x');
+    },
+    spawnImpl: () => { throw new Error('不该启动'); },
+  });
+  assert.equal(manager.startInstall().started, true);
+  await manager.waitForInstall();
+  const st = manager.status();
+  assert.equal(st.installed, true);
+  assert.equal(st.install.error, '');
+  assert.equal(st.install.download.percent, 100);
+  assert.equal(st.install.download.received, content.length);
+  assert.equal(st.onebotConfig, 'ready');
+  assert.equal(requests.length, 1);
+  assert.match(requests[0].url, /gh-proxy\.com\/https:\/\/example\.test\/NapCat\.zip$/);
+  assert.equal(fs.existsSync(path.join(dataDir, 'napcat', 'NapCat.test.zip')), true);
+  assert.equal(fs.existsSync(path.join(dataDir, 'napcat', 'NapCat.test.zip.part')), false);
+
+  const webui = JSON.parse(fs.readFileSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json'), 'utf8'));
+  assert.equal(webui.host, '127.0.0.1');
+  assert.equal(webui.port, 6199);
+  assert.match(webui.token, /^[0-9a-f]{12}$/);
+  assert.equal(fs.statSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json')).mode & 0o777, 0o600);
+  const ob = JSON.parse(fs.readFileSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'onebot11.json'), 'utf8'));
+  assert.equal(ob.network.websocketServers[0].enable, true);
+  assert.equal(ob.network.websocketServers[0].port, 3101);
+  assert.equal(manager.startInstall().started, false);
+  await manager.close();
+});
+
+test('NapCat 安装失败：文件内容校验不过时留空并报错', async () => {
+  const dataDir = tmpDir();
+  const content = Buffer.from('tampered');
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    assetUrl: 'https://example.test/NapCat.zip',
+    archiveName: 'NapCat.bad.zip',
+    archiveSize: content.length,
+    archiveSha256: '0'.repeat(64),
+    fetchImpl: async () => ({ ok: true, status: 200, body: streamOf(content) }),
+    extractZip: async () => {},
+    spawnImpl: () => { throw new Error('不该启动'); },
+  });
+  manager.startInstall();
+  await manager.waitForInstall();
+  const st = manager.status();
+  assert.equal(st.installed, false);
+  assert.match(st.install.error, /sha256|校验/);
+  assert.equal(fs.existsSync(path.join(dataDir, 'napcat', 'NapCat.bad.zip')), false);
+  assert.equal(fs.existsSync(path.join(dataDir, 'napcat', 'NapCat.bad.zip.part')), false);
+  await manager.close();
+});
+
+test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动切换与停止', async () => {
+  const dataDir = tmpDir();
+  prepareInstalled(dataDir);
+  const spawned = [];
+  const fakeProc = new FakeProcess();
+  const calls = [];
+  let loginCount = 0;
+  let statusCount = 0;
+
+  const fakeFetch = async (url, opts = {}) => {
+    const pathname = new URL(url).pathname;
+    calls.push(pathname);
+    let body = {};
+    const token = JSON.parse(fs.readFileSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json'), 'utf8')).token;
+    if (pathname === '/auth/login') {
+      loginCount += 1;
+      const payload = JSON.parse(opts.body);
+      assert.equal(payload.hash, sha256(Buffer.from(`${token}.napcat`)));
+      assert.equal(opts.headers.Authorization, undefined);
+      body = { code: 0, data: { Credential: 'cred-unit-token' } };
+    } else {
+      assert.equal(opts.headers.Authorization, 'Bearer cred-unit-token');
+      if (pathname === '/QQLogin/CheckLoginStatus') {
+        statusCount += 1;
+        body = statusCount === 1
+          ? { code: 0, data: { isLogin: false, isOffline: false, loginPhase: 'waiting_qr', qrcodeurl: 'https://txz.qq.com/p?k=first' } }
+          : { code: 0, data: { isLogin: true, isOffline: false, loginPhase: 'logged_in' } };
+      } else if (pathname === '/QQLogin/RefreshQRcode') {
+        body = { code: 0, data: { qrcodeurl: 'https://txz.qq.com/p?k=refreshed' } };
+      } else if (pathname === '/QQLogin/GetQQLoginInfo') {
+        body = { code: 0, data: { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true } };
+      } else {
+        body = { code: 0, data: {} };
+      }
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+  };
+
+  let switched = 0;
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: fakeFetch,
+    spawnImpl: (cmd, args, opts) => {
+      spawned.push({ cmd, args, opts });
+      return fakeProc;
+    },
+    onLoggedIn: async () => { switched += 1; return { ok: true }; },
+    killTimeoutMs: 200,
+  });
+
+  const started = await manager.start();
+  assert.equal(started.running, true);
+  assert.equal(started.pid, 4242);
+  assert.equal(spawned.length, 1);
+  assert.equal(spawned[0].cmd, path.join(dataDir, 'napcat', 'node.exe'));
+  assert.deepEqual(spawned[0].args, [path.join(dataDir, 'napcat', 'index.js')]);
+  assert.equal(spawned[0].opts.cwd, path.join(dataDir, 'napcat'));
+
+  await manager.poll();
+  let st = manager.status();
+  assert.equal(st.login.loggedIn, false);
+  assert.equal(st.login.qr, 'https://txz.qq.com/p?k=first');
+  assert.equal(st.login.phase, 'waiting_qr');
+  assert.equal(st.login.error, '');
+  assert.equal(switched, 0);
+  assert.equal(loginCount, 1);
+
+  st = await manager.refreshQr();
+  assert.equal(st.login.qr, 'https://txz.qq.com/p?k=refreshed');
+  assert.equal(loginCount, 1);
+
+  await manager.poll();
+  st = manager.status();
+  assert.equal(st.login.loggedIn, true);
+  assert.equal(st.login.qr, '');
+  assert.deepEqual(st.login.info, { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(switched, 1);
+  st = manager.status();
+  assert.equal(st.autoSwitch.attempted, true);
+  assert.equal(st.autoSwitch.ok, true);
+
+  await manager.poll();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(switched, 1);
+
+  const stopped = await manager.stop();
+  assert.equal(fakeProc.killCalls.length, 1);
+  assert.equal(stopped.running, false);
+  assert.equal(stopped.login.loggedIn, false);
+  await manager.close();
+});
+
+test('控制台 NapCat 接口：未登录 401，非 Windows 返回说明，二维码库可访问', async () => {
+  const tmp = tmpDir();
+  const configPath = path.join(tmp, 'config.json');
+  fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
+  const app = await createApp({ configPath, dataDir: path.join(tmp, 'data'), adminToken: 'unit-token', logger });
+  const base = `http://127.0.0.1:${app.port}`;
+  try {
+    assert.equal((await fetch(`${base}/api/napcat/status`)).status, 401);
+    const login = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'unit-token' }) });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const call = async (url, opts = {}) => {
+      const res = await fetch(base + url, { ...opts, headers: { ...(opts.method === 'POST' ? { 'Content-Type': 'application/json' } : {}), cookie } });
+      return { status: res.status, body: await res.json() };
+    };
+    const status = await call('/api/napcat/status');
+    assert.equal(status.status, 200);
+    assert.equal(status.body.ok, true);
+    assert.equal(status.body.featureSupported, false);
+    assert.equal(status.body.wsUrl, 'ws://127.0.0.1:3001');
+    const install = await call('/api/napcat/install', { method: 'POST' });
+    assert.equal(install.status, 400);
+    assert.match(install.body.error, /只支持 Windows/);
+    const start = await call('/api/napcat/start', { method: 'POST' });
+    assert.equal(start.status, 400);
+    const lib = await fetch(`${base}/console/uqr.mjs`);
+    assert.match(lib.headers.get('content-type'), /javascript/);
+    assert.match(await lib.text(), /renderSVG/);
+  } finally {
+    await app.close();
+  }
+});

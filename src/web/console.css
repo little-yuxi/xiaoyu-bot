@@ -386,6 +386,20 @@ button:active { transform: translateY(1px) scale(.99); }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+.napcat-card { margin-bottom: 16px; }
+.napcat-bar { height: 10px; border-radius: 999px; background: #e8f1ff; overflow: hidden; margin: 6px 0; }
+.napcat-bar span {
+  display: block; height: 100%; width: 0; border-radius: 999px; transition: width .3s;
+  background: linear-gradient(90deg, var(--yc-accent), color-mix(in srgb, var(--yc-accent) 55%, #7ee0ff));
+}
+.napcat-qr { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.napcat-qr > div {
+  width: 240px; max-width: 100%; padding: 10px; border-radius: 20px;
+  background: #fff; border: 2px solid #e2eeff; line-height: 0;
+}
+.napcat-qr svg { width: 100%; height: auto; display: block; }
+.napcat-qr p { flex: 1 1 200px; margin: 0; }
+
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; padding: 22px 20px; }
   .hero-art { max-width: 260px; justify-self: center; }

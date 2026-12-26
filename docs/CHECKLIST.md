@@ -39,6 +39,7 @@
 - [x] 适配器：mock 适配器用于演练；OneBot 11 正向 WebSocket 适配器已实现。
 - [x] 适配器：OneBot 非消息事件忽略，消息统一为 `{chatId,userId,nickname,text,...}`。
 - [ ] 真实 QQ/NapCat 环境跑通 OneBot 适配器（本次演练只用 mock，文档不冒充实测）。
+- [ ] Windows 实机验证控制台「一键接入」（真实下载 NapCat 便携包、启动、扫码登录 QQ 与自动切换）；目前仅有模拟下载/WebUI 的自动测试，未在 Windows 实机联调。
 - [~] 多适配器（OneBot 反向、QQ 官方、DSH 事件适配）留到后续版本；文档需保持实情，不写未实现的功能。
 
 ## 3. 插件系统与重构

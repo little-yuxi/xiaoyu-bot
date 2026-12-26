@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261226qq">
+  <link rel="stylesheet" href="/console/console.css?v=20261226napcat">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -130,7 +130,7 @@
             </div>
             <ol class="steps">
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
-              <li><b>接入 QQ</b><span>在「QQ 接入」页选「接入 QQ」，填 NapCat 的正向 WS 地址和 token，保存后立即生效；也可以手改 <code>config.json</code>。</span></li>
+              <li><b>接入 QQ</b><span>Windows 电脑可在「QQ 接入」页点「一键接入」，让控制台下载、启动 NapCat 并显示扫码登录；也可以手动填 NapCat 的正向 WS 地址和 token。</span></li>
               <li><b>配白名单</b><span>在「QQ 接入」页填允许私聊的 QQ 号和群号；不填时真实 QQ 消息会被忽略。</span></li>
               <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
@@ -145,6 +145,38 @@
             <p class="muted">配置 NapCat / OneBot 11 连接与访问白名单，保存后立即生效，不用手改 config.json。</p>
           </div>
         </div>
+        <section class="card napcat-card" id="napcatCard">
+          <div class="card-head">
+            <div>
+              <h3>一键接入 QQ（Windows）</h3>
+              <p class="muted" id="napcatDesc">正在检查本机 NapCat 状态…</p>
+            </div>
+            <span class="tag" id="napcatTag">检查中…</span>
+          </div>
+          <div id="napcatProgress" hidden>
+            <div class="napcat-bar"><span id="napcatBarFill"></span></div>
+            <p class="muted" id="napcatProgressText"></p>
+          </div>
+          <p class="danger-text" id="napcatError" hidden></p>
+          <dl class="kv" id="napcatInfo" hidden>
+            <div><dt>安装</dt><dd id="napcatInstalledValue">—</dd></div>
+            <div><dt>进程</dt><dd id="napcatProcessValue">—</dd></div>
+            <div><dt>QQ 登录</dt><dd id="napcatLoginValue">—</dd></div>
+            <div><dt>自动切换</dt><dd id="napcatAutoSwitchValue">—</dd></div>
+          </dl>
+          <div class="napcat-qr" id="napcatQrWrap" hidden>
+            <div id="napcatQrBox" aria-label="QQ 登录二维码"></div>
+            <p class="muted">用手机 QQ 扫这个码，登录用来接机器人的 QQ 小号；二维码过期就点「刷新二维码」。</p>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="primary" id="napcatInstallBtn">下载并安装 NapCat（约 118MB）</button>
+            <button type="button" class="primary" id="napcatStartBtn" hidden>启动 NapCat</button>
+            <button type="button" class="ghost" id="napcatStopBtn" hidden>停止 NapCat</button>
+            <button type="button" class="ghost" id="napcatRefreshQrBtn" hidden>刷新二维码</button>
+            <a class="button-link" id="napcatWebuiLink" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener" hidden>打开 NapCat WebUI ↗</a>
+          </div>
+          <p class="fineprint">控制台会用 XingYunStar/NapCatQQ 的 NapCat v4.18.42 归档包安装到数据目录的 <code>napcat/</code>，校验 sha256 后写入本机 OneBot 11 配置（<code>ws://127.0.0.1:3001</code>）；QQ 扫码只在 NapCat 完成，不保存 QQ 密码，登录成功后会自动切换到「接入 QQ」。</p>
+        </section>
         <div class="grid-2">
           <section class="card connection-card">
             <div class="card-head">
@@ -296,6 +328,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261226qq"></script>
+  <script type="module" src="/console/console.js?v=20261226napcat"></script>
 </body>
 </html>

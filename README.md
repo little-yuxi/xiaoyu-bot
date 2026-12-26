@@ -23,7 +23,7 @@
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、骰子 `~dice 2d6`、随机图库 `~gallery`、今日热榜 `~热搜` |
-| 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单、测试连接与实时状态）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单、测试连接、Windows 一键下载/启动 NapCat 并扫码登录后自动切换）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过，**真实 QQ 全链路联调仍待完成**） |
@@ -69,7 +69,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 
 启动后打开 <http://127.0.0.1:8730/console/>。没设置口令时，首次启动会在 `data/admin-token` 生成一个管理员口令（Windows 用 `type data\admin-token` 查看），用它登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~dice 2d6` 体验，适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
 
-完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。也可以直接在 DeepSeek Harness 里托管：
+完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。Windows 电脑可以在控制台「QQ 接入」页直接点「一键接入 QQ」下载并启动 NapCat，扫码登录后自动接上。也可以直接在 DeepSeek Harness 里托管：
 
 ```bash
 dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
@@ -79,7 +79,15 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 
 ## 接入 QQ
 
-小鱼机器人不实现 QQ 协议，需要一个小号 QQ + [NapCat](https://github.com/NapNeko/NapCatQQ)（或任意 OneBot 11 正向 WebSocket 实现）：
+小鱼机器人不实现 QQ 协议，需要一个小号 QQ + 一个 OneBot 11 协议端（如 [NapCat](https://github.com/NapNeko/NapCatQQ)）。OneBot 11 是协议标准、本身不会登录 QQ，得有 NapCat、LuckyLillia 这类协议端把 QQ 消息转出来，小鱼机器人作为 OneBot 11 客户端连它。
+
+**Windows 电脑（推荐一键接入）**：启动后打开控制台 →「QQ 接入」→ 顶部「一键接入 QQ」：
+
+1. 点「下载并安装 NapCat（约 118MB）」。控制台会下载 NapCat v4.18.42 便携包（来自 XingYunStar/NapCatQQ 归档，镜像优先、校验 sha256）并解压到数据目录的 `napcat/`，同时写好启用本机 `127.0.0.1:3001` 的 OneBot 11 WebSocket 配置；
+2. 点「启动 NapCat」，页面会出现登录二维码；用手机 QQ 扫这个码登录**机器人 QQ 小号**（登录与验证码只在 NapCat 完成，控制台不保存 QQ 密码）；
+3. 登录成功后控制台会自动把适配器切到「接入 QQ」，不用手改 `config.json`。
+
+**其他系统或想自己管理 NapCat**：
 
 1. 按 NapCat 文档安装并登录机器人 QQ；
 2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（OneBot 11 正向 WebSocket），通常监听 `127.0.0.1:3001`；如设置 token 请记下；
@@ -142,6 +150,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 |---|---|
 | `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」与插件开关会保存到这里（不写管理员令牌；保留磁盘上已有的 `adapter.accessToken`）；「QQ 接入」页会更新 `adapter` 与 `access`（含 token，0600） |
 | `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN` |
+| `data/napcat/`（一键接入时） | Windows 一键接入下载的 NapCat 便携版与配置：`webui.json`（仅 127.0.0.1:6099，0600）、`onebot11.json`（启用本机 127.0.0.1:3001 的 OneBot 11 WS 服务器） |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
 | `~/.xiaoyu-bot/app/{releases,current,previous}` | 更新器原子切换的版本目录与软链接（可用 `XIAOYU_BOT_INSTALL_DIR` 或 `--dir` 改） |
@@ -177,7 +186,8 @@ node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 
 ```
 src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、适配器
-src/web/       无构建步骤的控制台页面
+src/napcat.mjs 控制台 Windows 一键接入：下载/校验/解压/启动 NapCat，登录后自动写 OneBot 11 配置
+src/web/       无构建步骤的控制台页面（含 uqr 二维码渲染库）
 plugins/       官方插件（menu/dice/gallery/calendar/guide/catalog/hotnews/miyoushe）
 tests/         Node 内置测试
 examples/      可复制示例（community.ai-chat 等）

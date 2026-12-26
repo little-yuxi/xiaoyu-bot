@@ -20,6 +20,7 @@ import { createAdapter } from './adapters/index.mjs';
 import { maskWsUrl, probeOneBot } from './adapters/onebot.mjs';
 import { PluginHost } from './plugin-host.mjs';
 import { checkForUpdate } from './update.mjs';
+import { createNapcatManager } from './napcat.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -114,6 +115,7 @@ function serveFile(res, file, { status = 200, cache = false } = {}) {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.json': 'application/json; charset=utf-8',
     '.webmanifest': 'application/manifest+json; charset=utf-8',
@@ -229,6 +231,12 @@ export async function createApp({
   await manager.loadAll();
   await adapter.start();
 
+  const napcat = createNapcatManager({
+    dataDir: resolvedDataDir,
+    logger: typeof log.child === 'function' ? log.child('napcat') : log,
+    onLoggedIn: () => autoSwitchToNapcat(),
+  });
+
   function isAllowed(message) {
     if (message.platform === 'mock') return true;
     if (config.access.allowAll) return true;
@@ -265,6 +273,73 @@ export async function createApp({
         allowedGroups,
       },
     };
+  }
+
+  async function applyAdapterConfig(parsed) {
+    const nextAdapterConfig = {
+      ...config.adapter,
+      type: parsed.mode,
+      wsUrl: parsed.wsUrl,
+      accessToken: parsed.accessToken,
+    };
+    let next;
+    try {
+      next = createAdapter(nextAdapterConfig, adapterHooks);
+    } catch (err) {
+      return { ok: false, status: 400, error: err.message };
+    }
+    const previousAdapter = adapter;
+    const previousAdapterConfig = JSON.parse(JSON.stringify(config.adapter));
+    const previousAccess = JSON.parse(JSON.stringify(config.access));
+    try {
+      await previousAdapter.stop();
+    } catch (err) {
+      log.debug?.('停止旧适配器失败:', err.message);
+    }
+    adapter = next;
+    manager.adapter = next;
+    config.adapter.type = parsed.mode;
+    config.adapter.wsUrl = parsed.wsUrl;
+    config.adapter.accessToken = parsed.accessToken;
+    config.access = { ...config.access, ...parsed.access };
+    try {
+      saveConfig(resolvedConfigPath, config, { adapterToken: config.adapter.accessToken });
+    } catch (err) {
+      adapter = previousAdapter;
+      manager.adapter = previousAdapter;
+      config.adapter = previousAdapterConfig;
+      config.access = previousAccess;
+      try { await previousAdapter.start(); } catch {}
+      log.error('保存适配器配置失败:', err.stack || err);
+      return { ok: false, status: 500, error: `保存配置失败：${err.message}` };
+    }
+    try {
+      await next.start();
+    } catch (err) {
+      log.error('新适配器启动失败:', err.stack || err);
+      return { ok: false, status: 500, error: `配置已保存，但新适配器启动失败：${err.message}` };
+    }
+    log.info(`适配器已切换：${parsed.mode}${parsed.mode === 'onebot' ? `（${maskWsUrl(parsed.wsUrl)}）` : ''}`);
+    return { ok: true };
+  }
+
+  async function autoSwitchToNapcat() {
+    const target = napcat.wsUrl;
+    if (config.adapter.type === 'onebot' && config.adapter.wsUrl === target && !config.adapter.accessToken) {
+      return { ok: true, already: true };
+    }
+    const result = await applyAdapterConfig({
+      mode: 'onebot',
+      wsUrl: target,
+      accessToken: '',
+      access: {
+        allowAll: Boolean(config.access.allowAll),
+        allowPrivate: config.access.allowPrivate !== false,
+        allowedUsers: [...(config.access.allowedUsers || [])].map(String),
+        allowedGroups: [...(config.access.allowedGroups || [])].map(String),
+      },
+    });
+    return result.ok ? { ok: true } : { ok: false, error: result.error };
   }
 
   async function handleIncoming(message) {
@@ -369,6 +444,7 @@ export async function createApp({
     if (pathname === '/console/' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.html'));
     if (pathname === '/console/console.css' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.css'));
     if (pathname === '/console/console.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.js'));
+    if (pathname === '/console/uqr.mjs' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'uqr.mjs'));
     if (pathname === '/console/manifest.webmanifest' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'manifest.webmanifest'), { cache: true });
     if (pathname === '/console/sw.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'sw.js'));
     if (pathname.startsWith('/console/icons/') && method === 'GET') {
@@ -425,51 +501,46 @@ export async function createApp({
         } catch (err) {
           return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
         }
-        const nextAdapterConfig = {
-          ...config.adapter,
-          type: parsed.mode,
-          wsUrl: parsed.wsUrl,
-          accessToken: parsed.accessToken,
-        };
-        let next;
-        try {
-          next = createAdapter(nextAdapterConfig, adapterHooks);
-        } catch (err) {
-          return sendJson(res, 400, { ok: false, error: err.message });
-        }
-        const previousAdapter = adapter;
-        const previousAdapterConfig = JSON.parse(JSON.stringify(config.adapter));
-        const previousAccess = JSON.parse(JSON.stringify(config.access));
-        try {
-          await previousAdapter.stop();
-        } catch (err) {
-          log.debug?.('停止旧适配器失败:', err.message);
-        }
-        adapter = next;
-        manager.adapter = next;
-        config.adapter.type = parsed.mode;
-        config.adapter.wsUrl = parsed.wsUrl;
-        config.adapter.accessToken = parsed.accessToken;
-        config.access = { ...config.access, ...parsed.access };
-        try {
-          saveConfig(resolvedConfigPath, config, { adapterToken: config.adapter.accessToken });
-        } catch (err) {
-          adapter = previousAdapter;
-          manager.adapter = previousAdapter;
-          config.adapter = previousAdapterConfig;
-          config.access = previousAccess;
-          try { await previousAdapter.start(); } catch {}
-          log.error('保存适配器配置失败:', err.stack || err);
-          return sendJson(res, 500, { ok: false, error: `保存配置失败：${err.message}` });
-        }
-        try {
-          await next.start();
-        } catch (err) {
-          log.error('新适配器启动失败:', err.stack || err);
-          return sendJson(res, 500, { ok: false, error: `配置已保存，但新适配器启动失败：${err.message}` });
-        }
-        log.info(`适配器已切换：${parsed.mode}${parsed.mode === 'onebot' ? `（${maskWsUrl(parsed.wsUrl)}）` : ''}`);
+        const result = await applyAdapterConfig(parsed);
+        if (!result.ok) return sendJson(res, result.status || 500, { ok: false, error: result.error });
         return sendJson(res, 200, apiState());
+      }
+
+      if (pathname === '/api/napcat/status' && method === 'GET') {
+        await napcat.poll();
+        return sendJson(res, 200, { ok: true, ...napcat.status() });
+      }
+      if (pathname === '/api/napcat/install' && method === 'POST') {
+        try {
+          const result = napcat.startInstall();
+          return sendJson(res, 202, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/napcat/start' && method === 'POST') {
+        try {
+          const result = await napcat.start();
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/napcat/stop' && method === 'POST') {
+        try {
+          const result = await napcat.stop();
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/napcat/refresh-qr' && method === 'POST') {
+        try {
+          const result = await napcat.refreshQr();
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 502, { ok: false, error: err.message });
+        }
       }
 
       const toggle = pathname.match(/^\/api\/plugins\/([^/]+)\/toggle$/);
@@ -635,6 +706,7 @@ export async function createApp({
     storage,
     scheduler,
     adapter,
+    napcat,
     server,
     port: actualPort,
     adminToken: config.server.adminToken,
@@ -643,6 +715,7 @@ export async function createApp({
       await manager.shutdown();
       scheduler.stopAll();
       await adapter.stop();
+      try { await napcat.close(); } catch {}
       await new Promise((resolve) => server.close(() => resolve()));
     },
   };

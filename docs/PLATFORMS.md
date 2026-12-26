@@ -1,5 +1,7 @@
 # 各系统使用指南
 
+第一次部署、或者只想先跑起来看看效果，可以跟着 [QUICKSTART.md](QUICKSTART.md) 从零走一遍；这里按操作系统列出差异和常见问题。
+
 小鱼机器人是一个无构建、无 npm 运行时依赖的 Node.js (ESM) 程序，Windows / macOS / Linux 都可以直接运行；Docker 方式见 [DEPLOY.md](DEPLOY.md)。所有配置键和环境变量见 [CONFIGURATION.md](CONFIGURATION.md)。
 
 ## 通用前提
@@ -117,7 +119,7 @@ node src/cli.mjs start
 
 1. 安装 [NapCat](https://github.com/NapNeko/NapCatQQ) 或任意 OneBot 11 正向 WebSocket 实现并登录机器人 QQ；
 2. 记下它的正向 WS 地址（常见是 `ws://127.0.0.1:3001`）和 access token；
-3. 在 `config.json` 填：
+3. 如果项目根目录还没有 `config.json`，先 `cp config.example.json config.json`（Windows 用 `Copy-Item config.example.json config.json` / `copy config.example.json config.json`），然后至少改下面两段（其余保持默认即可）：
 
 ```json
 {
@@ -131,7 +133,10 @@ node src/cli.mjs start
 }
 ```
 
-4. 重启小鱼机器人，在群里发 `~help`。没有真实 QQ 时，用默认 `mock` 适配器在控制台「模拟聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令。
+   - `adapter.type` 改成 `onebot`，`wsUrl`、`accessToken` 与 NapCat 那页保持一致；
+   - `allowedUsers` 填允许私聊的人 QQ 号，`allowedGroups` 填允许使用的群号；`allowPrivate` 为 `false` 时会拒绝所有私聊；不想配白名单才用 `allowAll: true`（等于对所有人开放，不建议）。
+4. 重启小鱼机器人，终端出现 `OneBot 已连接` 后，私聊机器人或直接在群里发 `~help`（群消息开头不用 @）。
+5. 没有真实 QQ 时，用默认 `mock` 适配器，在控制台首页「演练聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令。
 
 ## 常见问题
 

@@ -9,7 +9,7 @@
 优先级从低到高：
 
 1. 代码内置默认值（`src/config.mjs` 的 `DEFAULTS`）
-2. JSON 配置文件：默认是项目根目录 `config.json`，可用 `XIAOYU_BOT_CONFIG` 指向其他路径；文件不存在就用默认值
+2. JSON 配置文件：默认是项目根目录 `config.json`，可用 `XIAOYU_BOT_CONFIG` 指向其他路径；仓库自带模板 `config.example.json`，需要改配置时先复制成 `config.json`，文件不存在就用默认值
 3. 环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_ADAPTER`
 4. 项目根目录 `.env`：由 `node src/cli.mjs ...`（含 `npm start`）启动时自动读入；**系统环境里已有的同名变量优先**，不会被 `.env` 覆盖
 
@@ -86,8 +86,8 @@ node src\cli.mjs start
 | `plugins.dir` | `plugins` | 插件目录，相对项目根或绝对路径 |
 | `plugins.disabled` | `[]` | 被停用的插件 id；控制台插件开关会写入这里 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
-| `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“模拟聊天”依赖它 |
-| `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查 |
+| `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“演练聊天”依赖它（切到 `onebot` 后演练聊天会隐藏） |
+| `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查。控制台「更新 → 检查更新」只会读它查看版本，不会下载或应用；应用/回滚用命令行 `update apply` / `update rollback` |
 | `update.channel` | `stable` | 清单声明的更新频道（展示/策略用） |
 
 访问控制示例：

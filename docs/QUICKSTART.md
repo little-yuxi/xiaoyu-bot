@@ -1,0 +1,162 @@
+# 新手教程：从零到第一条指令
+
+适用版本：0.3.7 开源预览版（2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+
+## 开始前准备
+
+| 需要 | 说明 |
+|---|---|
+| 一台电脑 | Windows 10/11、macOS 或 Linux 均可；服务器长期运行也可 |
+| Node.js 22.14 或更新 | 到 <https://nodejs.org/> 下载 LTS 安装包（Windows/macOS 选官方安装包，Linux 按发行版或官方二进制）；装完在终端运行 `node --version` 确认 |
+| QQ 小号（接 QQ 才需要） | 建议专门注册/使用一个小号当机器人，不要用主号；同时准备好你要放进白名单的个人 QQ 号和群号 |
+| NapCat（接 QQ 才需要） | 见 <https://napneko.github.io/>；也可以用任意 OneBot 11 正向 WebSocket 实现 |
+| 约 1 GB 磁盘 | 官方素材包下载约 698 MB、解压约 714 MB |
+| Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字 |
+
+不需要 `npm install`、数据库、Redis、AI 服务或 Docker。也不要单独执行 `npm install`（项目没有需要安装的运行时依赖）。
+
+## 第 1 步：拿到代码
+
+**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.7.tar.gz`（约 712 MB，素材已在内），解压后进入解压出来的目录。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+
+**方式 B：从 git 克隆源码。** 需要本机有 git；首次启动时再自动下载素材包（约 698 MB）：
+
+```bash
+git clone https://github.com/little-yuxi/xiaoyu-bot.git
+cd xiaoyu-bot
+```
+
+**方式 C：Docker / Compose。** 见 [DEPLOY.md](DEPLOY.md)。
+
+无论哪种方式，后面的命令都在**项目根目录**（能看到 `package.json` 和 `src/` 的那个目录）里执行。
+
+## 第 2 步：先在本机跑起来（不接 QQ）
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell 用 `Copy-Item .env.example .env`；CMD 用 `copy .env.example .env`。然后用记事本/文本编辑器打开 `.env`，把 `change-me-to-a-long-random-token` 换成你自己的一串长随机口令（不要照抄示例）：
+
+```ini
+XIAOYU_BOT_ADMIN_TOKEN=change-me-to-a-long-random-token
+```
+
+也可以直接删掉这一行：首次启动会在 `data/admin-token` 里自动生成一个口令，文件权限 600。
+
+启动：
+
+```bash
+node src/cli.mjs start
+```
+
+- 源码方式首次启动会显示素材下载进度（约 698 MB，只需下载一次；本地已有会跳过）。下载失败不会阻止启动，可以稍后手动运行 `node scripts/fetch-assets.mjs`。
+- 看到服务已启动后，打开 <http://127.0.0.1:8730/console/>。
+- 登录口令：你在 `.env` 里设置的那个；如果删了那一行，查看 `data/admin-token`（Linux/macOS：`cat data/admin-token`，Windows：`type data\admin-token`）。
+- 默认适配器是 `mock`（模拟），不接 QQ 也能玩。在控制台首页的「演练聊天」里依次输入 `~help`、`~dice 2d6` 试一下。想先看图片卡片效果，可以试 `~女皇攻略`、`~热搜`、`~雾切`（需要 Chromium 或 Chrome/Edge 才会出图卡，否则多为文字卡）。
+- 前端/后端都没改，不需要构建。要停止程序，在运行它的终端按 `Ctrl+C`。
+
+到这里核心已经跑通。接下来是接上真实 QQ。
+
+## 第 3 步：装 NapCat 并登录机器人 QQ
+
+小鱼机器人自己不实现 QQ 协议，需要 NapCat 登录一个 QQ 小号并开一个 OneBot 11 正向 WebSocket 服务。
+
+1. 按 [NapCat 文档](https://napneko.github.io/) 安装并启动 NapCat，用**机器人 QQ 小号**扫码登录。
+2. 打开 NapCat 的「网络配置」，新建一个 **WebSocket 服务器**（名字可能是「WebSocket服务器 / WebSocket Server」，协议是 OneBot 11 正向 WebSocket）：
+   - Host：`127.0.0.1`（NapCat 与小鱼机器人在同一台机器时；跨机器改成局域网 IP，并放行防火墙）
+   - Port：`3001`（或你喜欢的其他空闲端口）
+   - Token：可以留空，也可以设置一个；设置了就记下来
+3. 保存并启用这个网络配置。
+
+注意选的是 **WebSocket 服务器（正向 WS）**，不是 HTTP 服务器、反向 WS 或 WebSocket 客户端。
+
+## 第 4 步：让小鱼机器人连上 NapCat
+
+在项目根目录，把示例配置复制成 `config.json`：
+
+```bash
+cp config.example.json config.json
+```
+
+Windows PowerShell：`Copy-Item config.example.json config.json`。用文本编辑器打开 `config.json`，找到 `adapter` 和 `access` 两段，改成这样：
+
+```json
+"adapter": {
+  "type": "onebot",
+  "wsUrl": "ws://127.0.0.1:3001",
+  "accessToken": "NapCat 里设置的 Token；没设置就留空"
+},
+"access": {
+  "allowAll": false,
+  "allowPrivate": true,
+  "allowedUsers": ["你的QQ号"],
+  "allowedGroups": ["你的群号"]
+}
+```
+
+只改这两段，其他字段（品牌、主题、端口、更新地址等）保留示例里的值即可。说明：
+
+- `wsUrl` 的端口要和 NapCat 的 WebSocket 服务器一致；Token 填在 NapCat 里设置的那个，两边都要一致；没设置两边都留空。
+- `allowedUsers` 是能私聊机器人的 QQ 号，`allowedGroups` 是允许机器人响应的群号；QQ 号/群号写字符串或数字都行（推荐加引号）。不填白名单又不开 `allowAll` 时，真实 QQ 发来的消息会被拒绝——这是默认的安全设置。
+- `adapter.accessToken` 只从 `config.json` / 环境变量读取，控制台保存不会把它写回文件。
+- 环境变量 `XIAOYU_BOT_ADAPTER=mock` 会覆盖 `adapter.type`；只接一个 QQ 时不用设它。
+
+改完后保存，回到终端按 `Ctrl+C` 停掉旧进程，再重新启动：
+
+```bash
+node src/cli.mjs start
+```
+
+## 第 5 步：在 QQ 里发出第一条指令
+
+1. 保持终端里的程序运行；终端日志应出现 `OneBot 已连接`（启动时先出现 `OneBot 连接中：ws://...`）。控制台首页顶部会显示 `adapter · onebot`。
+2. 用白名单里的 QQ 私聊机器人，发送 `~help`；或者在白名单群（`allowedGroups`）里**直接**发送 `~help`。
+3. 机器人应该回复指令菜单。注意：群消息要在最前面写 `~help`，**不要先 @ 机器人**（`@` 会变成文本开头的 `@QQ号`，指令前缀就识别不到了）。
+
+如果没有反应，先看本文末尾「常见问题」。切到 `onebot` 后，控制台的「演练聊天」会自动隐藏（它只在 mock 模式显示）；想临时回到演练聊天，可在 `.env` 里设 `XIAOYU_BOT_ADAPTER=mock` 后重启（会覆盖 `config.json` 的 `adapter.type`）。
+
+## 第 6 步：绑定米游社，开始用游戏功能
+
+米游社插件的签到、名片、终局战绩、抽卡记录和角色面板，大多数需要先绑定你的米游社账号。**在私聊里**操作：
+
+1. 私聊机器人发送 `~扫码绑定`，机器人会发来一张登录二维码；用米游社 App 扫码确认，看到「绑定成功」即可。
+2. 也可以把米游社登录后的完整 Cookie（要含 `stoken`）在**私聊**里发给机器人，收到后会自动绑定。**不要把 Cookie 发到群里**，发错请立刻撤回。
+3. 绑定后试试 `~签到`（每日签到原神 + 崩铁 + 星布谷地）和 `~甘雨`（原神角色面板，按你的绑定角色查询）、`~原神抽卡记录`。想查公开战绩时可以带 UID，例如 `~甘雨 197924318`、`~绝区零深渊 上期`；哪些指令支持 UID/上期，以 [COMMANDS.md](COMMANDS.md) 为准。
+4. 想解除绑定，私聊发送 `~解除绑定`。
+
+没绑定就发需要绑定的指令时，机器人通常会提示你先扫码绑定。其他人的账号不会读写你的 Cookie；绑定信息、抽卡缓存和名片数据只保存在本机 `data/plugins/` 下。
+
+## 第 7 步：日常使用与管理
+
+- **开关插件**：控制台「插件」页可以启用/停用内置插件；停用后它的指令、事件、页面和定时任务都会停，数据保留。
+- **换口令**：控制台「自定义 → 管理员口令」可修改（8–256 位）；新口令写入 `data/admin-token`，立即生效，其他已登录会话失效。
+- **改主题/品牌/指令前缀**：控制台「自定义」里改名称、颜色、圆角、页脚、前缀等；保存会写入 `config.json`。
+- **手机管理**：控制台是响应式网页；用 `https://` 域名或 `localhost` 打开时，可安装为 PWA（Android Chrome 添加到主屏幕、iOS Safari 分享 → 添加到主屏幕）。
+- **备份**：把 `config.json` 和 `data/` 目录备份好；它们可能含 Cookie 和缓存，不要上传到公开仓库或发给别人。`.env` 里有口令，也不要分享。
+- **更新**：源码方式可以 `git pull` 后重启；控制台「更新」页的「检查更新」只负责查看有没有新版本，下载/应用/回滚用命令行（见根目录 README 的「更新」与 [PLATFORMS.md](PLATFORMS.md)）。更新**不会自动重启进程**，切换后要手动重启。
+- **别把 8730 裸奔到公网**：默认只监听 `127.0.0.1`。要让外网或手机访问，请按 [DEPLOY.md](DEPLOY.md) 用反向代理 + HTTPS，并设置强口令与白名单。
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| `node` 不是内部或外部命令 / command not found | Node.js 没装好或没进 PATH。重新安装 Node.js 22.14+ 并**重开终端**，用 `node --version` 确认 |
+| 启动报 `Unexpected token` 或 JSON 解析错误 | `config.json` 写坏了（多余逗号、引号不配对等）。看报错提示的文件行列，修正；不确定就用 `config.example.json` 重新复制再改 |
+| 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
+| 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 自动生成。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
+| 素材下载很慢或失败 | 网络问题，重试 `node scripts/fetch-assets.mjs`；已有部分会复用缓存（`~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
+| 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；终端日志出现 `OneBot 已连接`（没有就先解决连接）；`config.json` 的 `wsUrl` 端口、`accessToken` 与 NapCat 一致；改完配置重启过；私聊人在 `allowedUsers`，群号在 `allowedGroups` |
+| 回复「拒绝未授权」或没反应但日志显示拒绝 | 把 QQ 号加进 `allowedUsers`、群号加进 `allowedGroups`，保存后重启；不建议开 `allowAll` |
+| 群里发了指令没理，私聊却行 | 群号是否在 `allowedGroups`（注意群是看群号，不看发言人的 QQ 号）；消息开头是否带了 `@机器人`（不要带，前缀要写在最前面） |
+| 卡片是纯文字 / 提示缺少 Chromium | 安装 Chromium / Chrome / Edge；Linux 如 `sudo apt install chromium`；也可用 `CHROME_BIN` 指定路径。角色面板与绝区零部分终局卡目前只有 HTML 版，必须要有 Chromium |
+| 绑定米游社失败 | 二维码过期就重新 `~扫码绑定`；Cookie 方式要私聊发且包含 `stoken`；群里发 Cookie 会被拒绝并提示撤回 |
+| 更新后没变化 | 更新切换了版本目录但**不会自动重启**，请重启进程（`Ctrl+C` 再 `node src/cli.mjs start`，或重启你的 systemd/服务）。控制台「检查更新」只检查版本，不会下载或切换 |
+
+## 下一步可以看
+
+- [指令手册（docs/COMMANDS.md）](COMMANDS.md)：每条指令、别名和 UID/上期参数
+- [各系统使用指南（docs/PLATFORMS.md）](PLATFORMS.md)：Windows / macOS / Linux / Docker、后台运行、PWA、更新与回滚
+- [配置与环境变量（docs/CONFIGURATION.md）](CONFIGURATION.md)：所有配置字段和排错
+- [写一个插件（docs/PLUGIN_API.md）](PLUGIN_API.md) 与 [游戏插件开发（docs/DEVELOP_GAME_PLUGIN.md）](DEVELOP_GAME_PLUGIN.md)
+- [部署指南（docs/DEPLOY.md）](DEPLOY.md)：服务器、反向代理、HTTPS

@@ -130,7 +130,7 @@
             </div>
             <ol class="steps">
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
-              <li><b>接入 QQ</b><span>Windows 电脑可在「QQ 接入」页点「一键接入」，让控制台下载、启动 NapCat 并显示扫码登录；也可以手动填 NapCat 的正向 WS 地址和 token。</span></li>
+              <li><b>接入 QQ</b><span>Windows 电脑或 Ubuntu/Debian Linux x64 主机可在「QQ 接入」页点「一键接入」，让控制台按当前机器系统下载、启动 NapCat 并显示扫码登录；也可以手动填 NapCat 的正向 WS 地址和 token。</span></li>
               <li><b>配白名单</b><span>在「QQ 接入」页填允许私聊的 QQ 号和群号；不填时真实 QQ 消息会被忽略。</span></li>
               <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
@@ -148,7 +148,7 @@
         <section class="card napcat-card" id="napcatCard">
           <div class="card-head">
             <div>
-              <h3>一键接入 QQ（Windows）</h3>
+              <h3 id="napcatTitle">一键接入 QQ</h3>
               <p class="muted" id="napcatDesc">正在检查本机 NapCat 状态…</p>
             </div>
             <span class="tag" id="napcatTag">检查中…</span>
@@ -169,13 +169,13 @@
             <p class="muted">用手机 QQ 扫这个码，登录用来接机器人的 QQ 小号；二维码过期就点「刷新二维码」。</p>
           </div>
           <div class="form-actions">
-            <button type="button" class="primary" id="napcatInstallBtn">下载并安装 NapCat（约 118MB）</button>
+            <button type="button" class="primary" id="napcatInstallBtn">下载并安装 NapCat</button>
             <button type="button" class="primary" id="napcatStartBtn" hidden>启动 NapCat</button>
             <button type="button" class="ghost" id="napcatStopBtn" hidden>停止 NapCat</button>
             <button type="button" class="ghost" id="napcatRefreshQrBtn" hidden>刷新二维码</button>
             <a class="button-link" id="napcatWebuiLink" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener" hidden>打开 NapCat WebUI ↗</a>
           </div>
-          <p class="fineprint">控制台会用 XingYunStar/NapCatQQ 的 NapCat v4.18.42 归档包安装到数据目录的 <code>napcat/</code>，校验 sha256 后写入本机 OneBot 11 配置（<code>ws://127.0.0.1:3001</code>）；QQ 扫码只在 NapCat 完成，不保存 QQ 密码，登录成功后会自动切换到「接入 QQ」。</p>
+          <p class="fineprint">控制台会用 XingYunStar/NapCatQQ 的 NapCat v4.18.42 归档包安装到数据目录；Windows 下载 <code>NapCat.Shell.Windows.Node.zip</code>，Linux x64（Ubuntu/Debian）还会下载 zydou/QQ-Linux 的 QQ 3.2.28 便携版并自动用 apt 补齐 Xvfb 与 QQ 所需共享库（需要 root 或免密 sudo）。两份包都校验 sha256 后写入本机 OneBot 11 配置（<code>ws://127.0.0.1:3001</code>）；QQ 扫码只在 NapCat 完成，不保存 QQ 密码，登录成功后会自动切换到「接入 QQ」。</p>
         </section>
         <div class="grid-2">
           <section class="card connection-card">

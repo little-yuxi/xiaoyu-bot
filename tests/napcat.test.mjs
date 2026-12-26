@@ -11,7 +11,14 @@ import {
   NAPCAT_ASSET_NAME,
   NAPCAT_ASSET_SHA256,
   NAPCAT_ASSET_SIZE,
+  NAPCAT_LINUX_ARCHIVE_NAME,
+  NAPCAT_LINUX_ARCHIVE_SHA256,
+  NAPCAT_LINUX_ARCHIVE_SIZE,
+  NAPCAT_LINUX_REQUIRED_FILES,
   NAPCAT_VERSION,
+  QQ_LINUX_ARCHIVE_NAME,
+  QQ_LINUX_ARCHIVE_SHA256,
+  QQ_LINUX_ARCHIVE_SIZE,
   createNapcatManager,
   onebot11Config,
 } from '../src/napcat.mjs';
@@ -37,6 +44,27 @@ function prepareInstalled(dataDir, { name = NAPCAT_ASSET_NAME, sha = NAPCAT_ASSE
   return root;
 }
 
+function prepareLinuxInstalled(dataDir) {
+  const base = path.join(dataDir, 'napcat', 'linux');
+  for (const rel of NAPCAT_LINUX_REQUIRED_FILES) {
+    const file = path.join(base, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, rel === 'qqroot/opt/QQ/resources/app/loadNapCat.js'
+      ? "import('file:///tmp/napcat.mjs');\n"
+      : rel.endsWith('package.json') ? '{"main":"./loadNapCat.js"}\n' : 'x');
+  }
+  fs.writeFileSync(path.join(base, '.xiaoyu-napcat.json'), JSON.stringify({
+    platform: 'linux',
+    arch: 'x64',
+    version: NAPCAT_VERSION,
+    assets: [
+      { key: 'qq', name: QQ_LINUX_ARCHIVE_NAME, size: QQ_LINUX_ARCHIVE_SIZE, sha256: QQ_LINUX_ARCHIVE_SHA256 },
+      { key: 'napcat', name: NAPCAT_LINUX_ARCHIVE_NAME, size: NAPCAT_LINUX_ARCHIVE_SIZE, sha256: NAPCAT_LINUX_ARCHIVE_SHA256 },
+    ],
+  }));
+  return base;
+}
+
 class FakeProcess extends EventEmitter {
   constructor() {
     super();
@@ -57,6 +85,7 @@ test('createNapcatManager：默认配置与非 Windows 提示手动接入', asyn
   const manager = createNapcatManager({
     dataDir,
     platform: 'linux',
+    arch: 'arm64',
     fetchImpl: async () => { throw new Error('不应该发请求'); },
     spawnImpl: () => { throw new Error('不应该启动进程'); },
   });
@@ -64,16 +93,29 @@ test('createNapcatManager：默认配置与非 Windows 提示手动接入', asyn
   assert.equal(manager.wsUrl, 'ws://127.0.0.1:3001');
   const st = manager.status();
   assert.equal(st.featureSupported, false);
+  assert.equal(st.platform, 'linux');
+  assert.equal(st.arch, 'arm64');
   assert.equal(st.installed, false);
   assert.equal(st.version, NAPCAT_VERSION);
   assert.equal(st.webuiUrl, 'http://127.0.0.1:6099/webui');
   assert.equal(st.onebotConfig, 'missing');
   assert.equal(st.install.phase, 'idle');
   assert.equal(st.running, false);
-  assert.throws(() => manager.startInstall(), /只支持 Windows/);
-  await assert.rejects(() => manager.start(), /只支持 Windows/);
-  await assert.rejects(() => manager.refreshQr(), /只支持 Windows/);
+  assert.throws(() => manager.startInstall(), /Windows 与 Linux x64.*Linux arm64/);
+  await assert.rejects(() => manager.start(), /Windows 与 Linux x64.*Linux arm64/);
+  await assert.rejects(() => manager.refreshQr(), /Windows 与 Linux x64.*Linux arm64/);
   await manager.close();
+
+  const unsupported = createNapcatManager({
+    dataDir,
+    platform: 'darwin',
+    arch: 'arm64',
+    fetchImpl: async () => { throw new Error('不应该发请求'); },
+    spawnImpl: () => { throw new Error('不应该启动进程'); },
+  });
+  assert.equal(unsupported.supported, false);
+  assert.throws(() => unsupported.startInstall(), /darwin\/arm64/);
+  await unsupported.close();
 
   const cfg = onebot11Config();
   const server = cfg.network.websocketServers[0];
@@ -82,6 +124,24 @@ test('createNapcatManager：默认配置与非 Windows 提示手动接入', asyn
   assert.equal(server.port, 3001);
   assert.equal(server.token, '');
   assert.equal(cfg.network.httpServers.length, 0);
+});
+
+test('Linux x64 支持识别，启动前未安装会提示安装', async () => {
+  const dataDir = tmpDir();
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'linux',
+    arch: 'x64',
+    fetchImpl: async () => { throw new Error('不应该发请求'); },
+    spawnImpl: () => { throw new Error('不应该启动进程'); },
+  });
+  assert.equal(manager.supported, true);
+  const st = manager.status();
+  assert.equal(st.featureSupported, true);
+  assert.equal(st.platform, 'linux');
+  assert.equal(st.arch, 'x64');
+  await assert.rejects(() => manager.start(), /NapCat 还没安装/);
+  await manager.close();
 });
 
 test('NapCat 安装：下载校验、解压、写入 WebUI/OneBot 配置与安装标记', async () => {
@@ -361,11 +421,182 @@ test('NapCat 自动登录账号：已有配置保留，接口失败时回退直�
   await manager.close();
 });
 
-test('控制台 NapCat 接口：未登录 401，非 Windows 返回说明，二维码库可访问', async () => {
+test('Linux 一键接入：下载 QQ 与 NapCat、便携解压、写入启动配置并检查依赖', async () => {
+  const dataDir = tmpDir();
+  const base = path.join(dataDir, 'napcat', 'linux');
+  const qq = Buffer.from('fake-linux-qq-deb');
+  const napcat = Buffer.from('fake-linux-napcat-zip');
+  const requests = [];
+  let depsCall = null;
+  const fakeFetch = async (url) => {
+    requests.push(url);
+    return { ok: true, status: 200, body: streamOf(url.includes('QQ-linux.test.deb') ? qq : napcat) };
+  };
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'linux',
+    arch: 'x64',
+    linuxQqUrl: 'https://example.test/QQ-linux.test.deb',
+    linuxQqName: 'QQ-linux.test.deb',
+    linuxQqSize: qq.length,
+    linuxQqSha256: sha256(qq),
+    linuxNapcatUrl: 'https://example.test/NapCat-linux.test.zip',
+    linuxNapcatName: 'NapCat-linux.test.zip',
+    linuxNapcatSize: napcat.length,
+    linuxNapcatSha256: sha256(napcat),
+    webuiPort: 6199,
+    wsPort: 3101,
+    fetchImpl: fakeFetch,
+    extractDeb: async (debPath, destDir) => {
+      assert.equal(debPath, path.join(base, 'QQ-linux.test.deb'));
+      const appDir = path.join(destDir, 'opt', 'QQ', 'resources', 'app');
+      fs.mkdirSync(appDir, { recursive: true });
+      fs.writeFileSync(path.join(destDir, 'opt', 'QQ', 'qq'), 'qq');
+      fs.writeFileSync(path.join(appDir, 'package.json'), JSON.stringify({ name: 'linuxqq', main: './main.js' }));
+    },
+    extractZip: async (zipPath, destDir) => {
+      assert.equal(zipPath, path.join(base, 'NapCat-linux.test.zip'));
+      assert.equal(destDir, path.join(base, 'napcat'));
+      fs.mkdirSync(destDir, { recursive: true });
+      fs.writeFileSync(path.join(destDir, 'napcat.mjs'), '// napcat');
+      fs.writeFileSync(path.join(destDir, 'package.json'), '{}');
+    },
+    ensureSystemDeps: async (opts) => {
+      depsCall = opts;
+      assert.equal(opts.qqBinary, path.join(base, 'qqroot', 'opt', 'QQ', 'qq'));
+      assert.equal(opts.rootDir, base);
+    },
+    spawnImpl: () => { throw new Error('不该启动'); },
+  });
+  const started = manager.startInstall();
+  assert.equal(started.started, true);
+  assert.equal(started.platform, 'linux');
+  await manager.waitForInstall();
+  const st = manager.status();
+  assert.equal(st.installed, true);
+  assert.equal(st.install.error, '');
+  assert.equal(st.install.phase, 'idle');
+  assert.equal(st.onebotConfig, 'ready');
+  assert.equal(depsCall !== null, true);
+  assert.equal(requests.length, 2);
+  assert.match(requests[0], /gh-proxy\.com\/https:\/\/example\.test\/QQ-linux\.test\.deb$/);
+  assert.match(requests[1], /gh-proxy\.com\/https:\/\/example\.test\/NapCat-linux\.test\.zip$/);
+  assert.equal(fs.existsSync(path.join(base, 'QQ-linux.test.deb')), true);
+  assert.equal(fs.existsSync(path.join(base, 'NapCat-linux.test.zip')), true);
+  assert.equal(fs.existsSync(path.join(base, 'QQ-linux.test.deb.part')), false);
+  assert.equal(fs.existsSync(path.join(base, 'NapCat-linux.test.zip.part')), false);
+
+  const appDir = path.join(base, 'qqroot', 'opt', 'QQ', 'resources', 'app');
+  const pkg = JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8'));
+  assert.equal(pkg.main, './loadNapCat.js');
+  const loader = fs.readFileSync(path.join(appDir, 'loadNapCat.js'), 'utf8');
+  assert.match(loader, /pathToFileURL/);
+  assert.equal(loader.includes(JSON.stringify(path.join(base, 'napcat', 'napcat.mjs'))), true);
+  const webui = JSON.parse(fs.readFileSync(path.join(base, 'napcat', 'config', 'webui.json'), 'utf8'));
+  assert.equal(webui.host, '127.0.0.1');
+  assert.equal(webui.port, 6199);
+  const ob = JSON.parse(fs.readFileSync(path.join(base, 'napcat', 'config', 'onebot11.json'), 'utf8'));
+  assert.equal(ob.network.websocketServers[0].port, 3101);
+  const marker = JSON.parse(fs.readFileSync(path.join(base, '.xiaoyu-napcat.json'), 'utf8'));
+  assert.equal(marker.platform, 'linux');
+  assert.equal(marker.arch, 'x64');
+  assert.equal(marker.version, NAPCAT_VERSION);
+  assert.deepEqual(marker.assets.map((a) => a.key), ['qq', 'napcat']);
+  assert.equal(manager.startInstall().started, false);
+  await manager.close();
+});
+
+test('Linux 启动/停止：拉起 Xvfb、便携 QQ 参数、自动登录环境与 Xvfb 清理', async () => {
+  const dataDir = tmpDir();
+  const base = prepareLinuxInstalled(dataDir);
+  const napcatDir = path.join(base, 'napcat');
+  const profileDir = path.join(base, 'profile');
+  const spawned = [];
+  let xvfbStarted = 0;
+  let xvfbStopped = 0;
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'linux',
+    arch: 'x64',
+    fetchImpl: async () => { throw new Error('不应该发请求'); },
+    startXvfb: async () => {
+      xvfbStarted += 1;
+      return { display: `:${40 + xvfbStarted}`, stop: async () => { xvfbStopped += 1; } };
+    },
+    spawnImpl: (cmd, args, opts) => {
+      const proc = new FakeProcess();
+      spawned.push({ cmd, args, opts, proc });
+      return proc;
+    },
+    pollIntervalMs: 60000,
+  });
+  const st = await manager.start();
+  assert.equal(st.running, true);
+  assert.equal(xvfbStarted, 1);
+  assert.equal(spawned.length, 1);
+  assert.equal(spawned[0].cmd, path.join(base, 'qqroot', 'opt', 'QQ', 'qq'));
+  assert.deepEqual(spawned[0].args, [
+    '--no-sandbox',
+    '--ozone-platform=headless',
+    `--user-data-dir=${profileDir}`,
+    '--disable-dev-shm-usage',
+    '--in-process-gpu',
+  ]);
+  assert.equal(spawned[0].opts.cwd, napcatDir);
+  assert.equal(spawned[0].opts.env.DISPLAY, ':41');
+  assert.equal(spawned[0].opts.env.NAPCAT_FORCE_NODE_PROCESS, '1');
+  assert.equal(spawned[0].opts.env.NAPCAT_QQ_DATA_DIR, profileDir);
+  assert.equal(spawned[0].opts.env.HOME, profileDir);
+  assert.equal(spawned[0].opts.env.NAPCAT_WORKDIR, napcatDir);
+  assert.equal(spawned[0].opts.env.NAPCAT_QUICK_ACCOUNT, undefined);
+
+  const stopped = await manager.stop();
+  assert.equal(stopped.running, false);
+  assert.equal(xvfbStopped, 1);
+  assert.equal(spawned[0].proc.killCalls.length, 1);
+
+  const webuiPath = path.join(napcatDir, 'config', 'webui.json');
+  const webui = JSON.parse(fs.readFileSync(webuiPath, 'utf8'));
+  webui.autoLoginAccount = '123456789';
+  fs.writeFileSync(webuiPath, JSON.stringify(webui));
+  await manager.start();
+  assert.equal(spawned.length, 2);
+  assert.equal(spawned[1].opts.env.NAPCAT_QUICK_ACCOUNT, '123456789');
+  assert.equal(spawned[1].args.includes('-q'), false);
+  await manager.close();
+  assert.equal(xvfbStopped, 2);
+});
+
+test('Linux 启动失败：Xvfb 起不来时报错且不启动 QQ', async () => {
+  const dataDir = tmpDir();
+  prepareLinuxInstalled(dataDir);
+  let spawned = 0;
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'linux',
+    arch: 'x64',
+    fetchImpl: async () => { throw new Error('不应该发请求'); },
+    startXvfb: async () => { throw new Error('缺 Xvfb'); },
+    spawnImpl: () => { spawned += 1; throw new Error('不该启动'); },
+  });
+  await assert.rejects(() => manager.start(), /启动 Xvfb 失败：缺 Xvfb/);
+  assert.equal(spawned, 0);
+  assert.equal(manager.status().processError, '缺 Xvfb');
+  await manager.close();
+});
+
+test('控制台 NapCat 接口：未登录 401，不支持的平台返回说明，二维码库可访问', async () => {
   const tmp = tmpDir();
   const configPath = path.join(tmp, 'config.json');
   fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
-  const app = await createApp({ configPath, dataDir: path.join(tmp, 'data'), adminToken: 'unit-token', logger });
+  const app = await createApp({
+    configPath,
+    dataDir: path.join(tmp, 'data'),
+    adminToken: 'unit-token',
+    logger,
+    platform: 'linux',
+    arch: 'arm64',
+  });
   const base = `http://127.0.0.1:${app.port}`;
   try {
     assert.equal((await fetch(`${base}/api/napcat/status`)).status, 401);
@@ -379,10 +610,12 @@ test('控制台 NapCat 接口：未登录 401，非 Windows 返回说明，二�
     assert.equal(status.status, 200);
     assert.equal(status.body.ok, true);
     assert.equal(status.body.featureSupported, false);
+    assert.equal(status.body.platform, 'linux');
+    assert.equal(status.body.arch, 'arm64');
     assert.equal(status.body.wsUrl, 'ws://127.0.0.1:3001');
     const install = await call('/api/napcat/install', { method: 'POST' });
     assert.equal(install.status, 400);
-    assert.match(install.body.error, /只支持 Windows/);
+    assert.match(install.body.error, /当前系统为 Linux arm64/);
     const start = await call('/api/napcat/start', { method: 'POST' });
     assert.equal(start.status, 400);
     const lib = await fetch(`${base}/console/uqr.mjs`);

@@ -6,12 +6,15 @@
 
 ### 功能
 
+- 控制台一键接入 QQ 支持 **Linux x64（Ubuntu/Debian）**，并保留 Windows 原流程：控制台按小鱼机器人所在宿主系统自动识别（不是按浏览器系统）；Linux 会下载 Linux QQ 3.2.28 便携版（`zydou/QQ-Linux` 的 deb，约 170MB）与 NapCat.Shell v4.18.42（约 34MB），均校验 sha256 后便携解压到 `data/napcat/linux/`（`dpkg-deb -x`，不污染系统 QQ 目录），并自动生成 QQ 的 `loadNapCat.js` 与 `package.json` 启动入口。启动前检查 `Xvfb` 与 QQ 所需共享库，缺失时使用 `apt-get` 安装（需 root 或免密 sudo，失败给出可复制命令）；启动时自动拉起 `Xvfb` 虚拟显示（`--ozone-platform=headless`），停止/退出时一并清理。Linux 登录数据在 `data/napcat/linux/profile/`，快速登录使用 `NAPCAT_QUICK_ACCOUNT` 环境变量；Windows 仍用 `data/napcat/` 与 `-q` 参数，原有安装、启动、扫码、自动切换与快速登录逻辑不变。控制台标题/描述/按钮/进度按宿主系统切换，非 Windows/Linux x64 显示当前平台说明；新增 4 项 Linux 安装、启动、停止与 Xvfb 失败测试（全量 181 项）。
+- 适配器新增**腾讯 QQ 官方机器人**支持（`adapter.type: "official"`，依赖可选包 `@tencent-connect/qqbot-nodejs`，需 `npm install --omit=dev --no-package-lock`，不安装不影响 mock/OneBot）。支持单聊 C2C 与群聊 @ 消息，凭据通过 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 提供且不写入 `config.json`；可配置 `markdownSupport`，收到消息默认只记 debug 摘要（不落消息正文）；控制台新增「官方机器人」模式，不参与 NapCat 自动切换。白名单 `ownerUsers` / `allowedUsers` / `allowedGroups` 除 QQ 号外也接受 32 位十六进制 openid（规范化大写）；新增 `tests/official-adapter.test.mjs` 与 openid 回归测试，配置、控制台、部署示例与文档同步更新。
 - 新增「主人 QQ」权限体系：`access.ownerUsers` 可配置主人 QQ（控制台「QQ 接入」页填写），主人私聊自动放行并可使用主人私聊指令 `~主人`、`~插件 列表/停用/启用`、`~指令 列表/关闭/开启`，修改立即生效并写回 `config.json`（主人指令不可关闭、群聊不触发）；插件指令支持 `permission: "owner"` 与 `ctx.isOwner(message)`，被关闭或受权限限制的指令不再响应、也不出现在公开菜单。补充 2 项主人权限测试（全量 170 项）。
 - 控制台「一键接入 QQ」（仅 Windows）：在「QQ 接入」页下载并校验 NapCat v4.18.42 便携包（XingYunStar/NapCatQQ 归档，约 118MB，优先 gh-proxy 镜像）、解压到数据目录、启动进程，在页面内用随仓库自带的 uqr 渲染登录二维码；自动写好启用本机 `127.0.0.1:3001` 的 OneBot 11 配置，扫码登录后自动切换到「接入 QQ」并保存配置，不保存 QQ 密码；支持查看安装/下载进度、进程状态、登录信息与停止/刷新二维码。补充 5 项（模拟下载校验、配置生成、WebUI 登录与自动切换等）测试（全量 168 项）。
 - 控制台新增「QQ 接入」页：在线填写 OneBot 11 / NapCat 正向 WebSocket 地址与 token、私聊/群白名单，可在 `mock` 与 `onebot` 间立即切换（不用重启），显示连接状态、最近消息和最近错误，并提供「测试连接」与地址脱敏；保存会写入 `config.json`（token 0600，可显式清除），其他页面保存仍保留已有 token。补充 4 项适配器测试与 2 项控制台/路由测试（全量 163 项）。
 
 ### 修复
 
+- 部署时缺少 Chromium 的提醒更明确：四个 HTML 卡片截图的 `lib/html-shot.mjs` 在找不到浏览器时，错误信息会直接提示部署者安装 Chromium/Chrome（Linux 可装系统 `chromium`，或 `npx playwright install chromium`，也可设置 `CHROME_BIN`）；CLI 启动时若未检测到 Chromium 也会在终端提醒安装，做完重启即可恢复图片卡片，缺失时仍回退文字卡。README、`docs/QUICKSTART.md` 与 `tests/html-shot.test.mjs` 同步补充。
 - Windows 一键 QQ 接入改为独立 QQNT 登录数据：启动 NapCat 时用 `NAPCAT_QQ_DATA_DIR` 把 QQ 内核数据目录指到 `data/napcat/profile/`（同时固定 `NAPCAT_WORKDIR` 保持 NapCat 自己的配置位置；并把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 也指向该目录做兜底），登录库不再与电脑上同时运行/登录过的桌面 QQ 共用；启动时用 `-q <QQ号>` 指定快速登录账号，使重启或更新后免扫码（升级到这版因登录数据目录切换，需要再扫一次码）。
 - 修复 Windows 一键 QQ 接入扫码登录后仍可能没记住 QQ、重启又要扫码：改为服务端定时轮询 NapCat 登录状态（关闭或切走控制台页面也会继续检测），扫码成功后登录信息未就绪时会自动重试获取 QQ 号，写入失败也会重试；NapCat 的登录、快速登录提示和失败原因会显示在终端和控制台错误栏。
 - Windows 一键 QQ 接入：扫码登录成功后把 QQ 写入 NapCat 的 `autoLoginAccount`（优先调用 `SetQuickLoginQQ`，失败时回退直接更新 `webui.json`），启动时带快速登录账号，重启或更新后不必默认重新扫码；快速登录失败或登录记录失效时仍回退二维码。补充 1 项回归测试（全量 171 项）。

@@ -62,7 +62,7 @@ node src/cli.mjs start
 
 小鱼机器人自己不实现 QQ 协议，需要 NapCat 登录一个 QQ 小号并开一个 OneBot 11 正向 WebSocket 服务。
 
-> **Windows 电脑可以一键接入**：打开控制台 →「QQ 接入」→「一键接入 QQ」，点「下载并安装 NapCat」，装好后点「启动 NapCat」，页面会出现二维码，用手机 QQ 扫码登录机器人小号。成功后控制台会自动写好本机 OneBot 11 配置并切到「接入 QQ」，不用做本步和下一步的手动操作；同时会把该 QQ 记为 NapCat 的自动登录账号，下次重启或更新后自动快速登录（失败或登录记录过期时会回退二维码）。NapCat v4.18.42 便携包来自 XingYunStar/NapCatQQ 归档，解压到数据目录 `data/napcat/`；不保存 QQ 密码。下面手动流程适用于其他系统，或想自己管理 NapCat 的情况。
+> **Windows 与 Ubuntu/Debian Linux x64 可以一键接入**：打开控制台 →「QQ 接入」→「一键接入 QQ」，点「下载并安装 NapCat」，装好后点「启动 NapCat」，页面会出现二维码，用手机 QQ 扫码登录机器人小号。成功后控制台会自动写好本机 OneBot 11 配置并切到「接入 QQ」，不用做本步和下一步的手动操作；同时会把该 QQ 记为 NapCat 的自动登录账号，下次重启或更新后自动快速登录（失败或登录记录过期时会回退二维码）。Windows 用 XingYunStar/NapCatQQ 归档的 NapCat v4.18.42 便携包（约 118MB），解压到 `data/napcat/`；Linux x64 另下载 Linux QQ 3.2.28（`zydou/QQ-Linux`）与 NapCat.Shell v4.18.42（约 204MB），便携解压到 `data/napcat/linux/`，并需要 root 或免密 sudo 以便缺失时用 apt 安装 Xvfb 与 QQ 共享库。都不保存 QQ 密码。下面手动流程适用于其他系统、架构，或想自己管理 NapCat 的情况。
 
 1. 按 [NapCat 文档](https://napneko.github.io/) 安装并启动 NapCat，用**机器人 QQ 小号**扫码登录。
 2. 打开 NapCat 的「网络配置」，新建一个 **WebSocket 服务器**（名字可能是「WebSocket服务器 / WebSocket Server」，协议是 OneBot 11 正向 WebSocket）：
@@ -150,7 +150,7 @@ node src/cli.mjs start
 - **开关插件**：控制台「插件」页可以启用/停用内置插件；停用后它的指令、事件、页面和定时任务都会停，数据保留。
 - **换口令**：控制台「自定义 → 管理员口令」可修改（8–256 位）；新口令写入 `data/admin-token`，立即生效，其他已登录会话失效。
 - **改主题/品牌/指令前缀**：控制台「自定义」里改名称、颜色、圆角、页脚、前缀等；保存会写入 `config.json`。
-- **切换 QQ 接入**：控制台「QQ 接入」页修改 OneBot 地址、token、白名单并保存，立即生效；Windows 一键接入的扫码在本页二维码完成，手动管理的 NapCat 小号登录在 NapCat 自己的 WebUI。
+- **切换 QQ 接入**：控制台「QQ 接入」页修改 OneBot 地址、token、白名单并保存，立即生效；Windows / Linux 一键接入的扫码在本页二维码完成，手动管理的 NapCat 小号登录在 NapCat 自己的 WebUI。
 - **手机管理**：控制台是响应式网页；用 `https://` 域名或 `localhost` 打开时，可安装为 PWA（Android Chrome 添加到主屏幕、iOS Safari 分享 → 添加到主屏幕）。
 - **备份**：把 `config.json` 和 `data/` 目录备份好；它们可能含 Cookie 和缓存，不要上传到公开仓库或发给别人。`.env` 里有口令，也不要分享。
 - **更新**：源码方式可以 `git pull` 后重启；控制台「更新」页的「检查更新」只负责查看有没有新版本，下载/应用/回滚用命令行（见根目录 README 的「更新」与 [PLATFORMS.md](PLATFORMS.md)）。更新**不会自动重启进程**，切换后要手动重启。
@@ -163,7 +163,7 @@ node src/cli.mjs start
 | `node` 不是内部或外部命令 / command not found | Node.js 没装好或没进 PATH。重新安装 Node.js 22.14+ 并**重开终端**，用 `node --version` 确认 |
 | 启动报 `Unexpected token` 或 JSON 解析错误 | `config.json` 写坏了（多余逗号、引号不配对等）。看报错提示的文件行列，修正；不确定就用 `config.example.json` 重新复制再改 |
 | 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
-| 重启或更新后又要扫码 | Windows 一键接入会在扫码成功后记住该 QQ，下次启动用 `-q` 自动快速登录，并把 QQNT 登录数据隔离在 `data/napcat/profile/`（不和电脑上的桌面 QQ 共用登录库；升级到独立目录版本后需再扫一次）；先确认终端出现过「已记住登录成功的 QQ」或控制台已显示「已登录」再关闭。如果仍然弹出二维码，看控制台「QQ 接入」页的红色提示或终端 `[napcat]` 日志：可能是 QQ 本地登录记录失效、掉登录或触发了设备验证，再扫一次即可，属于 QQ 的安全机制 |
+| 重启或更新后又要扫码 | 一键接入会在扫码成功后记住该 QQ，下次启动自动快速登录（Windows 传 `-q`，Linux 用 `NAPCAT_QUICK_ACCOUNT`），并把 QQNT 登录数据隔离在 `data/napcat/profile/`（Linux 为 `data/napcat/linux/profile/`，不和系统上的桌面 QQ 共用登录库；升级到独立目录版本后需再扫一次）；先确认终端出现过「已记住登录成功的 QQ」或控制台已显示「已登录」再关闭。如果仍然弹出二维码，看控制台「QQ 接入」页的红色提示或终端 `[napcat]` 日志：可能是 QQ 本地登录记录失效、掉登录或触发了设备验证，再扫一次即可，属于 QQ 的安全机制 |
 | 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 自动生成。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
 | 素材下载很慢或失败 | 网络问题，重试 `node scripts/fetch-assets.mjs`；已有部分会复用缓存（`~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
 | 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`（或在 `ownerUsers` 当主人），群号在 `allowedGroups` |

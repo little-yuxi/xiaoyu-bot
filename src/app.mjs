@@ -184,6 +184,8 @@ export async function createApp({
   host,
   port,
   adminToken,
+  platform,
+  arch,
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -241,6 +243,8 @@ export async function createApp({
     dataDir: resolvedDataDir,
     logger: typeof log.child === 'function' ? log.child('napcat') : log,
     onLoggedIn: () => autoSwitchToNapcat(),
+    ...(platform ? { platform } : {}),
+    ...(arch ? { arch } : {}),
   });
 
   function isOwner(message) {

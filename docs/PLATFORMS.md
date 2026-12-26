@@ -9,7 +9,7 @@
 1. 安装 **Node.js 22.14 或更新版本**（<https://nodejs.org/>，Windows/macOS 用官方安装包，Linux 用发行版或 Node 官方二进制）。
 2. 默认不需要 `npm install`；只有使用官方机器人适配器时运行 `npm install --omit=dev --no-package-lock`。不需要数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
-4. 需要真实 QQ 时，Windows 可在控制台「QQ 接入」页一键下载并启动 NapCat，其他系统另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；也可以用腾讯官方 QQ 机器人（AppID/AppSecret，不需要 NapCat）；没有 QQ 也能用 mock 适配器演练指令。
+4. 需要真实 QQ 时，Windows 与 Ubuntu/Debian Linux x64 可在控制台「QQ 接入」页一键下载并启动 NapCat（按宿主系统自动选择物料），其他系统或架构另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；也可以用腾讯官方 QQ 机器人（AppID/AppSecret，不需要 NapCat）；没有 QQ 也能用 mock 适配器演练指令。
 5. 从 git 源码运行时，`node src/cli.mjs start` 检测到官方素材缺失会自动下载（约 698 MB，需联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`；带素材的发布安装包无需此步。
 6. 动态卡片用无头 Chromium 截图：Windows/macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`（如 `sudo apt install chromium`），也可用 `CHROME_BIN` 指定浏览器路径。缺少浏览器时日历/热榜/指令菜单回退文字卡，米游社部分卡片会提示安装。截图进程会常驻复用（空闲 120 秒自动关闭、崩溃自动重启）、多卡并行并带内存 LRU 缓存，可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整。
 
@@ -115,15 +115,17 @@ node src/cli.mjs start
 
 ## 接入 QQ
 
-### Windows 一键接入
+### Windows / Linux x64 一键接入
 
-小鱼机器人在 Windows 上运行时，控制台「QQ 接入」页顶部会显示「一键接入 QQ（Windows）」：
+小鱼机器人在 Windows 或 Ubuntu/Debian Linux x64 上运行时，控制台「QQ 接入」页顶部会按宿主系统自动显示「一键接入 QQ（Windows）」或「一键接入 QQ（Linux）」：
 
-1. 点「下载并安装 NapCat（约 118MB）」：下载 NapCat v4.18.42 便携包（XingYunStar/NapCatQQ 归档，优先走 `gh-proxy.com` 镜像并校验 sha256），解压到数据目录 `data/napcat/`，写入 `webui.json`（只监听 `127.0.0.1:6099`）和启用本机 `127.0.0.1:3001` WebSocket 服务器的 `onebot11.json`；
-2. 点「启动 NapCat」，用手机 QQ 扫页面上的二维码登录机器人 QQ 小号（二维码由控制台在本地渲染，登录与验证码都在 NapCat 中完成，控制台不保存 QQ 密码）；登录成功后会把该 QQ 记到 NapCat 的 `webui.json`（`autoLoginAccount`），下次启动用 `-q` 自动快速登录。NapCat 的 QQNT 登录数据隔离在 `data/napcat/profile/`（通过 NapCat 的 `NAPCAT_QQ_DATA_DIR` 指向该目录，并固定 `NAPCAT_WORKDIR`；另把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 也指向该目录兜底），不再和电脑上同时开着的桌面 QQ 共用登录库（升级后第一次需再扫一次码）；失败或登录记录失效时仍回退二维码；
+1. 点「下载并安装 NapCat」：Windows 下载 NapCat v4.18.42 便携包（约 118MB，XingYunStar/NapCatQQ 归档，优先走 `gh-proxy.com` 镜像并校验 sha256），解压到数据目录 `data/napcat/`；Linux x64 另外下载 Linux QQ 3.2.28 便携版（`zydou/QQ-Linux`）与 NapCat.Shell v4.18.42（约 204MB 合计，校验 sha256），`dpkg-deb -x` 解压到 `data/napcat/linux/`，并写入 QQ 的 `loadNapCat.js` / `package.json` 启动入口。两者都会写入 `webui.json`（只监听 `127.0.0.1:6099`）和启用本机 `127.0.0.1:3001` WebSocket 服务器的 `onebot11.json`；
+2. 点「启动 NapCat」，用手机 QQ 扫页面上的二维码登录机器人 QQ 小号（二维码由控制台在本地渲染，登录与验证码都在 NapCat 中完成，控制台不保存 QQ 密码）；登录成功后会把该 QQ 记到 NapCat 的 `webui.json`（`autoLoginAccount`），下次启动自动快速登录（Windows 传 `-q`，Linux 设 `NAPCAT_QUICK_ACCOUNT`）。NapCat 的 QQNT 登录数据隔离在 `data/napcat/profile/`（Linux 为 `data/napcat/linux/profile/`，通过 NapCat 的 `NAPCAT_QQ_DATA_DIR` 指向该目录并固定 `NAPCAT_WORKDIR`；Windows 另把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 也指向该目录兜底），不和系统上的桌面 QQ 共用登录库（升级后第一次需再扫一次码）；失败或登录记录失效时仍回退二维码；
 3. 登录成功后控制台会自动把适配器切到「接入 QQ」，不需要手改配置或重启；页面也会显示昵称/QQ 号、PID 和自动切换结果。
 
-需要退出时点「停止 NapCat」。一键接入目前只支持 Windows；其他系统或想用自己安装的协议端时，按下面的手动方式接上任意 OneBot 11 正向 WebSocket 实现（NapCat、LuckyLillia 等都可以）。
+Linux x64 注意：需要 Ubuntu/Debian 系系统（使用 `dpkg-deb`、`apt-get`），且以 root 运行或拥有免密 sudo；启动/安装前会检查 `Xvfb` 与 QQ 所需的 `libgtk-3-0`、`libnss3`、`libgbm1`、`libasound2`/`libasound2t64` 等共享库，缺失时自动用 `apt-get` 安装（安装失败会在控制台和终端给出手动命令；也可先自行安装后重试）。启动时控制台自动拉起并管理一个 `Xvfb` 虚拟显示器（`--ozone-platform=headless`），停止或退出时一并关闭。Linux ARM64 等架构不支持一键接入，请按下面的手动方式安装。
+
+需要退出时点「停止 NapCat」。一键接入支持 Windows 与 Linux x64（Ubuntu/Debian）；其他系统、架构或想用自己安装的协议端时，按下面的手动方式接上任意 OneBot 11 正向 WebSocket 实现（NapCat、LuckyLillia 等都可以）。
 
 ### 手动接入（所有系统）
 

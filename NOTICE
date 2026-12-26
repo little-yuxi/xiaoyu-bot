@@ -21,7 +21,8 @@ Copyright 2026 XiaoyuBot contributors
 
 - **Node.js 官方文档**：Node.js 22+ 运行时要求、HTTP、测试运行器、`process.loadEnvFile` 等内置 API 的用法参考（<https://nodejs.org/docs/>）。
 - **OneBot 11 标准与 NapCatQQ 项目**（<https://github.com/NapNeko/NapCatQQ>）：QQ 消息事件归一化与 OneBot 适配器思路参考；小鱼机器人不是其官方项目，也不包含其代码。
-- **NapCatQQ 归档释放分支 XingYunStar/NapCatQQ**（<https://github.com/XingYunStar/NapCatQQ>）：控制台「一键接入 QQ（Windows）」会按用户操作从该仓库的 v4.18.42 release 下载 `NapCat.Shell.Windows.Node.zip`（当前上游 NapNeko/NapCatQQ 已停止维护并清空仓库）；该二进制不在本仓库分发，其来源与许可信息以该 release 为准。
+- **NapCatQQ 归档释放分支 XingYunStar/NapCatQQ**（<https://github.com/XingYunStar/NapCatQQ>）：控制台「一键接入 QQ」会按用户操作和机器人所在系统，从该仓库的 v4.18.42 release 下载 `NapCat.Shell.Windows.Node.zip`（Windows）或 `NapCat.Shell.zip`（Linux x64；当前上游 NapNeko/NapCatQQ 已停止维护并清空仓库）；这些二进制不在本仓库分发，其来源与许可信息以该 release 为准。
+- **QQ-Linux 打包仓库 zydou/QQ-Linux**（<https://github.com/zydou/QQ-Linux>）：Linux x64 一键接入会从该仓库的 `3.2.28-260429` release 下载 `QQ-3.2.28-260429-amd64.deb`（腾讯 Linux QQ 3.2.28 的第三方重打包，仅原样下载，不修改、不在本仓库分发；版权与许可归腾讯及原项目）。
 - **Yunzai（云崽，含 Miao-Yunzai 等社区版本）**：作为 QQ 群机器人插件生态、指令交互和游戏功能体验的对照参考；仅参考思路，未复制或兼容其插件代码。
 - **Docker / nginx 官方文档**：Compose 与反向代理部署方式的参考。
 - 感谢上述项目及其维护者、贡献者；也感谢所有提出需求和反馈的使用者。

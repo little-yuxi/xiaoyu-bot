@@ -1,13 +1,14 @@
-// 小鱼机器人 · NapCat 一键接入（Windows 便携版 QQ 适配）
-// 复用 NapCatQQ 归档分支 XingYunStar/NapCatQQ 的官方 release 产物：
-//   NapCat.Shell.Windows.Node.zip（v4.18.42，无需另装 QQ）
+// 小鱼机器人 · NapCat 一键接入（按宿主系统自动选择 Windows / Linux x64 物料）
+// 复用 NapCatQQ 归档分支 XingYunStar/NapCatQQ 的 release 产物：
+//   Windows：NapCat.Shell.Windows.Node.zip（v4.18.42，无需另装 QQ）
+//   Linux x64：NapCat.Shell.zip + Linux QQ deb（Ubuntu/Debian，便携解压）
 // 许可证与来源见 NOTICE；本文件只做下载校验、解压、配置、进程管理与 WebUI 登录桥接。
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { spawn as spawnProcess } from 'node:child_process';
+import { spawn as spawnProcess, spawnSync } from 'node:child_process';
 
 export const NAPCAT_VERSION = 'v4.18.42';
 export const NAPCAT_ASSET_NAME = 'NapCat.Shell.Windows.Node.zip';
@@ -23,6 +24,26 @@ export const NAPCAT_WS_URL = `ws://${NAPCAT_WS_HOST}:${NAPCAT_WS_PORT}`;
 export const NAPCAT_WEBUI_PORT = 6099;
 export const NAPCAT_WEBUI_URL = `http://127.0.0.1:${NAPCAT_WEBUI_PORT}/webui`;
 export const NAPCAT_REQUIRED_FILES = ['node.exe', 'index.js', 'napcat/napcat.mjs'];
+
+export const NAPCAT_LINUX_ARCHIVE_NAME = 'NapCat.Shell.zip';
+export const NAPCAT_LINUX_ARCHIVE_SIZE = 35967555;
+export const NAPCAT_LINUX_ARCHIVE_SHA256 = '02e5ff0f79916c1e04c81c1b4590056406fb4293f1f1300c955e71fd08b2829d';
+export const NAPCAT_LINUX_ARCHIVE_URL = `https://github.com/${NAPCAT_SOURCE_REPO}/releases/download/${NAPCAT_VERSION}/${NAPCAT_LINUX_ARCHIVE_NAME}`;
+export const QQ_LINUX_ARCHIVE_NAME = 'QQ-3.2.28-260429-amd64.deb';
+export const QQ_LINUX_ARCHIVE_SIZE = 177934060;
+export const QQ_LINUX_ARCHIVE_SHA256 = '68e79d74acdc0c5a70efa8ea1d8b6410b51a21906843774d382f32e0e3a1f0d7';
+export const QQ_LINUX_ARCHIVE_URL = 'https://github.com/zydou/QQ-Linux/releases/download/3.2.28-260429/QQ-3.2.28-260429-amd64.deb';
+export const NAPCAT_LINUX_REQUIRED_FILES = [
+  'napcat/napcat.mjs',
+  'napcat/package.json',
+  'qqroot/opt/QQ/qq',
+  'qqroot/opt/QQ/resources/app/loadNapCat.js',
+];
+const LINUX_APT_PACKAGES = [
+  'xvfb', 'libgtk-3-0', 'libnotify4', 'libnss3', 'libxss1', 'libxtst6',
+  'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0', 'libgbm1',
+];
+const LINUX_APT_HINT = `sudo apt-get update && sudo apt-get install -y ${LINUX_APT_PACKAGES.join(' ')}`;
 
 const NOOP_LOG = { debug() {}, info() {}, warn() {}, error() {} };
 
@@ -127,7 +148,7 @@ function mapWebuiNetworkError(err, aborted) {
 }
 
 // 默认解压：7-Zip → Windows tar → PowerShell Expand-Archive 依次兜底
-async function runExtractCommand(exe, args, { timeoutMs = 10 * 60 * 1000 } = {}) {
+async function runExtractCommand(exe, args, { timeoutMs = 10 * 60 * 1000, action = '解压' } = {}) {
   return new Promise((resolve, reject) => {
     let proc;
     try {
@@ -150,7 +171,7 @@ async function runExtractCommand(exe, args, { timeoutMs = 10 * 60 * 1000 } = {})
     proc.once('close', (code) => {
       clearTimeout(timer);
       if (code === 0) resolve(output);
-      else reject(new Error(`${path.basename(exe)} 解压失败（退出码 ${code}）${output.trim() ? `：${output.trim().slice(-300)}` : ''}`));
+      else reject(new Error(`${path.basename(exe)} ${action}失败（退出码 ${code}）${output.trim() ? `：${output.trim().slice(-300)}` : ''}`));
     });
   });
 }
@@ -185,14 +206,198 @@ function defaultExtractZip(zipPath, destDir, { platform = process.platform, logg
   })();
 }
 
+function findPathExecutable(name) {
+  const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    const file = path.join(dir, name);
+    try {
+      fs.accessSync(file, fs.constants.X_OK);
+      if (fs.statSync(file).isFile()) return file;
+    } catch {}
+  }
+  return '';
+}
+
+async function defaultExtractLinuxDeb(debPath, destDir) {
+  fs.mkdirSync(destDir, { recursive: true });
+  try {
+    await runExtractCommand('dpkg-deb', ['-x', debPath, destDir]);
+  } catch (err) {
+    if (err?.code === 'ENOENT') {
+      throw new Error('Linux 一键接入需要 dpkg-deb（仅支持 Ubuntu/Debian）；请安装 dpkg 后重试');
+    }
+    throw err;
+  }
+}
+
+async function defaultExtractLinuxZip(zipPath, destDir) {
+  fs.mkdirSync(destDir, { recursive: true });
+  const candidates = [
+    ['unzip', ['-oq', zipPath, '-d', destDir]],
+    ['python3', ['-m', 'zipfile', '-e', zipPath, destDir]],
+    ['bsdtar', ['-xf', zipPath, '-C', destDir]],
+  ];
+  let lastError = null;
+  for (const [exe, args] of candidates) {
+    try {
+      await runExtractCommand(exe, args);
+      return;
+    } catch (err) {
+      lastError = err;
+      if (err?.code !== 'ENOENT') throw err;
+    }
+  }
+  throw new Error(`解压 NapCat Linux 包需要 unzip 或 python3，请先安装（${LINUX_APT_HINT}）：${lastError?.message || ''}`);
+}
+
+function linuxRuntimeMissing(qqBinary) {
+  const missing = [];
+  if (!findPathExecutable('Xvfb')) missing.push('Xvfb');
+  if (qqBinary && fs.existsSync(qqBinary)) {
+    let text = '';
+    try {
+      const res = spawnSync('ldd', [qqBinary], { encoding: 'utf8' });
+      text = `${res.stdout || ''}\n${res.stderr || ''}`;
+    } catch {}
+    for (const line of text.split(/\r?\n/)) {
+      const m = line.match(/^\s*(\S+)\s+=>\s+not found/);
+      if (m) missing.push(m[1]);
+    }
+  }
+  return [...new Set(missing)];
+}
+
+async function defaultEnsureLinuxSystemDeps({ qqBinary, logger = NOOP_LOG } = {}) {
+  const missing = linuxRuntimeMissing(qqBinary);
+  if (!missing.length) return;
+  if (!findPathExecutable('apt-get')) {
+    throw new Error(`Linux 一键接入需要 apt-get（Ubuntu/Debian）安装运行依赖（缺少：${missing.join('、')}）。请手动安装 Xvfb 与 QQ 所需共享库后重试`);
+  }
+  let prefix = null;
+  const isRoot = typeof process.getuid !== 'function' || process.getuid() === 0;
+  if (!isRoot) {
+    try {
+      await runExtractCommand('sudo', ['-n', 'true'], { action: '执行' });
+      prefix = ['sudo', '-n'];
+    } catch {
+      throw new Error(`Linux 一键接入缺少运行依赖（${missing.join('、')}），需要 root 或免密 sudo 才能自动安装。请用 root 运行小鱼机器人，或先手动执行：${LINUX_APT_HINT}`);
+    }
+  }
+  const run = (exe, args) => prefix
+    ? runExtractCommand(prefix[0], [...prefix.slice(1), exe, ...args], { action: '执行' })
+    : runExtractCommand(exe, args, { action: '执行' });
+  logger.info?.(`缺少 Linux 运行依赖（${missing.join('、')}），正在用 apt 安装：${LINUX_APT_PACKAGES.join(' ')}`);
+  try {
+    await run('apt-get', ['update', '-qq']);
+    const extra = [];
+    for (const pkg of ['libasound2t64', 'libasound2']) {
+      try {
+        await run('apt-cache', ['show', pkg]);
+        extra.push(pkg);
+        break;
+      } catch {}
+    }
+    await run('apt-get', ['install', '-y', '--no-install-recommends', ...LINUX_APT_PACKAGES, ...extra]);
+  } catch (err) {
+    throw new Error(`Linux 运行依赖安装失败：${cleanText(err?.message || err, 300)}。请手动执行：${LINUX_APT_HINT}`);
+  }
+  const still = linuxRuntimeMissing(qqBinary);
+  if (still.length) {
+    throw new Error(`Linux 运行依赖安装后仍缺少：${still.join('、')}。请手动检查后重试：${LINUX_APT_HINT}`);
+  }
+}
+
+async function terminateProcess(proc, timeoutMs = 3000) {
+  if (!proc) return;
+  if (proc.exitCode != null || proc.signalCode != null) return;
+  await new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      try { proc.kill?.('SIGKILL'); } catch {}
+      finish();
+    }, timeoutMs);
+    timer.unref?.();
+    proc.once?.('exit', finish);
+    proc.once?.('close', finish);
+    proc.once?.('error', finish);
+    try { proc.kill?.('SIGTERM'); } catch { finish(); }
+  });
+}
+
+async function defaultStartXvfb({ spawnImpl, displayNumber, timeoutMs = 10000, logger = NOOP_LOG } = {}) {
+  const xvfbPath = findPathExecutable('Xvfb');
+  if (!xvfbPath) {
+    throw new Error(`缺少 Xvfb（Linux 无显示器运行 QQ 需要）。请安装后重试：${LINUX_APT_HINT}`);
+  }
+  const displayTaken = (number) => fs.existsSync(`/tmp/.X11-unix/X${number}`) || fs.existsSync(`/tmp/.X${number}-lock`);
+  const candidates = Number.isInteger(displayNumber)
+    ? [displayNumber]
+    : Array.from({ length: 31 }, (_, i) => 99 + i).filter((n) => !displayTaken(n));
+  if (!candidates.length) throw new Error('找不到空闲的 Xvfb 显示器编号（99–129 均被占用）');
+  const startOne = async (number) => {
+    const display = `:${number}`;
+    const socket = `/tmp/.X11-unix/X${number}`;
+    let proc;
+    try {
+      proc = spawnImpl(xvfbPath, [display, '-screen', '0', '1280x800x24', '-nolisten', 'tcp'], {
+        stdio: ['ignore', 'ignore', 'pipe'],
+        env: process.env,
+      });
+    } catch (err) {
+      throw new Error(`启动 Xvfb 失败：${cleanText(err?.message || err, 200)}`);
+    }
+    let early = null;
+    let stderr = '';
+    proc.stderr?.on?.('data', (chunk) => { stderr = (stderr + String(chunk)).slice(-500); });
+    proc.once?.('error', (err) => { early = early || err; });
+    proc.once?.('exit', (code, signal) => { early = early || new Error(`退出码 ${code ?? signal ?? '未知'}`); });
+    const deadline = Date.now() + timeoutMs;
+    let ready = false;
+    while (Date.now() < deadline) {
+      if (early) break;
+      if (fs.existsSync(socket)) { ready = true; break; }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (!ready) {
+      await terminateProcess(proc, 1000);
+      const detail = early?.message || (stderr ? cleanText(stderr, 200) : '');
+      throw new Error(`Xvfb 启动失败（显示 ${display}）${detail ? `：${detail}` : '，启动超时'}`);
+    }
+    logger.info?.(`Xvfb 已启动（显示 ${display}）`);
+    return { display, stop: () => terminateProcess(proc) };
+  };
+  let lastError = null;
+  for (const number of candidates) {
+    try {
+      return await startOne(number);
+    } catch (err) {
+      lastError = err;
+      if (candidates.length > 1) logger.debug?.(`Xvfb 显示 :${number} 启动失败，尝试下一个：${err?.message || err}`);
+    }
+  }
+  throw lastError || new Error('Xvfb 启动失败');
+}
+
 export function createNapcatManager(options = {}) {
   const {
     dataDir,
     logger = NOOP_LOG,
     platform = process.platform,
+    arch = process.arch,
     fetchImpl = globalThis.fetch,
     spawnImpl = spawnProcess,
     extractZip,
+    extractDeb,
+    ensureSystemDeps,
+    startXvfb,
+    xvfbDisplay,
+    xvfbTimeoutMs = 10000,
     now = Date.now,
     onLoggedIn = null,
     assetUrl = NAPCAT_ASSET_URL,
@@ -201,6 +406,14 @@ export function createNapcatManager(options = {}) {
     archiveName = NAPCAT_ASSET_NAME,
     archiveSize = NAPCAT_ASSET_SIZE,
     archiveSha256 = NAPCAT_ASSET_SHA256,
+    linuxQqUrl = QQ_LINUX_ARCHIVE_URL,
+    linuxQqName = QQ_LINUX_ARCHIVE_NAME,
+    linuxQqSize = QQ_LINUX_ARCHIVE_SIZE,
+    linuxQqSha256 = QQ_LINUX_ARCHIVE_SHA256,
+    linuxNapcatUrl = NAPCAT_LINUX_ARCHIVE_URL,
+    linuxNapcatName = NAPCAT_LINUX_ARCHIVE_NAME,
+    linuxNapcatSize = NAPCAT_LINUX_ARCHIVE_SIZE,
+    linuxNapcatSha256 = NAPCAT_LINUX_ARCHIVE_SHA256,
     webuiPort = NAPCAT_WEBUI_PORT,
     wsHost = NAPCAT_WS_HOST,
     wsPort = NAPCAT_WS_PORT,
@@ -215,24 +428,77 @@ export function createNapcatManager(options = {}) {
   if (typeof spawnImpl !== 'function') throw new Error('createNapcatManager 需要 spawn');
 
   const log = logger || NOOP_LOG;
-  const supported = platform === 'win32';
+  const isLinux = platform === 'linux' && arch === 'x64';
+  const supported = platform === 'win32' || isLinux;
+  const unsupportedMessage = platform === 'linux'
+    ? `一键接入目前支持 Windows 与 Linux x64（Ubuntu/Debian）；当前系统为 Linux ${arch || '未知'}，请按 docs/PLATFORMS.md 手动接入 QQ`
+    : `一键接入目前支持 Windows 与 Linux x64（Ubuntu/Debian）；当前系统（${platform}/${arch || '未知'}）请按 docs/PLATFORMS.md 手动接入 QQ`;
   const rootDir = path.resolve(String(dataDir), 'napcat');
-  const napcatDir = path.join(rootDir, 'napcat');
+  const baseDir = isLinux ? path.join(rootDir, 'linux') : rootDir;
+  const napcatDir = path.join(baseDir, 'napcat');
   const configDir = path.join(napcatDir, 'config');
-  const profileDir = path.join(rootDir, 'profile');
-  const archivePath = path.join(rootDir, archiveName);
-  const partPath = `${archivePath}.part`;
-  const markerPath = path.join(rootDir, '.xiaoyu-napcat.json');
+  const profileDir = path.join(baseDir, 'profile');
+  const markerPath = path.join(baseDir, '.xiaoyu-napcat.json');
+  const qqRootDir = path.join(baseDir, 'qqroot');
+  const qqBinaryPath = path.join(qqRootDir, 'opt', 'QQ', 'qq');
+  const qqAppDir = path.join(qqRootDir, 'opt', 'QQ', 'resources', 'app');
+  const qqLoadPath = path.join(qqAppDir, 'loadNapCat.js');
+  const napcatMjsPath = path.join(napcatDir, 'napcat.mjs');
   const webuiPath = path.join(configDir, 'webui.json');
   const onebotPath = path.join(configDir, 'onebot11.json');
   const wsUrl = `ws://${wsHost}:${wsPort}`;
   const expectedSha = String(archiveSha256 || '').toLowerCase();
-  const urls = Array.isArray(downloadUrls) && downloadUrls.length
-    ? downloadUrls.slice()
-    : [`${mirrorPrefix}${assetUrl}`, assetUrl];
+  const winArtifact = {
+    key: 'napcat',
+    label: 'NapCat',
+    name: archiveName,
+    size: Number(archiveSize),
+    sha256: expectedSha,
+    archivePath: path.join(rootDir, archiveName),
+    partPath: path.join(rootDir, `${archiveName}.part`),
+    urls: Array.isArray(downloadUrls) && downloadUrls.length
+      ? downloadUrls.slice()
+      : [`${mirrorPrefix}${assetUrl}`, assetUrl],
+  };
+  const linuxArtifacts = isLinux
+    ? [
+      {
+        key: 'qq',
+        label: 'Linux QQ',
+        name: linuxQqName,
+        size: Number(linuxQqSize),
+        sha256: String(linuxQqSha256 || '').toLowerCase(),
+        archivePath: path.join(baseDir, linuxQqName),
+        partPath: path.join(baseDir, `${linuxQqName}.part`),
+        urls: [`${mirrorPrefix}${linuxQqUrl}`, linuxQqUrl],
+      },
+      {
+        key: 'napcat',
+        label: 'NapCat',
+        name: linuxNapcatName,
+        size: Number(linuxNapcatSize),
+        sha256: String(linuxNapcatSha256 || '').toLowerCase(),
+        archivePath: path.join(baseDir, linuxNapcatName),
+        partPath: path.join(baseDir, `${linuxNapcatName}.part`),
+        urls: [`${mirrorPrefix}${linuxNapcatUrl}`, linuxNapcatUrl],
+      },
+    ]
+    : [];
+  const artifacts = isLinux ? linuxArtifacts : [winArtifact];
+  const requiredFiles = isLinux ? NAPCAT_LINUX_REQUIRED_FILES : NAPCAT_REQUIRED_FILES;
+  const fullDownloadTotal = isLinux
+    ? linuxArtifacts.reduce((sum, item) => sum + item.size, 0)
+    : winArtifact.size;
   const doExtractZip = typeof extractZip === 'function'
     ? extractZip
-    : (zipPath, destDir) => defaultExtractZip(zipPath, destDir, { platform, logger: log });
+    : (zipPath, destDir) => (isLinux
+      ? defaultExtractLinuxZip(zipPath, destDir)
+      : defaultExtractZip(zipPath, destDir, { platform, logger: log }));
+  const doExtractDeb = typeof extractDeb === 'function' ? extractDeb : defaultExtractLinuxDeb;
+  const doEnsureSystemDeps = typeof ensureSystemDeps === 'function' ? ensureSystemDeps : defaultEnsureLinuxSystemDeps;
+  const doStartXvfb = typeof startXvfb === 'function'
+    ? startXvfb
+    : () => defaultStartXvfb({ spawnImpl, displayNumber: xvfbDisplay, timeoutMs: xvfbTimeoutMs, logger: log });
 
   let closed = false;
   let installing = null;
@@ -241,6 +507,8 @@ export function createNapcatManager(options = {}) {
   let downloadAbort = null;
   let download = freshDownload();
   let child = null;
+  let xvfbHandle = null;
+  let xvfbStopping = null;
   let stoppingPromise = null;
   let processState = freshProcessState();
   let webuiCredential = null;
@@ -256,8 +524,10 @@ export function createNapcatManager(options = {}) {
   function freshDownload() {
     return {
       active: false,
+      key: '',
+      label: '',
       received: 0,
-      total: archiveSize,
+      total: fullDownloadTotal,
       percent: 0,
       resumedFrom: 0,
       attempt: 0,
@@ -302,9 +572,22 @@ export function createNapcatManager(options = {}) {
   function isInstalled() {
     const marker = readJsonFile(markerPath);
     if (!marker || typeof marker !== 'object') return false;
+    if (isLinux) {
+      if (marker.platform !== 'linux' || String(marker.arch || '') !== 'x64') return false;
+      if (String(marker.version || '') !== NAPCAT_VERSION) return false;
+      const assets = Array.isArray(marker.assets) ? marker.assets : null;
+      if (!assets || assets.length !== linuxArtifacts.length) return false;
+      for (const artifact of linuxArtifacts) {
+        const saved = assets.find((item) => item && item.key === artifact.key);
+        if (!saved) return false;
+        if (String(saved.sha256 || '').toLowerCase() !== artifact.sha256) return false;
+        if (Number(saved.size) !== Number(artifact.size)) return false;
+      }
+      return requiredFiles.every((rel) => fs.existsSync(path.join(baseDir, rel)));
+    }
     if (String(marker.sha256 || '').toLowerCase() !== expectedSha) return false;
     if (Number(marker.size) !== Number(archiveSize)) return false;
-    return NAPCAT_REQUIRED_FILES.every((rel) => fs.existsSync(path.join(rootDir, rel)));
+    return requiredFiles.every((rel) => fs.existsSync(path.join(rootDir, rel)));
   }
 
   function inspectOnebotConfig() {
@@ -507,24 +790,26 @@ export function createNapcatManager(options = {}) {
     return new Error(`下载网络错误${code ? `（${code}）` : ''}：${cleanText(err?.message || '连接中断', 200)}`);
   }
 
-  async function downloadAttempt(url, attemptNo) {
+  async function downloadAttempt(url, attemptNo, target) {
     let st = null;
-    try { st = await fsp.stat(partPath); } catch {}
+    try { st = await fsp.stat(target.partPath); } catch {}
     let offset = 0;
     if (st && st.isFile()) {
-      if (st.size === archiveSize) {
-        download = { ...download, active: false, received: archiveSize, total: archiveSize, percent: 100, resumedFrom: archiveSize, attempt: attemptNo, error: '', updatedAt: now() };
+      if (st.size === target.size) {
+        download = { ...download, key: target.key, label: target.label, active: false, received: target.size, total: target.size, percent: 100, resumedFrom: target.size, attempt: attemptNo, error: '', updatedAt: now() };
         return;
       }
-      if (st.size > archiveSize) await safeUnlink(partPath);
+      if (st.size > target.size) await safeUnlink(target.partPath);
       else if (st.size > 0) offset = st.size;
     }
     download = {
       ...download,
+      key: target.key,
+      label: target.label,
       active: true,
       received: offset,
-      total: archiveSize,
-      percent: Math.min(100, Math.floor((offset * 100) / archiveSize)),
+      total: target.size,
+      percent: Math.min(100, Math.floor((offset * 100) / target.size)),
       resumedFrom: offset,
       attempt: attemptNo,
       error: '',
@@ -566,21 +851,21 @@ export function createNapcatManager(options = {}) {
       }
       download.resumedFrom = offset;
       download.received = received;
-      download.percent = Math.min(100, Math.floor((received * 100) / archiveSize));
-      if (!res.body) throw new Error('NapCat 下载响应没有内容');
-      fh = await fsp.open(partPath, append ? 'a' : 'w');
+      download.percent = Math.min(100, Math.floor((received * 100) / target.size));
+      if (!res.body) throw new Error(`${target.label} 下载响应没有内容`);
+      fh = await fsp.open(target.partPath, append ? 'a' : 'w');
       for await (const chunk of res.body) {
         arm();
         const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
         if (!buf.length) continue;
         received += buf.length;
-        if (received > archiveSize) throw new Error('下载内容比预期大');
+        if (received > target.size) throw new Error('下载内容比预期大');
         await fh.write(buf);
         download.received = received;
-        download.percent = Math.min(100, Math.floor((received * 100) / archiveSize));
+        download.percent = Math.min(100, Math.floor((received * 100) / target.size));
         download.updatedAt = now();
       }
-      if (received !== archiveSize) throw new Error(`下载没有完成（${received} / ${archiveSize} 字节）`);
+      if (received !== target.size) throw new Error(`下载没有完成（${received} / ${target.size} 字节）`);
     } catch (err) {
       if (err instanceof Error && (err.name === 'AbortError' || controller.signal.aborted)) {
         throw mapDownloadError(err, timedOut);
@@ -596,63 +881,116 @@ export function createNapcatManager(options = {}) {
     }
   }
 
-  async function downloadArchive() {
-    await fsp.mkdir(rootDir, { recursive: true });
-    if (fs.existsSync(archivePath)) {
+  async function downloadArchive(target) {
+    await fsp.mkdir(path.dirname(target.archivePath), { recursive: true });
+    if (fs.existsSync(target.archivePath)) {
       let st = null;
-      try { st = await fsp.stat(archivePath); } catch {}
-      if (st && st.isFile() && st.size === archiveSize && await verifyFile(archivePath, expectedSha)) {
-        download = { ...freshDownload(), received: archiveSize, percent: 100, updatedAt: now() };
+      try { st = await fsp.stat(target.archivePath); } catch {}
+      if (st && st.isFile() && st.size === target.size && await verifyFile(target.archivePath, target.sha256)) {
+        download = { ...freshDownload(), key: target.key, label: target.label, received: target.size, total: target.size, percent: 100, updatedAt: now() };
         return;
       }
-      await safeUnlink(archivePath);
+      await safeUnlink(target.archivePath);
     }
     let lastError = null;
-    for (let i = 0; i < urls.length; i += 1) {
+    for (let i = 0; i < target.urls.length; i += 1) {
       if (closed) throw new Error('下载已取消');
       try {
-        await downloadAttempt(urls[i], i + 1);
+        await downloadAttempt(target.urls[i], i + 1, target);
         let st = null;
-        try { st = await fsp.stat(partPath); } catch {}
-        if (!st || st.size !== archiveSize) throw new Error('下载文件大小不正确');
-        const actual = await sha256File(partPath);
-        if (actual !== expectedSha) {
-          await safeUnlink(partPath);
+        try { st = await fsp.stat(target.partPath); } catch {}
+        if (!st || st.size !== target.size) throw new Error('下载文件大小不正确');
+        const actual = await sha256File(target.partPath);
+        if (actual !== target.sha256) {
+          await safeUnlink(target.partPath);
           throw new Error('sha256 校验失败，已删除损坏的下载文件');
         }
-        await fsp.rename(partPath, archivePath);
-        download = { ...download, active: false, received: archiveSize, total: archiveSize, percent: 100, error: '', updatedAt: now() };
+        await fsp.rename(target.partPath, target.archivePath);
+        download = { ...download, key: target.key, label: target.label, active: false, received: target.size, total: target.size, percent: 100, error: '', updatedAt: now() };
         return;
       } catch (err) {
         lastError = err;
         download = { ...download, active: false, error: cleanText(err?.message || err, 300), updatedAt: now() };
-        log.warn?.(`NapCat 下载（${i + 1}/${urls.length}）失败：${err?.message || err}`);
+        log.warn?.(`${target.label} 下载（${i + 1}/${target.urls.length}）失败：${err?.message || err}`);
       }
     }
-    throw new Error(`NapCat 下载失败：${cleanText(lastError?.message || '未知错误', 300)}`);
+    throw new Error(`${target.label} 下载失败：${cleanText(lastError?.message || '未知错误', 300)}`);
+  }
+
+  function writeLinuxLaunchFiles() {
+    fs.mkdirSync(qqAppDir, { recursive: true });
+    const packagePath = path.join(qqAppDir, 'package.json');
+    const pkg = readJsonFile(packagePath);
+    if (!pkg || typeof pkg !== 'object') throw new Error('Linux QQ 解压后缺少 resources/app/package.json');
+    pkg.main = './loadNapCat.js';
+    writeJsonFile(packagePath, pkg, 0o644);
+    const script = [
+      '// 由小鱼机器人生成：使用便携目录里的 NapCat 启动 Linux QQ',
+      "const path = require('node:path');",
+      "const { pathToFileURL } = require('node:url');",
+      `import(pathToFileURL(${JSON.stringify(napcatMjsPath)}).href);`,
+      '',
+    ].join('\n');
+    fs.writeFileSync(qqLoadPath, script, { mode: 0o644 });
   }
 
   async function runInstall() {
     try {
-      await downloadArchive();
-      if (closed) throw new Error('安装已取消');
-      installPhase = 'extracting';
-      download = { ...download, active: false, updatedAt: now() };
-      log.info?.('NapCat 便携包下载完成，正在解压…');
-      await fsp.mkdir(rootDir, { recursive: true });
-      await doExtractZip(archivePath, rootDir);
-      const missing = NAPCAT_REQUIRED_FILES.filter((rel) => !fs.existsSync(path.join(rootDir, rel)));
-      if (missing.length) throw new Error(`解压后缺少文件：${missing.join('、')}`);
-      ensureConfigFiles();
-      writeJsonFile(markerPath, {
-        asset: archiveName,
-        version: NAPCAT_VERSION,
-        sha256: expectedSha,
-        size: archiveSize,
-        installedAt: new Date(now()).toISOString(),
-      });
-      installError = '';
-      log.info?.(`NapCat 便携包已安装：${rootDir}`);
+      if (isLinux) {
+        for (const artifact of linuxArtifacts) {
+          await downloadArchive(artifact);
+          if (closed) throw new Error('安装已取消');
+          download = { ...download, active: false, updatedAt: now() };
+          installPhase = 'extracting';
+          log.info?.(`${artifact.label} 下载完成，正在解压…`);
+          await fsp.mkdir(baseDir, { recursive: true });
+          if (artifact.key === 'qq') await doExtractDeb(artifact.archivePath, qqRootDir);
+          else await doExtractZip(artifact.archivePath, napcatDir);
+        }
+        installPhase = 'configuring';
+        log.info?.('正在写入 Linux QQ + NapCat 启动配置…');
+        writeLinuxLaunchFiles();
+        const missing = requiredFiles.filter((rel) => !fs.existsSync(path.join(baseDir, rel)));
+        if (missing.length) throw new Error(`解压后缺少文件：${missing.join('、')}`);
+        ensureConfigFiles();
+        installPhase = 'preparing';
+        log.info?.('正在检查 Linux 运行依赖（Xvfb 与 QQ 所需共享库）…');
+        await doEnsureSystemDeps({ qqBinary: qqBinaryPath, logger: log, rootDir: baseDir });
+        writeJsonFile(markerPath, {
+          platform: 'linux',
+          arch: 'x64',
+          version: NAPCAT_VERSION,
+          assets: linuxArtifacts.map((artifact) => ({
+            key: artifact.key,
+            name: artifact.name,
+            size: artifact.size,
+            sha256: artifact.sha256,
+          })),
+          installedAt: new Date(now()).toISOString(),
+        });
+        installError = '';
+        log.info?.(`Linux QQ 与 NapCat 已安装：${baseDir}`);
+      } else {
+        await downloadArchive(winArtifact);
+        if (closed) throw new Error('安装已取消');
+        installPhase = 'extracting';
+        download = { ...download, active: false, updatedAt: now() };
+        log.info?.('NapCat 便携包下载完成，正在解压…');
+        await fsp.mkdir(rootDir, { recursive: true });
+        await doExtractZip(winArtifact.archivePath, rootDir);
+        const missing = requiredFiles.filter((rel) => !fs.existsSync(path.join(rootDir, rel)));
+        if (missing.length) throw new Error(`解压后缺少文件：${missing.join('、')}`);
+        ensureConfigFiles();
+        writeJsonFile(markerPath, {
+          asset: archiveName,
+          version: NAPCAT_VERSION,
+          sha256: expectedSha,
+          size: archiveSize,
+          installedAt: new Date(now()).toISOString(),
+        });
+        installError = '';
+        log.info?.(`NapCat 便携包已安装：${rootDir}`);
+      }
     } catch (err) {
       installError = cleanText(err?.message || err, 500);
       log.error?.('NapCat 安装失败:', installError);
@@ -664,13 +1002,14 @@ export function createNapcatManager(options = {}) {
 
   function startInstall() {
     if (closed) throw httpError(503, '服务正在关闭');
-    if (!supported) throw httpError(400, '一键接入目前只支持 Windows 电脑；其他系统请按 docs/PLATFORMS.md 手动接入 QQ');
+    if (!supported) throw httpError(400, unsupportedMessage);
     if (isInstalled()) return { started: false, ...status() };
     if (installing) throw httpError(409, 'NapCat 正在下载或安装，请稍等片刻');
     installError = '';
     installPhase = 'downloading';
     download = freshDownload();
-    log.info?.('开始下载 NapCat 便携包（约 118MB）…');
+    if (isLinux) log.info?.(`开始下载 Linux QQ 与 NapCat（约 ${Math.round(fullDownloadTotal / 1024 / 1024)}MB）…`);
+    else log.info?.('开始下载 NapCat 便携包（约 118MB）…');
     const task = runInstall();
     installing = task;
     task.then(() => { if (installing === task) installing = null; });
@@ -809,9 +1148,26 @@ export function createNapcatManager(options = {}) {
     }
   }
 
+  async function stopXvfb() {
+    const handle = xvfbHandle;
+    xvfbHandle = null;
+    if (!handle) {
+      if (xvfbStopping) await xvfbStopping;
+      return;
+    }
+    xvfbStopping = (async () => {
+      try {
+        await handle.stop?.();
+      } catch (err) {
+        log.warn?.('停止 Xvfb 失败:', err?.message || err);
+      }
+    })().finally(() => { xvfbStopping = null; });
+    await xvfbStopping;
+  }
+
   async function start() {
     if (closed) throw httpError(503, '服务正在关闭');
-    if (!supported) throw httpError(400, '一键接入目前只支持 Windows 电脑；其他系统请按 docs/PLATFORMS.md 手动接入 QQ');
+    if (!supported) throw httpError(400, unsupportedMessage);
     if (!isInstalled()) throw httpError(400, 'NapCat 还没安装，请先点「一键安装」');
     if (stoppingPromise) await stoppingPromise;
     if (processState.running && child) return status();
@@ -827,22 +1183,57 @@ export function createNapcatManager(options = {}) {
     const indexPath = path.join(rootDir, 'index.js');
     const profileEnv = prepareProfileEnv();
     log.info?.(`QQ 登录数据目录：${profileDir}`);
-    const args = savedQuickAccount ? [indexPath, '-q', savedQuickAccount] : [indexPath];
     let proc;
-    try {
-      proc = spawnImpl(nodePath, args, {
-        cwd: rootDir,
-        env: {
-          ...process.env,
-          ...profileEnv,
-          ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
-        },
-        stdio: ['ignore', 'pipe', 'pipe'],
-        windowsHide: true,
-      });
-    } catch (err) {
-      processState.error = cleanText(err?.message || err, 300);
-      throw httpError(500, `启动 NapCat 失败：${processState.error}`);
+    if (isLinux) {
+      log.info?.('正在启动 Xvfb 虚拟显示器（Linux QQ 需要）…');
+      try {
+        xvfbHandle = await doStartXvfb();
+        if (!xvfbHandle?.display) throw new Error('Xvfb 没有返回可用的显示号');
+      } catch (err) {
+        processState.error = cleanText(err?.message || err, 300);
+        throw httpError(500, `启动 Xvfb 失败：${processState.error}`);
+      }
+      const args = [
+        '--no-sandbox',
+        '--ozone-platform=headless',
+        `--user-data-dir=${profileDir}`,
+        '--disable-dev-shm-usage',
+        '--in-process-gpu',
+      ];
+      try {
+        proc = spawnImpl(qqBinaryPath, args, {
+          cwd: napcatDir,
+          env: {
+            ...process.env,
+            ...profileEnv,
+            DISPLAY: xvfbHandle.display,
+            NAPCAT_FORCE_NODE_PROCESS: '1',
+            ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
+          },
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch (err) {
+        await stopXvfb();
+        processState.error = cleanText(err?.message || err, 300);
+        throw httpError(500, `启动 NapCat 失败：${processState.error}`);
+      }
+    } else {
+      const args = savedQuickAccount ? [indexPath, '-q', savedQuickAccount] : [indexPath];
+      try {
+        proc = spawnImpl(nodePath, args, {
+          cwd: rootDir,
+          env: {
+            ...process.env,
+            ...profileEnv,
+            ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
+          },
+          stdio: ['ignore', 'pipe', 'pipe'],
+          windowsHide: true,
+        });
+      } catch (err) {
+        processState.error = cleanText(err?.message || err, 300);
+        throw httpError(500, `启动 NapCat 失败：${processState.error}`);
+      }
     }
     child = proc;
     processState = { running: true, pid: proc.pid ?? null, startedAt: now(), exitCode: null, exitedAt: null, error: '' };
@@ -859,6 +1250,7 @@ export function createNapcatManager(options = {}) {
       finalized = true;
       stopPolling();
       if (child === proc) child = null;
+      if (xvfbHandle) void stopXvfb();
       processState.running = false;
       processState.exitCode = typeof code === 'number' ? code : null;
       processState.exitedAt = now();
@@ -906,6 +1298,7 @@ export function createNapcatManager(options = {}) {
     const proc = child;
     if (!proc) {
       if (processState.running) processState.running = false;
+      await stopXvfb();
       return status();
     }
     stoppingPromise = (async () => {
@@ -932,6 +1325,7 @@ export function createNapcatManager(options = {}) {
         processState.running = false;
         processState.exitedAt = now();
       }
+      await stopXvfb();
       resetLoginState('stopped');
     })().finally(() => { stoppingPromise = null; });
     await stoppingPromise;
@@ -939,7 +1333,7 @@ export function createNapcatManager(options = {}) {
   }
 
   async function refreshQr() {
-    if (!supported) throw httpError(400, '一键接入目前只支持 Windows 电脑');
+    if (!supported) throw httpError(400, unsupportedMessage);
     if (!isInstalled()) throw httpError(400, 'NapCat 还没安装，请先点「一键安装」');
     if (!processState.running) throw httpError(400, 'NapCat 还没启动');
     try {
@@ -973,6 +1367,8 @@ export function createNapcatManager(options = {}) {
   function status() {
     return {
       featureSupported: supported,
+      platform,
+      arch,
       version: NAPCAT_VERSION,
       installed: isInstalled(),
       install: {
@@ -980,8 +1376,10 @@ export function createNapcatManager(options = {}) {
         error: installError,
         download: {
           active: Boolean(download.active),
+          key: download.key || '',
+          label: download.label || '',
           received: download.received,
-          total: archiveSize,
+          total: download.total || fullDownloadTotal,
           percent: download.percent,
           resumedFrom: download.resumedFrom,
           attempt: download.attempt,

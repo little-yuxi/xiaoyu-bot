@@ -296,6 +296,14 @@ function renderNapcat() {
   const stopBtn = $('#napcatStopBtn');
   const refreshBtn = $('#napcatRefreshQrBtn');
   const webuiLink = $('#napcatWebuiLink');
+  const titleEl = $('#napcatTitle');
+  const isLinux = napcat?.platform === 'linux';
+  const platformText = napcat?.platform === 'linux'
+    ? `Linux ${napcat.arch || ''}`.trim()
+    : napcat?.platform === 'win32'
+      ? 'Windows'
+      : `${napcat?.platform || '未知系统'}${napcat?.arch ? `/${napcat.arch}` : ''}`;
+  if (titleEl) titleEl.textContent = isLinux ? '一键接入 QQ（Linux）' : napcat?.platform === 'win32' ? '一键接入 QQ（Windows）' : '一键接入 QQ';
   if (!napcat) {
     tag.textContent = '检查中…';
     tag.className = 'tag';
@@ -307,25 +315,32 @@ function renderNapcat() {
   const login = napcat.login || {};
   const downloading = Boolean(dl.active) || install.phase === 'downloading';
   const extracting = install.phase === 'extracting';
+  const configuring = install.phase === 'configuring';
+  const preparing = install.phase === 'preparing';
+  const installing = downloading || extracting || configuring || preparing;
   const installed = Boolean(napcat.installed);
   const running = Boolean(napcat.running);
   const errorText = install.error || login.error || login.napcatError || napcat.processError || '';
 
   if (!napcat.featureSupported) {
-    tag.textContent = '仅 Windows';
+    tag.textContent = isLinux ? '不支持此架构' : '不支持';
     tag.className = 'tag';
-    desc.textContent = '一键接入目前只支持 Windows 电脑；当前系统请按下方「三步连上 QQ」手动接入。';
+    desc.textContent = `一键接入支持 Windows 与 Linux x64（Ubuntu/Debian）；当前系统为 ${platformText}，请按下方「三步连上 QQ」手动接入。`;
     for (const el of [installBtn, startBtn, stopBtn, refreshBtn, webuiLink, info, qrWrap, progress, errorEl]) el.hidden = true;
     return;
   }
 
-  progress.hidden = !(downloading || extracting);
+  progress.hidden = !installing;
   if (!progress.hidden) {
-    const pct = extracting ? 100 : Math.max(0, Math.min(100, Number(dl.percent) || 0));
+    const pct = extracting || configuring || preparing ? 100 : Math.max(0, Math.min(100, Number(dl.percent) || 0));
     $('#napcatBarFill').style.width = `${pct}%`;
-    $('#napcatProgressText').textContent = extracting
-      ? '正在解压 NapCat 便携包…'
-      : `正在下载 NapCat：${pct}%（${fmtBytes(dl.received)} / ${fmtBytes(dl.total)}）${dl.resumedFrom ? ' · 已从上次进度续传' : ''}${dl.attempt > 1 ? ` · 来源 ${dl.attempt}` : ''}`;
+    $('#napcatProgressText').textContent = downloading
+      ? `正在下载 ${dl.label || (isLinux ? 'QQ 与 NapCat' : 'NapCat')}：${pct}%（${fmtBytes(dl.received)} / ${fmtBytes(dl.total)}）${dl.resumedFrom ? ' · 已从上次进度续传' : ''}${dl.attempt > 1 ? ` · 来源 ${dl.attempt}` : ''}`
+      : extracting
+        ? `正在解压 ${dl.label || (isLinux ? 'QQ 与 NapCat' : 'NapCat')}…`
+        : configuring
+          ? '正在写入 QQ + NapCat 启动配置…'
+          : '正在检查并安装 Linux 运行依赖（Xvfb、QQ 共享库，可能需要 apt）…';
   }
   errorEl.hidden = !errorText;
   errorEl.textContent = errorText;
@@ -335,6 +350,8 @@ function renderNapcat() {
   let tone = '';
   if (downloading) { label = '下载中…'; tone = 'warn'; }
   else if (extracting) { label = '解压中…'; tone = 'warn'; }
+  else if (configuring) { label = '配置中…'; tone = 'warn'; }
+  else if (preparing) { label = '准备运行环境…'; tone = 'warn'; }
   else if (!installed) { label = install.error ? '安装失败' : '未安装'; tone = install.error ? 'warn' : ''; }
   else if (!running) { label = '已安装未启动'; tone = ''; }
   else if (login.loggedIn) { label = '已登录'; tone = 'good'; }
@@ -342,16 +359,20 @@ function renderNapcat() {
   tag.textContent = label;
   tag.className = `tag${tone ? ` ${tone}` : ''}`;
   desc.textContent = !installed
-    ? '控制台会下载 NapCat 便携包（约 118MB）、校验后解压到数据目录，并写好在 127.0.0.1:3001 上的 OneBot 11 WebSocket 配置。'
+    ? (isLinux
+      ? '控制台会下载 Linux QQ 与 NapCat（约 204MB）、校验解压，自动检查并用 apt 安装 Xvfb 与 QQ 运行库（需要 root 或免密 sudo），然后写好在 127.0.0.1:3001 上的 OneBot 11 WebSocket 配置。'
+      : '控制台会下载 NapCat 便携包（约 118MB）、校验后解压到数据目录，并写好在 127.0.0.1:3001 上的 OneBot 11 WebSocket 配置。')
     : !running
       ? 'NapCat 已装好，点「启动 NapCat」开始；启动后在本页扫码登录 QQ 小号。'
       : login.loggedIn
         ? 'NapCat 运行中，QQ 已登录；小鱼会自动接入 ws://127.0.0.1:3001，切换结果见下方。'
         : 'NapCat 正在运行，等待登录：在下方用手机 QQ 扫码，登录后会自动切到本机 OneBot WebSocket。';
 
-  installBtn.hidden = installed || downloading || extracting;
+  installBtn.hidden = installed || installing;
   installBtn.disabled = napcatBusy;
-  installBtn.textContent = install.error ? '重新下载并安装 NapCat' : '下载并安装 NapCat（约 118MB）';
+  installBtn.textContent = install.error
+    ? (isLinux ? '重新下载并安装 QQ + NapCat' : '重新下载并安装 NapCat')
+    : (isLinux ? '下载并安装 Linux QQ + NapCat（约 204MB）' : '下载并安装 NapCat（约 118MB）');
   startBtn.hidden = !installed || running;
   startBtn.disabled = napcatBusy;
   stopBtn.hidden = !running;
@@ -692,7 +713,7 @@ function bindEvents() {
       renderNapcat();
     }
   };
-  $('#napcatInstallBtn').addEventListener('click', () => napcatAction('/api/napcat/install', '已开始下载 NapCat，完成后点「启动 NapCat」', '安装失败'));
+  $('#napcatInstallBtn').addEventListener('click', () => napcatAction('/api/napcat/install', '已开始下载 QQ 接入组件，完成后点「启动 NapCat」', '安装失败'));
   $('#napcatStartBtn').addEventListener('click', () => napcatAction('/api/napcat/start', 'NapCat 已启动，请看二维码登录', '启动失败'));
   $('#napcatStopBtn').addEventListener('click', () => napcatAction('/api/napcat/stop', 'NapCat 已停止', '停止失败'));
   $('#napcatRefreshQrBtn').addEventListener('click', () => napcatAction('/api/napcat/refresh-qr', '', '刷新二维码失败'));

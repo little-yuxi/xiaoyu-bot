@@ -40,6 +40,7 @@
 - [x] 适配器：OneBot 非消息事件忽略，消息统一为 `{chatId,userId,nickname,text,...}`。
 - [ ] 真实 QQ/NapCat 环境跑通 OneBot 适配器（本次演练只用 mock，文档不冒充实测）。
 - [ ] Windows 实机验证控制台「一键接入」（真实下载 NapCat 便携包、启动、扫码登录 QQ 与自动切换）；目前仅有模拟下载/WebUI 的自动测试，未在 Windows 实机联调。
+- [~] Linux x64 实机验证一键接入（Ubuntu 24.04 VPS）：真实下载/校验/便携解压 QQ 3.2.28 与 NapCat.Shell v4.18.42，自动启动 Xvfb 与便携 QQ 并产出登录二维码，停止后清理干净（2026-12-27）；未扫码登录，控制台页面一键操作本身仍靠自动/接口测试。
 - [~] 多适配器：QQ 官方机器人适配器已实现（`src/adapters/official.mjs`，基于 `@tencent-connect/qqbot-nodejs`，需 npm install；待真机实测）；OneBot 反向、DSH 事件适配留到后续版本；文档需保持实情，不写未实现的功能。
 
 ## 3. 插件系统与重构

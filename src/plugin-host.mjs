@@ -5,6 +5,7 @@ import { resolveWithin } from './storage.mjs';
 
 const API_VERSIONS = new Set(['1']);
 const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
+const RESERVED_COMMANDS = new Set(['主人', '插件', '指令']);
 
 function normalizeManifest(raw, dir) {
   if (!raw || typeof raw !== 'object') throw new Error('plugin.json 必须是对象');
@@ -30,7 +31,7 @@ function normalizeManifest(raw, dir) {
 }
 
 export class PluginHost {
-  constructor({ root, pluginsDir, config, storage, scheduler, adapter, logger, version }) {
+  constructor({ root, pluginsDir, config, storage, scheduler, adapter, logger, version, onConfigChange }) {
     this.root = root;
     this.pluginsDir = path.resolve(root, pluginsDir);
     this.config = config;
@@ -39,6 +40,7 @@ export class PluginHost {
     this.adapter = adapter;
     this.logger = logger;
     this.version = version;
+    this.onConfigChange = typeof onConfigChange === 'function' ? onConfigChange : null;
     this.manifests = new Map();
     this.states = new Map();
     this.commands = new Map();
@@ -80,6 +82,37 @@ export class PluginHost {
 
   isAllowedByConfig(id) {
     return !this.config.plugins.disabled.includes(id);
+  }
+
+  isOwner(message) {
+    if (message?.platform === 'mock') return true;
+    const userId = String(message?.userId ?? '').trim();
+    if (!userId) return false;
+    return (this.config.access?.ownerUsers || []).map(String).includes(userId);
+  }
+
+  isCommandDisabled(name) {
+    const disabled = this.config.command?.disabled;
+    return Array.isArray(disabled) && disabled.includes(String(name || '').toLowerCase());
+  }
+
+  persistConfig() {
+    if (this.onConfigChange) this.onConfigChange();
+  }
+
+  setCommandDisabled(name, disabled) {
+    const key = String(name || '').toLowerCase();
+    const before = Array.isArray(this.config.command.disabled) ? [...this.config.command.disabled] : [];
+    this.config.command.disabled = disabled
+      ? [...new Set([...before, key])]
+      : before.filter((n) => n !== key);
+    try {
+      this.persistConfig();
+    } catch (err) {
+      this.config.command.disabled = before;
+      throw err;
+    }
+    return this.config.command.disabled;
   }
 
   cleanup(id) {
@@ -269,6 +302,7 @@ export class PluginHost {
         const aliases = (Array.isArray(def.aliases) ? def.aliases : []).map((a) => String(a).trim().toLowerCase()).filter(Boolean);
         const names = [...new Set([commandName, ...aliases])];
         for (const n of names) {
+          if (RESERVED_COMMANDS.has(n)) throw new Error(`指令名 "${n}" 是系统保留的主人指令，不能注册`);
           if (host.commands.has(n)) throw new Error(`指令冲突: ${n} 已被 ${host.commands.get(n).pluginId} 注册`);
         }
         const entry = {
@@ -331,6 +365,7 @@ export class PluginHost {
       },
       listCommands: () => this.listCommands(),
       listPlugins: () => this.listPlugins().filter((p) => p.enabled),
+      isOwner: (message) => this.isOwner(message),
       manifest: JSON.parse(JSON.stringify(manifest)),
     };
     state.ctx = ctx;
@@ -360,13 +395,37 @@ export class PluginHost {
     if (!match) return { ok: true, handled: false };
     const name = match[1].toLowerCase();
     const args = (match[2] || '').trim();
+    if (RESERVED_COMMANDS.has(name)) {
+      if (message.groupId || !this.isOwner(message)) {
+        this.logger.debug?.(`忽略主人指令 ${name}（非主人或非私聊）`);
+        return { ok: true, handled: false };
+      }
+      try {
+        const text = await this.runOwnerCommand(name, args, message);
+        if (text) await this.adapter.sendMessage(message, text);
+        return { ok: true, handled: true, command: name, pluginId: 'core' };
+      } catch (err) {
+        this.logger.error(`主人指令 ${name} 执行失败:`, err.stack || err);
+        return { ok: false, handled: true, command: name, pluginId: 'core', error: err.message };
+      }
+    }
     const cmd = this.commands.get(name);
     if (!cmd) return { ok: true, handled: false };
+    if (this.isCommandDisabled(cmd.name)) {
+      this.logger.debug?.(`指令 ${cmd.name} 已被主人关闭，忽略`);
+      return { ok: true, handled: false, disabled: true };
+    }
+    const fromOwner = this.isOwner(message);
+    if (cmd.permission && !fromOwner) {
+      this.logger.debug?.(`指令 ${cmd.name} 需要主人权限，忽略该消息`);
+      return { ok: true, handled: false, denied: true };
+    }
     const helpers = {
       reply: (out) => this.adapter.sendMessage(message, String(out)),
       sendImage: (image) => this.adapter.sendImage ? this.adapter.sendImage(message, image) : this.adapter.sendMessage(message, `[图片：${image?.filename || 'image'}]`),
       listCommands: () => this.listCommands(),
       listPlugins: () => this.listPlugins().filter((p) => p.enabled),
+      isOwner: fromOwner,
     };
     try {
       const result = await cmd.handler(message, args, helpers);
@@ -385,7 +444,98 @@ export class PluginHost {
   listCommands() {
     return [...this.commands.values()]
       .filter((cmd) => !cmd.aliasOf)
-      .map(({ handler, ...rest }) => ({ ...rest }));
+      .map(({ handler, ...rest }) => ({ ...rest, disabled: this.isCommandDisabled(rest.name) }));
+  }
+
+  async runOwnerCommand(name, args) {
+    if (name === '主人') return this.ownerHelpText();
+    if (name === '插件') return this.handleOwnerPluginCommand(args);
+    if (name === '指令') return this.handleOwnerCommandSwitch(args);
+    return '';
+  }
+
+  ownerHelpText() {
+    const owners = (this.config.access?.ownerUsers || []).map(String);
+    return [
+      '🐟 主人指令（仅主人私聊可用）',
+      '',
+      '· ~主人 — 看这条用法',
+      '· ~插件 列表 / 停用 <插件id> / 启用 <插件id>',
+      '· ~指令 列表 / 关闭 <指令名> / 开启 <指令名>',
+      '',
+      `当前主人 QQ：${owners.length ? owners.join('、') : '未设置（去控制台「QQ 接入 → 连接与白名单」里填主人 QQ 号）'}`,
+      '提示：演练聊天（mock）默认视为主人；主人指令本身不会被关闭，修改立即生效并写回 config.json。',
+    ].join('\n');
+  }
+
+  async handleOwnerPluginCommand(args) {
+    const parts = String(args || '').split(/\s+/).filter(Boolean);
+    const action = (parts.shift() || '列表').toLowerCase();
+    if (['列表', 'list', 'ls'].includes(action)) {
+      const plugins = this.listPlugins();
+      const enabled = plugins.filter((p) => p.enabled).length;
+      const lines = [`🐟 插件列表（${plugins.length} 个，已启用 ${enabled} 个）`];
+      for (const p of plugins) {
+        const state = p.enabled ? '✅ 启用' : (p.error ? '⚠️ 出错' : '⛔ 停用');
+        lines.push(`· ${state} ${p.id}（${p.name}${p.version ? ` v${p.version}` : ''}）`);
+      }
+      lines.push('', '用法：~插件 停用 <插件id> / ~插件 启用 <插件id>');
+      return lines.join('\n');
+    }
+    const enable = ['启用', '开启', 'enable', 'on'].includes(action);
+    const disable = ['停用', '关闭', 'disable', 'off'].includes(action);
+    if (!enable && !disable) return '用法：~插件 列表 / ~插件 停用 <插件id> / ~插件 启用 <插件id>';
+    const target = parts.join(' ').trim();
+    if (!target) return `要给哪个插件${enable ? '启用' : '停用'}呀？发 ~插件 列表 看插件 id～`;
+    const plugins = this.listPlugins();
+    const lowered = target.toLowerCase();
+    const match = plugins.find((p) => p.id.toLowerCase() === lowered) || plugins.find((p) => p.name === target);
+    if (!match) return `没找到插件「${target}」，发 ~插件 列表 看插件 id～`;
+    if (match.enabled === enable) return `插件 ${match.id} 已经${enable ? '启用' : '停用'}了。`;
+    const wasEnabled = match.enabled;
+    const beforeDisabled = [...(this.config.plugins.disabled || [])];
+    try {
+      await this.setEnabled(match.id, enable);
+      this.persistConfig();
+    } catch (err) {
+      this.config.plugins.disabled = beforeDisabled;
+      try { await this.setEnabled(match.id, wasEnabled); } catch {}
+      this.logger.error(`主人指令切换插件 ${match.id} 失败:`, err.stack || err);
+      return `❌ 插件 ${match.id} ${enable ? '启用' : '停用'}失败：${err.message}`;
+    }
+    return `${enable ? '✅ 已启用' : '⛔ 已停用'}插件 ${match.id}（${match.name}），已写回 config.json。`;
+  }
+
+  async handleOwnerCommandSwitch(args) {
+    const parts = String(args || '').split(/\s+/).filter(Boolean);
+    const action = (parts.shift() || '列表').toLowerCase();
+    if (['列表', 'list', 'ls'].includes(action)) {
+      const commands = this.listCommands();
+      const disabled = commands.filter((c) => c.disabled).map((c) => c.name);
+      const lines = [`🐟 指令开关（共 ${commands.length} 个，已关闭 ${disabled.length} 个）`];
+      lines.push(disabled.length ? `已关闭：${disabled.join('、')}` : '当前没有关闭的指令。');
+      lines.push(`全部指令：${commands.map((c) => c.name).join('、') || '无'}`);
+      lines.push('', '用法：~指令 关闭 <指令名> / ~指令 开启 <指令名>（别名也能认）');
+      lines.push('主人指令（主人 / 插件 / 指令）不会被关闭。');
+      return lines.join('\n');
+    }
+    const close = ['关闭', 'disable', 'off'].includes(action);
+    const open = ['开启', '打开', 'enable', 'on'].includes(action);
+    if (!close && !open) return '用法：~指令 列表 / ~指令 关闭 <指令名> / ~指令 开启 <指令名>';
+    const target = parts.join(' ').trim().toLowerCase();
+    if (!target) return `要给哪条指令${close ? '关闭' : '开启'}呀？发 ~指令 列表 看指令名～`;
+    if (RESERVED_COMMANDS.has(target)) return '主人指令（主人 / 插件 / 指令）不能被关闭哦。';
+    const cmd = this.commands.get(target);
+    if (!cmd) return `没找到指令「${target}」呀，发 ~指令 列表 看有哪些～`;
+    const currently = this.isCommandDisabled(cmd.name);
+    if (currently === close) return `指令「${cmd.name}」已经${close ? '关闭' : '开启'}了。`;
+    try {
+      this.setCommandDisabled(cmd.name, close);
+    } catch (err) {
+      this.logger.error(`主人指令切换指令 ${cmd.name} 失败:`, err.stack || err);
+      return `❌ 指令「${cmd.name}」${close ? '关闭' : '开启'}失败：${err.message}`;
+    }
+    return `${close ? '⛔ 已关闭' : '✅ 已开启'}指令「${cmd.name}」，已写回 config.json。`;
   }
 
   listPlugins() {

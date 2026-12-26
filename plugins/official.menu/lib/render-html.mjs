@@ -86,7 +86,7 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
 
   // 米游社指令：逐个放进对应游戏分类
   for (const c of all) {
-    if (c.permission && /owner|admin|master|主人/i.test(String(c.permission))) continue
+    if (c.permission || c.disabled) continue
     if (c.pluginId !== 'official.miyoushe') continue
     if (SKIP_NAMES.has(c.name)) continue
     const cat = gameOfMiyoushe(c.name)
@@ -130,7 +130,7 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
 
   // 其他公开指令
   for (const c of all) {
-    if (c.permission && /owner|admin|master|主人/i.test(String(c.permission))) continue
+    if (c.permission || c.disabled) continue
     if (c.pluginId === 'official.dice') add('其他', { cmd: '~dice 2d6', desc: '掷骰子' })
     else if (c.pluginId === 'official.gallery') add('其他', { cmd: '~gallery', desc: '从内置素材包随机抽一张图' })
     else if (c.pluginId === 'official.hotnews') add('其他', { cmd: '~热搜', desc: '今日热榜（B站 + 知乎）' })

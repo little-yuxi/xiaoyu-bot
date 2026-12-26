@@ -28,10 +28,12 @@
     "allowAll": false,
     "allowPrivate": true,
     "allowedUsers": [],
-    "allowedGroups": []
+    "allowedGroups": [],
+    "ownerUsers": []
   },
   "command": {
-    "prefixes": ["~", "/", "！", "!"]
+    "prefixes": ["~", "/", "！", "!"],
+    "disabled": []
   },
   "plugins": {
     "dir": "plugins",

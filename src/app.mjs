@@ -227,6 +227,7 @@ export async function createApp({
     adapter,
     logger: log,
     version,
+    onConfigChange: () => saveConfig(resolvedConfigPath, config),
   });
   await manager.loadAll();
   await adapter.start();
@@ -237,9 +238,16 @@ export async function createApp({
     onLoggedIn: () => autoSwitchToNapcat(),
   });
 
+  function isOwner(message) {
+    if (!message?.userId) return false;
+    return (config.access.ownerUsers || []).map(String).includes(String(message.userId));
+  }
+
   function isAllowed(message) {
     if (message.platform === 'mock') return true;
     if (config.access.allowAll) return true;
+    // 主人 QQ 的私聊始终放行，方便不额外占白名单也能管理人指令；群聊仍按 allowedGroups。
+    if (!message.groupId && isOwner(message)) return true;
     const users = new Set((config.access.allowedUsers || []).map(String));
     const groups = new Set((config.access.allowedGroups || []).map(String));
     if (message.groupId) return groups.has(String(message.groupId));
@@ -260,6 +268,9 @@ export async function createApp({
     const accessIn = body.access && typeof body.access === 'object' && !Array.isArray(body.access) ? body.access : {};
     const allowedUsers = parseIdList(accessIn.allowedUsers, '允许私聊的 QQ 号', 'QQ 号');
     const allowedGroups = parseIdList(accessIn.allowedGroups, '允许的群号', '群号');
+    const ownerUsers = accessIn.ownerUsers === undefined
+      ? [...(config.access.ownerUsers || [])].map(String)
+      : parseIdList(accessIn.ownerUsers, '主人 QQ 号', 'QQ 号');
     // 留空表示保持已保存的 token；勾选「清除」才清空。
     const accessToken = clearToken ? '' : (typedToken || String(config.adapter.accessToken || ''));
     return {
@@ -271,6 +282,7 @@ export async function createApp({
         allowPrivate: typeof accessIn.allowPrivate === 'boolean' ? accessIn.allowPrivate : config.access.allowPrivate !== false,
         allowedUsers,
         allowedGroups,
+        ownerUsers,
       },
     };
   }
@@ -337,6 +349,7 @@ export async function createApp({
         allowPrivate: config.access.allowPrivate !== false,
         allowedUsers: [...(config.access.allowedUsers || [])].map(String),
         allowedGroups: [...(config.access.allowedGroups || [])].map(String),
+        ownerUsers: [...(config.access.ownerUsers || [])].map(String),
       },
     });
     return result.ok ? { ok: true } : { ok: false, error: result.error };
@@ -390,7 +403,7 @@ export async function createApp({
       brand: config.brand,
       auth: { tokenSource },
       theme: config.theme,
-      command: { prefixes: config.command.prefixes },
+      command: { prefixes: config.command.prefixes, disabled: [...(config.command.disabled || [])] },
       features: config.features,
       update: { manifestUrl: config.update.manifestUrl, channel: config.update.channel },
       access: {
@@ -398,6 +411,7 @@ export async function createApp({
         allowPrivate: config.access.allowPrivate !== false,
         allowedUsers: [...(config.access.allowedUsers || [])].map(String),
         allowedGroups: [...(config.access.allowedGroups || [])].map(String),
+        ownerUsers: [...(config.access.ownerUsers || [])].map(String),
       },
       adapter: {
         type: config.adapter.type,

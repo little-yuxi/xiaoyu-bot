@@ -129,7 +129,7 @@ node src/cli.mjs start
 
 1. 安装 [NapCat](https://github.com/NapNeko/NapCatQQ) 或任意 OneBot 11 正向 WebSocket 实现并登录机器人 QQ；
 2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（正向 WS），记下地址（常见是 `ws://127.0.0.1:3001`）和 access token（没设就留空）；
-3. 打开控制台顶部 **「QQ 接入」**，选「接入 QQ（OneBot 11 / NapCat）」，填入 WebSocket 地址、访问 token、允许私聊的 QQ 号和允许的群号，可先点「测试连接」再点「保存并应用」；
+3. 打开控制台顶部 **「QQ 接入」**，选「接入 QQ（OneBot 11 / NapCat）」，填入 WebSocket 地址、访问 token、允许私聊的 QQ 号、允许的群号和主人 QQ 号，可先点「测试连接」再点「保存并应用」；
 4. 保存后立即切换适配器并开始连接，**不需要重启**；页面显示连接状态与最近错误，顶栏变为 `onebot · 已连接` 后，私聊机器人或直接在群里发 `~help`（群消息开头不用 @）；
 5. 要手改或用于自动化部署时，也可以把 `config.example.json` 复制为 `config.json`（Windows 用 `Copy-Item config.example.json config.json` / `copy config.example.json config.json`），填入下面两段（其余保持默认即可），改完重启：
 
@@ -140,13 +140,14 @@ node src/cli.mjs start
     "allowAll": false,
     "allowPrivate": true,
     "allowedUsers": ["你的QQ号"],
-    "allowedGroups": ["你的群号"]
+    "allowedGroups": ["你的群号"],
+    "ownerUsers": ["主人的QQ号"]
   }
 }
 ```
 
    - `adapter.type` 改成 `onebot`，`wsUrl`、`accessToken` 与 NapCat 那页保持一致；
-   - `allowedUsers` 填允许私聊的人 QQ 号，`allowedGroups` 填允许使用的群号；`allowPrivate` 为 `false` 时会拒绝所有私聊；不想配白名单才用 `allowAll: true`（等于对所有人开放，不建议）。
+   - `allowedUsers` 填允许私聊的人 QQ 号，`allowedGroups` 填允许使用的群号，`ownerUsers` 填主人 QQ 号（主人私聊自动放行，可用 `~主人` / `~插件` / `~指令` 主人指令）；`allowPrivate` 为 `false` 时会拒绝普通私聊（主人除外）；不想配白名单才用 `allowAll: true`（等于对所有人开放，不建议）。
    - 控制台「QQ 接入」页保存时会把 `adapter.accessToken` 写进 `config.json`（0600）；其他页面保存不会覆盖已有 token。不要把带 token 的配置提交到公开仓库。
 
 没有真实 QQ 时，用默认 `mock` 适配器，在控制台首页「演练聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令；接入 QQ 后想临时回到演练模式，在「QQ 接入」页切回「演练模式（mock）」并保存即可。

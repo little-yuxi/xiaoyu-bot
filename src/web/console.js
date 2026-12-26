@@ -248,6 +248,7 @@ function renderQQForm() {
   f.clearAccessToken.checked = false;
   f.allowedUsers.value = (state.access?.allowedUsers || []).join('\n');
   f.allowedGroups.value = (state.access?.allowedGroups || []).join('\n');
+  f.ownerUsers.value = (state.access?.ownerUsers || []).join('\n');
   f.allowPrivate.checked = state.access?.allowPrivate !== false;
   f.allowAll.checked = Boolean(state.access?.allowAll);
   $('#qqHint').textContent = '';
@@ -596,6 +597,7 @@ function bindEvents() {
       access: {
         allowedUsers: f.allowedUsers.value,
         allowedGroups: f.allowedGroups.value,
+        ownerUsers: f.ownerUsers.value,
         allowPrivate: f.allowPrivate.checked,
         allowAll: f.allowAll.checked,
       },

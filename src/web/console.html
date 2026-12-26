@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261226napcat">
+  <link rel="stylesheet" href="/console/console.css?v=20261226owner">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -221,10 +221,11 @@
             <label class="span-2 inline-check"><input name="clearAccessToken" type="checkbox"><span>清除已保存的访问 token</span></label>
             <label class="span-2">允许私聊的 QQ 号（每行或逗号分隔，留空=不允许）<textarea name="allowedUsers" rows="2" placeholder="123456789"></textarea></label>
             <label class="span-2">允许的群号（每行或逗号分隔，留空=不允许）<textarea name="allowedGroups" rows="2" placeholder="987654321"></textarea></label>
+            <label class="span-2">主人 QQ 号（每行或逗号分隔；主人私聊不受白名单限制，可发 ~主人 指令）<textarea name="ownerUsers" rows="2" placeholder="123456789"></textarea></label>
             <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写 QQ 号的私聊</span></label>
             <label class="inline-check"><input name="allowAll" type="checkbox"><span>允许全部来源（不推荐）</span></label>
           </div>
-          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；内容写错会直接提示，不会改动现有配置。</p>
+          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人 QQ 的私聊会自动放行。内容写错会直接提示，不会改动现有配置。</p>
           <div class="form-actions">
             <button type="button" class="ghost" id="qqTestBtn">测试连接</button>
             <button type="submit" class="primary" id="qqSaveBtn">保存并应用</button>
@@ -328,6 +329,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261226napcat"></script>
+  <script type="module" src="/console/console.js?v=20261226owner"></script>
 </body>
 </html>

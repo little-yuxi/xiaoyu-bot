@@ -41,7 +41,7 @@
 
 - Mock 适配器只在 `adapter.type === 'mock'` 且需要演练时启用，不连接真实 QQ。
 - OneBot 11 适配器把 `message` 事件的 `text`/`at`/`image` 段归一化，并以 `platform: 'qq'` 的 `chatId` 发回消息。
-- 访问控制优先于一切插件：私聊默认允许，群消息只有在白名单/`allowAll` 或 `allowPrivate` 条件下放行；默认配置不会让未知群触发指令。
+- 访问控制优先于一切插件：主人 QQ 私聊自动放行，普通私聊按白名单与 `allowPrivate`，群消息按 `allowedGroups` / `allowAll` 放行；默认配置不会让未知群触发指令。主人指令只在主人私聊里由核心处理，不进入插件；被关闭的指令和 `permission: "owner"` 指令会在插件分发前过滤。
 
 ## 插件生命周期
 

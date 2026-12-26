@@ -53,7 +53,8 @@ export default {
 
 | API | 权限 | 说明 |
 |---|---|---|
-| `ctx.command(name, { description, usage, aliases, handler })` | `messages:read` + `messages:send` | 注册指令；别名不得与已有指令冲突 |
+| `ctx.command(name, { description, usage, aliases, permission, handler })` | `messages:read` + `messages:send` | 注册指令；别名不得与已有指令冲突，保留名 `主人` / `插件` / `指令` 不可注册；`permission: "owner"` 表示仅主人可触发 |
+| `ctx.isOwner(message)` | — | 判断消息发送者是否是主人（`access.ownerUsers`；mock 演练里恒为 `true`） |
 | `ctx.on(event, handler)` | 读消息/通知需要 `messages:read` | 事件：`message`、`message.group`、`message.private`、`notice`、`message.sent` |
 | `ctx.reply(message, text)` | `messages:send` | 回到原会话 |
 | `ctx.sendImage(message, { filename, data })` | `messages:send` | 发送图片（核心会校验文件名与数据） |
@@ -66,6 +67,12 @@ export default {
 | `ctx.web.page({ slug, title, nav, html })` | `web:page` | 注册 `/p/<id>/<slug>` 页面 |
 | `ctx.fetch(url, init)` | `network:http` | 带 15 秒超时与权限检查的 fetch |
 | `ctx.manifest` / `ctx.version` / `ctx.pluginId` / `ctx.logger` | — | 只读元数据与日志 |
+
+### 主人权限
+
+- 在 `config.json` 的 `access.ownerUsers` 填主人 QQ 号（控制台「QQ 接入 → 连接与白名单」也能改）；主人的私聊会自动放行。
+- 指令定义里的 `permission` 目前支持 `"owner"`：普通用户发这条指令会被静默忽略，只有主人能触发（`ctx.isOwner(message)` 返回 `true`）。核心的主管理指令关键词 `主人` / `插件` / `指令` 是保留名，插件注册同名指令会失败。
+- 列表中指令带 `disabled` 字段（来自 `config.command.disabled`）；被关闭的指令不会被分发，核心不会出现在回调里。若插件要自己判断权限，可在 handler 里调用 `ctx.isOwner(message)`。
 
 ### 定时任务（`ctx.job`）
 

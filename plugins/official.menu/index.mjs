@@ -1,7 +1,7 @@
 import { renderMenuCardHtml } from './lib/render-html.mjs'
 
 function textMenu (ctx) {
-  const cmds = ctx.listCommands().filter((cmd) => !['official.guide', 'official.calendar', 'official.catalog'].includes(cmd.pluginId));
+  const cmds = ctx.listCommands().filter((cmd) => !cmd.disabled && !cmd.permission && !['official.guide', 'official.calendar', 'official.catalog'].includes(cmd.pluginId));
   const lines = ['🐟 小鱼机器人指令菜单'];
   for (const cmd of cmds) {
     const alias = cmd.aliases?.length ? `（别名：${cmd.aliases.join('、')}）` : '';
@@ -51,7 +51,7 @@ export default {
         const plugins = ctx.listPlugins();
         return [
           '🐟 小鱼机器人运行中',
-          `当前指令：${ctx.listCommands().length} 个`,
+          `当前指令：${ctx.listCommands().filter((cmd) => !cmd.disabled).length} 个`,
           `已启用插件：${plugins.map((p) => p.name).join('、') || '无'}`,
         ].join('\n');
       },

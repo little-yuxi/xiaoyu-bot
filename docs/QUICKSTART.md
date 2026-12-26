@@ -105,7 +105,8 @@ Windows PowerShell：`Copy-Item config.example.json config.json`。用文本编�
   "allowAll": false,
   "allowPrivate": true,
   "allowedUsers": ["你的QQ号"],
-  "allowedGroups": ["你的群号"]
+  "allowedGroups": ["你的群号"],
+  "ownerUsers": ["主人的QQ号"]
 }
 ```
 
@@ -113,6 +114,7 @@ Windows PowerShell：`Copy-Item config.example.json config.json`。用文本编�
 
 - `wsUrl` 的端口要和 NapCat 的 WebSocket 服务器一致；Token 填在 NapCat 里设置的那个，两边都要一致；没设置两边都留空。
 - `allowedUsers` 是能私聊机器人的 QQ 号，`allowedGroups` 是允许机器人响应的群号；QQ 号/群号写字符串或数字都行（推荐加引号）。不填白名单又不开 `allowAll` 时，真实 QQ 发来的消息会被拒绝——这是默认的安全设置。
+- `ownerUsers` 填主人自己的 QQ 号（可多个/留空）：主人私聊会自动放行，还能发 `~主人`、`~插件 列表/停用 <插件id>/启用 <插件id>`、`~指令 列表/关闭 <指令名>/开启 <指令名>`（仅主人私聊生效，修改立即写回 `config.json`）。控制台「QQ 接入」页的白名单表单也能填它。
 - `adapter.accessToken` 保存在 `config.json`（控制台保存时写入，权限 0600）；控制台其他页面的保存不会覆盖已有 token。不要把带 token 的 `config.json` 提交到公开仓库。
 - 环境变量 `XIAOYU_BOT_ADAPTER=mock` 会在启动时覆盖 `adapter.type`；只接一个 QQ 时不用设它，否则重启后仍会回到 mock。
 
@@ -161,8 +163,8 @@ node src/cli.mjs start
 | 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
 | 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 自动生成。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
 | 素材下载很慢或失败 | 网络问题，重试 `node scripts/fetch-assets.mjs`；已有部分会复用缓存（`~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
-| 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`，群号在 `allowedGroups` |
-| 回复「拒绝未授权」或没反应但日志显示拒绝 | 在「QQ 接入」页把 QQ 号填进 `allowedUsers`、群号填进 `allowedGroups`，保存后立即生效；不建议开 `allowAll` |
+| 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`（或在 `ownerUsers` 当主人），群号在 `allowedGroups` |
+| 回复「拒绝未授权」或没反应但日志显示拒绝 | 在「QQ 接入」页把 QQ 号填进 `allowedUsers`（主人填进 `ownerUsers`）、群号填进 `allowedGroups`，保存后立即生效；不建议开 `allowAll` |
 | 群里发了指令没理，私聊却行 | 群号是否在 `allowedGroups`（注意群是看群号，不看发言人的 QQ 号）；消息开头是否带了 `@机器人`（不要带，前缀要写在最前面） |
 | 卡片是纯文字 / 提示缺少 Chromium | 安装 Chromium / Chrome / Edge；Linux 如 `sudo apt install chromium`；也可用 `CHROME_BIN` 指定路径。角色面板与绝区零部分终局卡目前只有 HTML 版，必须要有 Chromium |
 | 绑定米游社失败 | 二维码过期就重新 `~扫码绑定`；Cookie 方式要私聊发且包含 `stoken`；群里发 Cookie 会被拒绝并提示撤回 |

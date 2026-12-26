@@ -82,7 +82,9 @@ node src\cli.mjs start
 | `access.allowPrivate` | `true` | 白名单用户私聊是否可用 |
 | `access.allowedUsers` | `[]` | 允许私聊的 QQ 号字符串列表 |
 | `access.allowedGroups` | `[]` | 允许响应的群号字符串列表 |
+| `access.ownerUsers` | `[]` | 主人 QQ 号列表；主人私聊自动放行，并可使用 `~主人` / `~插件` / `~指令` 等主人指令 |
 | `command.prefixes` | `["~","/","！","!"]` | 指令前缀，最多 3 字符，可在控制台改 |
+| `command.disabled` | `[]` | 被主人关闭的指令名（小写）；不响应也不出现在公开菜单里，可用 `~指令 开启` 恢复 |
 | `plugins.dir` | `plugins` | 插件目录，相对项目根或绝对路径 |
 | `plugins.disabled` | `[]` | 被停用的插件 id；控制台插件开关会写入这里 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
@@ -99,12 +101,13 @@ node src\cli.mjs start
     "allowAll": false,
     "allowPrivate": true,
     "allowedUsers": ["你的QQ号"],
-    "allowedGroups": ["你的群号"]
+    "allowedGroups": ["你的群号"],
+    "ownerUsers": ["主人的QQ号"]
   }
 }
 ```
 
-`mock` 消息始终允许便于本地演练；`onebot` 等真实平台默认拒绝未授权用户/群，必须显式配置白名单或 `allowAll`。
+`mock` 消息始终允许便于本地演练；`onebot` 等真实平台默认拒绝未授权用户/群，必须显式配置白名单或 `allowAll`。`ownerUsers` 里的主人 QQ 私聊自动放行（不受 `allowPrivate` 限制，也不必再写进 `allowedUsers`），群聊仍按 `allowedGroups` 判断；主人指令只在主人私聊里生效。`command.disabled` 一般不用手改，由主人私聊 `~指令 关闭 <指令名>` 自动写入；保留的主人指令本身不能被关闭。
 
 ## 4. 数据目录
 

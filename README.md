@@ -23,7 +23,7 @@
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、骰子 `~dice 2d6`、随机图库 `~gallery`、今日热榜 `~热搜` |
-| 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单、测试连接、Windows 一键下载/启动 NapCat 并扫码登录后自动切换）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单/主人 QQ、测试连接、Windows 一键下载/启动 NapCat 并扫码登录后自动切换）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过，**真实 QQ 全链路联调仍待完成**） |
@@ -54,6 +54,8 @@
 - 角色面板：`~甘雨`、`~甘雨 197924318`、`~流萤`、`~艾莲`（按角色名动态触发；大部分支持用自己的绑定或带 UID 查公开战绩，具体见指令手册）
 
 默认指令前缀是 `~`、`/`、`！`、`!`，可在控制台「自定义」里修改。插件可在控制台「插件」页关闭或卸载；关闭后它的指令、事件、页面与定时任务全部停用，数据保留。
+
+主人私聊还可用一组核心管理指令：`~主人` 看用法、`~插件 列表/停用 <插件id>/启用 <插件id>` 开关插件、`~指令 列表/关闭 <指令名>/开启 <指令名>` 开关指令（修改立即生效并写回 `config.json`）；用法见 [docs/COMMANDS.md](docs/COMMANDS.md)。
 
 ## 快速开始
 
@@ -91,10 +93,12 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 
 1. 按 NapCat 文档安装并登录机器人 QQ；
 2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（OneBot 11 正向 WebSocket），通常监听 `127.0.0.1:3001`；如设置 token 请记下；
-3. 打开控制台「QQ 接入」页，选择「接入 QQ（OneBot 11）」，填 WebSocket 地址（如 `ws://127.0.0.1:3001`）、token（NapCat 没设就留空）和允许私聊的 QQ 号 / 群号，先点「测试连接」再「保存并应用」；也可以在项目目录把 `config.example.json` 复制为 `config.json` 手改 `adapter` 与 `access`；
+3. 打开控制台「QQ 接入」页，选择「接入 QQ（OneBot 11）」，填 WebSocket 地址（如 `ws://127.0.0.1:3001`）、token（NapCat 没设就留空）和允许私聊的 QQ 号 / 群号 / 主人 QQ 号，先点「测试连接」再「保存并应用」；也可以在项目目录把 `config.example.json` 复制为 `config.json` 手改 `adapter` 与 `access`；
 4. 保存后立即切换适配器并开始连接，页面会显示连接状态（顶栏也会变成 `onebot · 已连接/重连中/未连接`），不需要重启；用白名单里的 QQ 私聊机器人，或在群里直接发 `~help` 测试（群消息开头不要带 `@`，指令前缀必须位于最前面）。
 
 `access` 默认最安全：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式 `allowAll` 或填白名单。`QQ 接入`页把 `adapter.accessToken` 与白名单保存在 `config.json`（文件权限 0600），可勾选清除已保存的 token；其他页面的保存不会覆盖已有 token。不要把带 token 的 `config.json` 提交到公开仓库。完整 JSON 示例和排错见 [docs/QUICKSTART.md](docs/QUICKSTART.md) 与 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
+
+**主人 QQ 与权限**：在「QQ 接入」页或 `config.json` 的 `access.ownerUsers` 里填上主人 QQ 号后，主人的私聊会自动放行（不用占 `allowedUsers` 名额，也不受 `allowPrivate` 限制），可以在私聊里使用上面提到的 `~主人` / `~插件` / `~指令` 主人指令；群聊里不触发主人指令。插件指令可声明 `permission: "owner"`，这类指令只有主人能触发；被关闭的指令不再响应，也不会出现在公开菜单里。演练聊天（mock）默认视为主人。
 
 ## HTML 卡片与 Chromium
 

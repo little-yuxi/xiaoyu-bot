@@ -36,9 +36,11 @@ export const DEFAULTS = {
     allowPrivate: true,
     allowedUsers: [],
     allowedGroups: [],
+    ownerUsers: [],
   },
   command: {
     prefixes: ['~', '/', '！', '!'],
+    disabled: [],
   },
   plugins: {
     dir: 'plugins',
@@ -94,6 +96,8 @@ export function loadConfig({ configPath = defaultConfigPath(), env = process.env
   cfg.theme = sanitizeTheme(cfg.theme);
   cfg.server.port = Number.isInteger(cfg.server.port) && cfg.server.port >= 0 ? cfg.server.port : 8730;
   cfg.command.prefixes = sanitizePrefixes(cfg.command.prefixes);
+  cfg.command.disabled = sanitizeCommandNames(cfg.command.disabled);
+  cfg.access.ownerUsers = sanitizeOwnerUsers(cfg.access.ownerUsers);
   if (!Array.isArray(cfg.plugins.disabled)) cfg.plugins.disabled = [];
   return cfg;
 }
@@ -146,6 +150,16 @@ export function sanitizePrefixes(prefixes) {
   return clean.length ? clean : [...DEFAULTS.command.prefixes];
 }
 
+export function sanitizeCommandNames(names) {
+  if (!Array.isArray(names)) return [];
+  return [...new Set(names.map((n) => String(n ?? '').trim().toLowerCase()).filter(Boolean))];
+}
+
+export function sanitizeOwnerUsers(value) {
+  const raw = Array.isArray(value) ? value : String(value ?? '').split(/[\s,，;；]+/);
+  return [...new Set(raw.map((id) => String(id ?? '').trim()).filter((id) => /^\d{1,20}$/.test(id)))];
+}
+
 export function themeCss(theme) {
   const t = sanitizeTheme(theme);
   return `:root{--yc-accent:${t.accent};--yc-accent-soft:${t.accentSoft};--yc-bg:${t.background};--yc-surface:${t.surface};--yc-text:${t.text};--yc-muted:${t.muted};--yc-radius:${t.radius}px;--yc-font:${t.font};}`;
@@ -155,7 +169,7 @@ export function publicState(config) {
   return {
     brand: config.brand,
     theme: config.theme,
-    command: { prefixes: config.command.prefixes },
+    command: { prefixes: config.command.prefixes, disabled: config.command.disabled },
     features: config.features,
     access: config.access,
     update: { manifestUrl: config.update.manifestUrl, channel: config.update.channel },

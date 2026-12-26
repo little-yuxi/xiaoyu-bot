@@ -33,7 +33,7 @@ button { cursor: pointer; transition: transform .16s ease, box-shadow .16s ease,
 button:active { transform: translateY(1px) scale(.99); }
 .muted { color: var(--yc-muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.logo-mark { color: #fff; display: inline-flex; }
+.logo-mark { display: inline-flex; flex: 0 0 auto; overflow: hidden; object-fit: cover; border-radius: 24px; }
 
 /* Login */
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
@@ -54,11 +54,10 @@ button:active { transform: translateY(1px) scale(.99); }
 }
 .login-card > * { position: relative; z-index: 1; }
 .login-card .logo-mark {
-  width: 82px; height: 82px; margin: 0 auto 10px; align-items: center; justify-content: center;
-  border-radius: 46% 54% 50% 50%; color: #fff;
-  background: linear-gradient(140deg, #8fd3ff 0%, var(--yc-accent) 100%);
-  box-shadow: 0 10px 22px rgba(91, 155, 255, .32), inset 0 -5px 0 rgba(255,255,255,.18);
-  transform: rotate(-4deg);
+  width: 82px; height: 82px; margin: 0 auto 10px;
+  border-radius: 24px;
+  box-shadow: 0 10px 22px rgba(91, 155, 255, .32), 0 0 0 3px #fff;
+  transform: rotate(-3deg);
 }
 .login-card h1 { margin: 6px 0 4px; font-size: 31px; font-weight: 900; letter-spacing: .04em; }
 .login-card .muted { margin: 0 0 22px; font-size: 13.5px; }
@@ -96,10 +95,9 @@ button:active { transform: translateY(1px) scale(.99); }
 }
 .brand { display: flex; align-items: center; gap: 11px; }
 .logo-mark.small {
-  width: 46px; height: 46px; align-items: center; justify-content: center;
-  border-radius: 17px; color: #fff;
-  background: linear-gradient(140deg, #8fd3ff 0%, var(--yc-accent) 100%);
-  box-shadow: 0 5px 12px rgba(91,155,255,.28), inset 0 -3px 0 rgba(255,255,255,.18);
+  width: 46px; height: 46px;
+  border-radius: 15px;
+  box-shadow: 0 5px 12px rgba(91,155,255,.28), 0 0 0 2px #fff;
   transform: rotate(-3deg);
 }
 .brand-name { font-weight: 900; font-size: 20px; line-height: 1.1; letter-spacing: .03em; }

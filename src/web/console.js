@@ -254,14 +254,8 @@ function renderQQForm() {
   if (!f) return;
   const type = ['onebot', 'official'].includes(state.adapter?.type) ? state.adapter.type : 'mock';
   for (const radio of $$('input[name="mode"]', f)) radio.checked = radio.value === type;
-  const official = type === 'official';
-  for (const name of ['wsUrl', 'accessToken', 'clearAccessToken']) {
-    const el = f.elements?.[name] || f.querySelector(`[name="${name}"]`);
-    const label = el?.closest('label');
-    if (label) label.hidden = official;
-  }
-  const testBtn = $('#qqTestBtn');
-  if (testBtn) testBtn.hidden = official;
+  updateQQFormMode(type);
+  updateQQModeCopy(type);
   f.wsUrl.value = state.adapter?.wsUrl || '';
   f.accessToken.value = '';
   f.clearAccessToken.checked = false;
@@ -271,6 +265,39 @@ function renderQQForm() {
   f.allowPrivate.checked = state.access?.allowPrivate !== false;
   f.allowAll.checked = Boolean(state.access?.allowAll);
   $('#qqHint').textContent = '';
+}
+
+function updateQQFormMode(type) {
+  const f = $('#qqForm');
+  if (!f) return;
+  const official = type === 'official';
+  for (const name of ['wsUrl', 'accessToken', 'clearAccessToken']) {
+    const el = f.elements?.[name] || f.querySelector(`[name="${name}"]`);
+    const label = el?.closest('label');
+    if (label) label.hidden = official;
+  }
+  const testBtn = $('#qqTestBtn');
+  if (testBtn) testBtn.hidden = official;
+}
+
+function updateQQModeCopy(type) {
+  const mode = ['mock', 'onebot', 'official'].includes(type) ? type : 'mock';
+  const copy = {
+    mock: '演练模式：消息只在本地模拟，不会连接真实 QQ。要接入真实 QQ，在下方选择 OneBot 11 / NapCat 或官方机器人模式后保存并应用。',
+    onebot: '配置 NapCat / OneBot 11 连接与访问白名单，保存后立即生效，不用手改 config.json。',
+    official: '接入腾讯官方 QQ 机器人（AppID + AppSecret）与访问白名单，保存后立即生效，不用手改 config.json。',
+  };
+  const desc = $('#qqSectionDesc');
+  if (desc) desc.textContent = copy[mode];
+  const show = (selector, visible) => {
+    const el = $(selector);
+    if (el) el.hidden = !visible;
+  };
+  show('#napcatCard', mode === 'onebot');
+  show('#qqManualLinks', mode === 'onebot');
+  show('#qqNapcatGuide', mode === 'onebot');
+  show('#qqOfficialGuide', mode === 'official');
+  show('#qqMockGuide', mode === 'mock');
 }
 
 function fmtBytes(n) {
@@ -612,6 +639,13 @@ function bindEvents() {
       else el.textContent = '已经是最新版本';
     } catch (err) {
       el.textContent = `检查失败：${err.message}`;
+    }
+  });
+
+  $('#qqForm').addEventListener('change', (e) => {
+    if (e.target.name === 'mode') {
+      updateQQFormMode(e.target.value);
+      updateQQModeCopy(e.target.value);
     }
   });
 

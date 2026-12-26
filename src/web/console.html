@@ -12,14 +12,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261226quick">
+  <link rel="stylesheet" href="/console/console.css?v=20261227avatar">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card" autocomplete="off">
-      <div class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="48" height="48"><path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="currentColor"/><path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="currentColor"/><circle cx="36" cy="28" r="3.4" fill="#fff"/><circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/><circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/><path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#bfe4ff"/><circle cx="22" cy="10" r="2" fill="#ffd0e3"/></svg>
-      </div>
+      <img class="logo-mark" src="/console/icons/avatar.jpg" width="82" height="82" alt="" aria-hidden="true">
       <h1 id="loginBrand">小鱼机器人</h1>
       <p class="muted" id="loginTagline">可自托管、插件化的 QQ 群生活助理平台</p>
       <label class="sr-only" for="tokenInput">管理员口令</label>
@@ -33,9 +31,7 @@
   <div id="appView" class="app-shell" hidden>
     <header class="topbar">
       <div class="brand">
-        <span class="logo-mark small" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="30" height="30"><path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="currentColor"/><path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="currentColor"/><circle cx="36" cy="28" r="3.4" fill="#fff"/><circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/><circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/><path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#bfe4ff"/><circle cx="22" cy="10" r="2" fill="#ffd0e3"/></svg>
-        </span>
+        <img class="logo-mark small" src="/console/icons/avatar.jpg" width="46" height="46" alt="" aria-hidden="true">
         <div>
           <div class="brand-name" id="brandName">小鱼机器人</div>
           <div class="brand-sub" id="brandSub">XiaoyuBot</div>
@@ -130,7 +126,7 @@
             </div>
             <ol class="steps">
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
-              <li><b>接入 QQ</b><span>Windows 电脑或 Ubuntu/Debian Linux x64 主机可在「QQ 接入」页点「一键接入」，让控制台按当前机器系统下载、启动 NapCat 并显示扫码登录；也可以手动填 NapCat 的正向 WS 地址和 token。</span></li>
+              <li><b>接入 QQ</b><span>Windows 电脑或 Ubuntu/Debian Linux x64 主机可在「QQ 接入」页点「一键接入」，让控制台按当前机器系统下载、启动 NapCat 并显示扫码登录；已有腾讯官方机器人 AppID/AppSecret 的，选官方机器人模式即可，不用装 NapCat 或登录 QQ。</span></li>
               <li><b>配白名单</b><span>在「QQ 接入」页填允许私聊的 QQ 号和群号；不填时真实 QQ 消息会被忽略。</span></li>
               <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
@@ -142,7 +138,7 @@
         <div class="section-head">
           <div>
             <h2>QQ 接入</h2>
-            <p class="muted">配置 NapCat / OneBot 11 连接与访问白名单，保存后立即生效，不用手改 config.json。</p>
+            <p class="muted" id="qqSectionDesc">配置 OneBot 11 / NapCat 或腾讯官方 QQ 机器人与访问白名单，保存后立即生效，不用手改 config.json。</p>
           </div>
         </div>
         <section class="card napcat-card" id="napcatCard">
@@ -194,18 +190,30 @@
               <div><dt>最近消息</dt><dd id="qqLastMessageAt">—</dd></div>
               <div><dt>最近错误</dt><dd id="qqLastError">—</dd></div>
             </dl>
-            <div class="form-actions">
+            <div class="form-actions" id="qqManualLinks">
               <a class="button-link" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener">打开 NapCat 登录页 ↗</a>
               <span class="muted">NapCat 默认 WebUI 端口是 6099，改过就换成你的实际地址。</span>
             </div>
           </section>
-          <section class="card qq-guide">
-            <h3>三步连上 QQ</h3>
+          <section class="card qq-guide" id="qqNapcatGuide">
+            <h3>三步连上 QQ（OneBot 11 / NapCat）</h3>
             <ol class="steps">
               <li><b>启动 NapCat 并扫码登录 QQ 小号</b><span>QQ 登录和验证码都在 NapCat 里完成，控制台不保存 QQ 密码；建议先用小号测试。</span></li>
               <li><b>在 NapCat 添加正向 WebSocket 服务器</b><span>NapCat「网络配置」→ 新建 WebSocket 服务器，端口 3001；若设置了 token，记下来填到下面表单。</span></li>
               <li><b>填写地址、测试并保存</b><span>地址填 <code>ws://127.0.0.1:3001</code>，点「测试连接」通过后保存；再填允许私聊的 QQ 号和群号。</span></li>
             </ol>
+          </section>
+          <section class="card qq-guide" id="qqOfficialGuide" hidden>
+            <h3>接入腾讯官方 QQ 机器人</h3>
+            <ol class="steps">
+              <li><b>创建官方机器人</b><span>在 QQ 开放平台（q.qq.com）创建机器人并开通需要的私聊 / 群聊能力，拿到 AppID 和 AppSecret。</span></li>
+              <li><b>写入环境变量并重启</b><span>设置 <code>XIAOYU_BOT_APP_ID</code> 和 <code>XIAOYU_BOT_APP_SECRET</code>（不要写进 config.json 或提交到仓库），然后重启小鱼机器人。</span></li>
+              <li><b>选官方机器人模式并保存</b><span>在「连接与白名单」里选「接入 QQ（官方机器人）」，填写白名单（QQ 号 / 群号或 32 位 openid）后保存；官方模式不用 NapCat，也不用 6099 登录页。</span></li>
+            </ol>
+          </section>
+          <section class="card qq-guide" id="qqMockGuide" hidden>
+            <h3>演练模式（mock）</h3>
+            <p class="muted">当前不连接真实 QQ，只在本地模拟消息。要接入真实 QQ，请在下方表单选择「接入 QQ（OneBot 11 / NapCat）」或「接入 QQ（官方机器人）」并保存并应用。</p>
           </section>
         </div>
         <form id="qqForm" class="card qq-form" autocomplete="off">
@@ -220,10 +228,10 @@
             <label class="span-2">NapCat WebSocket 地址<input name="wsUrl" maxlength="512" placeholder="ws://127.0.0.1:3001"></label>
             <label class="span-2">访问 token（可选）<input name="accessToken" type="password" maxlength="512" autocomplete="new-password"></label>
             <label class="span-2 inline-check"><input name="clearAccessToken" type="checkbox"><span>清除已保存的访问 token</span></label>
-            <label class="span-2">允许私聊的 QQ 号（每行或逗号分隔，留空=不允许）<textarea name="allowedUsers" rows="2" placeholder="123456789"></textarea></label>
-            <label class="span-2">允许的群号（每行或逗号分隔，留空=不允许）<textarea name="allowedGroups" rows="2" placeholder="987654321"></textarea></label>
-            <label class="span-2">主人 QQ 号（每行或逗号分隔；主人私聊不受白名单限制，可发 ~主人 指令）<textarea name="ownerUsers" rows="2" placeholder="123456789"></textarea></label>
-            <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写 QQ 号的私聊</span></label>
+            <label class="span-2">允许私聊的 QQ 号 / openid（每行或逗号分隔，留空=不允许）<textarea name="allowedUsers" rows="2" placeholder="123456789"></textarea></label>
+            <label class="span-2">允许的群号 / 群 openid（每行或逗号分隔，留空=不允许）<textarea name="allowedGroups" rows="2" placeholder="987654321"></textarea></label>
+            <label class="span-2">主人 QQ 号 / openid（每行或逗号分隔；主人私聊不受白名单限制，可发 ~主人 指令）<textarea name="ownerUsers" rows="2" placeholder="123456789"></textarea></label>
+            <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写名单的私聊</span></label>
             <label class="inline-check"><input name="allowAll" type="checkbox"><span>允许全部来源（不推荐）</span></label>
           </div>
           <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人私聊会自动放行。官方机器人模式从环境变量 XIAOYU_BOT_APP_ID / XIAOYU_BOT_APP_SECRET 读取凭据（不写进 config.json），白名单可填 QQ 号或 32 位官方 openid。内容写错会直接提示，不会改动现有配置。</p>

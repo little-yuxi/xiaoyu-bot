@@ -1,4 +1,4 @@
-const CACHE = 'xiaoyu-bot-console-v6';
+const CACHE = 'xiaoyu-bot-console-v7';
 const SHELL = [
   '/console/',
   '/console/console.css',
@@ -8,6 +8,7 @@ const SHELL = [
   '/console/icons/icon-192.png',
   '/console/icons/icon-512.png',
   '/console/icons/apple-touch-icon.png',
+  '/console/icons/avatar.jpg',
 ];
 
 self.addEventListener('install', (event) => {

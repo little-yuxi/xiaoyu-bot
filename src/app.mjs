@@ -479,7 +479,7 @@ export async function createApp({
     if (pathname === '/console/sw.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'sw.js'));
     if (pathname.startsWith('/console/icons/') && method === 'GET') {
       const iconName = pathname.slice('/console/icons/'.length);
-      if (!['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].includes(iconName)) return send(res, 404, 'Not found');
+      if (!['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'avatar.jpg'].includes(iconName)) return send(res, 404, 'Not found');
       return serveFile(res, path.join(WEB_DIR, 'icons', iconName), { cache: true });
     }
 

@@ -100,6 +100,10 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     const consoleHtml = await (await fetch(`${base}/console/`)).text();
     assert.match(consoleHtml, /rel="manifest"/);
     assert.match(consoleHtml, /id="installBtn"/);
+    assert.match(consoleHtml, /\/console\/icons\/avatar\.jpg/);
+    assert.match(consoleHtml, /id="qqSectionDesc"/);
+    assert.match(consoleHtml, /id="qqOfficialGuide"/);
+    assert.match(consoleHtml, /id="qqMockGuide"/);
     const manifest = await fetch(`${base}/console/manifest.webmanifest`);
     assert.equal(manifest.status, 200);
     assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);
@@ -109,6 +113,9 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.equal((await fetch(`${base}/console/sw.js`)).status, 200);
     assert.equal((await fetch(`${base}/console/icons/icon-192.png`)).status, 200);
     assert.equal((await fetch(`${base}/console/icons/icon-512.png`)).status, 200);
+    const avatarRes = await fetch(`${base}/console/icons/avatar.jpg`);
+    assert.equal(avatarRes.status, 200);
+    assert.match(avatarRes.headers.get('content-type'), /image\/jpeg/);
     assert.equal((await fetch(`${base}/console/icons/missing.png`)).status, 404);
   } finally { await app.close(); }
 });

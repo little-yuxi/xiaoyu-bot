@@ -13,6 +13,12 @@ export const ZZZ_ELEMENT = {
   203: { name: '电', color: '#2EB6FF', icon: 'Electric' },
   204: { name: '风', color: '#A4C0F4', icon: 'Wind' },
   205: { name: '以太', color: '#FE427E', icon: 'Ether' },
+  300: { name: '流明', color: '#FDB4E7', icon: 'Lumiflux' },
+}
+
+// 副属性（element_type:sub_element_type），如 201:5 = 燎源
+export const ZZZ_ELEMENT_SUB = {
+  '201:5': { name: '燎源', color: '#FF5522', icon: 'Fire' },
 }
 
 export const ZZZ_PROP_ICON = {
@@ -36,7 +42,7 @@ export const ZZZ_PROP_ICON = {
   风属性伤害加成: 'IconWind.png',
 }
 
-export const ZZZ_PROFESSION = { 1: '强攻', 2: '击破', 3: '异常', 4: '支援', 5: '防护', 6: '命破' }
+export const ZZZ_PROFESSION = { 1: '强攻', 2: '击破', 3: '异常', 4: '支援', 5: '防护', 6: '命破', 7: '锋御' }
 export const ZZZ_HOT_STATS = new Set([
   '攻击力', '暴击率', '暴击伤害', '穿透率', '火属性伤害加成', '冰属性伤害加成',
   '雷属性伤害加成', '物理属性伤害加成', '以太属性伤害加成',

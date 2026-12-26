@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { screenshotHtml } from './html-shot.mjs'
 import { esc, imageUri } from './namecard-html.mjs'
 import {
-  ZZZ_ELEMENT, ZZZ_PROP_ICON, ZZZ_PROFESSION, ZZZ_HOT_STATS, ZZZ_SHORT_NAMES,
+  ZZZ_ELEMENT, ZZZ_ELEMENT_SUB, ZZZ_PROP_ICON, ZZZ_PROFESSION, ZZZ_HOT_STATS, ZZZ_SHORT_NAMES,
   BASE_VALUES, PCT_IDS, zzzScoreSetup, zzzEquipScore, zzzEnhanceCount,
   zzzDiscGrade, zzzOverallGrade, cleanMiao,
 } from './zzz-artis.mjs'
@@ -55,7 +55,8 @@ export function buildZzzProfileView (profile) {
   if (!profile?.avatar) throw new Error('缺少绝区零角色面板数据')
   const av = profile.avatar
   const elemCode = String(av.element_type ?? '')
-  const knownElem = ZZZ_ELEMENT[elemCode]
+  const elemKey = `${elemCode}:${Number(av.sub_element_type) || 0}`
+  const knownElem = ZZZ_ELEMENT_SUB[elemKey] || ZZZ_ELEMENT[elemCode]
   const elem = knownElem || { name: '', color: '#9aa3b2', icon: 'Physical' }
   const accent = knownElem?.color || FALLBACK_ACCENT
   const fullName = String(av.full_name_mi18n || av.name_mi18n || profile.name || '')

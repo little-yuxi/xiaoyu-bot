@@ -356,3 +356,21 @@ test('绝区零角色面板视图、HTML 模板出图与消息监听接线', asy
     assert.equal(png.readUInt32BE(16), 1200)
   }
 })
+
+test('绝区零角色面板特性与副属性映射：锋御、燎源、流明', () => {
+  const wan = { ...fixture, avatar: { ...fixture.avatar, element_type: 201, sub_element_type: 5, avatar_profession: 7 } }
+  const wanView = buildZzzProfileView(wan)
+  assert.equal(wanView.elemName, '燎源')
+  assert.equal(wanView.elemColor, '#FF5522')
+  assert.equal(wanView.elemIcon, 'Fire')
+  assert.equal(wanView.prof, '锋御')
+  const wanHtml = buildZzzProfileContent(wan, wanView, { artUri: '', weaponUri: '' })
+  assert.match(wanHtml, /艾莲 · 锋御/)
+
+  const rem = { ...fixture, avatar: { ...fixture.avatar, element_type: 300, sub_element_type: 0, avatar_profession: 3 } }
+  const remView = buildZzzProfileView(rem)
+  assert.equal(remView.elemName, '流明')
+  assert.equal(remView.elemColor, '#FDB4E7')
+  assert.equal(remView.elemIcon, 'Lumiflux')
+  assert.equal(remView.prof, '异常')
+})

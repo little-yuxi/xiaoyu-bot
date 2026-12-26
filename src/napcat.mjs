@@ -362,7 +362,8 @@ export function createNapcatManager(options = {}) {
     timer.unref?.();
     let res;
     try {
-      res = await fetchImpl(`${webuiBase(cfg)}${pathname}`, {
+      // NapCat 4.x 的 WebUI 接口都挂在 /api 前缀下（页面本身在 /webui）
+      res = await fetchImpl(`${webuiBase(cfg)}/api${pathname}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

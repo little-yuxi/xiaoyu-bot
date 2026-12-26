@@ -173,7 +173,7 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
     calls.push(pathname);
     let body = {};
     const token = JSON.parse(fs.readFileSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json'), 'utf8')).token;
-    if (pathname === '/auth/login') {
+    if (pathname === '/api/auth/login') {
       loginCount += 1;
       const payload = JSON.parse(opts.body);
       assert.equal(payload.hash, sha256(Buffer.from(`${token}.napcat`)));
@@ -181,14 +181,14 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
       body = { code: 0, data: { Credential: 'cred-unit-token' } };
     } else {
       assert.equal(opts.headers.Authorization, 'Bearer cred-unit-token');
-      if (pathname === '/QQLogin/CheckLoginStatus') {
+      if (pathname === '/api/QQLogin/CheckLoginStatus') {
         statusCount += 1;
         body = statusCount === 1
           ? { code: 0, data: { isLogin: false, isOffline: false, loginPhase: 'waiting_qr', qrcodeurl: 'https://txz.qq.com/p?k=first' } }
           : { code: 0, data: { isLogin: true, isOffline: false, loginPhase: 'logged_in' } };
-      } else if (pathname === '/QQLogin/RefreshQRcode') {
+      } else if (pathname === '/api/QQLogin/RefreshQRcode') {
         body = { code: 0, data: { qrcodeurl: 'https://txz.qq.com/p?k=refreshed' } };
-      } else if (pathname === '/QQLogin/GetQQLoginInfo') {
+      } else if (pathname === '/api/QQLogin/GetQQLoginInfo') {
         body = { code: 0, data: { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true } };
       } else {
         body = { code: 0, data: {} };

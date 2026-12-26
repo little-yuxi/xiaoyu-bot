@@ -35,7 +35,7 @@ The plugin accepts these fields in its DSH plugin row configuration:
 
 | Field | Default | Meaning |
 |---|---|---|
-| `xiaoyuBotDir` | this package directory | Directory containing `src/cli.mjs`；旧键 `miyoucabinDir` 仍兼容 |
+| `xiaoyuBotDir` | `XIAOYU_BOT_DIR` or this package directory | Directory containing `src/cli.mjs`；旧键 `miyoucabinDir` 与旧环境变量 `MIYOUCABIN_DIR` / `YUCABIN_DIR` 仍兼容 |
 | `host` | `XIAOYU_BOT_HOST` or `127.0.0.1` | Address the XiaoyuBot HTTP server listens on |
 | `port` | `XIAOYU_BOT_PORT` or `8730` | Console/API port |
 | `dataDir` | `XIAOYU_BOT_DATA_DIR` or `data/` | XiaoyuBot data directory |

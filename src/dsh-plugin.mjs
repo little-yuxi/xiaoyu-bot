@@ -33,11 +33,14 @@ async function isHealthy(baseUrl) {
 export const inject = [];
 
 export function apply(ctx, config = {}) {
-  const installRoot = config.xiaoyuBotDir
-    ? path.resolve(String(config.xiaoyuBotDir))
-    : config.miyoucabinDir
-      ? path.resolve(String(config.miyoucabinDir))
-      : PACKAGE_ROOT;
+  const configuredDir = [
+    config.xiaoyuBotDir,
+    config.miyoucabinDir,
+    process.env.XIAOYU_BOT_DIR,
+    process.env.MIYOUCABIN_DIR,
+    process.env.YUCABIN_DIR,
+  ].find((value) => value);
+  const installRoot = configuredDir ? path.resolve(String(configuredDir)) : PACKAGE_ROOT;
   const cliPath = path.join(installRoot, 'src', 'cli.mjs');
   const host = String(config.host || process.env.XIAOYU_BOT_HOST || process.env.MIYOUCABIN_HOST || DEFAULT_HOST);
   const port = Number(config.port || process.env.XIAOYU_BOT_PORT || process.env.MIYOUCABIN_PORT || DEFAULT_PORT);

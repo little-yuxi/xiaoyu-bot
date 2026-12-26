@@ -190,6 +190,14 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
         body = { code: 0, data: { qrcodeurl: 'https://txz.qq.com/p?k=refreshed' } };
       } else if (pathname === '/api/QQLogin/GetQQLoginInfo') {
         body = { code: 0, data: { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true } };
+      } else if (pathname === '/api/QQLogin/SetQuickLoginQQ') {
+        const payload = JSON.parse(opts.body);
+        assert.deepEqual(payload, { uin: '123456789' });
+        const webuiPath = path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json');
+        const webui = JSON.parse(fs.readFileSync(webuiPath, 'utf8'));
+        webui.autoLoginAccount = payload.uin;
+        fs.writeFileSync(webuiPath, JSON.stringify(webui));
+        body = { code: 0, data: null };
       } else {
         body = { code: 0, data: {} };
       }
@@ -236,6 +244,9 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   assert.equal(st.login.loggedIn, true);
   assert.equal(st.login.qr, '');
   assert.deepEqual(st.login.info, { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true });
+  assert.equal(calls.filter((p) => p === '/api/QQLogin/SetQuickLoginQQ').length, 1);
+  const webuiPath = path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json');
+  assert.equal(JSON.parse(fs.readFileSync(webuiPath, 'utf8')).autoLoginAccount, '123456789');
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(switched, 1);
   st = manager.status();
@@ -245,11 +256,75 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   await manager.poll();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(switched, 1);
+  assert.equal(calls.filter((p) => p === '/api/QQLogin/SetQuickLoginQQ').length, 1);
 
   const stopped = await manager.stop();
   assert.equal(fakeProc.killCalls.length, 1);
   assert.equal(stopped.running, false);
   assert.equal(stopped.login.loggedIn, false);
+  await manager.close();
+
+  // 下次启动把记住的 QQ 交给 NapCat 自动快速登录
+  const spawnedAgain = [];
+  const manager2 = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: fakeFetch,
+    spawnImpl: (cmd, args, opts) => {
+      spawnedAgain.push({ cmd, args, opts });
+      return new FakeProcess();
+    },
+  });
+  await manager2.start();
+  assert.equal(spawnedAgain.length, 1);
+  assert.equal(spawnedAgain[0].opts.env.NAPCAT_QUICK_ACCOUNT, '123456789');
+  await manager2.close();
+});
+
+test('NapCat 自动登录账号：已有配置保留，接口失败时回退直接写 webui.json', async () => {
+  const dataDir = tmpDir();
+  prepareInstalled(dataDir);
+  const configPath = path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json');
+  fs.mkdirSync(path.dirname(configPath), { recursive: true });
+  fs.writeFileSync(configPath, JSON.stringify({ host: '127.0.0.1', port: 6099, token: 'unit-webui-token', autoLoginAccount: '111111111' }));
+  const spawned = [];
+  const fakeProc = new FakeProcess();
+  const calls = [];
+  const fakeFetch = async (url, opts = {}) => {
+    const pathname = new URL(url).pathname;
+    calls.push(pathname);
+    let body = { code: 0, data: {} };
+    if (pathname === '/api/auth/login') {
+      const payload = JSON.parse(opts.body);
+      assert.equal(payload.hash, sha256(Buffer.from('unit-webui-token.napcat')));
+      body = { code: 0, data: { Credential: 'cred-fallback-token' } };
+    } else if (pathname === '/api/QQLogin/CheckLoginStatus') {
+      body = { code: 0, data: { isLogin: true, isOffline: false, loginPhase: 'logged_in' } };
+    } else if (pathname === '/api/QQLogin/GetQQLoginInfo') {
+      body = { code: 0, data: { uin: '222222222', nick: '测试号', online: true } };
+    } else if (pathname === '/api/QQLogin/SetQuickLoginQQ') {
+      body = { code: -1, message: '写入失败' };
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+  };
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: fakeFetch,
+    spawnImpl: (cmd, args, opts) => {
+      spawned.push({ cmd, args, opts });
+      return fakeProc;
+    },
+  });
+  await manager.start();
+  assert.equal(spawned[0].opts.env.NAPCAT_QUICK_ACCOUNT, '111111111');
+  await manager.poll();
+  assert.equal(calls.includes('/api/QQLogin/SetQuickLoginQQ'), true);
+  const saved = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  assert.equal(saved.autoLoginAccount, '222222222');
+  assert.equal(saved.token, 'unit-webui-token');
+  assert.equal(saved.host, '127.0.0.1');
+  assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
   await manager.close();
 });
 

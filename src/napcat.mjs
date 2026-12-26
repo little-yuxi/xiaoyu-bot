@@ -247,6 +247,7 @@ export function createNapcatManager(options = {}) {
   let pollingPromise = null;
   let lastQrFetchAt = 0;
   let lastLoggedIn = false;
+  let recordedQuickUin = '';
   let autoSwitchInFlight = null;
 
   function freshDownload() {
@@ -286,6 +287,7 @@ export function createNapcatManager(options = {}) {
 
   function resetLoginState(phase = '') {
     lastLoggedIn = false;
+    recordedQuickUin = '';
     lastQrFetchAt = 0;
     loginState = freshLoginState(phase);
     autoSwitch = { attempted: false, ok: null, message: '', at: null };
@@ -339,6 +341,36 @@ export function createNapcatManager(options = {}) {
     if (changed) writeJsonFile(webuiPath, webui, 0o600);
     if (!fs.existsSync(onebotPath)) {
       writeJsonFile(onebotPath, onebot11Config({ host: wsHost, port: wsPort }), 0o600);
+    }
+  }
+
+  function normalizeQuickAccount(value) {
+    const account = String(value ?? '').trim();
+    return /^\d{5,15}$/.test(account) ? account : '';
+  }
+
+  // 扫码登录成功后记住该 QQ，下次启动交给 NapCat 自动快速登录；
+  // 快速登录失败、登录记录过期或触发设备验证时，NapCat 仍会回落到二维码。
+  async function rememberQuickAccount(uin) {
+    const account = normalizeQuickAccount(uin);
+    if (!account) return;
+    try {
+      await webuiCall('/QQLogin/SetQuickLoginQQ', { uin: account });
+      if (normalizeQuickAccount(readWebuiConfig()?.autoLoginAccount) === account) {
+        log.info?.('已记住登录成功的 QQ，下次启动会尝试自动快速登录');
+        return;
+      }
+    } catch (err) {
+      log.warn?.('NapCat 快速登录账号写入失败，改为直接更新 webui.json:', err?.message || err);
+    }
+    try {
+      const existing = readWebuiConfig();
+      const webui = existing && typeof existing === 'object' && !Array.isArray(existing) ? { ...existing } : {};
+      webui.autoLoginAccount = account;
+      writeJsonFile(webuiPath, webui, 0o600);
+      log.info?.('已记住登录成功的 QQ，下次启动会尝试自动快速登录');
+    } catch (err) {
+      log.warn?.('自动登录 QQ 保存失败:', err?.message || err);
     }
   }
 
@@ -673,6 +705,11 @@ export function createNapcatManager(options = {}) {
           };
         } catch {}
       }
+      const quickUin = normalizeQuickAccount(loginState.info?.uin);
+      if (quickUin && recordedQuickUin !== quickUin) {
+        recordedQuickUin = quickUin;
+        await rememberQuickAccount(quickUin);
+      }
       if (!lastLoggedIn) {
         lastLoggedIn = true;
         loginState.loggedInAt = now();
@@ -726,13 +763,20 @@ export function createNapcatManager(options = {}) {
     resetLoginState('starting');
     processState = freshProcessState();
     loginState.phase = 'starting';
+    const savedQuickAccount = normalizeQuickAccount(
+      String(process.env.NAPCAT_QUICK_ACCOUNT || '').trim() || readWebuiConfig()?.autoLoginAccount,
+    );
+    if (savedQuickAccount) log.info?.('检测到已记住的 QQ，启动后尝试自动快速登录');
     const nodePath = path.join(rootDir, 'node.exe');
     const indexPath = path.join(rootDir, 'index.js');
     let proc;
     try {
       proc = spawnImpl(nodePath, [indexPath], {
         cwd: rootDir,
-        env: { ...process.env },
+        env: {
+          ...process.env,
+          ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
+        },
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });

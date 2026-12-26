@@ -66,6 +66,7 @@ function applyTheme(theme = {}) {
 }
 
 function showLogin() {
+  state = null;
   $('#appView').hidden = true;
   $('#loginView').hidden = false;
   $('#tokenInput').focus();
@@ -90,8 +91,19 @@ function renderChrome() {
   $('#heroTagline').textContent = b.tagline;
   $('#footer').textContent = b.footer || '';
   $('#versionPill').textContent = `v${state.version}`;
-  $('#adapterPill').textContent = state.adapter.type === 'mock' ? 'mock · 演练' : `adapter · ${state.adapter.type}`;
+  $('#adapterPill').textContent = adapterLabel();
   document.title = `${b.name} ${b.englishName || ''} · 控制台`;
+}
+
+function adapterLabel() {
+  const type = state.adapter?.type || 'mock';
+  if (type === 'mock') return 'mock · 演练';
+  const cs = state.connection?.state;
+  const suffix = cs === 'connected' ? '已连接'
+    : cs === 'connecting' ? '连接中'
+      : cs === 'reconnecting' ? '重连中'
+        : cs === 'stopped' ? '已停止' : '未连接';
+  return `onebot · ${suffix}`;
 }
 
 function renderStats() {
@@ -171,6 +183,67 @@ function renderUpdate() {
   $('#updateResult').className = 'muted';
 }
 
+function fmtTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function renderQQConnection() {
+  if (!state) return;
+  const type = state.adapter?.type || 'mock';
+  const conn = state.connection || {};
+  const cState = conn.state || (type === 'mock' ? 'mock' : 'idle');
+  const labels = {
+    mock: ['演练模式', ''],
+    idle: ['未启动', ''],
+    connecting: ['连接中…', 'warn'],
+    connected: ['已连接', 'good'],
+    reconnecting: ['重连中…', 'warn'],
+    stopped: ['已停止', ''],
+    unknown: ['未知', 'warn'],
+  };
+  const [label, tone] = labels[cState] || [cState, ''];
+  const tag = $('#qqStateTag');
+  tag.textContent = label;
+  tag.className = `tag${tone ? ` ${tone}` : ''}`;
+  $('#qqModeDesc').textContent = type === 'mock'
+    ? '演练模式：消息只在本地模拟，不会连接真实 QQ。'
+    : `接入 QQ：OneBot 11，当前${label}${cState === 'reconnecting' && conn.reconnectAttempts ? `（第 ${conn.reconnectAttempts} 次重连）` : ''}。`;
+  $('#qqModeValue').textContent = type === 'mock' ? '演练模式（mock）' : '接入 QQ（onebot）';
+  $('#qqWsValue').textContent = state.adapter?.wsUrl || '—';
+  $('#qqTokenValue').textContent = state.adapter?.hasAccessToken ? '已保存（留空保持不变）' : '未设置';
+  $('#qqConnectedAt').textContent = fmtTime(conn.connectedAt || conn.lastConnectAt);
+  $('#qqLastMessageAt').textContent = fmtTime(conn.lastMessageAt);
+  const errEl = $('#qqLastError');
+  errEl.textContent = conn.lastError || '无';
+  errEl.classList.toggle('danger-text', Boolean(conn.lastError));
+  const f = $('#qqForm');
+  if (f?.accessToken) {
+    f.accessToken.placeholder = state.adapter?.hasAccessToken
+      ? '已保存 token；留空保持不变，填写可替换'
+      : '没有保存 token，可留空';
+  }
+}
+
+function renderQQForm() {
+  if (!state) return;
+  const f = $('#qqForm');
+  if (!f) return;
+  const type = state.adapter?.type === 'onebot' ? 'onebot' : 'mock';
+  for (const radio of $$('input[name="mode"]', f)) radio.checked = radio.value === type;
+  f.wsUrl.value = state.adapter?.wsUrl || '';
+  f.accessToken.value = '';
+  f.clearAccessToken.checked = false;
+  f.allowedUsers.value = (state.access?.allowedUsers || []).join('\n');
+  f.allowedGroups.value = (state.access?.allowedGroups || []).join('\n');
+  f.allowPrivate.checked = state.access?.allowPrivate !== false;
+  f.allowAll.checked = Boolean(state.access?.allowAll);
+  $('#qqHint').textContent = '';
+}
+
 function renderAll() {
   if (!state) return;
   applyTheme(state.theme);
@@ -180,6 +253,8 @@ function renderAll() {
   renderPages();
   renderSettings();
   renderUpdate();
+  renderQQForm();
+  renderQQConnection();
   const chatCard = $('#chatCard');
   chatCard.hidden = !(state.features?.mockChat && state.adapter.type === 'mock');
   $('#chatModeTag').textContent = state.adapter.type === 'mock' ? 'mock' : state.adapter.type;
@@ -359,6 +434,89 @@ function bindEvents() {
       el.textContent = `检查失败：${err.message}`;
     }
   });
+
+  $('#qqForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const mode = $('input[name="mode"]:checked', f)?.value || 'mock';
+    const wsUrl = f.wsUrl.value.trim();
+    const accessToken = f.accessToken.value.trim();
+    if (mode === 'onebot' && !wsUrl) {
+      $('#qqHint').textContent = '接入 QQ 需要先填 WebSocket 地址';
+      return;
+    }
+    if (accessToken && f.clearAccessToken.checked) {
+      $('#qqHint').textContent = '不能同时填写新 token 和勾选清除';
+      return;
+    }
+    const payload = {
+      mode,
+      wsUrl,
+      accessToken,
+      clearAccessToken: f.clearAccessToken.checked,
+      access: {
+        allowedUsers: f.allowedUsers.value,
+        allowedGroups: f.allowedGroups.value,
+        allowPrivate: f.allowPrivate.checked,
+        allowAll: f.allowAll.checked,
+      },
+    };
+    const btn = $('#qqSaveBtn');
+    btn.disabled = true;
+    $('#qqHint').textContent = '保存中…';
+    try {
+      state = await api('/api/adapter/config', { method: 'POST', body: JSON.stringify(payload) });
+      renderAll();
+      $('#qqHint').textContent = state.adapter.type === 'onebot' ? '已保存并应用，正在连接 QQ…' : '已保存并应用，当前是演练模式';
+      toast('QQ 接入配置已保存');
+    } catch (err) {
+      $('#qqHint').textContent = `保存失败：${err.message}`;
+      toast(`保存失败：${err.message}`);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#qqTestBtn').addEventListener('click', async () => {
+    const f = $('#qqForm');
+    const wsUrl = f.wsUrl.value.trim();
+    const accessToken = f.accessToken.value.trim();
+    const hint = $('#qqHint');
+    if (!wsUrl) {
+      hint.textContent = '先填 NapCat 的 WebSocket 地址再测试';
+      return;
+    }
+    if (accessToken && f.clearAccessToken.checked) {
+      hint.textContent = '不能同时填写新 token 和勾选清除';
+      return;
+    }
+    const btn = $('#qqTestBtn');
+    btn.disabled = true;
+    hint.textContent = '测试连接中…（最长 5 秒）';
+    try {
+      const res = await api('/api/adapter/test', {
+        method: 'POST',
+        body: JSON.stringify({ mode: 'onebot', wsUrl, accessToken, clearAccessToken: f.clearAccessToken.checked }),
+      });
+      const t = res.tested || {};
+      hint.textContent = t.ok ? `连接成功（握手 ${t.latencyMs} ms）` : `连接失败：${t.error || '未知原因'}`;
+    } catch (err) {
+      hint.textContent = `测试失败：${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+async function refreshLive() {
+  if (!state || document.hidden) return;
+  try {
+    const data = await api('/api/state');
+    state = data;
+    renderChrome();
+    renderStats();
+    renderQQConnection();
+  } catch {}
 }
 
 function mixHex(a, b, ratio) {
@@ -374,4 +532,5 @@ function hexToRgb(h) {
 }
 
 bindEvents();
+setInterval(refreshLive, 5000);
 loadState();

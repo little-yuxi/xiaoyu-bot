@@ -19,8 +19,8 @@
 
 - 控制台「自定义」保存品牌、主题、指令前缀等，插件开关保存 `plugins.disabled`；写回的是 `XIAOYU_BOT_CONFIG` 指向的文件（默认 `config.json`）。
 - `server.adminToken` **不会**写回配置 JSON；生效口令按「启动参数（测试）> 数据目录 `admin-token` > `XIAOYU_BOT_ADMIN_TOKEN`（兼容旧 `YUCABIN_ADMIN_TOKEN`）> 配置文件/自动生成」确定。控制台「自定义 → 管理员口令」可修改口令（8–256 位），写入 `<数据目录>/admin-token`（0600）并立即生效，其他登录会话失效；想改回由环境变量接管，删除该文件后重启。
-- `adapter.accessToken` 也不会被控制台覆盖：保存时会保留磁盘上已有的 token；不要把真实 token 提交到仓库。
-- 保存会把当前生效配置（不含令牌）写回文件；建议长期不变的放 `config.json`，机器相关差异放 `.env` / 系统环境变量。
+- 控制台「QQ 接入」页会更新 `adapter.type` / `adapter.wsUrl` / `adapter.accessToken` 与 `access` 白名单并写回 `config.json`（文件权限 0600），切换立即生效；token 留空表示保持已有值，要清空需勾选「清除已保存的访问 token」。其他页面的保存会保留磁盘上已有的 token，不会覆盖或清空它；不要把真实 token 提交到公开仓库。
+- 保存会把当前生效配置（管理员令牌除外）写回文件；建议长期不变的放 `config.json`，机器相关差异放 `.env` / 系统环境变量。
 
 ## 2. 环境变量
 
@@ -75,9 +75,9 @@ node src\cli.mjs start
 | `theme.font` | 系统字体栈 | CSS 字体字符串，会过滤 `;{}<>` |
 | `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖 |
 | `server.adminToken` | 空 | 不推荐写进文件；用 `XIAOYU_BOT_ADMIN_TOKEN` 或 `data/admin-token` |
-| `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket |
+| `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket；可在控制台「QQ 接入」页在线切换并立即生效 |
 | `adapter.wsUrl` | 空 | `onebot` 时必填，如 `ws://127.0.0.1:3001` |
-| `adapter.accessToken` | 空 | OneBot 的 access token；保存设置时保留磁盘已有值 |
+| `adapter.accessToken` | 空 | OneBot 的 access token；「QQ 接入」页可写/清除，其他页面保存保留磁盘已有值 |
 | `access.allowAll` | `false` | 放开所有真实消息，仅测试/私用环境使用 |
 | `access.allowPrivate` | `true` | 白名单用户私聊是否可用 |
 | `access.allowedUsers` | `[]` | 允许私聊的 QQ 号字符串列表 |
@@ -123,5 +123,6 @@ node src\cli.mjs start
 - **改了端口访问不了**：确认 `XIAOYU_BOT_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
 - **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `XIAOYU_BOT_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
 - **控制台设置重启后丢失**：确认 `XIAOYU_BOT_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
+- **保存「QQ 接入」后连不上**：看页面的最近错误和「测试连接」结果；地址必须以 `ws://` 或 `wss://` 开头，端口与 token 要和 NapCat 的正向 WebSocket 服务器一致；页面保存后立即生效，无需重启。要临时回演练模式，切回 `mock` 保存即可。
 - **Docker 里改了配置没生效**：检查 `deploy/.env` 是否随 compose 传入（`--env-file`），以及命名卷中的 `/data/config.json`。
 - **Windows 路径**：JSON 里用 `C:/xiaoyu-bot/config.json` 或 `C:\\xiaoyu-bot\\config.json`；环境变量用 PowerShell 引号包裹。

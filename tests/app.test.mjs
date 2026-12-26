@@ -1,11 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/app.mjs';
 
 const logger = { debug() {}, info() {}, warn() {}, error() {}, child() { return this; } };
+
+async function startWsServer() {
+  const seen = [];
+  const sockets = new Set();
+  const server = http.createServer((req, res) => { res.writeHead(404); res.end(); });
+  server.on('upgrade', (req, socket) => {
+    seen.push(req.url);
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
+    socket.on('error', () => {});
+    const key = String(req.headers['sec-websocket-key'] || '');
+    const accept = crypto.createHash('sha1').update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
+    socket.write([
+      'HTTP/1.1 101 Switching Protocols',
+      'Upgrade: websocket',
+      'Connection: Upgrade',
+      `Sec-WebSocket-Accept: ${accept}`,
+      '', '',
+    ].join('\r\n'));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return {
+    port: server.address().port,
+    seen,
+    async close() {
+      for (const s of sockets) s.destroy();
+      await new Promise((resolve) => server.close(resolve));
+    },
+  };
+}
 
 async function boot(extraConfig = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-app-'));
@@ -266,5 +298,157 @@ test('环境变量可作为初始口令；控制台修改后文件口令优先�
   } finally {
     try { await app.close(); } catch {}
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('控制台 QQ 接入：校验输入、保存配置与热切换适配器', async () => {
+  const wsServer = await startWsServer();
+  const { app, call, configPath } = await boot();
+  const wsUrl = `ws://127.0.0.1:${wsServer.port}/onebot`;
+  try {
+    const badMode = await call('/api/adapter/config', { method: 'POST', body: JSON.stringify({ mode: 'other', wsUrl }) });
+    assert.equal(badMode.status, 400);
+    const noWs = await call('/api/adapter/config', { method: 'POST', body: JSON.stringify({ mode: 'onebot', wsUrl: '' }) });
+    assert.equal(noWs.status, 400);
+    assert.match(noWs.body.error, /WebSocket 地址/);
+    const badUsers = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'onebot', wsUrl, access: { allowedUsers: ['abc'], allowedGroups: [] } }),
+    });
+    assert.equal(badUsers.status, 400);
+    assert.match(badUsers.body.error, /纯数字/);
+    assert.equal(JSON.parse(fs.readFileSync(configPath, 'utf8')).adapter?.type ?? 'mock', 'mock');
+
+    const saved = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: 'onebot',
+        wsUrl,
+        accessToken: 'http-token-secret',
+        access: { allowedUsers: '123456789\n987654321,111', allowedGroups: '555 666', allowPrivate: true, allowAll: false },
+      }),
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.adapter.type, 'onebot');
+    assert.equal(saved.body.adapter.wsUrl, wsUrl);
+    assert.equal(saved.body.adapter.hasAccessToken, true);
+    assert.equal('accessToken' in saved.body.adapter, false);
+    assert.deepEqual(saved.body.access.allowedUsers, ['123456789', '987654321', '111']);
+    assert.deepEqual(saved.body.access.allowedGroups, ['555', '666']);
+    assert.equal(saved.body.access.allowAll, false);
+    assert.equal(saved.body.connection.state, 'connecting');
+    let disk = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.equal(disk.adapter.type, 'onebot');
+    assert.equal(disk.adapter.wsUrl, wsUrl);
+    assert.equal(disk.adapter.accessToken, 'http-token-secret');
+    assert.equal(disk.server.adminToken, '');
+    assert.deepEqual(disk.access.allowedUsers, ['123456789', '987654321', '111']);
+
+    let live;
+    for (let i = 0; i < 60; i += 1) {
+      live = await call('/api/state');
+      if (live.body.connection.state === 'connected') break;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    assert.equal(live.body.connection.state, 'connected');
+    assert.ok(live.body.connection.connectedAt);
+    assert.ok(wsServer.seen.some((u) => u.includes('access_token=http-token-secret')));
+    assert.doesNotMatch(JSON.stringify(live.body), /http-token-secret/);
+
+    const keep = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: 'onebot',
+        wsUrl,
+        accessToken: '',
+        access: { allowedUsers: '123456789', allowedGroups: '', allowPrivate: true, allowAll: false },
+      }),
+    });
+    assert.equal(keep.status, 200);
+    assert.equal(keep.body.adapter.hasAccessToken, true);
+    assert.equal(JSON.parse(fs.readFileSync(configPath, 'utf8')).adapter.accessToken, 'http-token-secret');
+
+    const cleared = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: 'onebot',
+        wsUrl,
+        accessToken: '',
+        clearAccessToken: true,
+        access: { allowedUsers: '123456789', allowedGroups: '', allowPrivate: true, allowAll: false },
+      }),
+    });
+    assert.equal(cleared.status, 200);
+    assert.equal(cleared.body.adapter.hasAccessToken, false);
+    assert.equal(JSON.parse(fs.readFileSync(configPath, 'utf8')).adapter.accessToken, '');
+
+    const both = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'onebot', wsUrl, accessToken: 'new-token', clearAccessToken: true }),
+    });
+    assert.equal(both.status, 400);
+    assert.match(both.body.error, /不能同时/);
+
+    const backMock = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: 'mock',
+        wsUrl,
+        access: { allowedUsers: '123456789', allowedGroups: '', allowPrivate: true, allowAll: false },
+      }),
+    });
+    assert.equal(backMock.status, 200);
+    assert.equal(backMock.body.adapter.type, 'mock');
+    assert.equal(backMock.body.connection.state, 'mock');
+    assert.equal(backMock.body.adapter.wsUrl, wsUrl);
+    disk = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.equal(disk.adapter.type, 'mock');
+    assert.equal(disk.adapter.wsUrl, wsUrl);
+    assert.equal(disk.server.adminToken, '');
+    const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
+    assert.equal(dice.status, 200);
+    assert.match(dice.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);
+  } finally {
+    await app.close();
+    await wsServer.close();
+  }
+});
+
+test('控制台测试 QQ 连接：错误地址 400，正常握手返回延迟且不泄露 token，不改配置', async () => {
+  const wsServer = await startWsServer();
+  const { app, call } = await boot();
+  try {
+    const bad = await call('/api/adapter/test', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'onebot', wsUrl: 'http://127.0.0.1:3001', accessToken: '' }),
+    });
+    assert.equal(bad.status, 400);
+    assert.match(bad.body.error, /ws:\/\/ 或 wss:\/\//);
+
+    const wsUrl = `ws://127.0.0.1:${wsServer.port}/onebot`;
+    const okRes = await call('/api/adapter/test', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'onebot', wsUrl, accessToken: 'probe-secret' }),
+    });
+    assert.equal(okRes.status, 200);
+    assert.equal(okRes.body.tested.ok, true);
+    assert.ok(okRes.body.tested.latencyMs >= 0);
+    assert.equal(okRes.body.tested.url, `ws://127.0.0.1:${wsServer.port}/onebot?access_token=***`);
+    assert.ok(wsServer.seen.some((u) => u.includes('access_token=probe-secret')));
+    assert.doesNotMatch(JSON.stringify(okRes.body), /probe-secret/);
+
+    const failRes = await call('/api/adapter/test', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'onebot', wsUrl: 'ws://127.0.0.1:1', accessToken: '' }),
+    });
+    assert.equal(failRes.status, 200);
+    assert.equal(failRes.body.tested.ok, false);
+    assert.ok(failRes.body.tested.error);
+
+    const state = await call('/api/state');
+    assert.equal(state.body.adapter.type, 'mock');
+  } finally {
+    await app.close();
+    await wsServer.close();
   }
 });

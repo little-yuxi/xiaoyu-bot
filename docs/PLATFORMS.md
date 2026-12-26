@@ -118,8 +118,10 @@ node src/cli.mjs start
 任何系统接 QQ 的步骤一致：
 
 1. 安装 [NapCat](https://github.com/NapNeko/NapCatQQ) 或任意 OneBot 11 正向 WebSocket 实现并登录机器人 QQ；
-2. 记下它的正向 WS 地址（常见是 `ws://127.0.0.1:3001`）和 access token；
-3. 如果项目根目录还没有 `config.json`，先 `cp config.example.json config.json`（Windows 用 `Copy-Item config.example.json config.json` / `copy config.example.json config.json`），然后至少改下面两段（其余保持默认即可）：
+2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（正向 WS），记下地址（常见是 `ws://127.0.0.1:3001`）和 access token（没设就留空）；
+3. 打开控制台顶部 **「QQ 接入」**，选「接入 QQ（OneBot 11 / NapCat）」，填入 WebSocket 地址、访问 token、允许私聊的 QQ 号和允许的群号，可先点「测试连接」再点「保存并应用」；
+4. 保存后立即切换适配器并开始连接，**不需要重启**；页面显示连接状态与最近错误，顶栏变为 `onebot · 已连接` 后，私聊机器人或直接在群里发 `~help`（群消息开头不用 @）；
+5. 要手改或用于自动化部署时，也可以把 `config.example.json` 复制为 `config.json`（Windows 用 `Copy-Item config.example.json config.json` / `copy config.example.json config.json`），填入下面两段（其余保持默认即可），改完重启：
 
 ```json
 {
@@ -135,12 +137,14 @@ node src/cli.mjs start
 
    - `adapter.type` 改成 `onebot`，`wsUrl`、`accessToken` 与 NapCat 那页保持一致；
    - `allowedUsers` 填允许私聊的人 QQ 号，`allowedGroups` 填允许使用的群号；`allowPrivate` 为 `false` 时会拒绝所有私聊；不想配白名单才用 `allowAll: true`（等于对所有人开放，不建议）。
-4. 重启小鱼机器人，终端出现 `OneBot 已连接` 后，私聊机器人或直接在群里发 `~help`（群消息开头不用 @）。
-5. 没有真实 QQ 时，用默认 `mock` 适配器，在控制台首页「演练聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令。
+   - 控制台「QQ 接入」页保存时会把 `adapter.accessToken` 写进 `config.json`（0600）；其他页面保存不会覆盖已有 token。不要把带 token 的配置提交到公开仓库。
+
+没有真实 QQ 时，用默认 `mock` 适配器，在控制台首页「演练聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令；接入 QQ 后想临时回到演练模式，在「QQ 接入」页切回「演练模式（mock）」并保存即可。
 
 ## 常见问题
 
 - **端口被占用**：改 `XIAOYU_BOT_PORT` 或停掉占用进程。
 - **配置写坏启动失败**：看首行报错的文件和行列，修正 JSON；备份 `config.json` 后再改。
 - **网页打不开**：确认 `XIAOYU_BOT_HOST`（本机 `127.0.0.1`，跨机器访问 `0.0.0.0`）、端口和防火墙。
+- **QQ 接入保存后一直重连**：看「QQ 接入」页的最近错误，或先用「测试连接」；确认地址以 `ws://` 或 `wss://` 开头、端口和 token 与 NapCat 的正向 WebSocket 服务器一致。改完在网页保存即可立即生效，不需要重启。
 - **测试失败提示找不到 `tar`**：Windows 更新/打包功能需要 `tar.exe`；Linux/macOS 自带。

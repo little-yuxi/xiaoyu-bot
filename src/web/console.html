@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261220pwa">
+  <link rel="stylesheet" href="/console/console.css?v=20261226qq">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -51,6 +51,7 @@
 
     <nav class="tabs" id="tabs" aria-label="控制台导航">
       <button type="button" data-tab="home" class="tab active">首页</button>
+      <button type="button" data-tab="qq" class="tab">QQ 接入</button>
       <button type="button" data-tab="plugins" class="tab">插件</button>
       <button type="button" data-tab="pages" class="tab">应用页</button>
       <button type="button" data-tab="settings" class="tab">自定义</button>
@@ -129,12 +130,75 @@
             </div>
             <ol class="steps">
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
-              <li><b>接入 QQ</b><span>把 <code>adapter.type</code> 改成 <code>onebot</code>，填 NapCat / OneBot 11 正向WS 地址。</span></li>
-              <li><b>配白名单</b><span>设置 <code>access.allowedUsers</code> 和 <code>allowedGroups</code>，默认不让陌生群触发。</span></li>
+              <li><b>接入 QQ</b><span>在「QQ 接入」页选「接入 QQ」，填 NapCat 的正向 WS 地址和 token，保存后立即生效；也可以手改 <code>config.json</code>。</span></li>
+              <li><b>配白名单</b><span>在「QQ 接入」页填允许私聊的 QQ 号和群号；不填时真实 QQ 消息会被忽略。</span></li>
               <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
           </section>
         </div>
+      </section>
+
+      <section class="view" id="view-qq">
+        <div class="section-head">
+          <div>
+            <h2>QQ 接入</h2>
+            <p class="muted">配置 NapCat / OneBot 11 连接与访问白名单，保存后立即生效，不用手改 config.json。</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <section class="card connection-card">
+            <div class="card-head">
+              <div>
+                <h3>当前连接</h3>
+                <p class="muted" id="qqModeDesc">—</p>
+              </div>
+              <span class="tag" id="qqStateTag">—</span>
+            </div>
+            <dl class="kv">
+              <div><dt>运行模式</dt><dd id="qqModeValue">—</dd></div>
+              <div><dt>WebSocket 地址</dt><dd id="qqWsValue">—</dd></div>
+              <div><dt>访问 token</dt><dd id="qqTokenValue">—</dd></div>
+              <div><dt>最近连接</dt><dd id="qqConnectedAt">—</dd></div>
+              <div><dt>最近消息</dt><dd id="qqLastMessageAt">—</dd></div>
+              <div><dt>最近错误</dt><dd id="qqLastError">—</dd></div>
+            </dl>
+            <div class="form-actions">
+              <a class="button-link" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener">打开 NapCat 登录页 ↗</a>
+              <span class="muted">NapCat 默认 WebUI 端口是 6099，改过就换成你的实际地址。</span>
+            </div>
+          </section>
+          <section class="card qq-guide">
+            <h3>三步连上 QQ</h3>
+            <ol class="steps">
+              <li><b>启动 NapCat 并扫码登录 QQ 小号</b><span>QQ 登录和验证码都在 NapCat 里完成，控制台不保存 QQ 密码；建议先用小号测试。</span></li>
+              <li><b>在 NapCat 添加正向 WebSocket 服务器</b><span>NapCat「网络配置」→ 新建 WebSocket 服务器，端口 3001；若设置了 token，记下来填到下面表单。</span></li>
+              <li><b>填写地址、测试并保存</b><span>地址填 <code>ws://127.0.0.1:3001</code>，点「测试连接」通过后保存；再填允许私聊的 QQ 号和群号。</span></li>
+            </ol>
+          </section>
+        </div>
+        <form id="qqForm" class="card qq-form" autocomplete="off">
+          <h3>连接与白名单</h3>
+          <div class="form-grid">
+            <fieldset class="span-2 mode-fieldset">
+              <legend>运行模式</legend>
+              <label class="radio"><input type="radio" name="mode" value="mock"><span>演练模式（mock，不连真实 QQ）</span></label>
+              <label class="radio"><input type="radio" name="mode" value="onebot"><span>接入 QQ（OneBot 11 / NapCat）</span></label>
+            </fieldset>
+            <label class="span-2">NapCat WebSocket 地址<input name="wsUrl" maxlength="512" placeholder="ws://127.0.0.1:3001"></label>
+            <label class="span-2">访问 token（可选）<input name="accessToken" type="password" maxlength="512" autocomplete="new-password"></label>
+            <label class="span-2 inline-check"><input name="clearAccessToken" type="checkbox"><span>清除已保存的访问 token</span></label>
+            <label class="span-2">允许私聊的 QQ 号（每行或逗号分隔，留空=不允许）<textarea name="allowedUsers" rows="2" placeholder="123456789"></textarea></label>
+            <label class="span-2">允许的群号（每行或逗号分隔，留空=不允许）<textarea name="allowedGroups" rows="2" placeholder="987654321"></textarea></label>
+            <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写 QQ 号的私聊</span></label>
+            <label class="inline-check"><input name="allowAll" type="checkbox"><span>允许全部来源（不推荐）</span></label>
+          </div>
+          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；内容写错会直接提示，不会改动现有配置。</p>
+          <div class="form-actions">
+            <button type="button" class="ghost" id="qqTestBtn">测试连接</button>
+            <button type="submit" class="primary" id="qqSaveBtn">保存并应用</button>
+            <span class="muted" id="qqHint"></span>
+          </div>
+        </form>
       </section>
 
       <section class="view" id="view-plugins">
@@ -232,6 +296,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261220pwa"></script>
+  <script type="module" src="/console/console.js?v=20261226qq"></script>
 </body>
 </html>

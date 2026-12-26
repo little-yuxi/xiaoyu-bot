@@ -23,7 +23,7 @@
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、骰子 `~dice 2d6`、随机图库 `~gallery`、今日热榜 `~热搜` |
-| 网页控制台 | 登录、状态总览、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单、测试连接与实时状态）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过，**真实 QQ 全链路联调仍待完成**） |
@@ -67,7 +67,7 @@ node src/cli.mjs start
 
 Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。首次启动若缺少官方素材会自动下载解压（约 698 MB，需联网一次；已有会跳过，也可提前运行 `node scripts/fetch-assets.mjs`）。
 
-启动后打开 <http://127.0.0.1:8730/console/>。没设置口令时，首次启动会在 `data/admin-token` 生成一个管理员口令（Windows 用 `type data\admin-token` 查看），用它登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~dice 2d6` 体验，适配器默认是 `mock`。
+启动后打开 <http://127.0.0.1:8730/console/>。没设置口令时，首次启动会在 `data/admin-token` 生成一个管理员口令（Windows 用 `type data\admin-token` 查看），用它登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~dice 2d6` 体验，适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
 
 完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。也可以直接在 DeepSeek Harness 里托管：
 
@@ -75,7 +75,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 ```
 
-安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 与 `config.json`。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat，并在控制台「QQ 接入」页（或 `config.json`）填写连接信息。
 
 ## 接入 QQ
 
@@ -83,10 +83,10 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 
 1. 按 NapCat 文档安装并登录机器人 QQ；
 2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（OneBot 11 正向 WebSocket），通常监听 `127.0.0.1:3001`；如设置 token 请记下；
-3. 在项目目录把 `config.example.json` 复制为 `config.json`，改 `adapter` 为 `onebot` 并填地址、token 与 `access` 白名单；
-4. 重启小鱼机器人，在控制台查看连接状态；用白名单里的 QQ 私聊机器人，或在群里直接发 `~help` 测试（群消息开头不要带 `@`，指令前缀必须位于最前面）。
+3. 打开控制台「QQ 接入」页，选择「接入 QQ（OneBot 11）」，填 WebSocket 地址（如 `ws://127.0.0.1:3001`）、token（NapCat 没设就留空）和允许私聊的 QQ 号 / 群号，先点「测试连接」再「保存并应用」；也可以在项目目录把 `config.example.json` 复制为 `config.json` 手改 `adapter` 与 `access`；
+4. 保存后立即切换适配器并开始连接，页面会显示连接状态（顶栏也会变成 `onebot · 已连接/重连中/未连接`），不需要重启；用白名单里的 QQ 私聊机器人，或在群里直接发 `~help` 测试（群消息开头不要带 `@`，指令前缀必须位于最前面）。
 
-`access` 默认最安全：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式 `allowAll` 或填白名单。`accessToken` 只从配置/环境读取，控制台保存不会把它写回磁盘。完整 JSON 示例和排错见 [docs/QUICKSTART.md](docs/QUICKSTART.md) 与 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
+`access` 默认最安全：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式 `allowAll` 或填白名单。`QQ 接入`页把 `adapter.accessToken` 与白名单保存在 `config.json`（文件权限 0600），可勾选清除已保存的 token；其他页面的保存不会覆盖已有 token。不要把带 token 的 `config.json` 提交到公开仓库。完整 JSON 示例和排错见 [docs/QUICKSTART.md](docs/QUICKSTART.md) 与 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
 ## HTML 卡片与 Chromium
 
@@ -140,7 +140,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 
 | 路径 | 内容 |
 |---|---|
-| `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」与插件开关会保存到这里（不写管理员令牌；保留磁盘上已有的 `adapter.accessToken`） |
+| `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」与插件开关会保存到这里（不写管理员令牌；保留磁盘上已有的 `adapter.accessToken`）；「QQ 接入」页会更新 `adapter` 与 `access`（含 token，0600） |
 | `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN` |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |

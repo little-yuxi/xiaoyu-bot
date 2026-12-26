@@ -73,6 +73,18 @@ node src/cli.mjs start
 
 ## 第 4 步：让小鱼机器人连上 NapCat
 
+### 方式一：在控制台里填（推荐）
+
+1. 保持小鱼机器人运行，打开控制台，点顶部 **「QQ 接入」**。
+2. 「运行模式」选 **接入 QQ（OneBot 11 / NapCat）**。
+3. 「NapCat WebSocket 地址」填 `ws://127.0.0.1:3001`（Host 和端口与第 3 步一致）；NapCat 里设了 Token 就填进「访问 token」，没设就留空。
+4. 「允许私聊的 QQ 号」和「允许的群号」填你的号，多个用换行或逗号分隔；勾选「允许已填写 QQ 号的私聊」（群消息靠群号放行）。
+5. 可以先点「测试连接」确认能握手，再点「保存并应用」。保存后会立即切换适配器并开始连接，**不需要重启**；页面会显示连接状态（`连接中 / 已连接 / 重连中`）、最近消息时间和最近错误。
+
+也可以随时在「QQ 接入」页切回 **演练模式（mock）** 并保存，旧连接会立刻断开，首页的「演练聊天」会重新出现。
+
+### 方式二：手改 config.json
+
 在项目根目录，把示例配置复制成 `config.json`：
 
 ```bash
@@ -99,10 +111,10 @@ Windows PowerShell：`Copy-Item config.example.json config.json`。用文本编�
 
 - `wsUrl` 的端口要和 NapCat 的 WebSocket 服务器一致；Token 填在 NapCat 里设置的那个，两边都要一致；没设置两边都留空。
 - `allowedUsers` 是能私聊机器人的 QQ 号，`allowedGroups` 是允许机器人响应的群号；QQ 号/群号写字符串或数字都行（推荐加引号）。不填白名单又不开 `allowAll` 时，真实 QQ 发来的消息会被拒绝——这是默认的安全设置。
-- `adapter.accessToken` 只从 `config.json` / 环境变量读取，控制台保存不会把它写回文件。
-- 环境变量 `XIAOYU_BOT_ADAPTER=mock` 会覆盖 `adapter.type`；只接一个 QQ 时不用设它。
+- `adapter.accessToken` 保存在 `config.json`（控制台保存时写入，权限 0600）；控制台其他页面的保存不会覆盖已有 token。不要把带 token 的 `config.json` 提交到公开仓库。
+- 环境变量 `XIAOYU_BOT_ADAPTER=mock` 会在启动时覆盖 `adapter.type`；只接一个 QQ 时不用设它，否则重启后仍会回到 mock。
 
-改完后保存，回到终端按 `Ctrl+C` 停掉旧进程，再重新启动：
+手改 `config.json` 后，回到终端按 `Ctrl+C` 停掉旧进程，再重新启动：
 
 ```bash
 node src/cli.mjs start
@@ -110,11 +122,11 @@ node src/cli.mjs start
 
 ## 第 5 步：在 QQ 里发出第一条指令
 
-1. 保持终端里的程序运行；终端日志应出现 `OneBot 已连接`（启动时先出现 `OneBot 连接中：ws://...`）。控制台首页顶部会显示 `adapter · onebot`。
+1. 保持终端里的程序运行；终端日志应出现 `OneBot 已连接`（启动时先出现 `OneBot 连接中：ws://...`）。控制台顶部会显示 `onebot · 已连接`（断开时会变成 `重连中` 或 `未连接`），在「QQ 接入」页能看到最近错误。
 2. 用白名单里的 QQ 私聊机器人，发送 `~help`；或者在白名单群（`allowedGroups`）里**直接**发送 `~help`。
 3. 机器人应该回复指令菜单。注意：群消息要在最前面写 `~help`，**不要先 @ 机器人**（`@` 会变成文本开头的 `@QQ号`，指令前缀就识别不到了）。
 
-如果没有反应，先看本文末尾「常见问题」。切到 `onebot` 后，控制台的「演练聊天」会自动隐藏（它只在 mock 模式显示）；想临时回到演练聊天，可在 `.env` 里设 `XIAOYU_BOT_ADAPTER=mock` 后重启（会覆盖 `config.json` 的 `adapter.type`）。
+如果没有反应，先看本文末尾「常见问题」。切到 `onebot` 后，控制台的「演练聊天」会自动隐藏（它只在 mock 模式显示）；想临时回到演练聊天，在「QQ 接入」页切回演练模式并保存即可（立即生效，不用重启）。
 
 ## 第 6 步：绑定米游社，开始用游戏功能
 
@@ -132,6 +144,7 @@ node src/cli.mjs start
 - **开关插件**：控制台「插件」页可以启用/停用内置插件；停用后它的指令、事件、页面和定时任务都会停，数据保留。
 - **换口令**：控制台「自定义 → 管理员口令」可修改（8–256 位）；新口令写入 `data/admin-token`，立即生效，其他已登录会话失效。
 - **改主题/品牌/指令前缀**：控制台「自定义」里改名称、颜色、圆角、页脚、前缀等；保存会写入 `config.json`。
+- **切换 QQ 接入**：控制台「QQ 接入」页修改 OneBot 地址、token、白名单并保存，立即生效；NapCat 的小号扫码登录仍在 NapCat 自己的界面完成。
 - **手机管理**：控制台是响应式网页；用 `https://` 域名或 `localhost` 打开时，可安装为 PWA（Android Chrome 添加到主屏幕、iOS Safari 分享 → 添加到主屏幕）。
 - **备份**：把 `config.json` 和 `data/` 目录备份好；它们可能含 Cookie 和缓存，不要上传到公开仓库或发给别人。`.env` 里有口令，也不要分享。
 - **更新**：源码方式可以 `git pull` 后重启；控制台「更新」页的「检查更新」只负责查看有没有新版本，下载/应用/回滚用命令行（见根目录 README 的「更新」与 [PLATFORMS.md](PLATFORMS.md)）。更新**不会自动重启进程**，切换后要手动重启。
@@ -146,8 +159,8 @@ node src/cli.mjs start
 | 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
 | 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 自动生成。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
 | 素材下载很慢或失败 | 网络问题，重试 `node scripts/fetch-assets.mjs`；已有部分会复用缓存（`~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
-| 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；终端日志出现 `OneBot 已连接`（没有就先解决连接）；`config.json` 的 `wsUrl` 端口、`accessToken` 与 NapCat 一致；改完配置重启过；私聊人在 `allowedUsers`，群号在 `allowedGroups` |
-| 回复「拒绝未授权」或没反应但日志显示拒绝 | 把 QQ 号加进 `allowedUsers`、群号加进 `allowedGroups`，保存后重启；不建议开 `allowAll` |
+| 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`，群号在 `allowedGroups` |
+| 回复「拒绝未授权」或没反应但日志显示拒绝 | 在「QQ 接入」页把 QQ 号填进 `allowedUsers`、群号填进 `allowedGroups`，保存后立即生效；不建议开 `allowAll` |
 | 群里发了指令没理，私聊却行 | 群号是否在 `allowedGroups`（注意群是看群号，不看发言人的 QQ 号）；消息开头是否带了 `@机器人`（不要带，前缀要写在最前面） |
 | 卡片是纯文字 / 提示缺少 Chromium | 安装 Chromium / Chrome / Edge；Linux 如 `sudo apt install chromium`；也可用 `CHROME_BIN` 指定路径。角色面板与绝区零部分终局卡目前只有 HTML 版，必须要有 Chromium |
 | 绑定米游社失败 | 二维码过期就重新 `~扫码绑定`；Cookie 方式要私聊发且包含 `stoken`；群里发 Cookie 会被拒绝并提示撤回 |

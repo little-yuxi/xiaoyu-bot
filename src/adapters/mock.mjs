@@ -10,6 +10,18 @@ export class MockAdapter {
 
   async stop() {}
 
+  status() {
+    return {
+      state: 'mock',
+      connectedAt: null,
+      lastConnectAt: null,
+      lastDisconnectAt: null,
+      lastMessageAt: null,
+      lastError: '',
+      reconnectAttempts: 0,
+    };
+  }
+
   targetOf(message) {
     return {
       platform: message?.platform || 'mock',

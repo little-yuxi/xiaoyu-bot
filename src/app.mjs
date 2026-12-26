@@ -17,6 +17,7 @@ import { createLogger as defaultCreateLogger } from './logger.mjs';
 import { Storage } from './storage.mjs';
 import { Scheduler } from './scheduler.mjs';
 import { createAdapter } from './adapters/index.mjs';
+import { maskWsUrl, probeOneBot } from './adapters/onebot.mjs';
 import { PluginHost } from './plugin-host.mjs';
 import { checkForUpdate } from './update.mjs';
 
@@ -134,6 +135,38 @@ function validateBrand(brand = {}) {
   return out;
 }
 
+function badRequest(message) {
+  return Object.assign(new Error(message), { statusCode: 400 });
+}
+
+function parseIdList(value, label, unit) {
+  const raw = Array.isArray(value) ? value : String(value ?? '').split(/[\s,，;；]+/);
+  const out = [];
+  for (const item of raw) {
+    const s = String(item ?? '').trim();
+    if (!s) continue;
+    if (!/^\d{1,20}$/.test(s)) throw badRequest(`${label}只能填纯数字${unit}（发现「${s.slice(0, 20)}」）`);
+    if (!out.includes(s)) out.push(s);
+  }
+  if (out.length > 500) throw badRequest(`${label}一次最多 500 个`);
+  return out;
+}
+
+function validateWsUrl(value) {
+  const s = String(value ?? '').trim();
+  if (!s) throw badRequest('请先填写 NapCat 的 WebSocket 地址，例如 ws://127.0.0.1:3001');
+  if (s.length > 512) throw badRequest('WebSocket 地址太长了（最多 512 个字符）');
+  let u;
+  try {
+    u = new URL(s);
+  } catch {
+    throw badRequest('WebSocket 地址格式不对，示例：ws://127.0.0.1:3001');
+  }
+  if (u.protocol !== 'ws:' && u.protocol !== 'wss:') throw badRequest('WebSocket 地址必须以 ws:// 或 wss:// 开头');
+  if (!u.hostname) throw badRequest('WebSocket 地址缺少主机名');
+  return s;
+}
+
 export async function createApp({
   root = PROJECT_ROOT,
   configPath,
@@ -176,12 +209,13 @@ export async function createApp({
   const scheduler = new Scheduler({ logger: log });
   const sessions = new Map();
   let manager;
-  const adapter = createAdapter(config.adapter, {
+  const adapterHooks = {
     logger: log,
     onMessage: (message) => {
       handleIncoming(message).catch((err) => log.error('处理入站消息失败:', err.stack || err));
     },
-  });
+  };
+  let adapter = createAdapter(config.adapter, adapterHooks);
   manager = new PluginHost({
     root,
     pluginsDir: pluginsDir || path.resolve(root, config.plugins.dir || 'plugins'),
@@ -202,6 +236,35 @@ export async function createApp({
     const groups = new Set((config.access.allowedGroups || []).map(String));
     if (message.groupId) return groups.has(String(message.groupId));
     return config.access.allowPrivate !== false && users.has(String(message.userId));
+  }
+
+  function parseAdapterPayload(body) {
+    const mode = body.mode === undefined ? config.adapter.type : String(body.mode);
+    if (mode !== 'mock' && mode !== 'onebot') throw badRequest('mode 只能是 mock 或 onebot');
+    const wsInput = body.wsUrl !== undefined ? String(body.wsUrl ?? '').trim() : String(config.adapter.wsUrl || '').trim();
+    let wsUrl = '';
+    if (mode === 'onebot') wsUrl = validateWsUrl(wsInput);
+    else if (wsInput) wsUrl = validateWsUrl(wsInput);
+    const typedToken = typeof body.accessToken === 'string' ? body.accessToken.trim() : '';
+    const clearToken = body.clearAccessToken === true;
+    if (typedToken && clearToken) throw badRequest('访问 token 和「清除已保存的 token」不能同时设置');
+    if (typedToken.length > 512) throw badRequest('访问 token 太长了（最多 512 个字符）');
+    const accessIn = body.access && typeof body.access === 'object' && !Array.isArray(body.access) ? body.access : {};
+    const allowedUsers = parseIdList(accessIn.allowedUsers, '允许私聊的 QQ 号', 'QQ 号');
+    const allowedGroups = parseIdList(accessIn.allowedGroups, '允许的群号', '群号');
+    // 留空表示保持已保存的 token；勾选「清除」才清空。
+    const accessToken = clearToken ? '' : (typedToken || String(config.adapter.accessToken || ''));
+    return {
+      mode,
+      wsUrl,
+      accessToken,
+      access: {
+        allowAll: typeof accessIn.allowAll === 'boolean' ? accessIn.allowAll : Boolean(config.access.allowAll),
+        allowPrivate: typeof accessIn.allowPrivate === 'boolean' ? accessIn.allowPrivate : config.access.allowPrivate !== false,
+        allowedUsers,
+        allowedGroups,
+      },
+    };
   }
 
   async function handleIncoming(message) {
@@ -245,6 +308,7 @@ export async function createApp({
   }
 
   function apiState() {
+    const status = typeof adapter?.status === 'function' ? adapter.status() : {};
     return {
       ok: true,
       version,
@@ -254,8 +318,26 @@ export async function createApp({
       command: { prefixes: config.command.prefixes },
       features: config.features,
       update: { manifestUrl: config.update.manifestUrl, channel: config.update.channel },
-      access: { allowAll: config.access.allowAll, allowPrivate: config.access.allowPrivate },
-      adapter: { type: config.adapter.type },
+      access: {
+        allowAll: Boolean(config.access.allowAll),
+        allowPrivate: config.access.allowPrivate !== false,
+        allowedUsers: [...(config.access.allowedUsers || [])].map(String),
+        allowedGroups: [...(config.access.allowedGroups || [])].map(String),
+      },
+      adapter: {
+        type: config.adapter.type,
+        wsUrl: String(config.adapter.wsUrl || ''),
+        hasAccessToken: Boolean(config.adapter.accessToken),
+      },
+      connection: {
+        state: status.state || (config.adapter.type === 'mock' ? 'mock' : 'idle'),
+        connectedAt: status.connectedAt || null,
+        lastConnectAt: status.lastConnectAt || null,
+        lastDisconnectAt: status.lastDisconnectAt || null,
+        lastMessageAt: status.lastMessageAt || null,
+        lastError: status.lastError || '',
+        reconnectAttempts: status.reconnectAttempts || 0,
+      },
       stats: publicStats(),
       plugins: manager.listPlugins(),
       commands: manager.listCommands(),
@@ -318,6 +400,77 @@ export async function createApp({
       if (pathname === '/api/state' && method === 'GET') return sendJson(res, 200, apiState());
       if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });
       if (pathname === '/api/pages' && method === 'GET') return sendJson(res, 200, { ok: true, pages: manager.listPages() });
+
+      if (pathname === '/api/adapter/test' && method === 'POST') {
+        const body = await readBody(req);
+        let parsed;
+        try {
+          parsed = parseAdapterPayload({ ...body, mode: 'onebot' });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+        const tested = await probeOneBot({
+          wsUrl: parsed.wsUrl,
+          accessToken: parsed.accessToken,
+          timeoutMs: 5000,
+        });
+        return sendJson(res, 200, { ok: true, tested });
+      }
+
+      if (pathname === '/api/adapter/config' && method === 'POST') {
+        const body = await readBody(req);
+        let parsed;
+        try {
+          parsed = parseAdapterPayload(body);
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+        const nextAdapterConfig = {
+          ...config.adapter,
+          type: parsed.mode,
+          wsUrl: parsed.wsUrl,
+          accessToken: parsed.accessToken,
+        };
+        let next;
+        try {
+          next = createAdapter(nextAdapterConfig, adapterHooks);
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message });
+        }
+        const previousAdapter = adapter;
+        const previousAdapterConfig = JSON.parse(JSON.stringify(config.adapter));
+        const previousAccess = JSON.parse(JSON.stringify(config.access));
+        try {
+          await previousAdapter.stop();
+        } catch (err) {
+          log.debug?.('停止旧适配器失败:', err.message);
+        }
+        adapter = next;
+        manager.adapter = next;
+        config.adapter.type = parsed.mode;
+        config.adapter.wsUrl = parsed.wsUrl;
+        config.adapter.accessToken = parsed.accessToken;
+        config.access = { ...config.access, ...parsed.access };
+        try {
+          saveConfig(resolvedConfigPath, config, { adapterToken: config.adapter.accessToken });
+        } catch (err) {
+          adapter = previousAdapter;
+          manager.adapter = previousAdapter;
+          config.adapter = previousAdapterConfig;
+          config.access = previousAccess;
+          try { await previousAdapter.start(); } catch {}
+          log.error('保存适配器配置失败:', err.stack || err);
+          return sendJson(res, 500, { ok: false, error: `保存配置失败：${err.message}` });
+        }
+        try {
+          await next.start();
+        } catch (err) {
+          log.error('新适配器启动失败:', err.stack || err);
+          return sendJson(res, 500, { ok: false, error: `配置已保存，但新适配器启动失败：${err.message}` });
+        }
+        log.info(`适配器已切换：${parsed.mode}${parsed.mode === 'onebot' ? `（${maskWsUrl(parsed.wsUrl)}）` : ''}`);
+        return sendJson(res, 200, apiState());
+      }
 
       const toggle = pathname.match(/^\/api\/plugins\/([^/]+)\/toggle$/);
       if (toggle && method === 'POST') {

@@ -17,7 +17,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; color-scheme: light; overflow-x: clip; }
-body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; font-family: var(--font); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: clip; background-color: var(--bg); background-image: linear-gradient(180deg, rgba(246,251,255,.46) 0%, rgba(246,251,255,.7) 40%, rgba(246,251,255,.9) 74%, rgba(246,251,255,.97) 100%), url("bg-xiaoyu.jpg"); background-repeat: no-repeat, no-repeat; background-position: 72% top, 72% top; background-size: cover, cover; background-attachment: fixed, fixed; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; display: block; }
 code, pre { font-family: var(--mono); }
@@ -25,7 +25,7 @@ code, pre { font-family: var(--mono); }
 .skip:focus { left: 0; }
 .site-header { width: min(1160px, calc(100% - 40px)); margin: 0 auto; height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 800; font-size: 18px; letter-spacing: .02em; }
-.brand-logo { color: var(--blue); flex: 0 0 auto; }
+.brand-logo { flex: 0 0 auto; display: block; border-radius: 12px; transform: rotate(-3deg); filter: drop-shadow(0 5px 11px rgba(91,155,255,.3)); }
 .brand-en { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-left: 3px; }
 .site-nav { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--ink-soft); }
 .site-nav a { text-decoration: none; }
@@ -111,6 +111,7 @@ code, pre { font-family: var(--mono); }
 .cta .btn.ghost { color: #fff; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.08); }
 .site-footer { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; text-align: center; }
 .footer-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 750; font-size: 14px; margin-bottom: 4px; }
+.footer-brand .brand-logo { border-radius: 8px; filter: drop-shadow(0 3px 6px rgba(91,155,255,.25)); }
 .site-footer p { margin: 4px 0; }
 .site-footer .fine { opacity: .7; font-size: 11.5px; }
 @media (max-width: 900px) {
@@ -125,6 +126,7 @@ code, pre { font-family: var(--mono); }
 }
 @media (max-width: 560px) {
   .site-header, .hero, .section, .cta, .site-footer { width: min(100% - 28px, 1160px); }
+  body { background-position: 68% top, 68% top; }
   .hero h1 { font-size: 42px; }
   .lead { font-size: 15.5px; }
   .feature-grid { grid-template-columns: 1fr; }

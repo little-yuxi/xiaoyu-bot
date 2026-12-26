@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2d6cff"/><path d="M9 32c9-13 25-18 38-11 5 2 8 6 9 10-5 8-17 14-29 13-8-1-14-5-18-12z" fill="#fff"/><circle cx="42" cy="29" r="2.7" fill="#2d6cff"/><path d="M56 32l6-8v16z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="小鱼机器人">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"/>
+      <stop offset="1" stop-color="#5b9bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#g)"/>
+  <g transform="translate(6.4 6.4) scale(0.8)">
+    <path d="M8 34c4-15 18-23 32-19 10 3 15 10 16 19 1 10-7 19-21 21-14 2-24-4-27-21z" fill="#fff"/>
+    <path d="M49 32c5-1 8-5 8-10 5 1 7 5 6 9-1 4-5 7-10 7z" fill="#fff"/>
+    <circle cx="36" cy="28" r="3.4" fill="#fff"/>
+    <circle cx="37.4" cy="26.8" r="1.5" fill="#29477e"/>
+    <circle cx="23" cy="35" r="4.4" fill="#ffadc9" opacity=".9"/>
+    <path d="M25 43c4 4 10 4 14 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="16" cy="17" r="3" fill="#bfe4ff"/>
+    <circle cx="22" cy="10" r="2" fill="#ffd0e3"/>
+  </g>
+</svg>

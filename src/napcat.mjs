@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { spawn as spawnProcess, spawnSync as spawnSyncProcess } from 'node:child_process';
+import { spawn as spawnProcess } from 'node:child_process';
 
 export const NAPCAT_VERSION = 'v4.18.42';
 export const NAPCAT_ASSET_NAME = 'NapCat.Shell.Windows.Node.zip';
@@ -209,10 +209,6 @@ export function createNapcatManager(options = {}) {
     killTimeoutMs = 3000,
     qrFetchMinIntervalMs = 2500,
     pollIntervalMs = 1500,
-    killImpl: customKillImpl,
-    pidAliveImpl = (pid) => {
-      try { process.kill(pid, 0); return true; } catch (err) { return err?.code === 'EPERM'; }
-    },
   } = options;
   if (!dataDir) throw new Error('createNapcatManager 需要 dataDir');
   if (typeof fetchImpl !== 'function') throw new Error('createNapcatManager 需要 fetch');
@@ -220,20 +216,6 @@ export function createNapcatManager(options = {}) {
 
   const log = logger || NOOP_LOG;
   const supported = platform === 'win32';
-  // Windows 上 NapCat 是多进程：主进程只负责看护，真正的 QQ/WebUI 在它 fork 出来的 Worker 里。
-  // 只杀掉主进程会把 Worker 留成孤儿（继续占着 QQ 登录和 6099/3001 端口），所以停止时用 taskkill /T 结束整棵进程树。
-  const killImpl = typeof customKillImpl === 'function'
-    ? customKillImpl
-    : (pid, signal) => {
-        if (platform === 'win32') {
-          const result = spawnSyncProcess('taskkill', ['/PID', String(pid), '/T', '/F'], { encoding: 'utf8', windowsHide: true });
-          if (!result.error && (result.status === 0 || result.status === 128)) return;
-          // taskkill 不可用或失败时退回单进程终止
-          process.kill(pid, signal);
-          return;
-        }
-        process.kill(pid, signal);
-      };
   const rootDir = path.resolve(String(dataDir), 'napcat');
   const napcatDir = path.join(rootDir, 'napcat');
   const configDir = path.join(napcatDir, 'config');
@@ -241,8 +223,6 @@ export function createNapcatManager(options = {}) {
   const archivePath = path.join(rootDir, archiveName);
   const partPath = `${archivePath}.part`;
   const markerPath = path.join(rootDir, '.xiaoyu-napcat.json');
-  const pidPath = path.join(rootDir, 'napcat.pid');
-  const logPath = path.join(rootDir, 'napcat.log');
   const webuiPath = path.join(configDir, 'webui.json');
   const onebotPath = path.join(configDir, 'onebot11.json');
   const wsUrl = `ws://${wsHost}:${wsPort}`;
@@ -261,9 +241,7 @@ export function createNapcatManager(options = {}) {
   let downloadAbort = null;
   let download = freshDownload();
   let child = null;
-  let adopted = false;
   let stoppingPromise = null;
-  let startingPromise = null;
   let processState = freshProcessState();
   let webuiCredential = null;
   let credentialToken = '';
@@ -274,8 +252,6 @@ export function createNapcatManager(options = {}) {
   let lastLoggedIn = false;
   let recordedQuickUin = '';
   let autoSwitchInFlight = null;
-  let logOffset = 0;
-  let logBuffer = '';
 
   function freshDownload() {
     return {
@@ -374,101 +350,6 @@ export function createNapcatManager(options = {}) {
   function normalizeQuickAccount(value) {
     const account = String(value ?? '').trim();
     return /^\d{5,15}$/.test(account) ? account : '';
-  }
-
-  function readPidFile() {
-    try {
-      const value = Number(fs.readFileSync(pidPath, 'utf8').trim());
-      return Number.isInteger(value) && value > 0 ? value : null;
-    } catch { return null; }
-  }
-
-  function writePidFile(pid) {
-    try {
-      if (Number.isInteger(pid) && pid > 0) fs.writeFileSync(pidPath, String(pid));
-    } catch {}
-  }
-
-  function removePidFile(pid) {
-    try {
-      if (pid === undefined || readPidFile() === pid) fs.rmSync(pidPath, { force: true });
-    } catch {}
-  }
-
-  function emitNapcatLine(line) {
-    const text = String(line).replace(/\x1b\[[0-9;]*m/g, '').trim();
-    if (!text) return;
-    // 日志写到 data/napcat/napcat.log，轮询时增量读回关键行；二维码整幅图案太长不会匹配。
-    if (text.length <= 320 && /自动快速登录|快速登录|登录失败|登录异常|登录提示|登录服务|二维码|已登录|已退出|WebUI is disabled|WebUi|Login Error/i.test(text)) {
-      log.info?.(`[napcat] ${text}`);
-    } else {
-      log.debug?.(`[napcat] ${text.slice(0, 300)}`);
-    }
-  }
-
-  function initLogTail() {
-    try { logOffset = fs.statSync(logPath).size; } catch { logOffset = 0; }
-    logBuffer = '';
-  }
-
-  function pumpLogs() {
-    try {
-      const st = fs.statSync(logPath);
-      if (st.size < logOffset) { logOffset = 0; logBuffer = ''; }
-      if (st.size === logOffset) return;
-      const length = Math.min(st.size - logOffset, 64 * 1024);
-      const buf = Buffer.alloc(length);
-      const fd = fs.openSync(logPath, 'r');
-      try { fs.readSync(fd, buf, 0, length, logOffset); } finally { try { fs.closeSync(fd); } catch {} }
-      logOffset += length;
-      logBuffer += buf.toString('utf8');
-      let idx;
-      while ((idx = logBuffer.indexOf('\n')) >= 0) {
-        emitNapcatLine(logBuffer.slice(0, idx));
-        logBuffer = logBuffer.slice(idx + 1);
-      }
-      if (logBuffer.length > 4000) {
-        emitNapcatLine(logBuffer);
-        logBuffer = '';
-      }
-    } catch {}
-  }
-
-  // 重启小鱼（或 git pull 后重启）时，NapCat 仍由上一次进程留在后台：
-  // 通过 pid 文件 + WebUI 探活确认后直接沿用，不再新起一个进程触发 QQ 重新登录。
-  async function detectExisting() {
-    if (!supported || !isInstalled()) return false;
-    const pid = readPidFile();
-    if (!pid || !pidAliveImpl(pid)) {
-      if (pid) removePidFile();
-      return false;
-    }
-    const cfg = readWebuiConfig();
-    let freshPid = false;
-    try { freshPid = now() - fs.statSync(pidPath).mtimeMs < 15000; } catch {}
-    if (cfg) {
-      try {
-        if (!webuiCredential || credentialToken !== String(cfg.token || '') || now() - credentialAt > 50 * 60 * 1000) {
-          await webuiLogin(cfg);
-        }
-      } catch (err) {
-        // 进程还活着但 WebUI 连不上：刚拉起的 NapCat 可能还没就绪，先沿用等轮询。
-        // pid 文件已经放了很久还连不上，多半是重启电脑后 PID 被别的进程复用了，
-        // 这时不能沿用（否则会误认“运行中”而不再拉起真正的 NapCat）。
-        if (!freshPid) {
-          log.warn?.(`发现陈旧的 NapCat PID 文件（PID ${pid}，WebUI 连不上），重新启动 NapCat`);
-          removePidFile();
-          return false;
-        }
-        log.debug?.('沿用 NapCat 进程时 WebUI 还没连上:', err?.message || err);
-      }
-    }
-    processState = { running: true, pid, startedAt: null, exitCode: null, exitedAt: null, error: '' };
-    adopted = true;
-    initLogTail();
-    log.info?.(`检测到已有 NapCat 进程（PID ${pid}），继续沿用，不重新启动`);
-    startPolling();
-    return true;
   }
 
   // QQNT 在 Windows 默认走注册表/全机共享的 Tencent Files，会和电脑上同时开着的
@@ -823,7 +704,6 @@ export function createNapcatManager(options = {}) {
   }
 
   async function pollOnce() {
-    pumpLogs();
     if (!supported || !isInstalled() || !processState.running) return;
     const at = now();
     let data;
@@ -832,18 +712,6 @@ export function createNapcatManager(options = {}) {
     } catch (err) {
       loginState.checkedAt = at;
       loginState.error = cleanText(err?.message || err, 300);
-      // 沿用的常驻 NapCat 没有子进程 exit 事件，用 pid 探活判断它是否已经退出。
-      if (!child && processState.running) {
-        const pid = processState.pid || readPidFile();
-        if (pid && !pidAliveImpl(pid)) {
-          processState = { ...processState, running: false, exitedAt: at };
-          removePidFile();
-          adopted = false;
-          stopPolling();
-          resetLoginState('exited');
-          log.info?.('NapCat 进程已退出');
-        }
-      }
       return;
     }
     loginState.checkedAt = at;
@@ -946,72 +814,42 @@ export function createNapcatManager(options = {}) {
     if (!supported) throw httpError(400, '一键接入目前只支持 Windows 电脑；其他系统请按 docs/PLATFORMS.md 手动接入 QQ');
     if (!isInstalled()) throw httpError(400, 'NapCat 还没安装，请先点「一键安装」');
     if (stoppingPromise) await stoppingPromise;
-    if (processState.running && (child || adopted)) return status();
-    if (startingPromise) return startingPromise;
-    startingPromise = (async () => {
-      if (await detectExisting()) return status();
-      ensureConfigFiles();
-      resetLoginState('starting');
-      adopted = false;
-      processState = freshProcessState();
-      loginState.phase = 'starting';
-      const savedQuickAccount = normalizeQuickAccount(
-        String(process.env.NAPCAT_QUICK_ACCOUNT || '').trim() || readWebuiConfig()?.autoLoginAccount,
-      );
-      if (savedQuickAccount) log.info?.('检测到已记住的 QQ，启动后尝试自动快速登录');
-      const nodePath = path.join(rootDir, 'node.exe');
-      const indexPath = path.join(rootDir, 'index.js');
-      const profileEnv = prepareProfileEnv();
-      log.info?.(`QQ 登录数据目录：${profileDir}`);
-      const args = savedQuickAccount ? [indexPath, '-q', savedQuickAccount] : [indexPath];
-      fs.mkdirSync(rootDir, { recursive: true });
-      initLogTail();
-      let logFd = null;
-      let proc;
-      try {
-        logFd = fs.openSync(logPath, 'a');
-        // detached + 输出写日志文件：机器人退出/Ctrl+C 不会再带走 NapCat，
-        // 下次启动靠 pid 文件 + WebUI 探活沿用同一个进程，保持 QQ 登录态。
-        proc = spawnImpl(nodePath, args, {
-          cwd: rootDir,
-          env: {
-            ...process.env,
-            ...profileEnv,
-            ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
-          },
-          detached: true,
-          stdio: ['ignore', logFd, logFd],
-          windowsHide: true,
-        });
-      } catch (err) {
-        processState.error = cleanText(err?.message || err, 300);
-        throw httpError(500, `启动 NapCat 失败：${processState.error}`);
-      } finally {
-        if (logFd !== null) { try { fs.closeSync(logFd); } catch {} }
-      }
-      child = proc;
-      processState = { running: true, pid: proc.pid ?? null, startedAt: now(), exitCode: null, exitedAt: null, error: '' };
-      writePidFile(processState.pid);
-      attachProcess(proc);
-      try { proc.unref?.(); } catch {}
-      startPolling();
-      log.info?.(`NapCat 已启动（PID ${processState.pid ?? '未知'}），日志写在 ${logPath}，等待 WebUI 就绪…`);
-      return status();
-    })().finally(() => { startingPromise = null; });
-    return startingPromise;
-  }
-
-  // 机器人启动时自动调用：已装好 NapCat 就确保它在后台运行（已有常驻进程则直接沿用）。
-  async function ensureRunning() {
-    if (closed || !supported || !isInstalled()) return status();
-    if (stoppingPromise) return status();
-    if (processState.running && (child || adopted)) return status();
+    if (processState.running && child) return status();
+    ensureConfigFiles();
+    resetLoginState('starting');
+    processState = freshProcessState();
+    loginState.phase = 'starting';
+    const savedQuickAccount = normalizeQuickAccount(
+      String(process.env.NAPCAT_QUICK_ACCOUNT || '').trim() || readWebuiConfig()?.autoLoginAccount,
+    );
+    if (savedQuickAccount) log.info?.('检测到已记住的 QQ，启动后尝试自动快速登录');
+    const nodePath = path.join(rootDir, 'node.exe');
+    const indexPath = path.join(rootDir, 'index.js');
+    const profileEnv = prepareProfileEnv();
+    log.info?.(`QQ 登录数据目录：${profileDir}`);
+    const args = savedQuickAccount ? [indexPath, '-q', savedQuickAccount] : [indexPath];
+    let proc;
     try {
-      return await start();
+      proc = spawnImpl(nodePath, args, {
+        cwd: rootDir,
+        env: {
+          ...process.env,
+          ...profileEnv,
+          ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
     } catch (err) {
-      log.warn?.(`自动启动 NapCat 失败：${err?.message || err}`);
-      return status();
+      processState.error = cleanText(err?.message || err, 300);
+      throw httpError(500, `启动 NapCat 失败：${processState.error}`);
     }
+    child = proc;
+    processState = { running: true, pid: proc.pid ?? null, startedAt: now(), exitCode: null, exitedAt: null, error: '' };
+    attachProcess(proc);
+    startPolling();
+    log.info?.(`NapCat 已启动（PID ${processState.pid ?? '未知'}），等待 WebUI 就绪…`);
+    return status();
   }
 
   function attachProcess(proc) {
@@ -1020,10 +858,7 @@ export function createNapcatManager(options = {}) {
       if (finalized) return;
       finalized = true;
       stopPolling();
-      if (child === proc) {
-        child = null;
-        removePidFile(proc.pid);
-      }
+      if (child === proc) child = null;
       processState.running = false;
       processState.exitCode = typeof code === 'number' ? code : null;
       processState.exitedAt = now();
@@ -1036,7 +871,17 @@ export function createNapcatManager(options = {}) {
     };
     proc.once('error', (err) => finish(null, null, err));
     proc.once('exit', (code, signal) => finish(code, signal, null));
-    const onLine = (line) => emitNapcatLine(line);
+    const onLine = (line) => {
+      const text = String(line).replace(/\x1b\[[0-9;]*m/g, '').trim();
+      if (!text) return;
+      // NapCat 自己的日志平时只放 debug；登录/快速登录这几类关键提示直接显示在终端，
+      // 方便看不出二维码、快速登录失败时定位原因（二维码图案行很长，不会被匹配）。
+      if (text.length <= 320 && /自动快速登录|快速登录|登录失败|登录异常|登录提示|登录服务|二维码|已登录|已退出|WebUI is disabled|WebUi|Login Error/i.test(text)) {
+        log.info?.(`[napcat] ${text}`);
+      } else {
+        log.debug?.(`[napcat] ${text.slice(0, 300)}`);
+      }
+    };
     for (const stream of [proc.stdout, proc.stderr]) {
       if (!stream || typeof stream.on !== 'function') continue;
       let pending = '';
@@ -1055,67 +900,37 @@ export function createNapcatManager(options = {}) {
     }
   }
 
-  function terminateChild(proc, signal) {
-    // 真实的 ChildProcess 带 spawnfile；Windows 下交给 killImpl 结束整棵进程树（含 Worker）
-    if (platform === 'win32' && typeof proc?.spawnfile === 'string' && Number.isFinite(proc.pid)) {
-      killImpl(proc.pid, signal);
-      return;
-    }
-    proc.kill?.(signal);
-  }
-
   async function stop() {
     stopPolling();
     if (stoppingPromise) return stoppingPromise;
     const proc = child;
-    const adoptedPid = proc ? null : readPidFile();
-    if (!proc && !adoptedPid) {
-      if (processState.running) {
-        processState = { ...processState, running: false, exitedAt: now() };
-      }
-      adopted = false;
-      resetLoginState('stopped');
+    if (!proc) {
+      if (processState.running) processState.running = false;
       return status();
     }
     stoppingPromise = (async () => {
-      if (proc) {
-        await new Promise((resolve) => {
-          let done = false;
-          const finish = () => {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            resolve();
-          };
-          const timer = setTimeout(() => {
-            try { terminateChild(proc, 'SIGKILL'); } catch {}
-            finish();
-          }, killTimeoutMs);
-          timer.unref?.();
-          proc.once?.('exit', finish);
-          proc.once?.('close', finish);
-          proc.once?.('error', finish);
-          try { terminateChild(proc, 'SIGTERM'); } catch { finish(); }
-        });
-        if (child === proc) child = null;
-      } else if (adoptedPid) {
-        try {
-          killImpl(adoptedPid, 'SIGTERM');
-        } catch (err) {
-          if (err?.code !== 'ESRCH') log.warn?.('停止 NapCat 进程失败:', err?.message || err);
-        }
-        const rounds = Math.max(1, Math.ceil(killTimeoutMs / 120));
-        for (let i = 0; i < rounds && pidAliveImpl(adoptedPid); i += 1) {
-          await new Promise((resolve) => setTimeout(resolve, 120));
-        }
-        if (pidAliveImpl(adoptedPid)) {
-          try { killImpl(adoptedPid, 'SIGKILL'); } catch {}
-        }
-      }
-      removePidFile();
-      adopted = false;
+      await new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(() => {
+          try { proc.kill?.('SIGKILL'); } catch {}
+          finish();
+        }, killTimeoutMs);
+        timer.unref?.();
+        proc.once?.('exit', finish);
+        proc.once?.('close', finish);
+        proc.once?.('error', finish);
+        try { proc.kill?.(); } catch { finish(); }
+      });
+      if (child === proc) child = null;
       if (processState.running) {
-        processState = { ...processState, running: false, exitedAt: now() };
+        processState.running = false;
+        processState.exitedAt = now();
       }
       resetLoginState('stopped');
     })().finally(() => { stoppingPromise = null; });
@@ -1152,16 +967,7 @@ export function createNapcatManager(options = {}) {
     closed = true;
     stopPolling();
     try { downloadAbort?.abort(); } catch {}
-    // 注意：不停止 NapCat。它以 detached 方式常驻后台，
-    // 下次启动小鱼（包括 git pull 更新）会通过 pid 文件 + WebUI 探活沿用它，保持 QQ 登录态。
-    try { child?.unref?.(); } catch {}
-  }
-
-  function webuiUrlWithToken() {
-    const base = `http://127.0.0.1:${Number(webuiPort)}/webui`;
-    const token = readWebuiConfig()?.token;
-    if (typeof token === 'string' && token.trim()) return `${base}?token=${encodeURIComponent(token.trim())}`;
-    return base;
+    try { await stop(); } catch {}
   }
 
   function status() {
@@ -1189,7 +995,7 @@ export function createNapcatManager(options = {}) {
       exitCode: processState.exitCode,
       exitedAt: processState.exitedAt,
       processError: processState.error,
-      webuiUrl: webuiUrlWithToken(),
+      webuiUrl: `http://127.0.0.1:${Number(webuiPort)}/webui`,
       wsUrl,
       onebotConfig: inspectOnebotConfig(),
       login: {
@@ -1214,7 +1020,6 @@ export function createNapcatManager(options = {}) {
     startInstall,
     waitForInstall,
     start,
-    ensureRunning,
     stop,
     poll,
     refreshQr,

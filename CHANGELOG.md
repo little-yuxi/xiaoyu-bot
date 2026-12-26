@@ -12,7 +12,6 @@
 
 ### 修复
 
-- Windows 一键 QQ 接入的 NapCat 改为随机器人启动并常驻后台：以独立进程启动、日志写到 `data/napcat/napcat.log`、PID 写到 `data/napcat/napcat.pid`；停止或重启小鱼（包括 `git pull` 更新后重启）不再结束 NapCat，下次启动会探测并沿用同一个进程，QQ 无需重新扫码、OneBot 连接也无需重连；只有控制台「停止 NapCat」或重启电脑才结束它（停止时按进程树结束，连带 NapCat 的 Worker 一起退出，不会残留后台进程）；控制台跳转 NapCat WebUI 的链接自动带上本机 token；过期或被复用的 PID 文件会被识别并重新拉起 NapCat。补充 4 项回归测试（全量 175 项）。
 - Windows 一键 QQ 接入改为独立 QQNT 登录数据：启动 NapCat 时用 `NAPCAT_QQ_DATA_DIR` 把 QQ 内核数据目录指到 `data/napcat/profile/`（同时固定 `NAPCAT_WORKDIR` 保持 NapCat 自己的配置位置；并把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 也指向该目录做兜底），登录库不再与电脑上同时运行/登录过的桌面 QQ 共用；启动时用 `-q <QQ号>` 指定快速登录账号，使重启或更新后免扫码（升级到这版因登录数据目录切换，需要再扫一次码）。
 - 修复 Windows 一键 QQ 接入扫码登录后仍可能没记住 QQ、重启又要扫码：改为服务端定时轮询 NapCat 登录状态（关闭或切走控制台页面也会继续检测），扫码成功后登录信息未就绪时会自动重试获取 QQ 号，写入失败也会重试；NapCat 的登录、快速登录提示和失败原因会显示在终端和控制台错误栏。
 - Windows 一键 QQ 接入：扫码登录成功后把 QQ 写入 NapCat 的 `autoLoginAccount`（优先调用 `SetQuickLoginQQ`，失败时回退直接更新 `webui.json`），启动时带快速登录账号，重启或更新后不必默认重新扫码；快速登录失败或登录记录失效时仍回退二维码。补充 1 项回归测试（全量 171 项）。

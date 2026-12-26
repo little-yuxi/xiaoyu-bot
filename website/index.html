@@ -72,7 +72,7 @@
         <article class="feature">
           <div class="ficon">04</div>
           <h3>网页控制台与主题可自定义</h3>
-          <p>自带 <code>/console/</code> 网页控制台：登录、QQ 接入（填 OneBot 地址/token、白名单与主人 QQ，测试连接并即时切换；Windows 可在页面一键下载并启动 NapCat、扫码登录后自动切换并记住该 QQ 自动快速登录，NapCat 常驻后台、重启小鱼或更新免扫码）、插件开关、插件页、品牌/主题/口令、更新检查与演练聊天；主人私聊还能用 <code>~主人</code>、<code>~插件</code>、<code>~指令</code> 管理插件与指令开关。支持 PWA 安装到桌面。上传/裁剪/分类的素材库管理将在后续版本提供。</p>
+          <p>自带 <code>/console/</code> 网页控制台：登录、QQ 接入（填 OneBot 地址/token、白名单与主人 QQ，测试连接并即时切换；Windows 可在页面一键下载并启动 NapCat、扫码登录后自动切换并记住该 QQ 自动快速登录）、插件开关、插件页、品牌/主题/口令、更新检查与演练聊天；主人私聊还能用 <code>~主人</code>、<code>~插件</code>、<code>~指令</code> 管理插件与指令开关。支持 PWA 安装到桌面。上传/裁剪/分类的素材库管理将在后续版本提供。</p>
         </article>
         <article class="feature">
           <div class="ficon">05</div>
@@ -160,10 +160,10 @@ node src/cli.mjs start</code></pre>
         <div class="step">
           <span class="step-num">3</span>
           <h3>接上 QQ 适配器</h3>
-          <p>Windows 可直接在「QQ 接入」页一键下载并启动 NapCat，扫码登录后自动接上并记住该 QQ；NapCat 会常驻后台，停止或重启小鱼（含更新）不打断登录、不用重新扫码或重连（登录态失效时仍会要扫码）。其他系统填 NapCat / OneBot 11 正向 WebSocket 地址、token、访问白名单和主人 QQ，测试连接后保存即生效，不用手改 <code>config.json</code> 也不用重启；没有真实 QQ 也可以先用默认 mock 适配器在「演练聊天」里试指令。</p>
+          <p>Windows 可直接在「QQ 接入」页一键下载并启动 NapCat，扫码登录后自动接上并记住该 QQ，下次启动自动快速登录；其他系统填 NapCat / OneBot 11 正向 WebSocket 地址、token、访问白名单和主人 QQ，测试连接后保存即生效，不用手改 <code>config.json</code> 也不用重启；没有真实 QQ 也可以先用默认 mock 适配器在「演练聊天」里试指令。</p>
         </div>
       </div>
-      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 175 tests passed · secret scan passed</div>
+      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 171 tests passed · secret scan passed</div>
       <div class="qr-card">
         <img src="qr-github.svg" width="132" height="132" alt="小鱼机器人 GitHub 仓库二维码" loading="lazy">
         <div>

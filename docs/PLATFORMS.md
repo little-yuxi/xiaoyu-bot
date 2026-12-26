@@ -9,7 +9,7 @@
 1. 安装 **Node.js 22.14 或更新版本**（<https://nodejs.org/>，Windows/macOS 用官方安装包，Linux 用发行版或 Node 官方二进制）。
 2. 不需要 `npm install`、数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
-4. 需要真实 QQ 时，Windows 可在控制台「QQ 接入」页一键下载并启动 NapCat（之后随机器人常驻后台），其他系统另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；没有 QQ 也能用 mock 适配器演练指令。
+4. 需要真实 QQ 时，Windows 可在控制台「QQ 接入」页一键下载并启动 NapCat，其他系统另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；没有 QQ 也能用 mock 适配器演练指令。
 5. 从 git 源码运行时，`node src/cli.mjs start` 检测到官方素材缺失会自动下载（约 698 MB，需联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`；带素材的发布安装包无需此步。
 6. 动态卡片用无头 Chromium 截图：Windows/macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`（如 `sudo apt install chromium`），也可用 `CHROME_BIN` 指定浏览器路径。缺少浏览器时日历/热榜/指令菜单回退文字卡，米游社部分卡片会提示安装。截图进程会常驻复用（空闲 120 秒自动关闭、崩溃自动重启）、多卡并行并带内存 LRU 缓存，可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整。
 
@@ -120,10 +120,10 @@ node src/cli.mjs start
 小鱼机器人在 Windows 上运行时，控制台「QQ 接入」页顶部会显示「一键接入 QQ（Windows）」：
 
 1. 点「下载并安装 NapCat（约 118MB）」：下载 NapCat v4.18.42 便携包（XingYunStar/NapCatQQ 归档，优先走 `gh-proxy.com` 镜像并校验 sha256），解压到数据目录 `data/napcat/`，写入 `webui.json`（只监听 `127.0.0.1:6099`）和启用本机 `127.0.0.1:3001` WebSocket 服务器的 `onebot11.json`；
-2. 装好后 NapCat 会随机器人启动（第一次也可点「启动 NapCat」），用手机 QQ 扫页面上的二维码登录机器人 QQ 小号（二维码由控制台在本地渲染，登录与验证码都在 NapCat 中完成，控制台不保存 QQ 密码）；登录成功后会把该 QQ 记到 NapCat 的 `webui.json`（`autoLoginAccount`），下次启动用 `-q` 自动快速登录。NapCat 会**常驻后台**（独立进程 + `data/napcat/napcat.pid`，日志在 `data/napcat/napcat.log`）：停止、重启小鱼或 `git pull` 更新后重启都不会结束它，下次启动探测到 PID 存活就直接沿用同一个进程，**不需要重新扫码，OneBot 连接也不用断开重连**；只有点「停止 NapCat」或重启电脑才结束它。NapCat 的 QQNT 登录数据隔离在 `data/napcat/profile/`（通过 NapCat 的 `NAPCAT_QQ_DATA_DIR` 指向该目录，并固定 `NAPCAT_WORKDIR`；另把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 也指向该目录兜底），不再和电脑上同时开着的桌面 QQ 共用登录库（升级后第一次需再扫一次码）；失败或登录记录失效时仍回退二维码；
-3. 登录成功后控制台会自动把适配器切到「接入 QQ」，不需要手改配置或重启；页面也会显示昵称/QQ 号、PID 和自动切换结果。控制台里「打开 NapCat WebUI」的链接会自动带上 `webui.json` 的 token，不用手填。
+2. 点「启动 NapCat」，用手机 QQ 扫页面上的二维码登录机器人 QQ 小号（二维码由控制台在本地渲染，登录与验证码都在 NapCat 中完成，控制台不保存 QQ 密码）；登录成功后会把该 QQ 记到 NapCat 的 `webui.json`（`autoLoginAccount`），下次启动用 `-q` 自动快速登录。NapCat 的 QQNT 登录数据隔离在 `data/napcat/profile/`（通过 NapCat 的 `NAPCAT_QQ_DATA_DIR` 指向该目录，并固定 `NAPCAT_WORKDIR`；另把 `USERPROFILE`/`HOME`/`PUBLIC`/`APPDATA`/`LOCALAPPDATA`/`TEMP`/`TMP` 也指向该目录兜底），不再和电脑上同时开着的桌面 QQ 共用登录库（升级后第一次需再扫一次码）；失败或登录记录失效时仍回退二维码；
+3. 登录成功后控制台会自动把适配器切到「接入 QQ」，不需要手改配置或重启；页面也会显示昵称/QQ 号、PID 和自动切换结果。
 
-需要彻底结束 NapCat 时点控制台的「停止 NapCat」（只停小鱼不会停它，重启电脑也会结束）。一键接入目前只支持 Windows；其他系统或想用自己安装的协议端时，按下面的手动方式接上任意 OneBot 11 正向 WebSocket 实现（NapCat、LuckyLillia 等都可以）。
+需要退出时点「停止 NapCat」。一键接入目前只支持 Windows；其他系统或想用自己安装的协议端时，按下面的手动方式接上任意 OneBot 11 正向 WebSocket 实现（NapCat、LuckyLillia 等都可以）。
 
 ### 手动接入（所有系统）
 

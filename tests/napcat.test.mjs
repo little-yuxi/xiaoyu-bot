@@ -361,6 +361,211 @@ test('NapCat 自动登录账号：已有配置保留，接口失败时回退直�
   await manager.close();
 });
 
+test('NapCat 常驻：停止小鱼不杀进程，下次启动沿用，WebUI 链接自动带 token，手动停止才结束', async () => {
+  const dataDir = tmpDir();
+  prepareInstalled(dataDir);
+  const fakeProc = new FakeProcess();
+  let unrefCalls = 0;
+  fakeProc.unref = () => { unrefCalls += 1; };
+  const spawned = [];
+  const manager1 = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: {} }) }),
+    spawnImpl: (cmd, args, opts) => {
+      spawned.push({ cmd, args, opts });
+      return fakeProc;
+    },
+    pollIntervalMs: 60000,
+  });
+  const started = await manager1.start();
+  assert.equal(started.running, true);
+  assert.equal(spawned.length, 1);
+  // 后台常驻、独立进程组，输出写日志文件，父进程退出不会带走它
+  assert.equal(spawned[0].opts.detached, true);
+  assert.equal(spawned[0].opts.stdio[0], 'ignore');
+  assert.equal(typeof spawned[0].opts.stdio[1], 'number');
+  assert.equal(typeof spawned[0].opts.stdio[2], 'number');
+  assert.equal(unrefCalls, 1);
+  const pidFile = path.join(dataDir, 'napcat', 'napcat.pid');
+  assert.equal(fs.readFileSync(pidFile, 'utf8'), '4242');
+  const token = JSON.parse(fs.readFileSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json'), 'utf8')).token;
+  assert.equal(started.webuiUrl, `http://127.0.0.1:6099/webui?token=${encodeURIComponent(token)}`);
+
+  // 停止机器人（close）不会结束 NapCat，pid 文件保留供下次探测
+  await manager1.close();
+  assert.equal(fakeProc.killCalls.length, 0);
+  assert.equal(fs.existsSync(pidFile), true);
+
+  // 下次启动：pid 存活 + WebUI 能登录 → 直接沿用，不再 spawn
+  const kills = [];
+  let alive = true;
+  const adoptLogin = [];
+  const manager2 = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: async (url, opts = {}) => {
+      const pathname = new URL(url).pathname;
+      adoptLogin.push(pathname);
+      assert.equal(pathname, '/api/auth/login');
+      assert.equal(JSON.parse(opts.body).hash, sha256(Buffer.from(`${token}.napcat`)));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: { Credential: 'cred-adopt' } }) };
+    },
+    spawnImpl: () => { throw new Error('不应该重新启动 NapCat'); },
+    pidAliveImpl: () => alive,
+    killImpl: (pid, signal) => { kills.push([pid, signal]); alive = false; },
+    pollIntervalMs: 60000,
+  });
+  const adopted = await manager2.ensureRunning();
+  assert.equal(adopted.running, true);
+  assert.equal(adopted.pid, 4242);
+  assert.equal(adoptLogin.length, 1);
+  const autoStartedSecond = await manager2.start();
+  assert.equal(autoStartedSecond.running, true);
+  assert.equal(adoptLogin.length, 1);
+  await manager2.close();
+  assert.equal(kills.length, 0);
+
+  // 只有显式点「停止 NapCat」才结束沿用的进程
+  const manager3 = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: { Credential: 'cred-adopt' } }) }),
+    spawnImpl: () => { throw new Error('不应该重新启动 NapCat'); },
+    pidAliveImpl: () => alive,
+    killImpl: (pid, signal) => { kills.push([pid, signal]); alive = false; },
+    pollIntervalMs: 60000,
+  });
+  await manager3.ensureRunning();
+  const stopped = await manager3.stop();
+  assert.deepEqual(kills, [[4242, 'SIGTERM']]);
+  assert.equal(stopped.running, false);
+  assert.equal(fs.existsSync(pidFile), false);
+  await manager3.close();
+});
+
+test('NapCat 随机器人启动自动拉起，关闭 app 不停止它，下次启动沿用', async () => {
+  const tmp = tmpDir();
+  const dataDir = path.join(tmp, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  prepareInstalled(dataDir);
+  const configPath = path.join(tmp, 'config.json');
+  fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, access: { allowAll: true } }));
+  const fakeProc = new FakeProcess();
+  fakeProc.unref = () => {};
+  const spawned = [];
+  const app1 = await createApp({
+    configPath,
+    dataDir,
+    adminToken: 'unit-token',
+    logger,
+    napcatOptions: {
+      platform: 'win32',
+      fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: {} }) }),
+      spawnImpl: (cmd, args, opts) => {
+        spawned.push({ cmd, args, opts });
+        return fakeProc;
+      },
+      pollIntervalMs: 60000,
+    },
+  });
+  for (let i = 0; i < 100 && spawned.length === 0; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(spawned.length, 1);
+  assert.equal(app1.napcat.status().running, true);
+  await app1.close();
+  assert.equal(fakeProc.killCalls.length, 0);
+  const pidFile = path.join(dataDir, 'napcat', 'napcat.pid');
+  assert.equal(fs.existsSync(pidFile), true);
+
+  let logins = 0;
+  const app2 = await createApp({
+    configPath,
+    dataDir,
+    adminToken: 'unit-token',
+    logger,
+    napcatOptions: {
+      platform: 'win32',
+      fetchImpl: async (url, opts = {}) => {
+        const pathname = new URL(url).pathname;
+        if (pathname === '/api/auth/login') {
+          logins += 1;
+          const token = JSON.parse(fs.readFileSync(path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json'), 'utf8')).token;
+          assert.equal(JSON.parse(opts.body).hash, sha256(Buffer.from(`${token}.napcat`)));
+          return { ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: { Credential: 'cred-restart' } }) };
+        }
+        if (pathname === '/api/QQLogin/CheckLoginStatus') {
+          return { ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: { isLogin: true, isOffline: false, loginPhase: 'logged_in' } }) };
+        }
+        if (pathname === '/api/QQLogin/GetQQLoginInfo') {
+          return { ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: { uin: '123456789', nick: '沿用测试', online: true } }) };
+        }
+        return { ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: null }) };
+      },
+      spawnImpl: () => { throw new Error('不应该重新启动 NapCat'); },
+      pidAliveImpl: () => true,
+      killImpl: () => { throw new Error('close 不应该杀 NapCat'); },
+      pollIntervalMs: 60000,
+    },
+  });
+  for (let i = 0; i < 100 && app2.napcat.status().pid !== 4242; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(logins >= 1, true);
+  assert.equal(app2.napcat.status().running, true);
+  assert.equal(app2.napcat.status().pid, 4242);
+  await app2.close();
+  assert.equal(fs.existsSync(pidFile), true);
+});
+
+test('NapCat 沿用常驻进程：刚启动的 PID 会等 WebUI 就绪，陈旧 PID 不误用', async () => {
+  const dataDir = tmpDir();
+  prepareInstalled(dataDir);
+  const configDir = path.join(dataDir, 'napcat', 'napcat', 'config');
+  fs.mkdirSync(configDir, { recursive: true });
+  fs.writeFileSync(path.join(configDir, 'webui.json'), JSON.stringify({ host: '127.0.0.1', port: 6099, token: 'stale-token' }));
+  const pidPath = path.join(dataDir, 'napcat', 'napcat.pid');
+  const webuiDown = async () => { throw new Error('connect ECONNREFUSED 127.0.0.1:6099'); };
+
+  // 刚拉起（pid 文件是新的）但 WebUI 还没就绪：沿用等轮询，不重复启动
+  fs.writeFileSync(pidPath, '5150');
+  const fresh = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: webuiDown,
+    spawnImpl: () => { throw new Error('不应该重新启动 NapCat'); },
+    pidAliveImpl: () => true,
+    pollIntervalMs: 60000,
+  });
+  const adopted = await fresh.start();
+  assert.equal(adopted.running, true);
+  assert.equal(adopted.pid, 5150);
+  await fresh.close();
+
+  // 很久以前的 pid 文件（例如重启电脑后 PID 被别的进程复用）：不沿用，重新拉起
+  const old = new Date(Date.now() - 5 * 60 * 1000);
+  fs.utimesSync(pidPath, old, old);
+  const spawned = [];
+  const restarted = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: webuiDown,
+    spawnImpl: (cmd, args, opts) => {
+      spawned.push({ cmd, args, opts });
+      return new FakeProcess();
+    },
+    pidAliveImpl: () => true,
+    pollIntervalMs: 60000,
+  });
+  const st = await restarted.start();
+  assert.equal(spawned.length, 1);
+  assert.equal(st.running, true);
+  assert.equal(st.pid, 4242);
+  assert.equal(fs.readFileSync(pidPath, 'utf8'), '4242');
+  await restarted.close();
+});
+
 test('控制台 NapCat 接口：未登录 401，非 Windows 返回说明，二维码库可访问', async () => {
   const tmp = tmpDir();
   const configPath = path.join(tmp, 'config.json');
@@ -391,4 +596,40 @@ test('控制台 NapCat 接口：未登录 401，非 Windows 返回说明，二�
   } finally {
     await app.close();
   }
+});
+
+test('NapCat 停止：Windows 下结束整棵进程树，不只杀主进程', async () => {
+  const dataDir = tmpDir();
+  prepareInstalled(dataDir);
+  const fakeProc = new FakeProcess();
+  fakeProc.spawnfile = path.join(dataDir, 'napcat', 'node.exe');
+  const killCalls = [];
+  let started = 0;
+  const manager = createNapcatManager({
+    dataDir,
+    platform: 'win32',
+    fetchImpl: async (url) => {
+      const pathname = new URL(url).pathname;
+      let body = { code: 0, data: { Credential: 'cred-tree' } };
+      if (pathname === '/api/QQLogin/CheckLoginStatus') body = { code: 0, data: { isLogin: false, loginPhase: 'waiting_qr' } };
+      else if (pathname !== '/api/auth/login') body = { code: 0, data: null };
+      return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+    },
+    spawnImpl: () => { started += 1; return fakeProc; },
+    killImpl: (pid, signal) => {
+      killCalls.push([pid, signal]);
+      setImmediate(() => fakeProc.emit('exit', 0, null));
+    },
+    pollIntervalMs: 60000,
+    killTimeoutMs: 100,
+  });
+  const st = await manager.start();
+  assert.equal(st.running, true);
+  const stopped = await manager.stop();
+  assert.equal(started, 1);
+  // Windows 上传的是真实的 ChildProcess（带 spawnfile）：走 killImpl（taskkill /T）结束整棵树，而不是 proc.kill 只杀主进程
+  assert.deepEqual(killCalls, [[fakeProc.pid, 'SIGTERM']]);
+  assert.deepEqual(fakeProc.killCalls, []);
+  assert.equal(stopped.running, false);
+  await manager.close();
 });

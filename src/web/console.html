@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261226quick">
+  <link rel="stylesheet" href="/console/console.css?v=20261226keep">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -130,7 +130,7 @@
             </div>
             <ol class="steps">
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
-              <li><b>接入 QQ</b><span>Windows 电脑可在「QQ 接入」页点「一键接入」，让控制台下载、启动 NapCat 并显示扫码登录；也可以手动填 NapCat 的正向 WS 地址和 token。</span></li>
+              <li><b>接入 QQ</b><span>Windows 电脑可在「QQ 接入」页点「一键接入」，让控制台下载、启动 NapCat 并显示扫码登录；启动后 NapCat 常驻后台，重启小鱼不用重新扫码。也可以手动填 NapCat 的正向 WS 地址和 token。</span></li>
               <li><b>配白名单</b><span>在「QQ 接入」页填允许私聊的 QQ 号和群号；不填时真实 QQ 消息会被忽略。</span></li>
               <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
@@ -175,7 +175,7 @@
             <button type="button" class="ghost" id="napcatRefreshQrBtn" hidden>刷新二维码</button>
             <a class="button-link" id="napcatWebuiLink" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener" hidden>打开 NapCat WebUI ↗</a>
           </div>
-          <p class="fineprint">控制台会用 XingYunStar/NapCatQQ 的 NapCat v4.18.42 归档包安装到数据目录的 <code>napcat/</code>，校验 sha256 后写入本机 OneBot 11 配置（<code>ws://127.0.0.1:3001</code>）；QQ 扫码只在 NapCat 完成，不保存 QQ 密码，登录成功后会自动切换到「接入 QQ」。</p>
+          <p class="fineprint">控制台会用 XingYunStar/NapCatQQ 的 NapCat v4.18.42 归档包安装到数据目录的 <code>napcat/</code>，校验 sha256 后写入本机 OneBot 11 配置（<code>ws://127.0.0.1:3001</code>）；QQ 扫码只在 NapCat 完成，不保存 QQ 密码，登录成功后会自动切换到「接入 QQ」。NapCat 独立运行在后台，停止或重启小鱼不会打断它的 QQ 登录；只有点「停止 NapCat」或重启电脑才会结束它。</p>
         </section>
         <div class="grid-2">
           <section class="card connection-card">
@@ -195,7 +195,7 @@
               <div><dt>最近错误</dt><dd id="qqLastError">—</dd></div>
             </dl>
             <div class="form-actions">
-              <a class="button-link" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener">打开 NapCat 登录页 ↗</a>
+              <a class="button-link" id="qqNapcatWebuiLink" href="http://127.0.0.1:6099/webui" target="_blank" rel="noopener">打开 NapCat 登录页 ↗</a>
               <span class="muted">NapCat 默认 WebUI 端口是 6099，改过就换成你的实际地址。</span>
             </div>
           </section>
@@ -329,6 +329,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261226quick"></script>
+  <script type="module" src="/console/console.js?v=20261226keep"></script>
 </body>
 </html>

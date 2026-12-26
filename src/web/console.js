@@ -277,6 +277,7 @@ function renderNapcat() {
   const stopBtn = $('#napcatStopBtn');
   const refreshBtn = $('#napcatRefreshQrBtn');
   const webuiLink = $('#napcatWebuiLink');
+  const qqWebuiLink = $('#qqNapcatWebuiLink');
   if (!napcat) {
     tag.textContent = '检查中…';
     tag.className = 'tag';
@@ -325,10 +326,10 @@ function renderNapcat() {
   desc.textContent = !installed
     ? '控制台会下载 NapCat 便携包（约 118MB）、校验后解压到数据目录，并写好在 127.0.0.1:3001 上的 OneBot 11 WebSocket 配置。'
     : !running
-      ? 'NapCat 已装好，点「启动 NapCat」开始；启动后在本页扫码登录 QQ 小号。'
+      ? 'NapCat 已装好。通常机器人启动时会自动拉起它；如果没在运行，点「启动 NapCat」即可。'
       : login.loggedIn
-        ? 'NapCat 运行中，QQ 已登录；小鱼会自动接入 ws://127.0.0.1:3001，切换结果见下方。'
-        : 'NapCat 正在运行，等待登录：在下方用手机 QQ 扫码，登录后会自动切到本机 OneBot WebSocket。';
+        ? 'NapCat 在后台运行，QQ 已登录；小鱼会自动接入 ws://127.0.0.1:3001，重启小鱼不会打断这个登录。'
+        : 'NapCat 正在后台运行，等待登录：在下方用手机 QQ 扫码，登录后会自动切到本机 OneBot WebSocket。';
 
   installBtn.hidden = installed || downloading || extracting;
   installBtn.disabled = napcatBusy;
@@ -341,6 +342,7 @@ function renderNapcat() {
   refreshBtn.disabled = napcatBusy;
   webuiLink.hidden = !running;
   webuiLink.href = napcat.webuiUrl || 'http://127.0.0.1:6099/webui';
+  if (qqWebuiLink) qqWebuiLink.href = napcat.webuiUrl || 'http://127.0.0.1:6099/webui';
 
   $('#napcatInstalledValue').textContent = installed ? `已安装（NapCat ${napcat.version || ''}）` : '未安装';
   $('#napcatProcessValue').textContent = running ? `运行中（PID ${napcat.pid ?? '—'}）` : '未运行';

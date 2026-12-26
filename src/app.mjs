@@ -179,6 +179,7 @@ export async function createApp({
   host,
   port,
   adminToken,
+  napcatOptions,
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -233,6 +234,7 @@ export async function createApp({
   await adapter.start();
 
   const napcat = createNapcatManager({
+    ...(napcatOptions || {}),
     dataDir: resolvedDataDir,
     logger: typeof log.child === 'function' ? log.child('napcat') : log,
     onLoggedIn: () => autoSwitchToNapcat(),
@@ -710,6 +712,15 @@ export async function createApp({
   const actualPort = typeof address === 'object' && address ? address.port : config.server.port;
   log.info(`小鱼机器人已启动：http://${config.server.host}:${actualPort}/console/`);
   if (tokenSource === 'generated') log.info(`初始管理员令牌已写入 ${adminTokenFile}`);
+  // Windows 上 NapCat 已安装时就随机器人自动在后台启动/沿用；
+  // 停止机器人不会关掉它，下次启动会探测并沿用现有进程。
+  if (napcat.supported) {
+    napcat.ensureRunning().then((st) => {
+      if (st?.running) log.info('NapCat 已在后台运行（重启小鱼不会打断它的 QQ 登录）');
+    }).catch((err) => {
+      log.warn?.('自动启动 NapCat 失败:', err?.message || err);
+    });
+  }
 
   return {
     config,

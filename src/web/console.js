@@ -290,7 +290,7 @@ function renderNapcat() {
   const extracting = install.phase === 'extracting';
   const installed = Boolean(napcat.installed);
   const running = Boolean(napcat.running);
-  const errorText = install.error || login.error || napcat.processError || '';
+  const errorText = install.error || login.error || login.napcatError || napcat.processError || '';
 
   if (!napcat.featureSupported) {
     tag.textContent = '仅 Windows';

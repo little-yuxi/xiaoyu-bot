@@ -208,6 +208,7 @@ export function createNapcatManager(options = {}) {
     webuiTimeoutMs = 2000,
     killTimeoutMs = 3000,
     qrFetchMinIntervalMs = 2500,
+    pollIntervalMs = 1500,
   } = options;
   if (!dataDir) throw new Error('createNapcatManager 需要 dataDir');
   if (typeof fetchImpl !== 'function') throw new Error('createNapcatManager 需要 fetch');
@@ -245,6 +246,7 @@ export function createNapcatManager(options = {}) {
   let credentialToken = '';
   let credentialAt = 0;
   let pollingPromise = null;
+  let pollTimer = null;
   let lastQrFetchAt = 0;
   let lastLoggedIn = false;
   let recordedQuickUin = '';
@@ -353,12 +355,12 @@ export function createNapcatManager(options = {}) {
   // 快速登录失败、登录记录过期或触发设备验证时，NapCat 仍会回落到二维码。
   async function rememberQuickAccount(uin) {
     const account = normalizeQuickAccount(uin);
-    if (!account) return;
+    if (!account) return false;
     try {
       await webuiCall('/QQLogin/SetQuickLoginQQ', { uin: account });
       if (normalizeQuickAccount(readWebuiConfig()?.autoLoginAccount) === account) {
         log.info?.('已记住登录成功的 QQ，下次启动会尝试自动快速登录');
-        return;
+        return true;
       }
     } catch (err) {
       log.warn?.('NapCat 快速登录账号写入失败，改为直接更新 webui.json:', err?.message || err);
@@ -369,8 +371,10 @@ export function createNapcatManager(options = {}) {
       webui.autoLoginAccount = account;
       writeJsonFile(webuiPath, webui, 0o600);
       log.info?.('已记住登录成功的 QQ，下次启动会尝试自动快速登录');
+      return true;
     } catch (err) {
       log.warn?.('自动登录 QQ 保存失败:', err?.message || err);
+      return false;
     }
   }
 
@@ -689,12 +693,18 @@ export function createNapcatManager(options = {}) {
     const offline = data?.isOffline === true;
     loginState.isOffline = offline;
     loginState.phase = cleanText(data?.loginPhase, 48);
-    loginState.napcatError = cleanText(data?.loginError, 300);
+    const nextNapcatError = cleanText(data?.loginError, 300);
+    if (nextNapcatError && nextNapcatError !== loginState.napcatError) {
+      log.warn?.(`NapCat 登录提示：${nextNapcatError}`);
+    }
+    loginState.napcatError = nextNapcatError;
     if (isLogin) {
       loginState.loggedIn = true;
       loginState.qr = '';
       loginState.qrUpdatedAt = null;
-      if (!loginState.info) {
+      // 扫码成功和 OneBot 初始化之间有一个很短的窗口：CheckLoginStatus 已返回 isLogin，
+      // 但 GetQQLoginInfo 还是空的。没拿到 uin 时下一轮继续取，避免永远记不住账号。
+      if (!loginState.info || !normalizeQuickAccount(loginState.info.uin)) {
         try {
           const info = await webuiCall('/QQLogin/GetQQLoginInfo', {});
           loginState.info = {
@@ -708,7 +718,8 @@ export function createNapcatManager(options = {}) {
       const quickUin = normalizeQuickAccount(loginState.info?.uin);
       if (quickUin && recordedQuickUin !== quickUin) {
         recordedQuickUin = quickUin;
-        await rememberQuickAccount(quickUin);
+        const saved = await rememberQuickAccount(quickUin);
+        if (!saved) recordedQuickUin = '';
       }
       if (!lastLoggedIn) {
         lastLoggedIn = true;
@@ -753,6 +764,24 @@ export function createNapcatManager(options = {}) {
     return pollingPromise;
   }
 
+  // 扫描二维码后关掉控制台页面/切换标签时，前端不再来查询状态；
+  // 服务端自己定时轮询，保证扫码成功一定会被看到并记住 QQ 号。
+  function startPolling() {
+    if (pollTimer || closed) return;
+    pollTimer = setInterval(() => {
+      if (closed || !processState.running) return;
+      poll().catch(() => {});
+    }, pollIntervalMs);
+    pollTimer.unref?.();
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
   async function start() {
     if (closed) throw httpError(503, '服务正在关闭');
     if (!supported) throw httpError(400, '一键接入目前只支持 Windows 电脑；其他系统请按 docs/PLATFORMS.md 手动接入 QQ');
@@ -787,6 +816,7 @@ export function createNapcatManager(options = {}) {
     child = proc;
     processState = { running: true, pid: proc.pid ?? null, startedAt: now(), exitCode: null, exitedAt: null, error: '' };
     attachProcess(proc);
+    startPolling();
     log.info?.(`NapCat 已启动（PID ${processState.pid ?? '未知'}），等待 WebUI 就绪…`);
     return status();
   }
@@ -796,6 +826,7 @@ export function createNapcatManager(options = {}) {
     const finish = (code, signal, error) => {
       if (finalized) return;
       finalized = true;
+      stopPolling();
       if (child === proc) child = null;
       processState.running = false;
       processState.exitCode = typeof code === 'number' ? code : null;
@@ -811,7 +842,14 @@ export function createNapcatManager(options = {}) {
     proc.once('exit', (code, signal) => finish(code, signal, null));
     const onLine = (line) => {
       const text = String(line).replace(/\x1b\[[0-9;]*m/g, '').trim();
-      if (text) log.debug?.(`[napcat] ${text.slice(0, 300)}`);
+      if (!text) return;
+      // NapCat 自己的日志平时只放 debug；登录/快速登录这几类关键提示直接显示在终端，
+      // 方便看不出二维码、快速登录失败时定位原因（二维码图案行很长，不会被匹配）。
+      if (text.length <= 320 && /自动快速登录|快速登录|登录失败|登录异常|登录提示|登录服务|二维码|已登录|已退出|WebUI is disabled|WebUi|Login Error/i.test(text)) {
+        log.info?.(`[napcat] ${text}`);
+      } else {
+        log.debug?.(`[napcat] ${text.slice(0, 300)}`);
+      }
     };
     for (const stream of [proc.stdout, proc.stderr]) {
       if (!stream || typeof stream.on !== 'function') continue;
@@ -832,6 +870,7 @@ export function createNapcatManager(options = {}) {
   }
 
   async function stop() {
+    stopPolling();
     if (stoppingPromise) return stoppingPromise;
     const proc = child;
     if (!proc) {
@@ -895,6 +934,7 @@ export function createNapcatManager(options = {}) {
 
   async function close() {
     closed = true;
+    stopPolling();
     try { downloadAbort?.abort(); } catch {}
     try { await stop(); } catch {}
   }

@@ -167,6 +167,7 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   const calls = [];
   let loginCount = 0;
   let statusCount = 0;
+  let infoCount = 0;
 
   const fakeFetch = async (url, opts = {}) => {
     const pathname = new URL(url).pathname;
@@ -189,7 +190,10 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
       } else if (pathname === '/api/QQLogin/RefreshQRcode') {
         body = { code: 0, data: { qrcodeurl: 'https://txz.qq.com/p?k=refreshed' } };
       } else if (pathname === '/api/QQLogin/GetQQLoginInfo') {
-        body = { code: 0, data: { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true } };
+        infoCount += 1;
+        body = infoCount === 1
+          ? { code: 0, data: {} }
+          : { code: 0, data: { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true } };
       } else if (pathname === '/api/QQLogin/SetQuickLoginQQ') {
         const payload = JSON.parse(opts.body);
         assert.deepEqual(payload, { uin: '123456789' });
@@ -216,6 +220,7 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
     },
     onLoggedIn: async () => { switched += 1; return { ok: true }; },
     killTimeoutMs: 200,
+    pollIntervalMs: 60000,
   });
 
   const started = await manager.start();
@@ -243,11 +248,18 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   st = manager.status();
   assert.equal(st.login.loggedIn, true);
   assert.equal(st.login.qr, '');
+  // 登录成功瞬间 QQ 信息还没就绪：先拿到空 uin，不能因此放弃记录账号
+  assert.equal(st.login.info.uin, '');
+  assert.equal(calls.filter((p) => p === '/api/QQLogin/SetQuickLoginQQ').length, 0);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(switched, 1);
+
+  await manager.poll();
+  st = manager.status();
   assert.deepEqual(st.login.info, { uin: '123456789', nick: '小鱼测试', avatarUrl: 'https://example.test/a.png', online: true });
   assert.equal(calls.filter((p) => p === '/api/QQLogin/SetQuickLoginQQ').length, 1);
   const webuiPath = path.join(dataDir, 'napcat', 'napcat', 'config', 'webui.json');
   assert.equal(JSON.parse(fs.readFileSync(webuiPath, 'utf8')).autoLoginAccount, '123456789');
-  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(switched, 1);
   st = manager.status();
   assert.equal(st.autoSwitch.attempted, true);
@@ -315,10 +327,14 @@ test('NapCat 自动登录账号：已有配置保留，接口失败时回退直�
       spawned.push({ cmd, args, opts });
       return fakeProc;
     },
+    pollIntervalMs: 25,
   });
   await manager.start();
   assert.equal(spawned[0].opts.env.NAPCAT_QUICK_ACCOUNT, '111111111');
-  await manager.poll();
+  // 不调用 manager.poll()：服务端后台定时轮询自己发现登录并记录账号
+  for (let i = 0; i < 80 && !calls.includes('/api/QQLogin/SetQuickLoginQQ'); i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
   assert.equal(calls.includes('/api/QQLogin/SetQuickLoginQQ'), true);
   const saved = JSON.parse(fs.readFileSync(configPath, 'utf8'));
   assert.equal(saved.autoLoginAccount, '222222222');

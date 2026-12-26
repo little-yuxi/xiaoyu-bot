@@ -161,7 +161,7 @@ node src/cli.mjs start
 | `node` 不是内部或外部命令 / command not found | Node.js 没装好或没进 PATH。重新安装 Node.js 22.14+ 并**重开终端**，用 `node --version` 确认 |
 | 启动报 `Unexpected token` 或 JSON 解析错误 | `config.json` 写坏了（多余逗号、引号不配对等）。看报错提示的文件行列，修正；不确定就用 `config.example.json` 重新复制再改 |
 | 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
-| 重启或更新后又要扫码 | Windows 一键接入会在扫码成功后记住该 QQ，下次启动自动快速登录；如果仍然弹出二维码，说明 QQ 本地登录记录失效、掉登录或触发了设备验证，再扫一次即可，属于 QQ 的安全机制 |
+| 重启或更新后又要扫码 | Windows 一键接入会在扫码成功后记住该 QQ，下次启动自动快速登录（先确认终端出现过「已记住登录成功的 QQ」或控制台已显示「已登录」再关闭）；如果仍然弹出二维码，看控制台「QQ 接入」页的红色提示或终端 `[napcat]` 日志：最常见的是 QQ 本地登录记录失效、掉登录或触发了设备验证，再扫一次即可，属于 QQ 的安全机制 |
 | 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 自动生成。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
 | 素材下载很慢或失败 | 网络问题，重试 `node scripts/fetch-assets.mjs`；已有部分会复用缓存（`~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
 | 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`（或在 `ownerUsers` 当主人），群号在 `allowedGroups` |

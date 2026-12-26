@@ -300,6 +300,9 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   assert.equal(spawnedAgain[0].opts.env.LOCALAPPDATA, path.join(profileDir, 'AppData', 'Local'));
   assert.equal(spawnedAgain[0].opts.env.TEMP, path.join(profileDir, 'Temp'));
   assert.equal(spawnedAgain[0].opts.env.TMP, path.join(profileDir, 'Temp'));
+  // QQ 内核数据目录走 NapCat 的专用环境变量，不依赖它是否读取 USERPROFILE/PUBLIC
+  assert.equal(spawnedAgain[0].opts.env.NAPCAT_QQ_DATA_DIR, profileDir);
+  assert.equal(spawnedAgain[0].opts.env.NAPCAT_WORKDIR, path.join(dataDir, 'napcat', 'napcat'));
   assert.equal(fs.existsSync(path.join(profileDir, 'Public')), true);
   assert.equal(fs.existsSync(path.join(profileDir, 'AppData', 'Roaming')), true);
   assert.equal(fs.existsSync(path.join(profileDir, 'Temp')), true);

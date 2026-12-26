@@ -290,6 +290,17 @@ test('NapCat 运行：启动、状态轮询、二维码刷新、登录后自动�
   await manager2.start();
   assert.equal(spawnedAgain.length, 1);
   assert.equal(spawnedAgain[0].opts.env.NAPCAT_QUICK_ACCOUNT, '123456789');
+  // 用 -q 指定快速登录账号，并把 QQNT 的登录数据隔离到 data/napcat/profile
+  assert.deepEqual(spawnedAgain[0].args, [path.join(dataDir, 'napcat', 'index.js'), '-q', '123456789']);
+  const profileDir = path.join(dataDir, 'napcat', 'profile');
+  assert.equal(spawnedAgain[0].opts.env.PUBLIC, path.join(profileDir, 'Public'));
+  assert.equal(spawnedAgain[0].opts.env.APPDATA, path.join(profileDir, 'AppData', 'Roaming'));
+  assert.equal(spawnedAgain[0].opts.env.LOCALAPPDATA, path.join(profileDir, 'AppData', 'Local'));
+  assert.equal(spawnedAgain[0].opts.env.TEMP, path.join(profileDir, 'Temp'));
+  assert.equal(spawnedAgain[0].opts.env.TMP, path.join(profileDir, 'Temp'));
+  assert.equal(fs.existsSync(path.join(profileDir, 'Public')), true);
+  assert.equal(fs.existsSync(path.join(profileDir, 'AppData', 'Roaming')), true);
+  assert.equal(fs.existsSync(path.join(profileDir, 'Temp')), true);
   await manager2.close();
 });
 
@@ -331,6 +342,7 @@ test('NapCat 自动登录账号：已有配置保留，接口失败时回退直�
   });
   await manager.start();
   assert.equal(spawned[0].opts.env.NAPCAT_QUICK_ACCOUNT, '111111111');
+  assert.deepEqual(spawned[0].args, [path.join(dataDir, 'napcat', 'index.js'), '-q', '111111111']);
   // 不调用 manager.poll()：服务端后台定时轮询自己发现登录并记录账号
   for (let i = 0; i < 80 && !calls.includes('/api/QQLogin/SetQuickLoginQQ'); i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 25));

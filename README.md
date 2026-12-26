@@ -86,7 +86,7 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 **Windows 电脑（推荐一键接入）**：启动后打开控制台 →「QQ 接入」→ 顶部「一键接入 QQ」：
 
 1. 点「下载并安装 NapCat（约 118MB）」。控制台会下载 NapCat v4.18.42 便携包（来自 XingYunStar/NapCatQQ 归档，镜像优先、校验 sha256）并解压到数据目录的 `napcat/`，同时写好启用本机 `127.0.0.1:3001` 的 OneBot 11 WebSocket 配置；
-2. 点「启动 NapCat」，页面会出现登录二维码；用手机 QQ 扫这个码登录**机器人 QQ 小号**（登录与验证码只在 NapCat 完成，控制台不保存 QQ 密码）。登录成功后会把该 QQ 记到本机 NapCat 配置里，之后重启或更新会优先自动快速登录，登录记录失效或触发设备验证时仍会回退二维码（失败原因会显示在控制台和终端，更新后第一次仍需先扫一次码）；
+2. 点「启动 NapCat」，页面会出现登录二维码；用手机 QQ 扫这个码登录**机器人 QQ 小号**（登录与验证码只在 NapCat 完成，控制台不保存 QQ 密码）。登录成功后会把该 QQ 记到本机 NapCat 配置里，之后重启或更新会用 `-q` 优先自动快速登录；登录数据单独放在 `data/napcat/profile/`，不和电脑上的桌面 QQ 共用（升级到带独立登录目录的版本后第一次仍需先扫一次码；登录记录失效或触发设备验证时也会回退二维码，失败原因会显示在控制台和终端）；
 3. 登录成功后控制台会自动把适配器切到「接入 QQ」，不用手改 `config.json`。
 
 **其他系统或想自己管理 NapCat**：
@@ -154,7 +154,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 |---|---|
 | `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」与插件开关会保存到这里（不写管理员令牌；保留磁盘上已有的 `adapter.accessToken`）；「QQ 接入」页会更新 `adapter` 与 `access`（含 token，0600） |
 | `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN` |
-| `data/napcat/`（一键接入时） | Windows 一键接入下载的 NapCat 便携版与配置：`webui.json`（仅 127.0.0.1:6099，0600）、`onebot11.json`（启用本机 127.0.0.1:3001 的 OneBot 11 WS 服务器） |
+| `data/napcat/`（一键接入时） | Windows 一键接入下载的 NapCat 便携版与配置：`webui.json`（仅 127.0.0.1:6099，0600）、`onebot11.json`（启用本机 127.0.0.1:3001 的 OneBot 11 WS 服务器）、`profile/`（QQNT 独立的登录数据目录，不和桌面 QQ 共用登录库） |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
 | `~/.xiaoyu-bot/app/{releases,current,previous}` | 更新器原子切换的版本目录与软链接（可用 `XIAOYU_BOT_INSTALL_DIR` 或 `--dir` 改） |

@@ -219,6 +219,7 @@ export function createNapcatManager(options = {}) {
   const rootDir = path.resolve(String(dataDir), 'napcat');
   const napcatDir = path.join(rootDir, 'napcat');
   const configDir = path.join(napcatDir, 'config');
+  const profileDir = path.join(rootDir, 'profile');
   const archivePath = path.join(rootDir, archiveName);
   const partPath = `${archivePath}.part`;
   const markerPath = path.join(rootDir, '.xiaoyu-napcat.json');
@@ -349,6 +350,27 @@ export function createNapcatManager(options = {}) {
   function normalizeQuickAccount(value) {
     const account = String(value ?? '').trim();
     return /^\d{5,15}$/.test(account) ? account : '';
+  }
+
+  // QQNT 在 Windows 默认从全机共享的 %PUBLIC%\Documents\Tencent\QQ\UserDataInfo.ini
+  // 找数据根目录，会和电脑上同时开着的桌面 QQ 共用登录库，导致登录态互相覆盖、
+  // 重启后无法快速登录。给 NapCat 单独的 PUBLIC/AppData/Temp 后，登录库落到
+  // data/napcat/profile 下，桌面 QQ 和机器人互不干扰。
+  function prepareProfileEnv() {
+    const publicDir = path.join(profileDir, 'Public');
+    const roamingDir = path.join(profileDir, 'AppData', 'Roaming');
+    const localDir = path.join(profileDir, 'AppData', 'Local');
+    const tempDir = path.join(profileDir, 'Temp');
+    for (const dir of [publicDir, roamingDir, localDir, tempDir]) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    return {
+      PUBLIC: publicDir,
+      APPDATA: roamingDir,
+      LOCALAPPDATA: localDir,
+      TEMP: tempDir,
+      TMP: tempDir,
+    };
   }
 
   // 扫码登录成功后记住该 QQ，下次启动交给 NapCat 自动快速登录；
@@ -798,12 +820,15 @@ export function createNapcatManager(options = {}) {
     if (savedQuickAccount) log.info?.('检测到已记住的 QQ，启动后尝试自动快速登录');
     const nodePath = path.join(rootDir, 'node.exe');
     const indexPath = path.join(rootDir, 'index.js');
+    const profileEnv = prepareProfileEnv();
+    const args = savedQuickAccount ? [indexPath, '-q', savedQuickAccount] : [indexPath];
     let proc;
     try {
-      proc = spawnImpl(nodePath, [indexPath], {
+      proc = spawnImpl(nodePath, args, {
         cwd: rootDir,
         env: {
           ...process.env,
+          ...profileEnv,
           ...(savedQuickAccount && !process.env.NAPCAT_QUICK_ACCOUNT ? { NAPCAT_QUICK_ACCOUNT: savedQuickAccount } : {}),
         },
         stdio: ['ignore', 'pipe', 'pipe'],

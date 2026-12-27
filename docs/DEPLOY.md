@@ -12,7 +12,7 @@ curl -fsSL https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts
 
 ```text
 /opt/xiaoyu-bot/
-├── current -> releases/0.4.0     当前版本
+├── current -> releases/0.4.1     当前版本
 ├── previous -> releases/0.3.x    上一版本（更新成功后自动保留）
 ├── releases/<版本>/              每次更新独立目录，更新包自带运行依赖
 ├── runtime/node/                 没有可用 Node.js 22.14+ 时自动装到这里

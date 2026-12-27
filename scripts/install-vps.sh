@@ -238,7 +238,7 @@ if [ "$OLD_TARGET" = "$RELEASE_DIR" ]; then
   OLD_TARGET=""
 fi
 if [ -n "$OLD_TARGET" ] && [ -d "$OLD_TARGET" ]; then
-  ln -sfn "$(basename "$OLD_TARGET")" "$INSTALL_DIR/previous"
+  ln -sfn "releases/$(basename "$OLD_TARGET")" "$INSTALL_DIR/previous"
 fi
 rm -rf "$RELEASE_DIR"
 mv "$STAGE" "$RELEASE_DIR"

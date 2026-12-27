@@ -174,7 +174,7 @@ function renderAssetPacks() {
 }
 
 function renderPlugins() {
-  const plugins = state.plugins || [];
+  const plugins = (state.plugins || []).filter((p) => !p.hidden);
   if (!plugins.length) {
     $('#pluginsList').innerHTML = '<div class="empty">还没有发现插件。</div>';
     return;
@@ -198,7 +198,7 @@ function renderPlugins() {
 }
 
 function renderPages() {
-  const pages = state.pages || [];
+  const pages = (state.pages || []).filter((pg) => !pg.hidden);
   if (!pages.length) {
     $('#pagesList').innerHTML = '<div class="empty">还没有插件注册页面。启用带有页面能力的插件后会出现在这里。</div>';
     return;

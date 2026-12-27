@@ -80,6 +80,8 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.equal(state.status, 200);
     assert.equal(state.body.plugins.length, 8);
     assert.equal(state.body.stats.commands, 5);
+    assert.equal(state.body.stats.pluginsTotal, 7);
+    assert.equal(state.body.plugins.find((p) => p.id === 'official.gallery').hidden, true);
     // 新安装默认只开基础指令菜单，轻量插件和游戏包默认停用待按需启用。
     assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);
     assert.ok(state.body.plugins.find((p) => p.id === 'official.dice').enabled === false);
@@ -107,6 +109,9 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     const page = await call('/p/official.gallery/index');
     assert.equal(page.status, 200);
     assert.match(page.body, /素材图鉴/);
+    const withGallery = await call('/api/state');
+    assert.equal(withGallery.body.plugins.find((p) => p.id === 'official.gallery').hidden, true);
+    assert.equal(withGallery.body.pages.find((p) => p.pluginId === 'official.gallery').hidden, true);
     assert.equal((await fetch(`${base}/p/official.gallery/index`)).status, 401);
     assert.equal((await fetch(`${base}/console/`, { headers: { cookie: '' } })).status, 200); // 静态控制台壳子
     const consoleHtml = await (await fetch(`${base}/console/`)).text();

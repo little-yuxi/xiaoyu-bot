@@ -449,12 +449,13 @@ export async function createApp({
   }
 
   function publicStats() {
-    const plugins = manager.listPlugins();
+    const plugins = manager.listPlugins().filter((p) => !p.hidden);
+    const pages = manager.listPages().filter((p) => !p.hidden);
     return {
       pluginsTotal: plugins.length,
       pluginsEnabled: plugins.filter((p) => p.enabled).length,
       commands: manager.listCommands().length,
-      pages: manager.listPages().length,
+      pages: pages.length,
       jobs: scheduler.list().length,
     };
   }

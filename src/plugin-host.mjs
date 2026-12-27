@@ -39,6 +39,7 @@ function normalizeManifest(raw, dir) {
     version: raw.version.trim(),
     apiVersion: String(raw.apiVersion || '1'),
     description: typeof raw.description === 'string' ? raw.description : '',
+    hidden: raw.hidden === true,
     author: typeof raw.author === 'string' ? raw.author : '',
     license: typeof raw.license === 'string' ? raw.license : '',
     homepage: typeof raw.homepage === 'string' ? raw.homepage : '',
@@ -645,6 +646,7 @@ export class PluginHost {
         version: manifest.version,
         apiVersion: manifest.apiVersion,
         description: manifest.description,
+        hidden: manifest.hidden === true,
         author: manifest.author,
         license: manifest.license,
         homepage: manifest.homepage,
@@ -664,6 +666,7 @@ export class PluginHost {
       slug: page.slug,
       title: page.title,
       nav: page.nav,
+      hidden: this.manifests.get(page.pluginId)?.manifest?.hidden === true,
       url: `/p/${encodeURIComponent(page.pluginId)}/${encodeURIComponent(page.slug)}`,
     }));
   }

@@ -2,6 +2,17 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.12（2026-12-27）
+
+### 界面
+
+- 控制台首页欢迎卡片插画改为比心图（`src/web/hero-bg.jpg`，取自内置指令卡片背景 `20261220-hoodie-peace-sign`）：宽屏时插画居于右侧并保留完整比心手势与人物面部，窄屏时排到文字下方；配合遮罩与页面底色柔和过渡。
+- 更新静态资源版本号与 PWA 缓存版本（v14），确保刷新后立即拿到新插画和样式。
+
+### 文档与测试
+
+- 版本号升至 `0.3.12`，CHANGELOG、README、`docs/QUICKSTART.md`、`docs/CHECKLIST.md` 与官网文案同步。
+
 ## 0.3.11（2026-12-27）
 
 ### 界面

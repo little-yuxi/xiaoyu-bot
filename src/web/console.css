@@ -147,14 +147,12 @@ button:active { transform: translateY(1px) scale(.99); }
   border: 3px solid #fff; box-shadow: var(--yc-shadow);
   margin-bottom: 14px; overflow: hidden; position: relative;
 }
-.hero > div:first-child { position: relative; z-index: 1; max-width: 60%; }
+.hero > div:first-child { position: relative; z-index: 1; max-width: 58%; }
 .hero::after {
-  content: ""; position: absolute; inset: 0 0 0 auto; width: 62%;
-  background:
-    url('/console/hero-bg.jpg') right center / contain no-repeat,
-    linear-gradient(180deg, #f3f7fa 0%, #d4ebf1 60%, #cbeaf0 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+  content: ""; position: absolute; inset: 0 0 0 auto; width: 44%;
+  background: url('/console/hero-bg.jpg') 68% 0% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
   pointer-events: none;
 }
 .hero > * { position: relative; z-index: 1; }
@@ -431,9 +429,8 @@ button:active { transform: translateY(1px) scale(.99); }
   .hero > div:first-child { max-width: none; padding-bottom: 14px; }
   .hero::after {
     position: relative; inset: auto; display: block; width: calc(100% + 40px);
-    height: 240px; margin: 0 -20px;
-    background-image: url('/console/hero-bg.jpg');
-    background-size: cover; background-position: 72% 35%;
+    height: 280px; margin: 0 -20px;
+    background-position: 62% 10%;
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
   }
@@ -451,7 +448,7 @@ button:active { transform: translateY(1px) scale(.99); }
   .card { padding: 16px; }
   .hero { padding: 20px 16px; border-radius: 30px; }
   .hero { padding-bottom: 0; }
-  .hero::after { width: calc(100% + 32px); margin: 0 -16px; height: 220px; }
+  .hero::after { width: calc(100% + 32px); margin: 0 -16px; height: 270px; background-position: 58% 8%; }
   .bubble { max-width: 94%; }
   .tabs { padding: 4px; }
   .tab { padding: 8px 13px; font-size: 12.5px; }

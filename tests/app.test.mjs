@@ -136,6 +136,13 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     const heroBgRes = await fetch(`${base}/console/hero-bg.jpg`);
     assert.equal(heroBgRes.status, 200);
     assert.match(heroBgRes.headers.get('content-type'), /image\/jpeg/);
+    const heroBgBytes = Buffer.from(await heroBgRes.arrayBuffer());
+    const heartArt = fs.readFileSync(new URL('../assets/card-art/20261220-hoodie-peace-sign.jpg', import.meta.url));
+    assert.equal(heroBgBytes.length, heartArt.length);
+    assert.equal(crypto.createHash('sha256').update(heroBgBytes).digest('hex'), crypto.createHash('sha256').update(heartArt).digest('hex'));
+    assert.doesNotMatch(consoleHtml, /class="hero-art"/);
+    const consoleCss = await (await fetch(`${base}/console/console.css`)).text();
+    assert.match(consoleCss, /url\('\/console\/hero-bg\.jpg'\)/);
     assert.equal((await fetch(`${base}/console/icons/missing.png`)).status, 404);
   } finally { await app.close(); }
 });

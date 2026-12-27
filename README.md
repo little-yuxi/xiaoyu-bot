@@ -7,6 +7,7 @@
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
 - 状态：**0.3.12 已上线**（2026-12-27 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
 <img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">

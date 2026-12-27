@@ -24,11 +24,21 @@ import { PluginHost } from './plugin-host.mjs';
 import { checkForUpdate } from './update.mjs';
 import { createNapcatManager } from './napcat.mjs';
 import { createAssetPackManager, GAME_PLUGIN_IDS, gamePluginsFor } from './asset-packs.mjs';
+import {
+  configureCardArt,
+  cardArtState,
+  parseCardArtSettings,
+  saveCustomCardArt,
+  removeCustomCardArt,
+  getCardArtFile,
+  MAX_CARD_ART_BYTES,
+} from './card-art.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
 const SESSION_COOKIE = 'yc_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const CARD_ART_BODY_LIMIT = Math.ceil(MAX_CARD_ART_BYTES * 4 / 3) + 64 * 1024;
 
 function readPackageVersion(root) {
   try {
@@ -124,6 +134,8 @@ function serveFile(res, file, { status = 200, cache = false } = {}) {
     '.webmanifest': 'application/manifest+json; charset=utf-8',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
   }[ext] || 'application/octet-stream';
   return send(res, status, data, {
     'Content-Type': mime,
@@ -196,6 +208,7 @@ export async function createApp({
 
   const resolvedDataDir = dataDir || env.XIAOYU_BOT_DATA_DIR || env.XIAOYU_BOT_DATA || env.MIYOUCABIN_DATA_DIR || env.MIYOUCABIN_DATA || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
   fs.mkdirSync(resolvedDataDir, { recursive: true });
+  configureCardArt({ dataDir: resolvedDataDir, config });
   const adminTokenFile = path.join(resolvedDataDir, 'admin-token');
   let tokenSource = 'config';
   if (adminToken) {
@@ -500,6 +513,7 @@ export async function createApp({
       commands: manager.listCommands(),
       pages: manager.listPages(),
       assetPacks: gameAssets.status(),
+      cardArt: cardArtState(),
     };
   }
 
@@ -559,6 +573,49 @@ export async function createApp({
       if (pathname === '/api/state' && method === 'GET') return sendJson(res, 200, apiState());
       if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });
       if (pathname === '/api/pages' && method === 'GET') return sendJson(res, 200, { ok: true, pages: manager.listPages() });
+
+      if (pathname === '/api/card-art' && method === 'GET') return sendJson(res, 200, { ok: true, cardArt: cardArtState() });
+      if (pathname === '/api/card-art/config' && method === 'POST') {
+        try {
+          const body = await readBody(req, 64 * 1024);
+          config.cardArt = parseCardArtSettings(body);
+          saveConfig(resolvedConfigPath, config);
+          return sendJson(res, 200, { ok: true, cardArt: cardArtState() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/card-art/upload' && method === 'POST') {
+        try {
+          const body = await readBody(req, CARD_ART_BODY_LIMIT);
+          const uploaded = saveCustomCardArt({ name: body.name, dataUrl: body.dataUrl });
+          return sendJson(res, 200, { ok: true, uploaded, cardArt: cardArtState() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/card-art/remove' && method === 'POST') {
+        try {
+          const body = await readBody(req);
+          const removed = removeCustomCardArt(body.id);
+          if (config.cardArt.selectedId === removed.id) {
+            config.cardArt.selectedId = '';
+            if (config.cardArt.mode === 'fixed') config.cardArt.mode = 'random';
+            saveConfig(resolvedConfigPath, config);
+          }
+          return sendJson(res, 200, { ok: true, removed, cardArt: cardArtState() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname.startsWith('/api/card-art/image/') && method === 'GET') {
+        const rest = pathname.slice('/api/card-art/image/'.length);
+        const idx = rest.indexOf('/');
+        if (idx < 1) return send(res, 404, 'Not found');
+        const file = getCardArtFile(rest.slice(0, idx), rest.slice(idx + 1));
+        if (!file) return send(res, 404, 'Not found');
+        return serveFile(res, file.filePath, { cache: true });
+      }
       if (pathname === '/api/asset-packs' && method === 'GET') return sendJson(res, 200, { ok: true, ...gameAssets.status() });
 
       const packAction = pathname.match(/^\/api\/asset-packs\/([^/]+)\/(install|remove)$/);

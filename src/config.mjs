@@ -32,6 +32,11 @@ export const DEFAULTS = {
     radius: 24,
     font: "system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif",
   },
+  cardArt: {
+    mode: 'random',
+    selectedId: '',
+    disabledBuiltin: [],
+  },
   server: {
     host: '127.0.0.1',
     port: 8730,
@@ -111,6 +116,7 @@ export function loadConfig({ configPath = defaultConfigPath(), env = process.env
   if (pick('APP_SECRET')) cfg.adapter.appSecret = String(pick('APP_SECRET')).trim();
   cfg.adapter.markdownSupport = cfg.adapter.markdownSupport === true;
   cfg.theme = sanitizeTheme(cfg.theme);
+  cfg.cardArt = sanitizeCardArt(cfg.cardArt);
   cfg.server.port = Number.isInteger(cfg.server.port) && cfg.server.port >= 0 ? cfg.server.port : 8730;
   cfg.command.prefixes = sanitizePrefixes(cfg.command.prefixes);
   cfg.command.disabled = sanitizeCommandNames(cfg.command.disabled);
@@ -160,6 +166,18 @@ export function sanitizeTheme(theme = {}) {
     if (font) out.font = font;
   }
   return out;
+}
+
+export function sanitizeCardArt(cardArt = {}) {
+  const src = isObject(cardArt) ? cardArt : {};
+  const mode = src.mode === 'fixed' ? 'fixed' : 'random';
+  const selectedId = typeof src.selectedId === 'string' ? src.selectedId.trim().slice(0, 160) : '';
+  const disabledBuiltin = [...new Set(
+    (Array.isArray(src.disabledBuiltin) ? src.disabledBuiltin : [])
+      .map((name) => String(name ?? '').trim())
+      .filter((name) => name.length > 0 && name.length <= 160),
+  )];
+  return { mode, selectedId, disabledBuiltin };
 }
 
 export function sanitizePrefixes(prefixes) {

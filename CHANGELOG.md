@@ -2,6 +2,18 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.9（2026-12-27）
+
+### 功能
+
+- 指令卡片背景可自定义：控制台「自定义 → 指令卡片背景」支持随机/固定背景、启停 64 张内置底图（`assets/card-art/`）、上传与删除自定义背景（`jpg`/`png`/`webp`，单张 ≤8MB，最多 100 张），保存后立即对指令菜单、活动日历与今日热榜生效；自定义图存 `<数据目录>/card-art/`。新增 `src/card-art.mjs` 与 `/api/card-art` 系列接口（设置保存、上传、删除、图片读取），菜单/日历/热榜的 `card-assets.mjs` 统一复用它的 `pickArt()` / `artCss()`；固定背景兼容旧 `XIAOYU_CARD_ART` 环境变量。
+- 示例插件 `official.gallery`（素材图鉴）新增 manifest `hidden: true`：不出现在控制台「插件」列表与「应用页」列表，指令、代码与页面路由保留；默认仍为关闭，不受影响。插件清单 API、`listPlugins()`/`listPages()` 与页面计数同步返回 hidden 标记。
+
+### 文档与测试
+
+- 版本号升至 `0.3.9`；README、`docs/QUICKSTART.md`、`docs/CONFIGURATION.md`、`docs/CHECKLIST.md` 与官网文案同步补充卡片背景说明与 0.3.9 版本号。
+- 新增 `tests/card-art.test.mjs`（内置索引/设置校验、固定与停用/随机池、自定义上传与删除、控制台 API 端到端）及页面隐藏断言；全量 `npm test` 189 项通过，密钥扫描 334 个文件通过。
+
 ## 0.3.8（2026-12-27）
 
 ### 状态

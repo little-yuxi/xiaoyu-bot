@@ -13,6 +13,8 @@ let napcat = null;
 let napcatQrShown = '';
 let napcatRefreshing = false;
 let napcatBusy = false;
+let cardArtDraft = null;
+let cardArtUploading = false;
 const DEFAULT_THEME = {
   accent: '#5b9bff', accentSoft: '#eaf4ff', background: '#f3f9ff', surface: '#ffffff',
   text: '#1f2e52', muted: '#7383a6', radius: 24, font: 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif',
@@ -75,6 +77,7 @@ function showLogin() {
   state = null;
   napcat = null;
   napcatQrShown = '';
+  cardArtDraft = null;
   $('#appView').hidden = true;
   $('#loginView').hidden = false;
   $('#tokenInput').focus();
@@ -494,6 +497,66 @@ async function refreshNapcat() {
   }
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function syncCardArtDraft(force = false) {
+  const ca = state?.cardArt || {};
+  if (force || !cardArtDraft) {
+    cardArtDraft = {
+      mode: ca.mode === 'fixed' ? 'fixed' : 'random',
+      selectedId: String(ca.selectedId || ''),
+      disabledBuiltin: Array.isArray(ca.disabledBuiltin) ? [...ca.disabledBuiltin] : [],
+    };
+  }
+  return cardArtDraft;
+}
+
+function cardArtName(ca, id) {
+  const all = [...(ca?.builtin || []), ...(ca?.custom || [])];
+  return all.find((art) => art.id === id)?.name || '';
+}
+
+function renderCardArt() {
+  if (!state?.cardArt) return;
+  const grid = $('#cardArtGrid');
+  if (!grid) return;
+  const ca = state.cardArt;
+  const draft = syncCardArtDraft();
+  const builtin = ca.builtin || [];
+  const custom = ca.custom || [];
+  const count = $('#cardArtCount');
+  if (count) count.textContent = `内置 ${builtin.length} 张 · 自定义 ${custom.length} 张`;
+  $$('input[name="cardArtMode"]').forEach((el) => { el.checked = el.value === draft.mode; });
+  const items = [];
+  for (const art of custom) {
+    items.push(`<div class="card-art-item${draft.selectedId === art.id ? ' selected' : ''}">
+      <button type="button" class="card-art-thumb" data-art-select="${html(art.id)}" title="${html(art.name)}"><img loading="lazy" src="${html(art.url)}" alt="${html(art.name)}"></button>
+      <div class="card-art-meta"><span class="name" title="${html(art.name)}">${html(art.name)}</span><button type="button" data-art-remove="${html(art.id)}" title="删除这张自定义背景">删</button></div>
+    </div>`);
+  }
+  for (const art of builtin) {
+    const off = draft.disabledBuiltin.includes(art.name);
+    items.push(`<div class="card-art-item${draft.selectedId === art.id ? ' selected' : ''}${off ? ' off' : ''}">
+      <button type="button" class="card-art-thumb" data-art-select="${html(art.id)}" title="${html(art.name)}"><img loading="lazy" src="${html(art.url)}" alt="${html(art.name)}"></button>
+      <div class="card-art-meta"><span class="name" title="${html(art.name)}">${html(art.name)}</span><label title="参与随机背景"><input type="checkbox" data-art-enabled="${html(art.name)}"${off ? '' : ' checked'}>随机</label></div>
+    </div>`);
+  }
+  grid.innerHTML = items.length ? items.join('') : '<div class="empty">还没有可用的背景图。</div>';
+  const hint = $('#cardArtHint');
+  if (hint) {
+    if (draft.mode === 'fixed' && !draft.selectedId) hint.textContent = '固定模式：点一张图片设为背景。';
+    else if (draft.mode === 'fixed') hint.textContent = `固定使用：${cardArtName(ca, draft.selectedId) || '已选图片'}`;
+    else hint.textContent = '每次随机：从勾选了「随机」的背景里抽一张。';
+  }
+}
+
 function renderAll() {
   if (!state) return;
   applyTheme(state.theme);
@@ -503,6 +566,7 @@ function renderAll() {
   renderPlugins();
   renderPages();
   renderSettings();
+  renderCardArt();
   renderUpdate();
   renderQQForm();
   renderQQConnection();
@@ -619,6 +683,109 @@ function bindEvents() {
     } catch (err) {
       toast(`操作失败：${err.message}`);
       try { state = await api('/api/state'); renderAll(); } catch {}
+    }
+  });
+  $('#cardArtGrid').addEventListener('click', async (e) => {
+    const removeBtn = e.target.closest('[data-art-remove]');
+    if (removeBtn) {
+      if (!window.confirm('删除这张自定义背景吗？')) return;
+      removeBtn.disabled = true;
+      try {
+        const data = await api('/api/card-art/remove', { method: 'POST', body: JSON.stringify({ id: removeBtn.dataset.artRemove }) });
+        state.cardArt = data.cardArt;
+        cardArtDraft = null;
+        renderCardArt();
+        toast('已删除自定义背景');
+      } catch (err) {
+        removeBtn.disabled = false;
+        toast(`删除失败：${err.message}`);
+      }
+      return;
+    }
+    const selectBtn = e.target.closest('[data-art-select]');
+    if (selectBtn) {
+      const draft = syncCardArtDraft();
+      const artId = selectBtn.dataset.artSelect;
+      const builtin = (state.cardArt?.builtin || []).find((art) => art.id === artId);
+      if (builtin) draft.disabledBuiltin = draft.disabledBuiltin.filter((name) => name !== builtin.name);
+      draft.selectedId = artId;
+      draft.mode = 'fixed';
+      renderCardArt();
+    }
+  });
+  $('#cardArtGrid').addEventListener('change', (e) => {
+    const cb = e.target.closest('[data-art-enabled]');
+    if (!cb) return;
+    const draft = syncCardArtDraft();
+    const name = cb.dataset.artEnabled;
+    if (cb.checked) {
+      draft.disabledBuiltin = draft.disabledBuiltin.filter((item) => item !== name);
+    } else {
+      draft.disabledBuiltin = [...new Set([...draft.disabledBuiltin, name])];
+      const selected = (state.cardArt?.builtin || []).find((art) => art.id === draft.selectedId);
+      if (selected?.name === name) {
+        draft.selectedId = '';
+        if (draft.mode === 'fixed') draft.mode = 'random';
+      }
+    }
+    renderCardArt();
+  });
+  $$('input[name="cardArtMode"]').forEach((el) => {
+    el.addEventListener('change', () => {
+      if (!el.checked) return;
+      const draft = syncCardArtDraft();
+      draft.mode = el.value === 'fixed' ? 'fixed' : 'random';
+      renderCardArt();
+    });
+  });
+  $('#cardArtUpload').addEventListener('change', async (e) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (cardArtUploading) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast('只支持 jpg / png / webp 图片');
+      input.value = '';
+      return;
+    }
+    if (file.size > (state.cardArt?.maxUploadBytes || 8 * 1024 * 1024)) {
+      toast('图片太大了，最大 8MB');
+      input.value = '';
+      return;
+    }
+    cardArtUploading = true;
+    const hint = $('#cardArtHint');
+    if (hint) hint.textContent = '正在上传背景…';
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const data = await api('/api/card-art/upload', { method: 'POST', body: JSON.stringify({ name: file.name, dataUrl }) });
+      state.cardArt = data.cardArt;
+      cardArtDraft = null;
+      syncCardArtDraft(true);
+      if (data.uploaded?.id) {
+        cardArtDraft.selectedId = data.uploaded.id;
+        cardArtDraft.mode = 'fixed';
+      }
+      renderCardArt();
+      toast('已上传，点「保存背景设置」后生效～');
+    } catch (err) {
+      toast(`上传失败：${err.message}`);
+    } finally {
+      cardArtUploading = false;
+      input.value = '';
+      renderCardArt();
+    }
+  });
+  $('#cardArtSaveBtn').addEventListener('click', async () => {
+    const draft = syncCardArtDraft();
+    try {
+      const data = await api('/api/card-art/config', { method: 'POST', body: JSON.stringify(draft) });
+      state.cardArt = data.cardArt;
+      cardArtDraft = null;
+      renderCardArt();
+      toast('背景设置已保存');
+    } catch (err) {
+      toast(`保存失败：${err.message}`);
     }
   });
   $('#chatForm').addEventListener('submit', (e) => {

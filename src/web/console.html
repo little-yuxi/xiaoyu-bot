@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261227avatar">
+  <link rel="stylesheet" href="/console/console.css?v=20261227cardart">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -297,6 +297,26 @@
             <span class="muted" id="settingsHint"></span>
           </div>
         </form>
+        <section class="card card-art-card">
+          <div class="card-head">
+            <div>
+              <h3>指令卡片背景</h3>
+              <p class="muted">帮助、日历和热榜卡片共用的背景图；随机模式每次抽一张，固定模式只画选中的那张。</p>
+            </div>
+            <span class="tag" id="cardArtCount">—</span>
+          </div>
+          <div class="card-art-toolbar">
+            <label class="radio"><input type="radio" name="cardArtMode" value="random"> 每次随机</label>
+            <label class="radio"><input type="radio" name="cardArtMode" value="fixed"> 固定一张</label>
+            <label class="file-btn">上传背景<input type="file" id="cardArtUpload" accept="image/jpeg,image/png,image/webp" hidden></label>
+            <span class="muted" id="cardArtHint">点图片可以设为固定背景；内置背景取消勾选后不参与随机。</span>
+          </div>
+          <div id="cardArtGrid" class="card-art-grid"></div>
+          <div class="form-actions">
+            <button type="button" class="primary" id="cardArtSaveBtn">保存背景设置</button>
+            <span class="muted">支持 jpg / png / webp，单张最大 8MB；上传的图片保存在数据目录。</span>
+          </div>
+        </section>
         <section class="card token-card">
           <h3>管理员口令</h3>
           <p class="muted" id="tokenHint">修改后会写入数据目录的 admin-token（0600），当前登录保留，其他登录会话会失效。</p>
@@ -346,6 +366,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261227hide"></script>
+  <script type="module" src="/console/console.js?v=20261227cardart"></script>
 </body>
 </html>

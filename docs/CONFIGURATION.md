@@ -30,12 +30,13 @@
 | `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
 | `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
-| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/`、`game-assets/`、`asset-packs.json` |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json` |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发）；省略时按 `scripts/assets-meta.json` 的 repo/tag 走 GitHub Release |
 | `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 关闭 `gh-proxy.com` 镜像优先（默认先镜像、失败再直连 GitHub） |
 | `XIAOYU_ASSETS_CACHE_DIR` | `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
+| `XIAOYU_CARD_ART` | 主进程 | 旧版兼容：未在控制台固定背景时按名称指定的内置卡片背景（如 `20261219-maid-gaming`）；控制台设置优先，未设时随机 |
 | `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用，不落盘到 config.json） |
 | `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用，只从环境变量读取，控制台保存时不会写入 config.json） |
 | `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
@@ -78,6 +79,9 @@ node src\cli.mjs start
 | `theme.accent` / `accentSoft` / `background` / `surface` / `text` / `muted` | 蓝色主题 | 十六进制颜色；非 `#rrggbb` 会被忽略并回退默认 |
 | `theme.radius` | `16` | 卡片圆角像素，限制 8–32 |
 | `theme.font` | 系统字体栈 | CSS 字体字符串，会过滤 `;{}<>` |
+| `cardArt.mode` | `random` | 指令卡片背景：`random` 每次随机；`fixed` 固定使用 `cardArt.selectedId` |
+| `cardArt.selectedId` | 空 | 固定背景 id：内置 `builtin:<name>`，自定义 `custom:<id>`；内置需未被停用 |
+| `cardArt.disabledBuiltin` | `[]` | 不参与随机的内置背景名称列表（每项最多 160 字符） |
 | `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖 |
 | `server.adminToken` | 空 | 不推荐写进文件；用 `XIAOYU_BOT_ADMIN_TOKEN` 或 `data/admin-token` |
 | `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket；`official` 接入腾讯 QQ 官方机器人（需先 npm install）；可在控制台「QQ 接入」页在线切换并立即生效 |
@@ -126,6 +130,7 @@ node src\cli.mjs start
 | `admin-token` | 管理员口令（0600）；可由控制台修改，存在时优先于环境变量 |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件 |
 | `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；旧版整包素材位于 `plugins/official.*/assets/`，仍可识别为已装底座 |
+| `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除） |
 | `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
 | `asset-packs.json` | 素材包安装记录（哪些包已安装、安装时间） |
 

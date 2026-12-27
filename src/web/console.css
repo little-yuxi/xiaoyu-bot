@@ -304,6 +304,35 @@ button:active { transform: translateY(1px) scale(.99); }
 .token-card { margin-top: 14px; padding: 22px; background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%); }
 .token-card h3 { margin: 0 0 4px; }
 .token-card > .muted { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; }
+.card-art-card { margin-top: 14px; padding: 22px; background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%); }
+.card-art-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+.card-art-toolbar .radio { display: inline-flex; align-items: center; gap: 7px; color: var(--yc-text); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.file-btn {
+  display: inline-flex; align-items: center; padding: 7px 13px; border: 2px solid #e2eeff;
+  border-radius: 999px; background: #fbfdff; color: var(--yc-accent); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.file-btn:hover { background: var(--yc-accent-soft); }
+.card-art-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px;
+  max-height: 360px; overflow: auto; margin-top: 12px; padding: 4px 2px 8px;
+}
+.card-art-item {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px;
+  background: #fbfdff; border: 2px solid #e6f2ff; border-radius: 16px;
+}
+.card-art-item.selected { border-color: var(--yc-accent); box-shadow: 0 0 0 3px var(--yc-accent-soft); }
+.card-art-item.off .card-art-thumb img { opacity: .38; filter: grayscale(.65); }
+.card-art-thumb { padding: 0; border: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; background: #e9f4ff; cursor: pointer; }
+.card-art-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-art-meta { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: #7b90b6; }
+.card-art-meta .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-art-meta label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer; }
+.card-art-meta button {
+  flex: 0 0 auto; padding: 2px 6px; border: 0; border-radius: 8px;
+  background: #fff0f3; color: #c73c55; font-size: 10px; cursor: pointer;
+}
+.card-art-card .form-actions { margin-top: 12px; }
+.card-art-card .form-actions .muted { font-size: 11.5px; line-height: 1.5; }
 
 /* QQ access */
 .qq-form { margin-top: 14px; }

@@ -7,6 +7,18 @@
   "author": "XiaoyuBot",
   "license": "Apache-2.0",
   "entry": "./index.mjs",
-  "permissions": ["messages:read", "messages:send", "assets:read"],
-  "contributes": { "commands": ["help", "status"] }
+  "permissions": [
+    "messages:read",
+    "messages:send",
+    "assets:read"
+  ],
+  "contributes": {
+    "commands": [
+      "help",
+      "status",
+      "游戏包",
+      "下载",
+      "卸载"
+    ]
+  }
 }

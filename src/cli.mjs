@@ -42,17 +42,6 @@ function loadProjectEnv() {
   }
 }
 
-async function ensureOfficialAssetsBeforeStart() {
-  try {
-    const { ensureAssets } = await import('../scripts/fetch-assets.mjs');
-    const result = await ensureAssets({ quiet: true });
-    if (!result.skipped) console.log(`官方素材已自动安装：${result.asset}`);
-  } catch (error) {
-    console.warn(`官方素材自动下载失败：${error.message}`);
-    console.warn('机器人会继续启动；可稍后运行 node scripts/fetch-assets.mjs 重试。素材缺失时 official.catalog / official.guide / official.miyoushe 的相关功能不可用。');
-  }
-}
-
 async function warnIfChromiumMissing() {
   try {
     const { findChrome, CHROMIUM_MISSING_HINT } = await import('../plugins/official.menu/lib/html-shot.mjs');
@@ -158,7 +147,6 @@ async function main() {
   if (cmd === 'update') return cmdUpdate(sub, flags);
   if (cmd === 'start' || cmd === 'dev') {
     if (cmd === 'dev') process.env.XIAOYU_BOT_DEV = '1';
-    await ensureOfficialAssetsBeforeStart();
     await warnIfChromiumMissing();
     const app = await createApp();
     const host = app.config.server.host || '127.0.0.1';

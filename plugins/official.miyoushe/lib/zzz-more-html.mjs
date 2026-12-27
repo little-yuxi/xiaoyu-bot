@@ -1,12 +1,13 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pluginAssetRoot } from '../../../src/asset-roots.mjs'
 import { screenshotHtml } from './html-shot.mjs'
 import { esc, imageUri, selectArt, artStyle } from './namecard-html.mjs'
 import { ZZZ_MORE_MODES, ZZZ_MORE_REGIONS, hasZzzMoreData, zzzMoreNoDataText } from './zzz-more.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(HERE, '..', 'assets')
+const ASSETS = pluginAssetRoot('official.miyoushe', path.join(HERE, '..', 'assets'))
 const IMAGE_KEYS = new Set([
   'avatar_icon', 'role_square_url', 'icon', 'icon_url', 'bangboo_rectangle_url',
   'bangboo_icon', 'boss_icon', 'bond_icon', 'medal_icon',

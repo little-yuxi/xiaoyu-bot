@@ -87,3 +87,43 @@ test('~help 在 HTML 截图失败时回退文字菜单', async () => {
     else process.env.XIAOYU_DISABLE_HTML_CARD = prev;
   }
 });
+
+test('~游戏包 / ~下载 / ~卸载 按素材包状态提示', async () => {
+  const commands = new Map();
+  const packs = [
+    { id: 'common', name: '公共底座', sizeText: '10.8 MB', description: '公共素材', installed: true, installing: false, aliases: ['公共', 'common'] },
+    { id: 'gs', name: '原神素材包', sizeText: '296.1 MB', description: '原神素材', installed: false, installing: false, aliases: ['原神', 'gs'], deps: ['common'] },
+  ];
+  const status = { packs, operation: null, lastError: null, legacy: { present: false }, metaError: '', installed: ['common'] };
+  let installed = null;
+  let removed = null;
+  const ctx = {
+    command(name, def) { commands.set(name, { name, ...def }); },
+    listCommands: () => [],
+    listPlugins: () => [],
+    logger: { warn() {} },
+    assetPacks: {
+      status: () => status,
+      list: () => packs,
+      install: (id) => { installed = id; return { started: true, packId: id, queue: ['common', 'gs'], alreadyInstalled: false }; },
+      remove: async (id) => { removed = id; return { removed: true, packId: id }; },
+    },
+  };
+  await plugin.setup(ctx);
+  const list = commands.get('游戏包').handler();
+  assert.match(list, /公共底座/);
+  assert.match(list, /原神素材包（296\.1 MB）/);
+  assert.match(list, /~下载 原神/);
+  assert.match(list, /控制台「插件 → 游戏素材包」/);
+
+  const down = commands.get('下载').handler({}, '原神');
+  assert.equal(installed, 'gs');
+  assert.match(down, /开始下载 公共底座 → 原神素材包/);
+  assert.match(commands.get('下载').handler({}, '不存在'), /要下载哪个游戏包/);
+
+  const off = await commands.get('卸载').handler({}, '原神');
+  assert.equal(removed, 'gs');
+  assert.match(off, /已卸载「原神素材包」/);
+  assert.match(await commands.get('status').handler(), /当前指令：0 个/);
+  assert.match(await commands.get('status').handler(), /游戏素材包：/);
+});

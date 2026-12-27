@@ -2,9 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { pluginAssetRoot } from '../../../src/asset-roots.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(HERE, '..', 'assets')
+const ASSETS = pluginAssetRoot('official.miyoushe', path.join(HERE, '..', 'assets'))
 
 const W = 1200
 const CARD_X = 42

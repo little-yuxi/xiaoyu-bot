@@ -10,7 +10,7 @@ process when the plugin is unloaded.
 dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 ```
 
-从 GitHub 仓库安装时，三个官方插件所需的预渲染素材包（下载约 698 MB，解压约 714 MB）会在首次启动时自动下载到包目录；如果网络不可用，可先在你的 XiaoyuBot 目录运行 `node scripts/fetch-assets.mjs` 手动下载。
+从 GitHub 仓库安装时，默认只启用基础菜单，不会自动下载素材；游戏素材按游戏拆成 5 个包，在控制台「插件 → 游戏素材包」按需下载（或主人私聊 `~下载 原神`）。如果需要开发/CI 一次性全量拉取，可在 XiaoyuBot 目录运行 `node scripts/fetch-assets.mjs`。
 
 Then open the XiaoyuBot console at `http://127.0.0.1:8730/console/`. The first
 administrator token is stored in `data/admin-token` under the XiaoyuBot directory

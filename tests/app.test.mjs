@@ -79,9 +79,21 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     const state = await call('/api/state');
     assert.equal(state.status, 200);
     assert.equal(state.body.plugins.length, 8);
-    assert.equal(state.body.stats.commands, 65);
-    assert.equal(state.body.plugins.every((p) => p.enabled), true);
+    assert.equal(state.body.stats.commands, 5);
+    // 新安装默认只开基础指令菜单，轻量插件和游戏包默认停用待按需启用。
+    assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);
+    assert.ok(state.body.plugins.find((p) => p.id === 'official.dice').enabled === false);
+    assert.deepEqual(state.body.assetPacks.packs.map((p) => p.id), ['common', 'gs', 'sr', 'zzz', 'xbgd']);
+    const packList = await call('/api/asset-packs');
+    assert.equal(packList.status, 200);
+    assert.match(packList.body.metaError, /^$/);
+    assert.equal(packList.body.packs.length, 5);
 
+    for (const id of ['official.dice', 'official.gallery']) {
+      const on = await call(`/api/plugins/${id}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: true }) });
+      assert.equal(on.status, 200);
+      assert.equal(on.body.plugin.enabled, true);
+    }
     const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
     assert.equal(dice.status, 200);
     assert.match(dice.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);
@@ -120,21 +132,28 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
   } finally { await app.close(); }
 });
 
-test('插件开关持久化：停用后指令消失，重新启用后恢复', async () => {
+test('插件开关持久化：启用后指令可用，停用后指令消失，重复启用后恢复', async () => {
   const { app, call, configPath } = await boot();
   try {
+    const initial = await call('/api/state');
+    assert.equal(initial.body.stats.commands, 5);
+    assert.ok(initial.body.plugins.find((p) => p.id === 'official.dice').enabled === false);
+    const on = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    assert.equal(on.status, 200);
+    assert.equal(on.body.plugin.enabled, true);
+    const enabled = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
+    assert.match(enabled.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);
     const off = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: false }) });
     assert.equal(off.status, 200);
     assert.equal(off.body.plugin.enabled, false);
     const afterOff = await call('/api/state');
-    assert.equal(afterOff.body.stats.commands, 64); // help/status/gallery/日历及自用别名/攻略系列/图鉴/热搜/米游社（含三游戏名片、绳匠、原神深渊/剧诗/幽境、崩铁四终局、绝区零七种玩法）；dice 连同别名一起停用
-    assert.equal(off.body.plugin.enabled, false);
+    assert.equal(afterOff.body.stats.commands, 5);
     const diceOff = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
     assert.deepEqual(diceOff.body.replies, []);
     const saved = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     assert.ok(saved.plugins.disabled.includes('official.dice'));
-    const on = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
-    assert.equal(on.body.plugin.enabled, true);
+    const again = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    assert.equal(again.body.plugin.enabled, true);
     const restored = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 3d6' }) });
     assert.match(restored.body.replies[0].text, /^🎲/);
   } finally { await app.close(); }
@@ -412,6 +431,7 @@ test('控制台 QQ 接入：校验输入、保存配置与热切换适配器', a
     assert.equal(disk.adapter.type, 'mock');
     assert.equal(disk.adapter.wsUrl, wsUrl);
     assert.equal(disk.server.adminToken, '');
+    await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
     const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
     assert.equal(dice.status, 200);
     assert.match(dice.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);

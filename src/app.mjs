@@ -23,6 +23,7 @@ import { maskWsUrl, probeOneBot } from './adapters/onebot.mjs';
 import { PluginHost } from './plugin-host.mjs';
 import { checkForUpdate } from './update.mjs';
 import { createNapcatManager } from './napcat.mjs';
+import { createAssetPackManager, GAME_PLUGIN_IDS } from './asset-packs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -218,6 +219,18 @@ export async function createApp({
   const scheduler = new Scheduler({ logger: log });
   const sessions = new Map();
   let manager;
+  let lastHasGamePacks = false;
+  const resolvedPluginsDir = pluginsDir || path.resolve(root, config.plugins.dir || 'plugins');
+  const gameAssets = createAssetPackManager({
+    root,
+    pluginsDir: resolvedPluginsDir,
+    dataDir: resolvedDataDir,
+    env,
+    logger: typeof log.child === 'function' ? log.child('asset-packs') : log,
+    onChange: () => handleAssetPacksChanged(),
+  });
+  gameAssets.applyRoots();
+  lastHasGamePacks = gameAssets.installedGamePacks().length > 0;
   const adapterHooks = {
     logger: log,
     onMessage: (message) => {
@@ -227,7 +240,7 @@ export async function createApp({
   let adapter = createAdapter(config.adapter, adapterHooks);
   manager = new PluginHost({
     root,
-    pluginsDir: pluginsDir || path.resolve(root, config.plugins.dir || 'plugins'),
+    pluginsDir: resolvedPluginsDir,
     config,
     storage,
     scheduler,
@@ -235,6 +248,7 @@ export async function createApp({
     logger: log,
     version,
     onConfigChange: () => saveConfig(resolvedConfigPath, config),
+    assetPacks: gameAssets,
   });
   await manager.loadAll();
   await adapter.start();
@@ -250,6 +264,37 @@ export async function createApp({
   function isOwner(message) {
     if (!message?.userId) return false;
     return (config.access.ownerUsers || []).map(normalizeAccessId).includes(normalizeAccessId(message.userId));
+  }
+
+  async function handleAssetPacksChanged() {
+    if (!manager) return;
+    gameAssets.applyRoots();
+    const hasGame = gameAssets.installedGamePacks().length > 0;
+    const legacy = gameAssets.legacy.present;
+    const disabled = new Set(config.plugins.disabled || []);
+    let changed = false;
+    if (hasGame && !lastHasGamePacks) {
+      // 第一次装上游戏素材包时，自动启用四个游戏相关的功能插件。
+      for (const id of GAME_PLUGIN_IDS) if (disabled.delete(id)) changed = true;
+    } else if (!hasGame && !legacy) {
+      // 游戏素材包全卸掉且没有旧版整包素材时，游戏插件一起停用。
+      for (const id of GAME_PLUGIN_IDS) {
+        if (!disabled.has(id)) {
+          disabled.add(id);
+          changed = true;
+        }
+      }
+    }
+    lastHasGamePacks = hasGame;
+    if (changed) {
+      config.plugins.disabled = [...disabled];
+      try {
+        saveConfig(resolvedConfigPath, config);
+      } catch (err) {
+        log.warn('保存游戏插件启用状态失败:', err.message);
+      }
+    }
+    await manager.reloadPlugins([...GAME_PLUGIN_IDS]);
   }
 
   function isAllowed(message) {
@@ -447,6 +492,7 @@ export async function createApp({
       plugins: manager.listPlugins(),
       commands: manager.listCommands(),
       pages: manager.listPages(),
+      assetPacks: gameAssets.status(),
     };
   }
 
@@ -506,6 +552,22 @@ export async function createApp({
       if (pathname === '/api/state' && method === 'GET') return sendJson(res, 200, apiState());
       if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });
       if (pathname === '/api/pages' && method === 'GET') return sendJson(res, 200, { ok: true, pages: manager.listPages() });
+      if (pathname === '/api/asset-packs' && method === 'GET') return sendJson(res, 200, { ok: true, ...gameAssets.status() });
+
+      const packAction = pathname.match(/^\/api\/asset-packs\/([^/]+)\/(install|remove)$/);
+      if (packAction && method === 'POST') {
+        const [, packId, action] = packAction;
+        try {
+          if (action === 'install') {
+            const result = gameAssets.startInstall(packId);
+            return sendJson(res, 200, { ok: true, ...result, assetPacks: gameAssets.status() });
+          }
+          const result = await gameAssets.remove(packId);
+          return sendJson(res, 200, { ok: true, ...result, assetPacks: gameAssets.status() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
 
       if (pathname === '/api/adapter/test' && method === 'POST') {
         const body = await readBody(req);
@@ -737,6 +799,7 @@ export async function createApp({
     scheduler,
     adapter,
     napcat,
+    assetPacks: gameAssets,
     server,
     port: actualPort,
     adminToken: config.server.adminToken,

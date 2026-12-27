@@ -1,7 +1,151 @@
 {
+  "schema": 2,
+  "version": "20261227",
   "repo": "little-yuxi/xiaoyu-bot",
-  "releaseTag": "assets-1",
-  "asset": "xiaoyu-bot-assets-20261225.tar.gz",
-  "sha256": "7c9504c787ab4c912e4248b3e1ae70b4a5766b1793e5601c055a232a66e629be",
-  "size": 732129205
+  "releaseTag": "assets-2",
+  "packs": {
+    "common": {
+      "name": "公共底座",
+      "game": "",
+      "aliases": [
+        "公共",
+        "公共底座",
+        "底座",
+        "common"
+      ],
+      "deps": [],
+      "description": "米游社公共素材（名片/头像底图、字体、模板与许可）与图鉴/攻略公告；下载任意游戏包时自动安装",
+      "file": "xiaoyu-bot-assets-common-20261227.tar.gz",
+      "size": 11360589,
+      "uncompressedSize": 12047148,
+      "sha256": "5801b706fa3732fed607865b9d1cd56fa04a19d3a8d0b610bd8bb019805b3ee4",
+      "paths": [
+        "official.catalog/NOTICE.md",
+        "official.guide/NOTICE.md",
+        "official.guide/manifest.json",
+        "official.miyoushe/LICENSE-DroidSansFallback.txt",
+        "official.miyoushe/LICENSE-miao-plugin.txt",
+        "official.miyoushe/OFL-ZCOOLKuaiLe.txt",
+        "official.miyoushe/ZCOOLKuaiLe.ttf",
+        "official.miyoushe/card-art",
+        "official.miyoushe/font-body.bin",
+        "official.miyoushe/font-body.json",
+        "official.miyoushe/regions",
+        "official.miyoushe/templates"
+      ],
+      "required": true
+    },
+    "gs": {
+      "name": "原神素材包",
+      "game": "原神",
+      "aliases": [
+        "原神",
+        "genshin",
+        "ys",
+        "gs"
+      ],
+      "deps": [
+        "common"
+      ],
+      "description": "原神图鉴、角色攻略、米游社名片/抽卡与日历素材",
+      "file": "xiaoyu-bot-assets-gs-20261227.tar.gz",
+      "size": 310509712,
+      "uncompressedSize": 310550532,
+      "sha256": "b85e70925cfe5ec70e61150ef025590efc19ba6f4c2972e85688b2bd291ade20",
+      "paths": [
+        "official.catalog/gs-artifacts",
+        "official.catalog/gs-foods",
+        "official.catalog/gs-monsters",
+        "official.catalog/gs-weapons",
+        "official.guide/gs",
+        "official.miyoushe/gs-profile",
+        "official.miyoushe/gacha-icons"
+      ],
+      "required": false
+    },
+    "sr": {
+      "name": "崩坏：星穹铁道素材包",
+      "game": "崩坏：星穹铁道",
+      "aliases": [
+        "崩铁",
+        "星铁",
+        "星穹铁道",
+        "崩坏星穹铁道",
+        "sr",
+        "hsr"
+      ],
+      "deps": [
+        "common"
+      ],
+      "description": "崩铁图鉴、角色攻略、米游社名片/战绩与日历素材",
+      "file": "xiaoyu-bot-assets-sr-20261227.tar.gz",
+      "size": 133305644,
+      "uncompressedSize": 133347837,
+      "sha256": "2de1cf6edf2d8e2d251c8c75e83c9b259370d251b472f3e8c2af441b14f8dedf",
+      "paths": [
+        "official.catalog/sr-artifacts",
+        "official.catalog/sr-monsters",
+        "official.catalog/sr-weapons",
+        "official.guide/sr",
+        "official.miyoushe/hsr-profile"
+      ],
+      "required": false
+    },
+    "zzz": {
+      "name": "绝区零素材包",
+      "game": "绝区零",
+      "aliases": [
+        "绝区零",
+        "绝区",
+        "zzz"
+      ],
+      "deps": [
+        "common"
+      ],
+      "description": "绝区零角色攻略、米游社名片/战绩与日历素材",
+      "file": "xiaoyu-bot-assets-zzz-20261227.tar.gz",
+      "size": 20973671,
+      "uncompressedSize": 21024451,
+      "sha256": "870a4bcf2373f29cbe870f15469c7d53b1485bb49f8933d64c0bf58e1e15e371",
+      "paths": [
+        "official.guide/zzz",
+        "official.miyoushe/zzz-profile"
+      ],
+      "required": false
+    },
+    "xbgd": {
+      "name": "星布谷地素材包",
+      "game": "星布谷地",
+      "aliases": [
+        "星布谷地",
+        "星谷",
+        "谷地",
+        "xbgd"
+      ],
+      "deps": [
+        "common"
+      ],
+      "description": "星布谷地图鉴、米游社名片/签到与日历素材",
+      "file": "xiaoyu-bot-assets-xbgd-20261227.tar.gz",
+      "size": 256184300,
+      "uncompressedSize": 256016193,
+      "sha256": "e39d39fa4bade448120cab91492f7c4cf3a06beb1636e073f77103cd74f68dc7",
+      "paths": [
+        "official.catalog/xbgd-creatures",
+        "official.catalog/xbgd-dishes",
+        "official.catalog/xbgd-friends",
+        "official.catalog/xbgd-furniture",
+        "official.catalog/xbgd-outfits",
+        "official.catalog/xbgd-plants"
+      ],
+      "required": false
+    }
+  },
+  "order": [
+    "common",
+    "gs",
+    "sr",
+    "zzz",
+    "xbgd"
+  ]
 }

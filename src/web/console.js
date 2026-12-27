@@ -128,6 +128,51 @@ function renderStats() {
   $('#statCards').innerHTML = cards.map(([num, label]) => `<div class="stat"><div class="num">${html(num)}</div><div class="label">${html(label)}</div></div>`).join('');
 }
 
+function renderAssetPacks() {
+  const box = $('#assetPacksList');
+  const opEl = $('#assetPackOp');
+  if (!box || !state) return;
+  const ap = state.assetPacks;
+  if (opEl) opEl.textContent = '';
+  if (!ap) { box.innerHTML = ''; return; }
+  if (ap.metaError) {
+    box.innerHTML = `<div class="empty">${html(ap.metaError)}</div>`;
+    return;
+  }
+  const packs = ap.packs || [];
+  box.innerHTML = packs.length ? packs.map((pack) => {
+    const tag = pack.installed ? '✅ 已安装' : (pack.installing ? '⏳ 下载中' : '⬇️ 未安装');
+    const size = `${pack.uncompressedText ? `${pack.uncompressedText}（解压后） · ` : ''}${pack.sizeText}`;
+    let action;
+    if (pack.installed) {
+      action = ap.operation ? '' : `<button type="button" class="ghost" data-pack-remove="${html(pack.id)}">卸载</button>`;
+    } else if (pack.installing) {
+      action = '<button type="button" class="primary" disabled>下载中…</button>';
+    } else {
+      action = `<button type="button" class="primary" data-pack-install="${html(pack.id)}" ${ap.operation ? 'disabled' : ''}>下载（${html(pack.sizeText)}）</button>`;
+    }
+    return `<article class="plugin-card">
+      <div class="plugin-top">
+        <div><div class="plugin-title">${html(pack.name)}</div><div class="plugin-id">${html(pack.id)}${pack.deps && pack.deps.length ? ' · 含公共底座依赖' : ''} · ${html(size)}</div></div>
+        <span class="tag">${tag}</span>
+      </div>
+      <p class="plugin-desc">${html(pack.description || '')}</p>
+      <div class="plugin-actions">${action}</div>
+    </article>`;
+  }).join('') : '<div class="empty">还没有配置素材包索引。</div>';
+  if (!opEl) return;
+  const op = ap.operation;
+  if (op) {
+    const current = (packs.find((p) => p.id === op.current) || {}).name || op.current || op.target || '';
+    const percent = op.total ? ` ${Math.min(100, Math.round((op.received / op.total) * 100))}%` : '';
+    opEl.innerHTML = `⏳ 正在处理「${html(current)}」：${html(op.phase || '')}${percent}${op.queue && op.queue.length ? ` · 队列：${html(op.queue.join(' → '))}` : ''}`;
+  } else if (ap.lastError) {
+    opEl.innerHTML = `<span style="color:#c23">上次失败：${html(ap.lastError.error || '')}</span>`;
+  } else if (ap.legacy?.present) {
+    opEl.textContent = 'ℹ️ 检测到旧版全量素材，正在继续使用；装好新游戏包后会优先用新包。';
+  }
+}
+
 function renderPlugins() {
   const plugins = state.plugins || [];
   if (!plugins.length) {
@@ -454,6 +499,7 @@ function renderAll() {
   applyTheme(state.theme);
   renderChrome();
   renderStats();
+  renderAssetPacks();
   renderPlugins();
   renderPages();
   renderSettings();
@@ -557,6 +603,22 @@ function bindEvents() {
       toast(`操作失败：${err.message}`);
     } finally {
       cb.disabled = false;
+    }
+  });
+  $('#assetPacksList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-pack-install],[data-pack-remove]');
+    if (!btn) return;
+    const install = Boolean(btn.dataset.packInstall);
+    const id = install ? btn.dataset.packInstall : btn.dataset.packRemove;
+    btn.disabled = true;
+    try {
+      await api(`/api/asset-packs/${encodeURIComponent(id)}/${install ? 'install' : 'remove'}`, { method: 'POST', body: '{}' });
+      state = await api('/api/state');
+      renderAll();
+      toast(install ? '已开始下载，进度看上方提示～' : '已卸载');
+    } catch (err) {
+      toast(`操作失败：${err.message}`);
+      try { state = await api('/api/state'); renderAll(); } catch {}
     }
   });
   $('#chatForm').addEventListener('submit', (e) => {
@@ -761,6 +823,8 @@ async function refreshLive() {
     renderChrome();
     renderStats();
     renderQQConnection();
+    renderAssetPacks();
+    renderPlugins();
   } catch {}
 }
 

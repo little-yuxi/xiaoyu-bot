@@ -7,6 +7,24 @@ import { resolveWithin } from './storage.mjs';
 const API_VERSIONS = new Set(['1']);
 const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const RESERVED_COMMANDS = new Set(['主人', '插件', '指令']);
+const GAME_PLUGIN_IDS = new Set(['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe']);
+const GAME_PACK_TOKENS = {
+  gs: { name: '原神', download: '原神', words: ['原神', 'genshin', 'gs'] },
+  sr: { name: '崩坏：星穹铁道', download: '崩铁', words: ['崩坏：星穹铁道', '崩坏星穹铁道', '星穹铁道', '星铁', '崩铁', 'hsr', 'sr'] },
+  zzz: { name: '绝区零', download: '绝区零', words: ['绝区零', '绝区', 'zzz'] },
+  xbgd: { name: '星布谷地', download: '星布谷地', words: ['星布谷地', '星谷', '谷地', 'xbgd'] },
+};
+function gameMentionedInText(text) {
+  const raw = String(text || '');
+  const found = [];
+  for (const [id, info] of Object.entries(GAME_PACK_TOKENS)) {
+    const hit = info.words.some((word) => /^[a-z0-9]+$/i.test(word)
+      ? new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`, 'i').test(raw)
+      : raw.includes(word));
+    if (hit) found.push(id);
+  }
+  return found;
+}
 
 function normalizeManifest(raw, dir) {
   if (!raw || typeof raw !== 'object') throw new Error('plugin.json 必须是对象');
@@ -32,7 +50,7 @@ function normalizeManifest(raw, dir) {
 }
 
 export class PluginHost {
-  constructor({ root, pluginsDir, config, storage, scheduler, adapter, logger, version, onConfigChange }) {
+  constructor({ root, pluginsDir, config, storage, scheduler, adapter, logger, version, onConfigChange, assetPacks }) {
     this.root = root;
     this.pluginsDir = path.resolve(root, pluginsDir);
     this.config = config;
@@ -42,6 +60,7 @@ export class PluginHost {
     this.logger = logger;
     this.version = version;
     this.onConfigChange = typeof onConfigChange === 'function' ? onConfigChange : null;
+    this.assetPacks = assetPacks || null;
     this.manifests = new Map();
     this.states = new Map();
     this.commands = new Map();
@@ -130,6 +149,10 @@ export class PluginHost {
 
   async loadAll() {
     this.scan();
+    // 默认停用名单里只保留当前实际安装的插件，避免自定义插件目录/精简部署时
+    // 把不存在的插件 id 写进配置与「插件 列表」。
+    this.config.plugins.disabled = [...new Set(this.config.plugins.disabled || [])]
+      .filter((id) => this.manifests.has(id));
     for (const { manifest, dir } of this.manifests.values()) {
       const state = this.states.get(manifest.id);
       if (!this.isAllowedByConfig(manifest.id)) {
@@ -214,6 +237,25 @@ export class PluginHost {
       state.error = null;
     }
     return this.listPlugins().find((p) => p.id === id);
+  }
+
+  async reloadPlugins(ids = []) {
+    for (const id of ids) {
+      const info = this.manifests.get(id);
+      const state = this.states.get(id);
+      if (!info || !state) continue;
+      if (state.loaded || state.plugin || state.ctx) await this.unloadPlugin(id);
+      if (!this.isAllowedByConfig(id)) {
+        state.error = null;
+        state.enabled = false;
+        continue;
+      }
+      try {
+        await this.loadPlugin(info.manifest, info.dir);
+      } catch (err) {
+        this.logger.error(`插件 ${id} 重载失败:`, err.message);
+      }
+    }
   }
 
   createContext(manifest, dir) {
@@ -359,6 +401,28 @@ export class PluginHost {
         ensure('assets:read');
         return host.storage.assetDir(id, sub);
       },
+      assetPacks: {
+        status: () => {
+          ensure('assets:read');
+          if (!host.assetPacks) throw new Error('当前版本不支持按需素材包');
+          return host.assetPacks.status();
+        },
+        list: () => {
+          ensure('assets:read');
+          if (!host.assetPacks) return [];
+          return host.assetPacks.status().packs;
+        },
+        install: (packId) => {
+          ensure('assets:read');
+          if (!host.assetPacks) throw new Error('当前版本不支持按需素材包');
+          return host.assetPacks.startInstall(packId);
+        },
+        remove: async (packId) => {
+          ensure('assets:read');
+          if (!host.assetPacks) throw new Error('当前版本不支持按需素材包');
+          return host.assetPacks.remove(packId);
+        },
+      },
       async fetch(url, init = {}) {
         ensure('network:http');
         const signal = init.signal || AbortSignal.timeout(15000);
@@ -421,6 +485,31 @@ export class PluginHost {
       this.logger.debug?.(`指令 ${cmd.name} 需要主人权限，忽略该消息`);
       return { ok: true, handled: false, denied: true };
     }
+    if (this.assetPacks && GAME_PLUGIN_IDS.has(cmd.pluginId)) {
+      const hasPacks = this.assetPacks.installedGamePacks().length > 0;
+      const hasLegacy = this.assetPacks.legacy.present;
+      if (!hasPacks && !hasLegacy) {
+        try {
+          await this.adapter.sendMessage(message, '这个游戏相关的素材包还没下载～可以在控制台「插件 → 游戏素材包」里按游戏下载，或者主人私聊发 ~游戏包 看清单。');
+        } catch (err) {
+          this.logger.warn('发送缺素材提示失败:', err.message);
+        }
+        return { ok: true, handled: true, command: cmd.name, pluginId: cmd.pluginId, missingAssets: true };
+      }
+      if (hasPacks && !hasLegacy) {
+        const installed = new Set(this.assetPacks.installedGamePacks());
+        const missing = gameMentionedInText(text).find((id) => !installed.has(id));
+        if (missing) {
+          const info = GAME_PACK_TOKENS[missing];
+          try {
+            await this.adapter.sendMessage(message, `「${info.name}」的素材包还没下载～去控制台「插件 → 游戏素材包」下载${info.name}素材包，或者主人私聊发 ~下载 ${info.download}。`);
+          } catch (err) {
+            this.logger.warn('发送缺素材提示失败:', err.message);
+          }
+          return { ok: true, handled: true, command: cmd.name, pluginId: cmd.pluginId, missingAssets: true };
+        }
+      }
+    }
     const helpers = {
       reply: (out) => this.adapter.sendMessage(message, String(out)),
       sendImage: (image) => this.adapter.sendImage ? this.adapter.sendImage(message, image) : this.adapter.sendMessage(message, `[图片：${image?.filename || 'image'}]`),
@@ -438,6 +527,14 @@ export class PluginHost {
       return { ok: true, handled: true, command: cmd.name, pluginId: cmd.pluginId };
     } catch (err) {
       this.logger.error(`插件 ${cmd.pluginId} 的指令 ${cmd.name} 执行失败:`, err.stack || err);
+      if (err?.code === 'ENOENT' && this.assetPacks) {
+        try {
+          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件 → 游戏素材包」按游戏下载，或者主人私聊发 ~游戏包 看清单。');
+        } catch {
+          // 提示发送失败时仍然返回原始错误，方便日志排查
+        }
+        return { ok: false, handled: true, command: cmd.name, pluginId: cmd.pluginId, error: err.message, missingAssets: true };
+      }
       return { ok: false, handled: true, command: cmd.name, pluginId: cmd.pluginId, error: err.message };
     }
   }

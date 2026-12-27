@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pluginAssetRoot } from '../../../src/asset-roots.mjs'
 import { screenshotHtml } from './html-shot.mjs'
 import { esc, imageUri } from './namecard-html.mjs'
 import {
@@ -10,7 +11,7 @@ import {
 } from './zzz-artis.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(HERE, '..', 'assets')
+const ASSETS = pluginAssetRoot('official.miyoushe', path.join(HERE, '..', 'assets'))
 const PROFILE_ASSETS = path.join(ASSETS, 'zzz-profile')
 const FALLBACK_ACCENT = '#7f8ea3'
 const SHORT_SKILLS = { 0: '普攻', 1: '特殊', 2: '闪避', 3: '连携', 4: '终结', 5: '核心', 6: '支援' }

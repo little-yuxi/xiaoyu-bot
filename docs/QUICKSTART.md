@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.3.7 开源预览版（2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.3.8 开源预览版（2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -10,16 +10,16 @@
 | Node.js 22.14 或更新 | 到 <https://nodejs.org/> 下载 LTS 安装包（Windows/macOS 选官方安装包，Linux 按发行版或官方二进制）；装完在终端运行 `node --version` 确认 |
 | QQ 小号（接 QQ 才需要） | 建议专门注册/使用一个小号当机器人，不要用主号；同时准备好你要放进白名单的个人 QQ 号和群号 |
 | NapCat（接 QQ 才需要） | 见 <https://napneko.github.io/>；也可以用任意 OneBot 11 正向 WebSocket 实现 |
-| 约 1 GB 磁盘 | 官方素材包下载约 698 MB、解压约 714 MB |
+| 按需磁盘空间 | 素材包按游戏下载：公共底座约 10.8 MB，原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20 MB、星布谷地约 244.3 MB；全装约 700 MB |
 | Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字；启动时会提醒安装 |
 
 不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`，并设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`。
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.7.tar.gz`（约 712 MB，素材已在内），解压后进入解压出来的目录。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.8.tar.gz`，解压后进入解压出来的目录。发布包是否内置素材以对应 Release 的说明为准，未内置时首次按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
-**方式 B：从 git 克隆源码。** 需要本机有 git；首次启动时再自动下载素材包（约 698 MB）：
+**方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件 → 游戏素材包」按游戏下载（或主人私聊 `~下载 原神`）：
 
 ```bash
 git clone https://github.com/little-yuxi/xiaoyu-bot.git
@@ -50,10 +50,10 @@ XIAOYU_BOT_ADMIN_TOKEN=change-me-to-a-long-random-token
 node src/cli.mjs start
 ```
 
-- 源码方式首次启动会显示素材下载进度（约 698 MB，只需下载一次；本地已有会跳过）。下载失败不会阻止启动，可以稍后手动运行 `node scripts/fetch-assets.mjs`。
+- 默认只启用基础插件 `official.menu`；其他插件可在控制台「插件」页手动开启。游戏插件在下载对应游戏素材包后自动启用；素材下载会显示进度，公共底座和已装游戏包会跳过。下载失败不会阻止启动，可在控制台「插件 → 游戏素材包」重试或主人私聊 `~下载 原神`。需要开发/CI 一次性全量拉取时再运行 `node scripts/fetch-assets.mjs`。
 - 看到服务已启动后，打开 <http://127.0.0.1:8730/console/>。
 - 登录口令：你在 `.env` 里设置的那个；如果删了那一行，查看 `data/admin-token`（Linux/macOS：`cat data/admin-token`，Windows：`type data\admin-token`）。
-- 默认适配器是 `mock`（模拟），不接 QQ 也能玩。在控制台首页的「演练聊天」里依次输入 `~help`、`~dice 2d6` 试一下。想先看图片卡片效果，可以试 `~女皇攻略`、`~热搜`、`~雾切`（需要 Chromium 或 Chrome/Edge 才会出图卡，否则多为文字卡）。
+- 默认适配器是 `mock`（模拟），不接 QQ 也能玩。在控制台首页的「演练聊天」里输入 `~help`、`~游戏包` 试一下（默认只开基础菜单，想玩骰子要先在「插件」页开启 `official.dice`）。想先看图片卡片效果，可以试 `~女皇攻略`、`~热搜`、`~雾切`（需要 Chromium 或 Chrome/Edge 才会出图卡，否则多为文字卡）。
 - 前端/后端都没改，不需要构建。要停止程序，在运行它的终端按 `Ctrl+C`。
 
 到这里核心已经跑通。接下来是接上真实 QQ。
@@ -165,7 +165,7 @@ node src/cli.mjs start
 | 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
 | 重启或更新后又要扫码 | 一键接入会在扫码成功后记住该 QQ，下次启动自动快速登录（Windows 传 `-q`，Linux 用 `NAPCAT_QUICK_ACCOUNT`），并把 QQNT 登录数据隔离在 `data/napcat/profile/`（Linux 为 `data/napcat/linux/profile/`，不和系统上的桌面 QQ 共用登录库；升级到独立目录版本后需再扫一次）；先确认终端出现过「已记住登录成功的 QQ」或控制台已显示「已登录」再关闭。如果仍然弹出二维码，看控制台「QQ 接入」页的红色提示或终端 `[napcat]` 日志：可能是 QQ 本地登录记录失效、掉登录或触发了设备验证，再扫一次即可，属于 QQ 的安全机制 |
 | 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 自动生成。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
-| 素材下载很慢或失败 | 网络问题，重试 `node scripts/fetch-assets.mjs`；已有部分会复用缓存（`~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
+| 素材下载很慢或失败 | 在控制台「插件 → 游戏素材包」重试一次，或主人私聊 `~下载 原神`；可用 `XIAOYU_ASSETS_BASE_URL` 指向镜像站。开发/CI 一次性全量拉取可用 `node scripts/fetch-assets.mjs`（缓存 `~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
 | 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`（或在 `ownerUsers` 当主人），群号在 `allowedGroups` |
 | 回复「拒绝未授权」或没反应但日志显示拒绝 | 在「QQ 接入」页把 QQ 号填进 `allowedUsers`（主人填进 `ownerUsers`）、群号填进 `allowedGroups`，保存后立即生效；不建议开 `allowAll` |
 | 群里发了指令没理，私聊却行 | 群号是否在 `allowedGroups`（注意群是看群号，不看发言人的 QQ 号）；消息开头是否带了 `@机器人`（不要带，前缀要写在最前面） |

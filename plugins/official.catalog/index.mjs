@@ -1,9 +1,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pluginAssetRoot } from '../../src/asset-roots.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(ROOT, 'assets')
+const ASSETS = pluginAssetRoot('official.catalog', path.join(ROOT, 'assets'))
+
+const PACK_LABELS = { gs: '原神', sr: '崩坏：星穹铁道', xbgd: '星布谷地' }
+
+function missingPackNotice (game) {
+  const label = PACK_LABELS[game] || game
+  return `「${label}」的游戏素材包还没下载～可以在控制台「插件 → 游戏素材包」里下载，或者主人私聊发 ~下载 ${label}，装好后再查图鉴。`
+}
 
 const CATALOGS = {
   weapon: {
@@ -135,6 +143,7 @@ function loadManifest (catalog) {
 
 for (const [key, catalog] of Object.entries(CATALOGS)) {
   catalog.key = key
+  catalog.game = catalog.dir.split('-')[0]
   catalog.root = path.resolve(ASSETS, catalog.dir)
   catalog.cards = loadManifest(catalog).cards || []
 }
@@ -264,6 +273,7 @@ function findXbgdIn (catalogKey, query) {
 function xbgdAnyResult (ctx, query) {
   const q = clean(query)
   if (!q) return '用法：~星布谷地 名称（自动匹配植物/生物/菜肴/家具/服饰/友邻），也可以 ~植物 名称、~生物 名称 等'
+  if (!Object.keys(XBGD_LABELS).some((key) => CATALOGS[key].cards.length)) return missingPackNotice('xbgd')
   const prefix = /^(\S+)(?:\s+([\s\S]+))?$/.exec(q)
   const categoryAliases = {
     植物: 'xbgdPlant', 植物图鉴: 'xbgdPlant',
@@ -380,6 +390,7 @@ function imageResult (ctx, card, catalog) {
 function explicitResult (ctx, catalog, query, finder) {
   const q = clean(query)
   if (!q) return catalog.usage
+  if (!catalog.cards.length) return missingPackNotice(catalog.game)
   const cards = finder(q)
   if (!cards.length) return catalog.notFound(q)
   if (cards.length > 1) return ambiguousText(q, cards, catalog)

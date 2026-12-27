@@ -8,7 +8,7 @@ cp .env.example .env
 node src/cli.mjs start
 ```
 
-首次启动如果缺少官方素材会自动下载并解压（约 698 MB，需要联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`。
+默认只启用基础菜单，不会自动下载素材；启动后在控制台「插件 → 游戏素材包」按游戏下载（公共底座约 10.8 MB + 原神约 296.1 MB / 崩铁约 127.1 MB / 绝区零约 20 MB / 星布谷地约 244.3 MB），或主人私聊 `~下载 原神`。
 
 Windows PowerShell 用 `Copy-Item .env.example .env`；`.env` 会被 CLI 自动读取。打开 `http://127.0.0.1:8730/console/`。系统差异（Windows / macOS / Linux / WSL / Docker）见 [PLATFORMS.md](PLATFORMS.md)，全部配置项见 [CONFIGURATION.md](CONFIGURATION.md)。
 
@@ -21,11 +21,11 @@ docker compose --env-file .env -f docker-compose.yml up -d --build
 docker compose --env-file .env -f docker-compose.yml ps
 ```
 
-从源码构建时 Dockerfile 会先执行 `npm install --omit=dev --no-package-lock` 安装官方机器人 SDK（可选依赖），再运行 `node scripts/fetch-assets.mjs` 下载官方素材包（约 700 MB，需要网络）；如果当前仓库已经执行过该脚本，会直接复用本地素材。也可以先在仓库根目录手动运行 `node scripts/fetch-assets.mjs` 再构建。
+从源码构建时 Dockerfile 会执行 `npm install --omit=dev --no-package-lock` 安装官方机器人 SDK（可选依赖），但不再自动下载素材；素材包按游戏下载后会持久化在命名卷的 `/data/game-assets/`，安装记录在 `/data/asset-packs.json`。
 
 用官方 QQ 机器人时，在 `deploy/.env` 设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`，并在 `deploy/docker-compose.yml` 的 environment 中透传它们；密钥不要写进 `config.json` 或提交到仓库。
 
-默认结构：`xiaoyu-bot` 容器（内部 8730）+ `nginx` 容器（80 端口，反向代理 `/console/`、`/api/`、`/p/`，静态网站由 nginx 托管）。**配置、管理员口令、插件存储和素材都持久化在命名卷 `xiaoyu-bot-data` 的 `/data` 里**（`XIAOYU_BOT_CONFIG=/data/config.json`、`XIAOYU_BOT_DATA_DIR=/data`）；控制台修改的配置重启容器后保留。管理员口令先用 `deploy/.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` 作为初始值（不要写进仓库）；启动后可在控制台「自定义 → 管理员口令」修改，修改会写入卷里的 `/data/admin-token` 并优先于 `deploy/.env`；要重置回环境变量口令可删除该文件后重启容器。
+默认结构：`xiaoyu-bot` 容器（内部 8730）+ `nginx` 容器（80 端口，反向代理 `/console/`、`/api/`、`/p/`，静态网站由 nginx 托管）。**配置、管理员口令、插件存储和按需素材包都持久化在命名卷 `xiaoyu-bot-data` 的 `/data` 里**（`XIAOYU_BOT_CONFIG=/data/config.json`、`XIAOYU_BOT_DATA_DIR=/data`）；控制台修改的配置重启容器后保留。管理员口令先用 `deploy/.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` 作为初始值（不要写进仓库）；启动后可在控制台「自定义 → 管理员口令」修改，修改会写入卷里的 `/data/admin-token` 并优先于 `deploy/.env`；要重置回环境变量口令可删除该文件后重启容器。
 
 如果要预置一份自定义配置，可以在停止应用后把配置放进卷：
 

@@ -1,10 +1,26 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pluginAssetRoot } from '../../src/asset-roots.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
-const CARD_ROOT = path.join(ROOT, 'assets', 'cards')
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(CARD_ROOT, 'manifest.json'), 'utf8'))
+const CARD_ROOT = pluginAssetRoot('official.guide', path.join(ROOT, 'assets', 'cards'))
+const PACK_LABELS = { gs: '原神', sr: '崩坏：星穹铁道', zzz: '绝区零' }
+
+function loadCards () {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(CARD_ROOT, 'manifest.json'), 'utf8'))
+    return Array.isArray(manifest?.cards) ? manifest.cards : []
+  } catch {
+    return []
+  }
+}
+
+function missingPackNotice (game) {
+  const label = PACK_LABELS[game] || ''
+  const which = label ? `「${label}」的` : '游戏'
+  return `${which}素材包还没下载～可以在控制台「插件 → 游戏素材包」里下载，或者主人私聊发 ~下载 ${label || '游戏名'}，装好后再查攻略～`
+}
 
 const GAME_NAMES = new Map([
   ['原神', 'gs'], ['genshin', 'gs'], ['ys', 'gs'],
@@ -22,7 +38,7 @@ const SUFFIX_GAME_NAMES = ['崩坏：星穹铁道', '崩坏星穹铁道', '星�
 const SUFFIX_GAME_RE = new RegExp(`^(${SUFFIX_GAME_NAMES.join('|')})\\s*([\\s\\S]+)$`)
 
 const clean = (value) => String(value ?? '').trim().replace(/\s+/g, ' ')
-const cards = MANIFEST.cards.map((card) => ({
+const cards = loadCards().map((card) => ({
   ...card,
   nameLower: card.name.toLowerCase(),
   titleLower: (card.title || '').toLowerCase(),
@@ -119,6 +135,8 @@ function parseSuffix (text) {
 function handle (ctx, message, forcedGame, args) {
   const { game, query } = parseQuery(args, forcedGame)
   if (!query) return usage(game)
+  if (!cards.length) return missingPackNotice(game)
+  if (game && !cards.some((card) => card.game === game)) return missingPackNotice(game)
   const matches = lookup(query, game)
   if (!matches.length) {
     return `还没有找到「${query}」的攻略卡～\n可以试试 ~原神女皇攻略，或者来仓库提 Issue 说说想看谁。`

@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pluginAssetRoot } from '../../../src/asset-roots.mjs'
 import { screenshotHtml } from './html-shot.mjs'
 import { esc, fmtInt, imageUri, selectArt, artStyle } from './namecard-html.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(HERE, '..', 'assets')
+const ASSETS = pluginAssetRoot('official.miyoushe', path.join(HERE, '..', 'assets'))
 const REGION_NAMES = { prod_gf_cn: '星穹列车', prod_qd_cn: '无名客' }
 
 function endgameTiles (info) {

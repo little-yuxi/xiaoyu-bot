@@ -5,7 +5,7 @@
 ## 开发环境
 
 - Node.js 22.14+（推荐 24）；不需要额外 npm 依赖；
-- 克隆源码后先运行 `node scripts/fetch-assets.mjs` 下载官方素材包（约 714 MB，只需一次）；
+- 克隆源码后先运行 `node scripts/fetch-assets.mjs` 一次性下载测试/开发所需的全部素材到旧素材目录（约 700 MB；正常启动不会自动调用，运行期在控制台「插件 → 游戏素材包」按游戏下载）；
 - 运行 `node --test`、`node scripts/smoke-test.mjs`、`node scripts/check-secrets.mjs`；
 - 提交前确认 `data/`、`config.json`、`.env`、个人截图和 QQ 凭据**不在改动里**。
 

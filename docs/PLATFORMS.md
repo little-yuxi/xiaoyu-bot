@@ -10,12 +10,12 @@
 2. 默认不需要 `npm install`；只有使用官方机器人适配器时运行 `npm install --omit=dev --no-package-lock`。不需要数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
 4. 需要真实 QQ 时，Windows 与 Ubuntu/Debian Linux x64 可在控制台「QQ 接入」页一键下载并启动 NapCat（按宿主系统自动选择物料），其他系统或架构另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；也可以用腾讯官方 QQ 机器人（AppID/AppSecret，不需要 NapCat）；没有 QQ 也能用 mock 适配器演练指令。
-5. 从 git 源码运行时，`node src/cli.mjs start` 检测到官方素材缺失会自动下载（约 698 MB，需联网一次）；也可以提前运行 `node scripts/fetch-assets.mjs`；带素材的发布安装包无需此步。
+5. 从 git 源码运行时默认不下载素材：启动后在控制台「插件 → 游戏素材包」按游戏下载（公共底座约 10.8 MB + 原神约 296.1 MB / 崩铁约 127.1 MB / 绝区零约 20 MB / 星布谷地约 244.3 MB），或主人私聊 `~下载 原神`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性全量拉取到旧素材目录。
 6. 动态卡片用无头 Chromium 截图：Windows/macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`（如 `sudo apt install chromium`），也可用 `CHROME_BIN` 指定浏览器路径。缺少浏览器时日历/热榜/指令菜单回退文字卡，米游社部分卡片会提示安装。截图进程会常驻复用（空闲 120 秒自动关闭、崩溃自动重启）、多卡并行并带内存 LRU 缓存，可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整。
 
 ```bash
 node --version     # 需要 v22.14+；Windows PowerShell 同样
-node scripts/fetch-assets.mjs  # 可选：提前下载官方素材（start 时也会自动下载；跑测试前建议先执行）
+node scripts/fetch-assets.mjs  # 可选：开发/CI 一次性下载全部素材到旧目录；正常启动不会自动调用
 node --test        # 可选：运行内置测试
 ```
 
@@ -98,7 +98,7 @@ node src/cli.mjs start
 
 完整步骤、预置配置、自定义插件挂载和备份见 [DEPLOY.md](DEPLOY.md)。Docker 的一个理解要点：
 
-- 从源码构建时 Dockerfile 会自动运行 `node scripts/fetch-assets.mjs` 拉取官方素材包（约 700 MB），需要网络；
+- 从源码构建时 Dockerfile 不再自动下载素材（只安装官方机器人 SDK 可选依赖）；启动后在控制台「插件 → 游戏素材包」按需下载，素材会存进命名的 `/data/game-assets/` 卷；
 - 配置、`admin-token`、插件存储、素材都在命名卷的 `/data` 里；升级镜像不会丢。
 - 控制台保存的配置写的是卷里的 `/data/config.json`，不是仓库里的 `config.json`。
 - Windows 上用 Docker Desktop，命令可在 PowerShell 里执行。

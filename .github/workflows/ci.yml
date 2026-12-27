@@ -22,6 +22,7 @@ jobs:
             plugins/official.catalog/assets
             plugins/official.guide/assets
             plugins/official.miyoushe/assets
+            ~/.cache/xiaoyu-bot/assets
             .assets-installed.json
           key: official-assets-${{ hashFiles('scripts/assets-meta.json') }}
       - run: node scripts/fetch-assets.mjs

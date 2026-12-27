@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pluginAssetRoot } from '../../../src/asset-roots.mjs'
 import { screenshotHtml } from './html-shot.mjs'
 import { esc, imageUri } from './namecard-html.mjs'
 import {
@@ -11,7 +12,7 @@ import {
 import { SR_ARTIFACT_PIECE_SET, SR_ARTIFACT_SETS } from './sr-artifact-meta.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(HERE, '..', 'assets')
+const ASSETS = pluginAssetRoot('official.miyoushe', path.join(HERE, '..', 'assets'))
 const PROFILE_ASSETS = path.join(ASSETS, 'hsr-profile')
 const MAIN_SKILL_KINDS = new Set(['普攻', '战技', '终结技', '天赋', '秘技'])
 const HOT_STATS = new Set(['暴击率', '暴击伤害', '速度', '能量恢复效率', '击破特攻'])

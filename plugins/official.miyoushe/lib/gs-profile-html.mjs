@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pluginAssetRoot } from '../../../src/asset-roots.mjs'
 import { screenshotHtml } from './html-shot.mjs'
 import { imageUri } from './namecard-html.mjs'
 import {
@@ -9,7 +10,7 @@ import {
 } from './gs-artis.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ASSETS = path.join(HERE, '..', 'assets')
+const ASSETS = pluginAssetRoot('official.miyoushe', path.join(HERE, '..', 'assets'))
 const PROFILE_ASSETS = path.join(ASSETS, 'gs-profile')
 const CONS = { 0: '零命', 1: '一命', 2: '二命', 3: '三命', 4: '四命', 5: '五命', 6: '六命' }
 const HOT_LABELS = new Set(['暴击率', '暴击伤害', '元素充能效率'])

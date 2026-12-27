@@ -6,7 +6,7 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.3.7 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
+- 状态：**0.3.8 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
 <img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">
@@ -17,7 +17,7 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.3.7 已可用）
+## 现在能做什么（0.3.8 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
@@ -34,9 +34,11 @@
 
 ## 内置插件
 
+默认只启用基础插件 `official.menu`（`~help` / `~status` / `~游戏包`）；其余插件默认关闭，可在控制台「插件」页按需开启。游戏素材按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地），在控制台「插件 → 游戏素材包」下载，或主人私聊 `~下载 原神`；装好游戏包会自动启用对应的游戏类插件（图鉴 / 攻略 / 米游社 / 日历），没装时相关指令会提示去下载。
+
 | 插件 | 指令示例 | 说明 |
 |---|---|---|
-| `official.menu` | `~help`、`~status` | 菜单（按当前启用的插件动态生成）与运行状态 |
+| `official.menu` | `~help`、`~status`、`~游戏包` | 菜单（按当前启用的插件动态生成）、运行状态、游戏素材包清单与下载指引（默认启用） |
 | `official.dice` | `~dice 2d6` | 掷骰子（NdM） |
 | `official.gallery` | `~gallery` | 从素材库随机抽图，并在控制台提供本地图鉴页 |
 | `official.calendar` | `~日历 原神`、`~原神日历` | 原神 / 星铁 / 绝区零 / 星布谷地活动、卡池与深渊日历卡片 |
@@ -67,9 +69,11 @@ cp .env.example .env
 node src/cli.mjs start
 ```
 
-Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。首次启动若缺少官方素材会自动下载解压（约 698 MB，需联网一次；已有会跳过，也可提前运行 `node scripts/fetch-assets.mjs`）。
+Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。首次启动只会加载基础插件，不会自动下载任何素材；需要游戏功能时在控制台「插件 → 游戏素材包」里按游戏点下载（公共底座约 10.8 MB，原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20.0 MB、星布谷地约 244.3 MB），或主人私聊发 `~下载 原神`。
 
-启动后打开 <http://127.0.0.1:8730/console/>。没设置口令时，首次启动会在 `data/admin-token` 生成一个管理员口令（Windows 用 `type data\admin-token` 查看），用它登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~dice 2d6` 体验，适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
+启动后打开 <http://127.0.0.1:8730/console/>。没设置口令时，首次启动会在 `data/admin-token` 生成一个管理员口令（Windows 用 `type data\admin-token` 查看），用它登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~游戏包` 体验（默认只开基础菜单，想玩骰子先在「插件」页启用 `official.dice`），适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
+
+素材包按需下载：默认只启用基础菜单，游戏素材不会在启动时自动下载；装好对应游戏的素材包后，相关游戏插件会自动启用（旧版已装的全量素材也会被识别）。
 
 完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。Windows 电脑和 Ubuntu/Debian Linux x64 主机可以在控制台「QQ 接入」页直接点「一键接入 QQ」下载并启动 NapCat（按机器人所在系统自动选择物料），扫码登录后自动接上，并记住该 QQ 让下次启动自动快速登录。也可以直接在 DeepSeek Harness 里托管：
 
@@ -181,18 +185,30 @@ node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 
 默认更新清单地址是 `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json`，可在 `config.json` 的 `update.manifestUrl` 或 `XIAOYU_BOT_UPDATE_URL` 覆盖。更新包会校验 sha256、解压校验 `package.json` 版本、原子切换并保留 `previous` 可回滚；**更新不会自动重启进程**，切换后重启生效。从 git 源码部署的用户也可以直接 `git pull` 后重启。维护者打包发布使用 `scripts/make-release.mjs`（配好后用 `update check/apply/rollback --manifest <清单>` 验证）。
 
-## 官方素材包
+## 游戏素材包（按游戏按需下载）
 
-`official.catalog`、`official.guide`、`official.miyoushe` 三个插件的预渲染素材（下载约 698 MB，解压约 714 MB）不进 git，统一放在 GitHub Release `assets-1` 的素材包 `xiaoyu-bot-assets-20261225.tar.gz` 里：
+游戏素材不再随启动自动下载整包，改为按游戏拆成 5 个素材包，登记在 `scripts/assets-meta.json`（schema 2），文件发布在 GitHub Release `assets-2`：
 
-- 源码运行 `node src/cli.mjs start` 时，检测到素材缺失或 `scripts/assets-meta.json` 更新会自动下载；也可手动 `node scripts/fetch-assets.mjs`，校验 sha256 后解压到 `plugins/official.*/assets/`；本地已是最新会跳过，下载的包缓存到 `~/.cache/xiaoyu-bot/assets/`（可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不会阻止核心启动，会提示重试。
-- 维护者更新素材后运行 `node scripts/pack-assets.mjs --publish`（需要 `GITHUB_TOKEN`）重新打包上传并更新 `scripts/assets-meta.json`；不要复用素材包文件名，旧包请保留。
-- 带素材的发布安装包不受影响，素材已内置。
+| 素材包 | 约大小 | 内容（解压后位于 `<数据目录>/game-assets/`） |
+|---|---|---|
+| 公共底座 `common` | 10.8 MB | 米游社共享素材（卡片底图、字体、地区图、模板、许可文件）、攻略清单 `manifest.json`、图鉴/攻略 `NOTICE.md` |
+| 原神 `gs` | 296.1 MB | 图鉴 4 类 + 攻略卡 + 米游社原神立绘/抽卡图标 |
+| 崩坏：星穹铁道 `sr` | 127.1 MB | 图鉴 3 类 + 攻略卡 + 米游社立绘 |
+| 绝区零 `zzz` | 20.0 MB | 攻略卡 + 米游社立绘 |
+| 星布谷地 `xbgd` | 244.3 MB | 图鉴 6 类 |
+
+- 控制台「插件 → 游戏素材包」可查看安装状态、下载进度，按游戏安装或卸载；主人在私聊里可发 `~下载 原神` 触发下载（也认 `崩铁` / `绝区零` / `星布谷地` / `gs` / `sr` / `zzz` / `xbgd`），`~卸载 原神` 卸载，`~游戏包` 查看清单和安装状态。
+- 装任一游戏包会自动带上公共底座（队列里先下公共底座）；装好第一个游戏包会自动启用 `official.catalog` / `official.guide` / `official.miyoushe` / `official.calendar`，卸掉最后一个游戏包会自动关掉它们，公共底座先卸载会被拒绝并提示先卸游戏包。
+- 下载地址默认走 GitHub Release；国内网络会自动在 `gh-proxy.com` 镜像重试，也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 关闭镜像回退。文件会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
+- 旧版 `plugins/official.*/assets/` 里的整包素材仍会被当作「已装公共底座」识别，无需重下；新装的游戏素材放在数据目录，不再写进插件源码目录。
+- 没装对应游戏素材包时，相关指令会回复提示（去控制台「插件 → 游戏素材包」下载，或主人私聊 `~下载 <游戏>`），不会直接报错。
+- 维护者更新素材：`node scripts/pack-assets.mjs --publish`（需 `GITHUB_TOKEN`）会重新打包 5 个素材包、上传 GitHub Release `assets-2` 并更新 `scripts/assets-meta.json`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性拉取全部素材到旧目录，启动时脚本不会再自动调用它，也不会后台预下载。
 
 ## 目录结构
 
 ```
 src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、适配器
+src/asset-packs.mjs 按游戏素材包管理：元数据、下载校验、解压、按需安装/卸载与素材根映射
 src/napcat.mjs 控制台 Windows / Linux x64 一键接入：按宿主系统下载/校验/解压/启动 NapCat（Linux 另带便携 QQ 与 Xvfb），登录后自动写 OneBot 11 配置
 src/web/       无构建步骤的控制台页面（含 uqr 二维码渲染库）
 plugins/       官方插件（menu/dice/gallery/calendar/guide/catalog/hotnews/miyoushe）

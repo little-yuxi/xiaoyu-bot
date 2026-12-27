@@ -39,7 +39,15 @@
   },
   "plugins": {
     "dir": "plugins",
-    "disabled": [],
+    "disabled": [
+      "official.calendar",
+      "official.catalog",
+      "official.dice",
+      "official.gallery",
+      "official.guide",
+      "official.hotnews",
+      "official.miyoushe"
+    ],
     "config": {}
   },
   "features": {

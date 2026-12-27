@@ -4,6 +4,17 @@ import { fileURLToPath } from 'node:url';
 
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+// 新装默认只启用基础指令菜单；轻量插件、游戏插件和四游戏素材包都在控制台/指令里按需开启或下载。
+export const DEFAULT_DISABLED_PLUGINS = [
+  'official.calendar',
+  'official.catalog',
+  'official.dice',
+  'official.gallery',
+  'official.guide',
+  'official.hotnews',
+  'official.miyoushe',
+];
+
 export const DEFAULTS = {
   brand: {
     name: '小鱼机器人',
@@ -47,7 +58,7 @@ export const DEFAULTS = {
   },
   plugins: {
     dir: 'plugins',
-    disabled: [],
+    disabled: [...DEFAULT_DISABLED_PLUGINS],
     config: {},
   },
   features: {

@@ -30,9 +30,12 @@
 | `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
 | `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
-| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/` |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/`、`game-assets/`、`asset-packs.json` |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
+| `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发）；省略时按 `scripts/assets-meta.json` 的 repo/tag 走 GitHub Release |
+| `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 关闭 `gh-proxy.com` 镜像回退（默认开启回退） |
+| `XIAOYU_ASSETS_CACHE_DIR` | `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
 | `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用，不落盘到 config.json） |
 | `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用，只从环境变量读取，控制台保存时不会写入 config.json） |
 | `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
@@ -91,7 +94,7 @@ node src\cli.mjs start
 | `command.prefixes` | `["~","/","！","!"]` | 指令前缀，最多 3 字符，可在控制台改 |
 | `command.disabled` | `[]` | 被主人关闭的指令名（小写）；不响应也不出现在公开菜单里，可用 `~指令 开启` 恢复 |
 | `plugins.dir` | `plugins` | 插件目录，相对项目根或绝对路径 |
-| `plugins.disabled` | `[]` | 被停用的插件 id；控制台插件开关会写入这里 |
+| `plugins.disabled` | 除 `official.menu` 外的 7 个内置插件 | 被停用的插件 id；默认只启用基础菜单，控制台「插件」页开关会写入这里；装/卸游戏素材包时自动切换 4 个游戏插件（`official.catalog`/`guide`/`miyoushe`/`calendar`）的启用状态 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
 | `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“演练聊天”依赖它（切到 `onebot` 后演练聊天会隐藏） |
 | `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查。控制台「更新 → 检查更新」只会读它查看版本，不会下载或应用；应用/回滚用命令行 `update apply` / `update rollback` |
@@ -122,9 +125,15 @@ node src\cli.mjs start
 |---|---|
 | `admin-token` | 管理员口令（0600）；可由控制台修改，存在时优先于环境变量 |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件 |
-| `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`） |
+| `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；旧版整包素材位于 `plugins/official.*/assets/`，仍可识别为已装底座 |
+| `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
+| `asset-packs.json` | 素材包安装记录（哪些包已安装、安装时间） |
 
 控制台登录会话只保存在内存，不写入磁盘；重启服务后重新登录即可。移机/备份时连同 `config.json`、`.env` 和整个数据目录一起备份，但不要把备份上传到公开仓库。
+
+### 游戏素材包
+
+默认只启用 `official.menu`；素材包分为公共底座 `common` 与 `gs`（原神）、`sr`（崩铁）、`zzz`（绝区零）、`xbgd`（星布谷地）。在控制台「插件 → 游戏素材包」点击安装/卸载，或主人私聊 `~下载 原神` / `~卸载 原神`，`~游戏包` 查看清单。每个包下载后会校验大小与 sha256 再解压到 `<数据目录>/game-assets/`，安装记录写入 `<数据目录>/asset-packs.json`；尚无游戏包时会给出下载指引，旧版 `plugins/official.*/assets/` 存在时自动当底座已装。
 
 ## 5. 常见配置问题
 

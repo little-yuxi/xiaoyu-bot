@@ -103,14 +103,15 @@ node src/cli.mjs start
 - 控制台保存的配置写的是卷里的 `/data/config.json`，不是仓库里的 `config.json`。
 - Windows 上用 Docker Desktop，命令可在 PowerShell 里执行。
 
-## 网页控制台与安装为 App（PWA）
+## 网页控制台、PWA 与安卓控制台 App
 
-小鱼机器人的管理界面是内置网页控制台，不是独立 App：
+小鱼机器人的管理界面内置在服务里；手机端可以用浏览器（PWA），也可以安装可选的安卓控制台 App：
 
 - 启动后打开 `http://127.0.0.1:8730/console/`（`XIAOYU_BOT_HOST` / `XIAOYU_BOT_PORT` 可改）；手机、平板、电脑都能用浏览器访问，页面自适应。
 - 要让同一局域网或公网的其他设备访问，把 `XIAOYU_BOT_HOST` 设为 `0.0.0.0`（或反向代理只转给本机），并配置防火墙/端口。**公网暴露前务必**设置强管理员口令，建议在前面加 HTTPS 反向代理（nginx / Caddy）。
-- 支持 PWA：通过 **HTTPS** 或本机 `localhost` 访问时，Chrome/Edge 可点地址栏或控制台顶部「安装到桌面」，Android Chrome 可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。安装后以独立窗口运行；不需要 APK，也不依赖作者私人的「小鱼驾驶舱」安卓壳。
+- 支持 PWA：通过 **HTTPS** 或本机 `localhost` 访问时，Chrome/Edge 可点地址栏或控制台顶部「安装到桌面」，Android Chrome 可以「添加到主屏幕」，iOS Safari 用「分享 → 添加到主屏幕」。安装后以独立窗口运行；iOS 推荐这种方式。
 - 纯 HTTP 的局域网地址仍可在浏览器里正常用；但浏览器只对 HTTPS/localhost 开放 Service Worker 和正式 PWA 安装，此时可以改配 HTTPS，或直接用浏览器访问。
+- **安卓控制台 App（预览，`0.2.0-preview`）**：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)，Android 8.0+。首次启动是随包本地引导页：填或扫你的控制台地址（支持 http/https 与局域网 IP），之后自动进入上次的控制台，在控制台内按返回键回连接页改地址；地址只保存在本机。它只是 WebView 控制台外壳，机器人本体仍要运行在你的 VPS/电脑上，手机必须能访问该服务（公网地址或同一局域网 IP，不能填 `127.0.0.1`）；公网建议 HTTPS，纯 HTTP 有被窃听风险。未上架应用商店，安装时需允许未知来源，升级需保持同一签名。源码、构建与签名说明见 [android/README.md](../android/README.md)。
 - 控制台文件在 `src/web/`（`console.html`、`console.css`、`console.js`、`uqr.mjs`、`manifest.webmanifest`、`sw.js`、`icons/`），对应的 `/console/manifest.webmanifest`、`/console/sw.js`、`/console/uqr.mjs`、`/console/icons/<icon>.png` 路由会随服务一起启动；图标由项目自有的 `icon.svg` 生成。
 
 ## 接入 QQ

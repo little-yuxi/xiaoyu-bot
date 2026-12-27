@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261227update">
+  <link rel="stylesheet" href="/console/console.css?v=20261227app">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -40,6 +40,7 @@
       <div class="top-actions">
         <span class="pill" id="adapterPill">mock</span>
         <span class="pill" id="versionPill">v0.3.0</span>
+        <button class="download-app" id="downloadAppBtn" type="button">下载 App</button>
         <button class="ghost" id="installBtn" type="button" hidden>安装到桌面</button>
         <button class="ghost" id="logoutBtn" type="button">退出</button>
       </div>
@@ -370,7 +371,50 @@ xiaoyu-bot update rollback</pre>
     <footer class="footer" id="footer">本地优先 · 数据在你手里</footer>
   </div>
 
+  <div class="app-download-backdrop" id="appDownloadModal" hidden>
+    <section class="app-download-dialog" role="dialog" aria-modal="true" aria-labelledby="appDownloadTitle" aria-describedby="appDownloadDesc">
+      <button class="app-download-close" id="appDownloadClose" type="button" aria-label="关闭下载窗口">×</button>
+      <header class="app-download-head">
+        <img class="app-download-icon" src="/console/icons/avatar.jpg?v=20261227b" width="64" height="64" alt="">
+        <div>
+          <p class="eyebrow app-download-eyebrow">手机 App</p>
+          <h2 id="appDownloadTitle">把控制台装进口袋</h2>
+          <p class="muted" id="appDownloadDesc">不是另一个后台，就是你现在看到的这个控制台装进了安卓 App。装在手机里，出门也能看看小鱼在干嘛。</p>
+        </div>
+      </header>
+
+      <div class="app-download-grid">
+        <div class="app-download-copy">
+          <p class="app-download-meta">
+            <span>Android 8.0+</span>
+            <span>约 1.5 MB</span>
+            <span>开源免费</span>
+          </p>
+          <p class="muted">装好后第一次打开，填上当前控制台地址就能进；之后会自动记住。也可以扫弹窗里的二维码直接带入地址。</p>
+          <div class="app-download-actions">
+            <a class="primary app-download-link" id="appDownloadLink" href="https://github.com/little-yuxi/xiaoyu-bot/releases/latest" target="_blank" rel="noopener">下载安卓 APK</a>
+            <a class="ghost app-release-link" id="appReleaseLink" href="https://github.com/little-yuxi/xiaoyu-bot/releases/latest" target="_blank" rel="noopener">查看所有版本</a>
+          </div>
+          <p class="fineprint app-download-fine">当前安装包版本 <span id="appDownloadVersion">0.2.0-preview</span>。如果应用商店或浏览器提示风险，是还没有上架的应用商店的正常提示，确认来源是这里再安装。</p>
+        </div>
+        <div class="app-download-qr">
+          <div class="app-download-qr-box" id="appDownloadQr"></div>
+          <div class="app-download-qr-text">
+            <p class="app-download-qr-cap">手机扫码带入地址</p>
+            <p class="app-download-qr-note" id="appDownloadQrNote">二维码里是当前控制台地址</p>
+          </div>
+        </div>
+      </div>
+
+      <ol class="app-download-steps">
+        <li><b>下载安装</b><span>安卓手机下载 APK 并安装；系统提示“未知来源”时按提示允许即可。</span></li>
+        <li><b>扫码填入</b><span>打开 App，点「扫码填入」扫上面的二维码，或手动填当前控制台地址。</span></li>
+        <li><b>以后换地址</b><span>在 App 里按返回键会回到连接页，改完再进就行。</span></li>
+      </ol>
+    </section>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261227update"></script>
+  <script type="module" src="/console/console.js?v=20261227app"></script>
 </body>
 </html>

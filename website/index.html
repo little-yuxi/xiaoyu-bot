@@ -19,6 +19,7 @@
       <a href="#features">特性</a>
       <a href="#plugins">插件</a>
       <a href="#quickstart">快速开始</a>
+      <a href="#app">安卓 App</a>
       <a href="#faq">常见问题</a>
       <a href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/CHANGELOG.md" rel="noopener">更新日志</a>
       <a class="nav-cta" href="/console/">控制台演示</a>
@@ -28,15 +29,16 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <div class="badge">代码 Apache-2.0（official.miyoushe 为 AGPL-3.0）· 0.4.1 已上线 · 米哈游游戏插件主战场</div>
+        <div class="badge">代码 Apache-2.0（official.miyoushe 为 AGPL-3.0）· 0.4.2 已上线 · 米哈游游戏插件主战场</div>
         <h1>把群里的<br><span class="grad">小日常</span>，装进你的<br>私人小鱼机器人。</h1>
         <p class="lead">小鱼机器人是一个米游游戏插件优先的开源 QQ 群插件平台，可自托管。当前官方重点做米哈游系游戏插件（原神 / 崩坏：星穹铁道 / 绝区零）：签到、抽卡记录、图鉴、热榜、卡片与推送；其他游戏欢迎社区自己写插件或提 Issue。AI 和 DSH 都只是可选项。</p>
         <div class="hero-actions">
           <a class="btn primary" href="#quickstart">自己跑起来</a>
           <a class="btn ghost" href="/console/">打开控制台演示 <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="#app">安卓 App</a>
         </div>
         <div class="quick-copy">
-          <span>不用数据库</span><span>发布包自带依赖</span><span>可自定义品牌</span><span>网页控制台可装 PWA</span><span>功能全是插件</span>
+          <span>不用数据库</span><span>发布包自带依赖</span><span>可自定义品牌</span><span>网页控制台可装 PWA</span><span>可选安卓 App</span><span>功能全是插件</span>
         </div>
       </div>
       <div class="hero-card" aria-label="控制台界面预览">
@@ -72,7 +74,7 @@
         <article class="feature">
           <div class="ficon">04</div>
           <h3>网页控制台与主题可自定义</h3>
-          <p>自带 <code>/console/</code> 网页控制台：登录、QQ 接入（填 OneBot 地址/token、白名单与主人 QQ，测试连接并即时切换；Windows / Linux x64 可在页面一键下载并启动 NapCat、扫码登录后自动切换并记住该 QQ 自动快速登录；腾讯官方机器人可直接在页面填 AppID / AppSecret，附获取步骤指引）、插件开关、插件页、品牌/主题/口令、软件更新（托管部署可一键更新，失败自动回滚）与演练聊天；指令卡片背景可在控制台随机/固定切换、启停或删除内置底图（可恢复）、上传自定义图片（jpg/png/webp ≤8MB）；主人私聊还能用 <code>~主人</code>、<code>~插件</code>、<code>~指令</code> 管理插件与指令开关。支持 PWA 安装到桌面。上传/裁剪/分类的完整素材库管理将在后续版本提供。</p>
+          <p>自带 <code>/console/</code> 网页控制台：登录、QQ 接入（填 OneBot 地址/token、白名单与主人 QQ，测试连接并即时切换；Windows / Linux x64 可在页面一键下载并启动 NapCat、扫码登录后自动切换并记住该 QQ 自动快速登录；腾讯官方机器人可直接在页面填 AppID / AppSecret，附获取步骤指引）、插件开关、插件页、品牌/主题/口令、软件更新（托管部署可一键更新，失败自动回滚）与演练聊天；指令卡片背景可在控制台随机/固定切换、启停或删除内置底图（可恢复）、上传自定义图片（jpg/png/webp ≤8MB）；主人私聊还能用 <code>~主人</code>、<code>~插件</code>、<code>~指令</code> 管理插件与指令开关。支持 PWA 安装到桌面；另提供可选安卓控制台 App（预览），首次填/扫一次控制台地址即可直达。上传/裁剪/分类的完整素材库管理将在后续版本提供。</p>
         </article>
         <article class="feature">
           <div class="ficon">05</div>
@@ -163,12 +165,28 @@ node src/cli.mjs start</code></pre>
           <p>Windows 可直接在「QQ 接入」页一键下载并启动 NapCat，扫码登录后自动接上并记住该 QQ，下次启动自动快速登录；其他系统填 NapCat / OneBot 11 正向 WebSocket 地址、token、访问白名单和主人 QQ，测试连接后保存即生效，不用手改 <code>config.json</code> 也不用重启；没有真实 QQ 也可以先用默认 mock 适配器在「演练聊天」里试指令。</p>
         </div>
       </div>
-      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 201 tests passed · secret scan passed</div>
+      <div class="term wide"><span class="prompt">$</span> node scripts/smoke-test.mjs<br><span class="ok">✓ smoke ok</span> · 203 tests passed · secret scan passed</div>
       <div class="qr-card">
         <img src="qr-github.svg" width="132" height="132" alt="小鱼机器人 GitHub 仓库二维码" loading="lazy">
         <div>
           <strong>扫码进仓库</strong>
-          <p>部署文档、各系统说明、插件示例都在 GitHub；内建网页控制台，可安装为 PWA，不是 App 也能在手机上用。</p>
+          <p>部署文档、各系统说明、插件示例都在 GitHub；内建网页控制台可安装为 PWA，也有可选的安卓控制台 App（预览）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="app">
+      <div class="section-head">
+        <span class="kicker">ANDROID APP · PREVIEW</span>
+        <h2>把控制台装进口袋</h2>
+        <p>可选安卓控制台 App（预览版 0.2.0-preview）：手机里打开同一个控制台，第一次填一次服务器地址或扫一扫二维码，之后直接进。</p>
+      </div>
+      <div class="qr-card">
+        <img src="screenshots/app-icon.png" width="132" height="132" alt="小鱼机器人控制台 App 图标" loading="lazy">
+        <div>
+          <strong>下载安卓 App（预览）</strong>
+          <p>Android 8.0+ · APK 约 1.5 MB · 未上架应用商店。机器人本体仍运行在你的 VPS 或电脑上，App 只负责打开控制台；公网建议 HTTPS，iOS 请直接用浏览器 / PWA。安装 APK 时需允许未知来源，后续更新保持同一签名。</p>
+          <p><a class="text-link" href="https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk" rel="noopener">下载安卓 APK →</a>　<a class="text-link" href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/android/README.md" rel="noopener">构建说明 →</a></p>
         </div>
       </div>
     </section>
@@ -195,8 +213,8 @@ node src/cli.mjs start</code></pre>
         <p>它是插件的话，在控制台关闭即可：指令、事件、页面、定时任务都会停用，数据保留；不想留代码就移除插件目录。卸载不会自动删除你的数据。</p>
       </details>
       <details>
-        <summary>手机上要另装 App 吗？</summary>
-        <p>不用。管理界面是服务内置的网页控制台，手机浏览器直接打开就能用；在 HTTPS 或 localhost 下还能把它安装为 PWA（Chrome/Edge「安装到桌面」、iOS Safari「分享 → 添加到主屏幕」），获得类似 App 的独立窗口。仓库不要求安装旧的小鱼驾驶舱安卓壳，也没有单独 APK 下载。</p>
+        <summary>手机上怎么用？要另装 App 吗？</summary>
+        <p>不强制安装。管理界面是服务内置的网页控制台，手机浏览器直接打开就能用；在 HTTPS 或 localhost 下还能把它安装为 PWA（Chrome/Edge「安装到桌面」、iOS Safari「分享 → 添加到主屏幕」），获得类似 App 的独立窗口。想要独立 App 的话，仓库也提供可选的安卓控制台 App（预览版）APK：它只是控制台外壳，首次填或扫一次服务器地址，之后直接打开控制台；机器人本体仍运行在你的服务器/电脑上。iOS 仍推荐浏览器 / PWA。</p>
       </details>
       <details>
         <summary>我的素材和立绘会被打包进项目吗？</summary>
@@ -227,7 +245,7 @@ node src/cli.mjs start</code></pre>
   <footer class="site-footer">
     <div class="footer-brand"><img class="brand-logo" src="logo.svg" width="26" height="26" alt="" aria-hidden="true"> 小鱼机器人 XiaoyuBot</div>
     <p>可自托管、插件化的 QQ 群生活助理平台 · 代码 Apache-2.0（official.miyoushe 为 AGPL-3.0）· 非官方项目</p>
-    <p class="fine">当前为 0.4.1 已上线版本 · 仓库：<a href="https://github.com/little-yuxi/xiaoyu-bot" rel="noopener">github.com/little-yuxi/xiaoyu-bot</a> · <a href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/CHANGELOG.md" rel="noopener">更新日志</a> · 官方插件重点是米哈游系游戏。</p>
+    <p class="fine">当前为 0.4.2 已上线版本 · 仓库：<a href="https://github.com/little-yuxi/xiaoyu-bot" rel="noopener">github.com/little-yuxi/xiaoyu-bot</a> · <a href="https://github.com/little-yuxi/xiaoyu-bot/blob/main/CHANGELOG.md" rel="noopener">更新日志</a> · 官方插件重点是米哈游系游戏。</p>
   </footer>
 
   <script>

@@ -2,6 +2,21 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.2（2026-12-28）
+
+### 安卓控制台 App（预览）
+
+- 新增安卓控制台 App `0.2.0-preview`（`versionCode 3`，包名 `com.xiaoyubot.webtoapk`，Android 8.0+，源码/构建配置在 `android/`，基于 MIT 的 `Jipok/website-to-apk`）。随包本地引导页支持填写或扫码保存自己的控制台地址，之后自动进入；在控制台内按返回键回到连接页可修改地址。
+- 控制台右上角新增「下载 App」入口与响应式弹窗：APK 下载按钮（固定读取最新 GitHub Release 的 `xiaoyu-bot-console.apk`）、当前控制台地址二维码、版本/安装说明；对 `localhost` / `127.0.0.1` 不生成二维码并提示改用手机能访问的地址。弹窗支持 Esc、点遮罩关闭、焦点限制与关闭后焦点归还。
+- 静态资源版本与 PWA 缓存递增（控制台资源 `20261227app`、Service Worker v18）。
+- 引导页扫码使用随页面打包的 `html5-qrcode` 2.3.9（Apache-2.0，许可证随包）；App 只是 WebView 控制台外壳，机器人本体仍运行在用户自己的服务器/电脑上。
+- 发布流程补充：GitHub Release 一并上传签名 APK；不改变服务端协议与 `update.json` 格式。iOS 仍使用 HTTPS 下的 PWA。
+
+### 验证
+
+- `tests/app-shell.test.mjs` 新增 App 配置、资产、下载入口与弹窗的回归检查；全量 `npm test` 203 项通过，密钥扫描通过。
+- 引导页和下载弹窗已用浏览器脚本验证桌面/手机布局、扫码、保存/返回流程与本地地址提示；APK 已做签名与结构检查，尚未在 Android 真机安装（预览阶段由维护者实测）。
+
 ## 0.4.1（2026-12-27）
 
 ### 修复

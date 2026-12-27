@@ -139,6 +139,13 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.match(consoleHtml, /name="appId"/);
     assert.match(consoleHtml, /name="appSecret"/);
     assert.doesNotMatch(consoleHtml, /name="mode"/);
+    assert.match(consoleHtml, /id="downloadAppBtn"/);
+    assert.match(consoleHtml, /id="appDownloadModal"/);
+    assert.match(consoleHtml, /id="appDownloadQr"/);
+    assert.match(consoleHtml, /releases\/latest/);
+    const consoleJs = await (await fetch(`${base}/console/console.js`)).text();
+    assert.match(consoleJs, /releases\/latest\/download\/xiaoyu-bot-console\.apk/);
+    assert.match(consoleJs, /function openAppDownload/);
     const manifest = await fetch(`${base}/console/manifest.webmanifest`);
     assert.equal(manifest.status, 200);
     assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);

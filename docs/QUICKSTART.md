@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.4.1 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.4.2 已上线（2026-12-28 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -33,7 +33,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.4.1.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.4.2.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
 **方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件 → 游戏素材包」按游戏下载（或主人私聊 `~下载 原神`）：
 
@@ -167,7 +167,7 @@ node src/cli.mjs start
 - **换口令**：控制台「自定义 → 管理员口令」可修改（8–256 位）；新口令写入 `data/admin-token`，立即生效，其他已登录会话失效。
 - **改主题/品牌/指令前缀**：控制台「自定义」里改名称、颜色、圆角、页脚、前缀等；保存会写入 `config.json`。
 - **切换 QQ 接入**：控制台「QQ 接入」页修改 OneBot 地址、token、白名单并保存，立即生效；Windows / Linux 一键接入的扫码在本页二维码完成，手动管理的 NapCat 小号登录在 NapCat 自己的 WebUI。
-- **手机管理**：控制台是响应式网页；用 `https://` 域名或 `localhost` 打开时，可安装为 PWA（Android Chrome 添加到主屏幕、iOS Safari 分享 → 添加到主屏幕）。
+- **手机管理**：控制台是响应式网页；用 `https://` 域名或 `localhost` 打开时，可安装为 PWA（Android Chrome 添加到主屏幕、iOS Safari 分享 → 添加到主屏幕）。安卓手机也可以从控制台右上角「下载 App」安装 `xiaoyu-bot-console.apk`（预览版），首次打开填一次控制台地址或扫弹窗里的二维码，之后直接进控制台；它只是控制台外壳，机器人本体仍在服务器/电脑上运行。
 - **备份**：把 `config.json` 和 `data/` 目录备份好；它们可能含 Cookie 和缓存，不要上传到公开仓库或发给别人。`.env` 里有口令，也不要分享。
 - **更新**：用 VPS 一键安装并由看护进程托管时，在控制台「设置 → 软件更新」检查并一键更新，更新会自动重启，新版本起不来会自动切回上一版；源码、Docker 或手动启动等未托管部署方式按各自方式更新（`git pull` 后重启 / 更新镜像 / 重新部署），详见根目录 README 的「更新」与 [PLATFORMS.md](PLATFORMS.md)。
 - **别把 8730 裸奔到公网**：默认只监听 `127.0.0.1`。要让外网或手机访问，请按 [DEPLOY.md](DEPLOY.md) 用反向代理 + HTTPS，并设置强口令与白名单。

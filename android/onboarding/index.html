@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#4d92f5">
+  <title>连接小鱼机器人</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="bg-decor bg-decor-a" aria-hidden="true"></div>
+  <div class="bg-decor bg-decor-b" aria-hidden="true"></div>
+
+  <main class="shell">
+    <section class="intro" aria-label="小鱼机器人手机版">
+      <div class="intro-badge"><span class="dot"></span> 手机 App</div>
+      <div class="intro-copy">
+        <p class="eyebrow eyebrow-light">XIAOYUBOT · CONSOLE</p>
+        <h1>小鱼机器人</h1>
+        <p class="lead">把控制台装进口袋里。<br>和你部署在服务器上的小鱼机器人，随时连上。</p>
+        <ul class="perks">
+          <li>和网页端同一个控制台</li>
+          <li>连一次地址，之后自动进入</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="setupTitle">
+      <header class="panel-head">
+        <img class="avatar" src="./avatar.jpg" width="64" height="64" alt="">
+        <div>
+          <p class="eyebrow eyebrow-blue">第一步 · 连接</p>
+          <h2 id="setupTitle">连接你的控制台</h2>
+        </div>
+      </header>
+      <p class="muted">第一次打开需要填一下服务器的控制台地址，之后会自动记住。</p>
+
+      <form id="setupForm" novalidate>
+        <label class="field-label" for="serverUrl">控制台地址</label>
+        <input class="url-input" id="serverUrl" name="serverUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="http://192.168.1.20:8730/console/" aria-describedby="urlHint urlError">
+        <p class="hint" id="urlHint">支持 http:// 或 https://；只填到根路径时会自动补 <code>/console/</code>。</p>
+        <p class="error" id="urlError" role="alert"></p>
+        <div class="actions">
+          <button class="btn primary" id="connectBtn" type="submit">进入控制台</button>
+          <button class="btn ghost" id="scanBtn" type="button">扫码填入</button>
+        </div>
+      </form>
+
+      <p class="memory-note" id="memoryNote" hidden>上次用的地址已经填好啦，地址不对改一下就行。</p>
+
+      <details class="help">
+        <summary>去哪儿找这个地址？</summary>
+        <div class="help-body">
+          <p>在运行小鱼机器人的电脑或 VPS 上打开控制台，复制浏览器地址栏里的地址。</p>
+          <p>电脑上的控制台右上角有「下载 App」，点开弹窗里的二维码，用上面的「扫码填入」也能直接扫。</p>
+          <p>手机和机器人不在同一个 Wi-Fi 时，要填公网地址；同一 Wi-Fi 可以填局域网 IP（不要填 <code>127.0.0.1</code>）。</p>
+        </div>
+      </details>
+
+      <footer class="panel-foot">
+        <span>地址只保存在这台手机上</span>
+        <span>App 0.2.0-preview</span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="scanner-modal" id="scannerModal" hidden>
+    <section class="scanner-panel" role="dialog" aria-modal="true" aria-labelledby="scannerTitle" aria-describedby="scannerTip">
+      <header class="scanner-head">
+        <div>
+          <p class="eyebrow eyebrow-blue">扫码填入</p>
+          <h2 id="scannerTitle">对准控制台二维码</h2>
+        </div>
+        <button class="btn ghost small" id="scannerClose" type="button">关闭</button>
+      </header>
+      <div class="qr-box" id="qrReader"></div>
+      <p class="scanner-tip" id="scannerTip" role="status">正在打开相机…</p>
+      <button class="btn ghost scanner-retry" id="scannerRetry" type="button" hidden>再试一次</button>
+      <p class="scanner-help">二维码在电脑控制台右上角「下载 App」弹窗里。扫不到就关闭，手动填地址一样可以。</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./vendor/html5-qrcode.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

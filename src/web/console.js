@@ -4,11 +4,15 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const APP_DOWNLOAD_VERSION = '0.2.0-preview';
+const APP_DOWNLOAD_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk';
+const APP_RELEASES_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest';
 
 let state = null;
 let activeTab = 'home';
 let toastTimer = null;
 let installPrompt = null;
+let appDownloadOpener = null;
 let napcat = null;
 let napcatQrShown = '';
 let napcatRefreshing = false;
@@ -71,6 +75,117 @@ async function api(path, opts = {}) {
   return data;
 }
 
+function appDownloadConsoleUrl() {
+  try {
+    const url = new URL('./', window.location.href);
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+function isLocalConsoleUrl(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^\[|\]$/g, '').toLowerCase();
+    return host === 'localhost' || host.endsWith('.localhost') || host === '::1' || host === '0.0.0.0' || host.startsWith('127.');
+  } catch {
+    return false;
+  }
+}
+
+function renderAppDownload() {
+  const modal = $('#appDownloadModal');
+  if (!modal) return;
+  const link = $('#appDownloadLink');
+  if (link) link.href = APP_DOWNLOAD_URL;
+  const releases = $('#appReleaseLink');
+  if (releases) releases.href = APP_RELEASES_URL;
+  const version = $('#appDownloadVersion');
+  if (version) version.textContent = APP_DOWNLOAD_VERSION;
+
+  const qrBox = $('#appDownloadQr');
+  const note = $('#appDownloadQrNote');
+  if (!qrBox || !note) return;
+  const url = appDownloadConsoleUrl();
+  if (!url) {
+    qrBox.classList.add('is-unavailable');
+    qrBox.replaceChildren();
+    qrBox.textContent = '无法生成二维码';
+    note.textContent = '请直接在 App 里填写控制台地址。';
+    return;
+  }
+  if (isLocalConsoleUrl(url)) {
+    qrBox.classList.add('is-unavailable');
+    qrBox.replaceChildren();
+    qrBox.textContent = '本机地址手机扫了连不上';
+    note.textContent = '你现在用的是 localhost / 127.0.0.1 地址。请在手机里手动填局域网 IP 或公网地址。';
+    return;
+  }
+  try {
+    qrBox.classList.remove('is-unavailable');
+    qrBox.innerHTML = renderSVG(url, { pixelSize: 5, whiteColor: '#ffffff', blackColor: '#1b2b52', border: 2 });
+    note.textContent = url;
+  } catch {
+    qrBox.classList.add('is-unavailable');
+    qrBox.replaceChildren();
+    qrBox.textContent = '二维码生成失败';
+    note.textContent = url;
+  }
+}
+
+function appDownloadFocusable(modal) {
+  return $$('a[href], button:not([disabled])', modal)
+    .filter((el) => !el.hidden && el.getClientRects().length > 0);
+}
+
+function openAppDownload() {
+  const modal = $('#appDownloadModal');
+  if (!modal) return;
+  appDownloadOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  renderAppDownload();
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  const close = $('#appDownloadClose');
+  if (close) close.focus();
+}
+
+function closeAppDownload({ restoreFocus = true } = {}) {
+  const modal = $('#appDownloadModal');
+  if (!modal) return;
+  const wasOpen = !modal.hidden;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  if (wasOpen && restoreFocus && appDownloadOpener && typeof appDownloadOpener.focus === 'function') {
+    appDownloadOpener.focus();
+  }
+  if (restoreFocus || wasOpen) appDownloadOpener = null;
+}
+
+function handleAppDownloadKeydown(event) {
+  const modal = $('#appDownloadModal');
+  if (!modal || modal.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeAppDownload();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const items = appDownloadFocusable(modal);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !modal.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 function applyTheme(theme = {}) {
   const t = { ...DEFAULT_THEME, ...theme };
   const root = document.documentElement.style;
@@ -85,6 +200,7 @@ function applyTheme(theme = {}) {
 }
 
 function showLogin() {
+  closeAppDownload({ restoreFocus: false });
   state = null;
   napcat = null;
   napcatQrShown = '';
@@ -814,6 +930,16 @@ function bindEvents() {
     state = null;
     showLogin();
   });
+
+  const downloadModal = $('#appDownloadModal');
+  if (downloadModal) {
+    $('#downloadAppBtn').addEventListener('click', openAppDownload);
+    $('#appDownloadClose').addEventListener('click', () => closeAppDownload());
+    downloadModal.addEventListener('click', (event) => {
+      if (event.target === downloadModal) closeAppDownload();
+    });
+    downloadModal.addEventListener('keydown', handleAppDownloadKeydown);
+  }
 
   $('#installBtn').addEventListener('click', async () => {
     if (!installPrompt) return;

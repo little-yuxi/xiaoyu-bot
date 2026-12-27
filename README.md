@@ -6,8 +6,9 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.4.1 已上线**（2026-12-27 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 状态：**0.4.2 已上线**（2026-12-28 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
+- 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
 <img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">
@@ -18,13 +19,14 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.4.1 已可用）
+## 现在能做什么（0.4.2 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、骰子 `~dice 2d6`、随机图库 `~gallery`、今日热榜 `~热搜` |
 | 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件启停与插件页、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、PWA 安装 |
+| 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
@@ -99,6 +101,17 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 ```
 
 脚本会读取最新正式版更新清单，必要时自动下载 Node.js 22.14，把程序装到 `/opt/xiaoyu-bot` 的版本目录 `releases/<版本>` 并注册 `xiaoyu-bot` systemd 服务，最后打印控制台地址和管理员令牌。登录控制台后，在「设置 → 软件更新」可以检查更新、一键更新到最新版；看护进程负责重启和失败自动回滚，不需要再手动解压或输入命令。旧的源码安装目录会被自动备份为 `legacy-backup-*`，`data/`、`config.json`、`.env` 保持不动。安装目录、端口、更新清单或镜像可通过 `XIAOYU_BOT_HOME`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_MANIFEST_URL`、`XIAOYU_BOT_GITHUB_MIRROR` 调整；详细说明见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+
+## 安卓控制台 App（预览）
+
+不想每次开浏览器，可以安装 **小鱼机器人控制台 App**（Android 8.0+，当前 `0.2.0-preview`）。它只是控制台外壳，机器人本体仍要运行在你自己的 VPS 或电脑上，App 不会在手机里后台运行机器人。
+
+- 下载：[最新 Release 的 `xiaoyu-bot-console.apk`](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)；全部版本在 [Releases](https://github.com/little-yuxi/xiaoyu-bot/releases)。
+- 首次打开是随包的本地连接页：填你的控制台地址（例如 `http://服务器IP:8730/console/`），或扫电脑控制台右上角「下载 App」弹窗里的二维码自动填入。
+- 保存后再次打开会直接进入上次的控制台；在控制台里按返回键会回到连接页，改完地址再进。地址只保存在这台手机上。
+- 手机必须能访问到控制台：VPS / 外网用公网地址（建议加 HTTPS 反向代理），同一 Wi-Fi 可用局域网 IP（不要填 `127.0.0.1`）。纯 HTTP 传输不加密，只建议在可信局域网临时使用。
+- 未上架应用商店，首次安装需在系统提示时允许「未知来源」；后续更新下载新 APK 覆盖安装，必须保持同一签名。iOS 没有 APK，请直接用浏览器打开控制台，HTTPS 下可以安装为 PWA。
+- 源码/构建：`android/`（本地引导页 `android/onboarding/` + `android/webapk.conf`，基于 [Jipok/website-to-apk](https://github.com/Jipok/website-to-apk)，MIT）；构建与发布说明见 [android/README.md](android/README.md)。
 
 ## 接入 QQ
 
@@ -203,7 +216,7 @@ node src/cli.mjs update apply --dir ~/.xiaoyu-bot/app
 node src/cli.mjs update rollback --dir ~/.xiaoyu-bot/app
 ```
 
-默认更新清单地址是 `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json`，可在 `config.json` 的 `update.manifestUrl` 或 `XIAOYU_BOT_UPDATE_URL` 覆盖。更新包会校验 sha256、解压校验 `package.json` 版本、原子切换并保留上一版可回滚；更新包已内置运行依赖（含官方 QQ SDK），不含按需下载的游戏素材。维护者打包发布使用 `scripts/make-release.mjs`，需要把生成的 `xiaoyu-bot-<版本>.tar.gz` 和 `update.json` 一起上传到对应 GitHub Release。旧源码目录可以重新运行一键安装脚本迁移：自动停服务、备份旧文件到 `legacy-backup-*`，保留 `data/`、`config.json`、`.env`。
+默认更新清单地址是 `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json`，可在 `config.json` 的 `update.manifestUrl` 或 `XIAOYU_BOT_UPDATE_URL` 覆盖。更新包会校验 sha256、解压校验 `package.json` 版本、原子切换并保留上一版可回滚；更新包已内置运行依赖（含官方 QQ SDK），不含按需下载的游戏素材。维护者打包发布使用 `scripts/make-release.mjs`，需要把生成的 `xiaoyu-bot-<版本>.tar.gz` 和 `update.json` 一起上传到对应 GitHub Release；安卓 App 有变化时，把 `android/` 构建出的 `xiaoyu-bot-console.apk` 一起上传到对应 Release（控制台下载按钮固定读取最新 Release 的这个文件名）。旧源码目录可以重新运行一键安装脚本迁移：自动停服务、备份旧文件到 `legacy-backup-*`，保留 `data/`、`config.json`、`.env`。
 
 ## 游戏素材包（按游戏按需下载）
 
@@ -228,6 +241,7 @@ node src/cli.mjs update rollback --dir ~/.xiaoyu-bot/app
 
 ```
 src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、看护进程、适配器
+android/       可选安卓控制台 App 的构建配置、图标与本地引导页（引导页扫码使用 html5-qrcode）
 src/asset-packs.mjs 按游戏素材包管理：元数据、下载校验、解压、按需安装/卸载与素材根映射
 src/napcat.mjs 控制台 Windows / Linux x64 一键接入：按宿主系统下载/校验/解压/启动 NapCat（Linux 另带便携 QQ 与 Xvfb），登录后自动写 OneBot 11 配置
 src/web/       无构建步骤的控制台页面（含 uqr 二维码渲染库）
@@ -251,6 +265,7 @@ deploy/        Docker Compose / Nginx 示例
 - [插件 API](docs/PLUGIN_API.md)
 - [游戏插件开发指南](docs/DEVELOP_GAME_PLUGIN.md)
 - [接入 AI 与 DSH](docs/INTEGRATIONS.md)
+- [安卓控制台 App 构建说明](android/README.md)
 - [发布与开源检查清单](docs/CHECKLIST.md)（维护者内部清单）
 - [服务器演练记录](docs/REHEARSAL.md)（2026-12-20 历史记录）
 - [安全策略](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [第三方声明](NOTICE)

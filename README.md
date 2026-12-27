@@ -6,7 +6,7 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.3.8 开源预览版**（2026-12-20 公开）。核心与插件契约会继续演进，接口可能调整；欢迎在 Issue 里一起把它磨稳。
+- 状态：**0.3.8 已上线**（2026-12-27 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
 <img src="website/qr-github.svg" width="120" height="120" alt="扫码打开小鱼机器人 GitHub 仓库">
@@ -26,11 +26,11 @@
 | 网页控制台 | 登录、状态总览、QQ 接入（OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
-| 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（离线归一化测试已通过，**真实 QQ 全链路联调仍待完成**）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单） |
+| 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
 | 更新与部署 | sha256 更新清单、原子切换、保留上一版本可回滚；Docker/Compose、nginx 示例、GitHub Actions |
 | 可选扩展 | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle（非必需） |
 
-**如实说明**：`official.miyoushe` 的动态卡片已改为内置 HTML/CSS 模板 + 无头 Chromium 截图；缺少 Chromium 时，部分卡片会回退为纯文字卡，角色面板与绝区零部分终局卡只有 HTML 版（详见下文「HTML 卡片与 Chromium」）。更多玩法仍在整理迁入，不会把「还在迁移」写成「已经可用」。
+**如实说明**：`official.miyoushe` 的动态卡片已改为内置 HTML/CSS 模板 + 无头 Chromium 截图；缺少 Chromium 时，部分卡片会回退为纯文字卡，角色面板与绝区零部分终局卡只有 HTML 版（详见下文「HTML 卡片与 Chromium」）。现有功能均已通过测试；后续新增玩法会持续更新。
 
 ## 内置插件
 

@@ -6,6 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/app.mjs';
+import { officialCredentialsFile } from '../src/config.mjs';
 
 const logger = { debug() {}, info() {}, warn() {}, error() {}, child() { return this; } };
 
@@ -39,7 +40,7 @@ async function startWsServer() {
   };
 }
 
-async function boot(extraConfig = {}) {
+async function boot(extraConfig = {}, appOptions = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-app-'));
   const configPath = path.join(tmp, 'config.json');
   fs.writeFileSync(configPath, JSON.stringify({
@@ -48,7 +49,7 @@ async function boot(extraConfig = {}) {
     ...extraConfig,
   }));
   const dataDir = path.join(tmp, 'data');
-  const app = await createApp({ configPath, dataDir, adminToken: 'unit-token', logger });
+  const app = await createApp({ configPath, dataDir, adminToken: 'unit-token', logger, ...appOptions });
   const base = `http://127.0.0.1:${app.port}`;
   const login = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'unit-token' }) });
   const cookie = login.headers.get('set-cookie').split(';')[0];
@@ -121,6 +122,15 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.match(consoleHtml, /id="qqSectionDesc"/);
     assert.match(consoleHtml, /id="qqOfficialGuide"/);
     assert.match(consoleHtml, /id="qqMockGuide"/);
+    assert.match(consoleHtml, /id="qqChoices"/);
+    assert.match(consoleHtml, /data-qq-mode="onebot"/);
+    assert.match(consoleHtml, /data-qq-mode="official"/);
+    assert.match(consoleHtml, /微信接入/);
+    assert.match(consoleHtml, /开发中/);
+    assert.match(consoleHtml, /id="qqOfficialWarning"/);
+    assert.match(consoleHtml, /name="appId"/);
+    assert.match(consoleHtml, /name="appSecret"/);
+    assert.doesNotMatch(consoleHtml, /name="mode"/);
     const manifest = await fetch(`${base}/console/manifest.webmanifest`);
     assert.equal(manifest.status, 200);
     assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);
@@ -492,5 +502,121 @@ test('控制台测试 QQ 连接：错误地址 400，正常握手返回延迟且
   } finally {
     await app.close();
     await wsServer.close();
+  }
+});
+
+test('控制台官方机器人：凭据可页面直填并单独落盘，接口和配置不回显 AppSecret', async () => {
+  const seen = [];
+  const adapterFactory = (cfg) => {
+    seen.push({ ...cfg });
+    return {
+      async start() {},
+      async stop() {},
+      status() { return { state: cfg.type === 'mock' ? 'mock' : 'connected' }; },
+      async sendMessage() {},
+      async sendImage() {},
+    };
+  };
+  const { app, call, configPath, dataDir } = await boot({}, { adapterFactory });
+  try {
+    const noId = await call('/api/adapter/config', { method: 'POST', body: JSON.stringify({ mode: 'official' }) });
+    assert.equal(noId.status, 400);
+    assert.match(noId.body.error, /AppID/);
+    const noSecret = await call('/api/adapter/config', { method: 'POST', body: JSON.stringify({ mode: 'official', appId: 'app-1' }) });
+    assert.equal(noSecret.status, 400);
+    assert.match(noSecret.body.error, /AppSecret/);
+    assert.equal((await call('/api/state')).body.adapter.type, 'mock');
+
+    const saved = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'official', appId: ' app-1 ', appSecret: 'page-secret-1' }),
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.adapter.type, 'official');
+    assert.equal(saved.body.adapter.appId, 'app-1');
+    assert.equal(saved.body.adapter.hasAppSecret, true);
+    assert.doesNotMatch(JSON.stringify(saved.body), /page-secret-1/);
+    assert.equal(seen.at(-1).type, 'official');
+    assert.equal(seen.at(-1).appId, 'app-1');
+    assert.equal(seen.at(-1).appSecret, 'page-secret-1');
+    const credFile = officialCredentialsFile(dataDir);
+    assert.equal(fs.statSync(credFile).mode & 0o777, 0o600);
+    assert.deepEqual(JSON.parse(fs.readFileSync(credFile, 'utf8')), { appId: 'app-1', appSecret: 'page-secret-1' });
+    const diskText = fs.readFileSync(configPath, 'utf8');
+    assert.equal(JSON.parse(diskText).adapter.appId, 'app-1');
+    assert.equal(JSON.parse(diskText).adapter.appSecret, '');
+    assert.equal(diskText.includes('page-secret-1'), false);
+
+    const keep = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'official', appId: 'app-1', appSecret: '' }),
+    });
+    assert.equal(keep.status, 200);
+    assert.equal(JSON.parse(fs.readFileSync(credFile, 'utf8')).appSecret, 'page-secret-1');
+
+    const changed = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'official', appId: 'app-2', appSecret: '' }),
+    });
+    assert.equal(changed.status, 400);
+    assert.match(changed.body.error, /更换 AppID/);
+    assert.equal(JSON.parse(fs.readFileSync(credFile, 'utf8')).appId, 'app-1');
+    assert.equal((await call('/api/state')).body.adapter.type, 'official');
+
+    const changed2 = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'official', appId: 'app-2', appSecret: 'page-secret-2' }),
+    });
+    assert.equal(changed2.status, 200);
+    assert.deepEqual(JSON.parse(fs.readFileSync(credFile, 'utf8')), { appId: 'app-2', appSecret: 'page-secret-2' });
+
+    const badLength = await call('/api/adapter/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'official', appId: 'x'.repeat(65), appSecret: 'y'.repeat(257) }),
+    });
+    assert.equal(badLength.status, 400);
+    assert.match(badLength.body.error, /AppID 太长/);
+  } finally {
+    await app.close();
+  }
+});
+
+test('启动时页面保存的官方机器人凭据优先于环境变量', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-official-boot-'));
+  const configPath = path.join(tmp, 'config.json');
+  const dataDir = path.join(tmp, 'data');
+  fs.writeFileSync(configPath, JSON.stringify({ server: { host: '127.0.0.1', port: 0 }, adapter: { type: 'mock' } }));
+  fs.mkdirSync(dataDir, { recursive: true });
+  const credFile = officialCredentialsFile(dataDir);
+  fs.writeFileSync(credFile, JSON.stringify({ appId: 'page-app', appSecret: 'page-secret' }), { mode: 0o600 });
+  const seen = [];
+  const app = await createApp({
+    configPath,
+    dataDir,
+    env: {
+      ...process.env,
+      XIAOYU_BOT_APP_ID: 'env-app',
+      XIAOYU_BOT_APP_SECRET: 'env-secret',
+      XIAOYU_BOT_ADAPTER: 'official',
+    },
+    logger,
+    adapterFactory: (cfg) => {
+      seen.push({ ...cfg });
+      return {
+        async start() {},
+        async stop() {},
+        status() { return { state: 'connected' }; },
+        async sendMessage() {},
+        async sendImage() {},
+      };
+    },
+  });
+  try {
+    assert.equal(seen[0].type, 'official');
+    assert.equal(seen[0].appId, 'page-app');
+    assert.equal(seen[0].appSecret, 'page-secret');
+    assert.equal(fs.readFileSync(configPath, 'utf8').includes('page-secret'), false);
+  } finally {
+    await app.close();
   }
 });

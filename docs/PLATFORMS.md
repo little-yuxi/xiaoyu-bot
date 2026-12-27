@@ -131,9 +131,9 @@ Linux x64 注意：需要 Ubuntu/Debian 系系统（使用 `dpkg-deb`、`apt-get
 
 1. 安装 [NapCat](https://github.com/NapNeko/NapCatQQ) 或任意 OneBot 11 正向 WebSocket 实现并登录机器人 QQ；
 2. 在 NapCat「网络配置」里添加 **WebSocket 服务器**（正向 WS），记下地址（常见是 `ws://127.0.0.1:3001`）和 access token（没设就留空）；
-3. 打开控制台顶部 **「QQ 接入」**，选「接入 QQ（OneBot 11 / NapCat）」，填入 WebSocket 地址、访问 token、允许私聊的 QQ 号、允许的群号和主人 QQ 号，可先点「测试连接」再点「保存并应用」；
+3. 打开控制台顶部 **「QQ 接入」**，在顶部选择卡点 **QQ 协议（OneBot 11 / NapCat）**，填入 WebSocket 地址、访问 token、允许私聊的 QQ 号、允许的群号和主人 QQ 号，可先点「测试连接」再点「保存并应用」；
 4. 保存后立即切换适配器并开始连接，**不需要重启**；页面显示连接状态与最近错误，顶栏变为 `onebot · 已连接` 后，私聊机器人或直接在群里发 `~help`（群消息开头不用 @）；
-   - **腾讯官方机器人**：在控制台选「接入 QQ（官方机器人 / AppID + AppSecret）」，先 `npm install --omit=dev --no-package-lock` 并设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`；官方机器人的 id 是 32 位 openid（白名单与主人列表可填它），群聊默认只响应 @，全量群消息需平台开启权限；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次/60 分钟）。
+   - **腾讯官方机器人**：先 `npm install --omit=dev --no-package-lock`，然后在控制台点「腾讯官方机器人」选择卡，直接填 AppID / AppSecret 并保存（也可用 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 环境变量作初始值或回退，页面保存的凭据优先）；官方机器人的 id 是 32 位 openid（白名单与主人列表可填它），群聊默认只响应 @，全量群消息需平台开启权限；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次/60 分钟）。
 5. 要手改或用于自动化部署时，也可以把 `config.example.json` 复制为 `config.json`（Windows 用 `Copy-Item config.example.json config.json` / `copy config.example.json config.json`），填入下面两段（其余保持默认即可），改完重启：
 
 ```json

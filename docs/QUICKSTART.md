@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.3.12 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.3.13 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -17,7 +17,7 @@
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.12.tar.gz`，解压后进入解压出来的目录。发布包是否内置素材以对应 Release 的说明为准，未内置时首次按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.13.tar.gz`，解压后进入解压出来的目录。发布包是否内置素材以对应 Release 的说明为准，未内置时首次按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
 **方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件 → 游戏素材包」按游戏下载（或主人私聊 `~下载 原神`）：
 
@@ -78,12 +78,12 @@ node src/cli.mjs start
 ### 方式一：在控制台里填（推荐）
 
 1. 保持小鱼机器人运行，打开控制台，点顶部 **「QQ 接入」**。
-2. 「运行模式」选 **接入 QQ（OneBot 11 / NapCat）**。
+2. 在顶部选择卡点 **QQ 协议（OneBot 11 / NapCat）**。
 3. 「NapCat WebSocket 地址」填 `ws://127.0.0.1:3001`（Host 和端口与第 3 步一致）；NapCat 里设了 Token 就填进「访问 token」，没设就留空。
 4. 「允许私聊的 QQ 号」和「允许的群号」填你的号，多个用换行或逗号分隔；勾选「允许已填写 QQ 号的私聊」（群消息靠群号放行）。
 5. 可以先点「测试连接」确认能握手，再点「保存并应用」。保存后会立即切换适配器并开始连接，**不需要重启**；页面会显示连接状态（`连接中 / 已连接 / 重连中`）、最近消息时间和最近错误。
 
-> **用腾讯官方 QQ 机器人**：不需要 NapCat。先在项目目录执行 `npm install --omit=dev --no-package-lock`，在环境变量或 /etc/systemd 的 EnvironmentFile 里配置 `XIAOYU_BOT_APP_ID`、`XIAOYU_BOT_APP_SECRET`，然后在「QQ 接入」页选「接入 QQ（官方机器人 / AppID + AppSecret）」保存。官方机器人群里默认只响应 @ 机器人，白名单用 QQ 号或 32 位 openid；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次），详见 [CONFIGURATION.md](CONFIGURATION.md)。
+> **用腾讯官方 QQ 机器人**：不需要 NapCat。先在项目目录执行 `npm install --omit=dev --no-package-lock` 安装官方 SDK，然后在「QQ 接入」页点「腾讯官方机器人」选择卡，直接填 AppID / AppSecret 并保存（AppSecret 单独存在 `<数据目录>/official-credentials.json`，页面不回显；也可以用环境变量 `XIAOYU_BOT_APP_ID`、`XIAOYU_BOT_APP_SECRET`，页面保存的凭据优先）。官方机器人群里默认只响应 @ 机器人，白名单用 QQ 号或 32 位 openid；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次），详见 [CONFIGURATION.md](CONFIGURATION.md)。
 
 也可以随时在「QQ 接入」页切回 **演练模式（mock）** 并保存，旧连接会立刻断开，首页的「演练聊天」会重新出现。
 

@@ -8,8 +8,11 @@ import {
   ACCESS_ID_RE,
   defaultConfigPath,
   loadConfig,
+  loadOfficialCredentials,
   normalizeAccessId,
+  officialCredentialsFile,
   saveConfig,
+  saveOfficialCredentials,
   sanitizePrefixes,
   sanitizeTheme,
   deepMerge,
@@ -201,6 +204,7 @@ export async function createApp({
   adminToken,
   platform,
   arch,
+  adapterFactory = createAdapter,
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -210,6 +214,11 @@ export async function createApp({
 
   const resolvedDataDir = dataDir || env.XIAOYU_BOT_DATA_DIR || env.XIAOYU_BOT_DATA || env.MIYOUCABIN_DATA_DIR || env.MIYOUCABIN_DATA || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
   fs.mkdirSync(resolvedDataDir, { recursive: true });
+  const savedOfficial = loadOfficialCredentials(resolvedDataDir);
+  if (savedOfficial) {
+    if (savedOfficial.appId) config.adapter.appId = savedOfficial.appId;
+    if (savedOfficial.appSecret) config.adapter.appSecret = savedOfficial.appSecret;
+  }
   configureCardArt({ dataDir: resolvedDataDir, config });
   const adminTokenFile = path.join(resolvedDataDir, 'admin-token');
   let tokenSource = 'config';
@@ -250,7 +259,7 @@ export async function createApp({
       handleIncoming(message).catch((err) => log.error('处理入站消息失败:', err.stack || err));
     },
   };
-  let adapter = createAdapter(config.adapter, adapterHooks);
+  let adapter = adapterFactory(config.adapter, adapterHooks);
   manager = new PluginHost({
     root,
     pluginsDir: resolvedPluginsDir,
@@ -343,6 +352,20 @@ export async function createApp({
     const clearToken = body.clearAccessToken === true;
     if (typedToken && clearToken) throw badRequest('访问 token 和「清除已保存的 token」不能同时设置');
     if (typedToken.length > 512) throw badRequest('访问 token 太长了（最多 512 个字符）');
+    const typedAppId = body.appId !== undefined ? String(body.appId ?? '').trim() : String(config.adapter.appId || '').trim();
+    const typedAppSecret = typeof body.appSecret === 'string' ? body.appSecret.trim() : '';
+    if (typedAppId.length > 64) throw badRequest('AppID 太长了（最多 64 个字符）');
+    if (typedAppSecret.length > 256) throw badRequest('AppSecret 太长了（最多 256 个字符）');
+    const saveCredentials = mode === 'official';
+    let appId = String(config.adapter.appId || '').trim();
+    let appSecret = String(config.adapter.appSecret || '').trim();
+    if (saveCredentials) {
+      if (!typedAppId) throw badRequest('官方机器人需要填写 AppID');
+      if (typedAppId !== appId && !typedAppSecret) throw badRequest('更换 AppID 时需要同时重新填写 AppSecret');
+      appId = typedAppId;
+      appSecret = typedAppSecret || appSecret;
+      if (!appSecret) throw badRequest('官方机器人需要填写 AppSecret');
+    }
     const accessIn = body.access && typeof body.access === 'object' && !Array.isArray(body.access) ? body.access : {};
     const allowedUsers = parseIdList(accessIn.allowedUsers, '允许私聊的 QQ 号', 'QQ 号');
     const allowedGroups = parseIdList(accessIn.allowedGroups, '允许的群号', '群号');
@@ -355,6 +378,9 @@ export async function createApp({
       mode,
       wsUrl,
       accessToken,
+      appId,
+      appSecret,
+      saveCredentials,
       access: {
         allowAll: typeof accessIn.allowAll === 'boolean' ? accessIn.allowAll : Boolean(config.access.allowAll),
         allowPrivate: typeof accessIn.allowPrivate === 'boolean' ? accessIn.allowPrivate : config.access.allowPrivate !== false,
@@ -372,15 +398,24 @@ export async function createApp({
       wsUrl: parsed.wsUrl,
       accessToken: parsed.accessToken,
     };
+    if (parsed.saveCredentials) {
+      nextAdapterConfig.appId = parsed.appId;
+      nextAdapterConfig.appSecret = parsed.appSecret;
+    }
     let next;
     try {
-      next = createAdapter(nextAdapterConfig, adapterHooks);
+      next = adapterFactory(nextAdapterConfig, adapterHooks);
     } catch (err) {
       return { ok: false, status: 400, error: err.message };
     }
     const previousAdapter = adapter;
     const previousAdapterConfig = JSON.parse(JSON.stringify(config.adapter));
     const previousAccess = JSON.parse(JSON.stringify(config.access));
+    const credentialsFile = officialCredentialsFile(resolvedDataDir);
+    let previousCredentialsRaw = null;
+    if (parsed.saveCredentials) {
+      try { previousCredentialsRaw = fs.readFileSync(credentialsFile); } catch {}
+    }
     try {
       await previousAdapter.stop();
     } catch (err) {
@@ -391,10 +426,27 @@ export async function createApp({
     config.adapter.type = parsed.mode;
     config.adapter.wsUrl = parsed.wsUrl;
     config.adapter.accessToken = parsed.accessToken;
+    if (parsed.saveCredentials) {
+      config.adapter.appId = parsed.appId;
+      config.adapter.appSecret = parsed.appSecret;
+    }
     config.access = { ...config.access, ...parsed.access };
+    let credentialsSaved = false;
     try {
+      if (parsed.saveCredentials) {
+        saveOfficialCredentials(resolvedDataDir, { appId: parsed.appId, appSecret: parsed.appSecret });
+        credentialsSaved = true;
+      }
       saveConfig(resolvedConfigPath, config, { adapterToken: config.adapter.accessToken });
     } catch (err) {
+      if (credentialsSaved) {
+        try {
+          if (previousCredentialsRaw) fs.writeFileSync(credentialsFile, previousCredentialsRaw, { mode: 0o600 });
+          else fs.rmSync(credentialsFile, { force: true });
+        } catch (rollbackErr) {
+          log.debug?.('回滚官方机器人凭据失败:', rollbackErr.message);
+        }
+      }
       adapter = previousAdapter;
       manager.adapter = previousAdapter;
       config.adapter = previousAdapterConfig;

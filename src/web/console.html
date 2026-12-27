@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261227heroheart">
+  <link rel="stylesheet" href="/console/console.css?v=20261227qqchoose">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -102,7 +102,7 @@
             </div>
             <ol class="steps">
               <li><b>改品牌和主题</b><span>在「自定义」里填名字、标语、颜色。</span></li>
-              <li><b>接入 QQ</b><span>Windows 电脑或 Ubuntu/Debian Linux x64 主机可在「QQ 接入」页点「一键接入」，让控制台按当前机器系统下载、启动 NapCat 并显示扫码登录；已有腾讯官方机器人 AppID/AppSecret 的，选官方机器人模式即可，不用装 NapCat 或登录 QQ。</span></li>
+              <li><b>接入 QQ</b><span>在「QQ 接入」页选一种方式：<b>QQ 协议</b>可在 Windows 或 Ubuntu/Debian Linux x64 上点「一键接入」，自动下载并启动 NapCat、扫码登录 QQ 小号；<b>腾讯官方机器人</b>不用装 NapCat 或扫码，填 AppID 和 AppSecret 即可；微信接入正在开发中。</span></li>
               <li><b>配白名单</b><span>在「QQ 接入」页填允许私聊的 QQ 号和群号；不填时真实 QQ 消息会被忽略。</span></li>
               <li><b>写自己的插件</b><span>运行 <code>node scripts/create-plugin.mjs</code>，模板已带 manifest、指令和测试入口。</span></li>
             </ol>
@@ -114,8 +114,27 @@
         <div class="section-head">
           <div>
             <h2>QQ 接入</h2>
-            <p class="muted" id="qqSectionDesc">配置 OneBot 11 / NapCat 或腾讯官方 QQ 机器人与访问白名单，保存后立即生效，不用手改 config.json。</p>
+            <p class="muted" id="qqSectionDesc">先选一种接入方式，再按引导填写并保存；不用手改 config.json。</p>
           </div>
+        </div>
+        <div class="qq-picker" id="qqPicker">
+          <div class="qq-choices" id="qqChoices" role="group" aria-label="接入方式">
+            <button type="button" class="qq-choice" data-qq-mode="onebot">
+              <span class="qq-choice-top"><b>QQ 协议</b><span class="tag">NapCat / OneBot 11</span></span>
+              <span class="qq-choice-desc">扫码登录 QQ 小号，适合想用自己的 QQ 号当机器人。</span>
+              <span class="qq-choice-go">选择这个方式 →</span>
+            </button>
+            <button type="button" class="qq-choice" data-qq-mode="official">
+              <span class="qq-choice-top"><b>腾讯官方机器人</b><span class="tag">免扫码</span></span>
+              <span class="qq-choice-desc">不用装 NapCat、不用登录 QQ 小号；填 AppID 和 AppSecret 就能连上。</span>
+              <span class="qq-choice-go">选择这个方式 →</span>
+            </button>
+            <div class="qq-choice qq-choice-soon" aria-disabled="true">
+              <span class="qq-choice-top"><b>微信接入</b></span>
+              <span class="qq-choice-desc">开发中</span>
+            </div>
+          </div>
+          <p class="qq-choice-foot"><span class="muted">暂不连接真实 QQ？</span><button type="button" class="qq-mock-btn" data-qq-mode="mock">使用演练模式</button></p>
         </div>
         <section class="card napcat-card" id="napcatCard">
           <div class="card-head">
@@ -183,24 +202,21 @@
             <h3>接入腾讯官方 QQ 机器人</h3>
             <ol class="steps">
               <li><b>创建官方机器人</b><span>在 QQ 开放平台（q.qq.com）创建机器人并开通需要的私聊 / 群聊能力，拿到 AppID 和 AppSecret。</span></li>
-              <li><b>写入环境变量并重启</b><span>设置 <code>XIAOYU_BOT_APP_ID</code> 和 <code>XIAOYU_BOT_APP_SECRET</code>（不要写进 config.json 或提交到仓库），然后重启小鱼机器人。</span></li>
-              <li><b>选官方机器人模式并保存</b><span>在「连接与白名单」里选「接入 QQ（官方机器人）」，填写白名单（QQ 号 / 群号或 32 位 openid）后保存；官方模式不用 NapCat，也不用 6099 登录页。</span></li>
+              <li><b>在下面填 AppID 和 AppSecret</b><span>在「连接与白名单」里填写官方机器人凭据，保存并应用后会直接连接，不需要装 NapCat，也不用扫码登录 QQ 小号。</span></li>
+              <li><b>配置白名单并保存</b><span>填允许私聊 / 群聊的 QQ 号或 32 位开放平台 openid；群聊默认只响应 @ 机器人。第一次使用官方模式前，项目目录要先跑过 <code>npm install</code> 安装官方 SDK。</span></li>
             </ol>
           </section>
           <section class="card qq-guide" id="qqMockGuide" hidden>
             <h3>演练模式（mock）</h3>
-            <p class="muted">当前不连接真实 QQ，只在本地模拟消息。要接入真实 QQ，请在下方表单选择「接入 QQ（OneBot 11 / NapCat）」或「接入 QQ（官方机器人）」并保存并应用。</p>
+            <p class="muted">当前不连接真实 QQ，只在本地模拟消息。要接入真实 QQ，点上面的「QQ 协议」或「腾讯官方机器人」并按引导配置。</p>
           </section>
         </div>
         <form id="qqForm" class="card qq-form" autocomplete="off">
           <h3>连接与白名单</h3>
           <div class="form-grid">
-            <fieldset class="span-2 mode-fieldset">
-              <legend>运行模式</legend>
-              <label class="radio"><input type="radio" name="mode" value="mock"><span>演练模式（mock，不连真实 QQ）</span></label>
-              <label class="radio"><input type="radio" name="mode" value="onebot"><span>接入 QQ（OneBot 11 / NapCat）</span></label>
-              <label class="radio"><input type="radio" name="mode" value="official"><span>接入 QQ（官方机器人 / AppID + AppSecret）</span></label>
-            </fieldset>
+            <div class="span-2 qq-warning" id="qqOfficialWarning" hidden><b>⚠ 警戒提醒</b>AppSecret 相当于机器人的密码。保存后会存到本机数据目录，请不要截图、发给别人或提交到仓库；页面和接口都不会回显 AppSecret。</div>
+            <label class="span-2" id="qqAppIdLabel" hidden>官方机器人 AppID<input name="appId" maxlength="64" placeholder="QQ 开放平台的 AppID" autocomplete="off"></label>
+            <label class="span-2" id="qqAppSecretLabel" hidden>官方机器人 AppSecret<input name="appSecret" type="password" maxlength="256" autocomplete="new-password"></label>
             <label class="span-2">NapCat WebSocket 地址<input name="wsUrl" maxlength="512" placeholder="ws://127.0.0.1:3001"></label>
             <label class="span-2">访问 token（可选）<input name="accessToken" type="password" maxlength="512" autocomplete="new-password"></label>
             <label class="span-2 inline-check"><input name="clearAccessToken" type="checkbox"><span>清除已保存的访问 token</span></label>
@@ -210,7 +226,7 @@
             <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写名单的私聊</span></label>
             <label class="inline-check"><input name="allowAll" type="checkbox"><span>允许全部来源（不推荐）</span></label>
           </div>
-          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人私聊会自动放行。官方机器人模式从环境变量 XIAOYU_BOT_APP_ID / XIAOYU_BOT_APP_SECRET 读取凭据（不写进 config.json），白名单可填 QQ 号或 32 位官方 openid。内容写错会直接提示，不会改动现有配置。</p>
+          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人私聊会自动放行。腾讯官方机器人的 AppID / AppSecret 可在上方直接填：AppID 存在配置里，AppSecret 单独存在本机数据目录（不进 Git 仓库），页面和接口都不会回显 AppSecret；环境变量可作初始值，页面保存后以页面凭据为准。白名单可填 QQ 号或 32 位官方 openid。内容写错会直接提示，不会改动现有配置。</p>
           <div class="form-actions">
             <button type="button" class="ghost" id="qqTestBtn">测试连接</button>
             <button type="submit" class="primary" id="qqSaveBtn">保存并应用</button>
@@ -343,6 +359,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261227heroheart"></script>
+  <script type="module" src="/console/console.js?v=20261227qqchoose"></script>
 </body>
 </html>

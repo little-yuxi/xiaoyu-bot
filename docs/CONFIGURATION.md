@@ -37,8 +37,8 @@
 | `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 关闭 `gh-proxy.com` 镜像优先（默认先镜像、失败再直连 GitHub） |
 | `XIAOYU_ASSETS_CACHE_DIR` | `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
 | `XIAOYU_CARD_ART` | 主进程 | 旧版兼容：未在控制台固定背景时按名称指定的内置卡片背景（如 `20261219-maid-gaming`）；控制台设置优先，未设时随机 |
-| `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用，不落盘到 config.json） |
-| `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用，只从环境变量读取，控制台保存时不会写入 config.json） |
+| `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用；可被控制台页面保存的凭据覆盖） |
+| `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用；可被控制台页面保存的凭据覆盖，均不会写进 config.json） |
 | `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
 | `XIAOYU_BOT_INSTALL_DIR` | `cli update apply/rollback` | 默认安装目录，默认 `~/.xiaoyu-bot/app`；也可传 `--dir` |
 | `XIAOYU_BOT_PUBLIC_PORT` | Docker Compose 示例 | 宿主机公开端口，默认 `80`（在 `deploy/.env` 或当前环境设置） |
@@ -87,8 +87,8 @@ node src\cli.mjs start
 | `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket；`official` 接入腾讯 QQ 官方机器人（需先 npm install）；可在控制台「QQ 接入」页在线切换并立即生效 |
 | `adapter.wsUrl` | 空 | `onebot` 时必填，如 `ws://127.0.0.1:3001` |
 | `adapter.accessToken` | 空 | OneBot 的 access token；「QQ 接入」页可写/清除，其他页面保存保留磁盘已有值 |
-| `adapter.appId` | 空 | 官方机器人 AppID；优先使用 `XIAOYU_BOT_APP_ID` 环境变量 |
-| `adapter.appSecret` | 空 | 官方机器人 AppSecret；只接受环境变量 `XIAOYU_BOT_APP_SECRET`，不会写入磁盘配置 |
+| `adapter.appId` | 空 | 官方机器人 AppID；优先使用控制台页面保存的凭据，其次 `XIAOYU_BOT_APP_ID` 环境变量 / 本字段 |
+| `adapter.appSecret` | 空 | 官方机器人 AppSecret；不会写入 `config.json`；优先读取 `<数据目录>/official-credentials.json`（页面保存），其次 `XIAOYU_BOT_APP_SECRET` 环境变量 |
 | `adapter.markdownSupport` | `false` | 官方机器人是否发送 Markdown 消息（群聊/单聊需平台支持） |
 | `access.allowAll` | `false` | 放开所有真实消息，仅测试/私用环境使用 |
 | `access.allowPrivate` | `true` | 白名单用户私聊是否可用 |
@@ -128,6 +128,7 @@ node src\cli.mjs start
 | 路径 | 内容 |
 |---|---|
 | `admin-token` | 管理员口令（0600）；可由控制台修改，存在时优先于环境变量 |
+| `official-credentials.json` | 控制台「QQ 接入」页保存的官方机器人 AppID / AppSecret（0600）；优先于环境变量，接口和配置不回显 AppSecret |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件 |
 | `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；旧版整包素材位于 `plugins/official.*/assets/`，仍可识别为已装底座 |
 | `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除；`deletedBuiltin` 记录已删除的内置背景，可在控制台恢复） |
@@ -145,6 +146,6 @@ node src\cli.mjs start
 - **改了端口访问不了**：确认 `XIAOYU_BOT_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
 - **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `XIAOYU_BOT_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
 - **控制台设置重启后丢失**：确认 `XIAOYU_BOT_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
-- **保存「QQ 接入」后连不上**：看页面的最近错误和「测试连接」结果；OneBot 地址必须以 `ws://` 或 `wss://` 开头，端口与 token 要和 NapCat 的正向 WebSocket 服务器一致；官方机器人要确认已执行 `npm install`、设置了 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`、机器人已被添加到对应 QQ 并启用相应事件权限；页面保存后立即生效，无需重启。要临时回演练模式，切回 `mock` 保存即可。
+- **保存「QQ 接入」后连不上**：看页面的最近错误和「测试连接」结果；OneBot 地址必须以 `ws://` 或 `wss://` 开头，端口与 token 要和 NapCat 的正向 WebSocket 服务器一致；官方机器人要确认已执行 `npm install`、已在控制台填写 AppID / AppSecret（或设置了 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`）、机器人已被添加到对应 QQ 并启用相应事件权限；页面保存后立即生效，无需重启。要临时回演练模式，点「使用演练模式」后再保存即可。
 - **Docker 里改了配置没生效**：检查 `deploy/.env` 是否随 compose 传入（`--env-file`），以及命名卷中的 `/data/config.json`。
 - **Windows 路径**：JSON 里用 `C:/xiaoyu-bot/config.json` 或 `C:\\xiaoyu-bot\\config.json`；环境变量用 PowerShell 引号包裹。

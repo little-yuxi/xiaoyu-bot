@@ -153,6 +153,41 @@ export function saveConfig(configPath, config, { adapterToken } = {}) {
   fs.renameSync(tmp, configPath);
 }
 
+// 官方机器人凭据单独落盘，不写进 config.json（避免被顺手提交、备份或截图带出）。
+// 控制台保存的凭据优先于环境变量；环境变量可作首次启动的初始值。
+export function officialCredentialsFile(dataDir) {
+  return path.join(dataDir, 'official-credentials.json');
+}
+
+export function loadOfficialCredentials(dataDir) {
+  if (!dataDir) return null;
+  try {
+    const data = JSON.parse(fs.readFileSync(officialCredentialsFile(dataDir), 'utf8'));
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    const appId = typeof data.appId === 'string' ? data.appId.trim() : '';
+    const appSecret = typeof data.appSecret === 'string' ? data.appSecret.trim() : '';
+    if (!appId && !appSecret) return null;
+    return { appId, appSecret };
+  } catch {
+    return null;
+  }
+}
+
+export function saveOfficialCredentials(dataDir, { appId = '', appSecret = '' } = {}) {
+  const file = officialCredentialsFile(dataDir);
+  fs.mkdirSync(dataDir, { recursive: true });
+  const tmp = `${file}.tmp-${process.pid}`;
+  const out = {
+    appId: String(appId ?? '').trim(),
+    appSecret: String(appSecret ?? '').trim(),
+  };
+  fs.writeFileSync(tmp, JSON.stringify(out, null, 2) + '\n', { mode: 0o600 });
+  try { fs.chmodSync(tmp, 0o600); } catch {}
+  fs.renameSync(tmp, file);
+  try { fs.chmodSync(file, 0o600); } catch {}
+  return file;
+}
+
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 export function sanitizeTheme(theme = {}) {

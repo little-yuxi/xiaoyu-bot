@@ -7,8 +7,11 @@ import {
   ACCESS_ID_RE,
   configForDisk,
   loadConfig,
+  loadOfficialCredentials,
   normalizeAccessId,
+  officialCredentialsFile,
   saveConfig,
+  saveOfficialCredentials,
 } from '../src/config.mjs';
 import {
   OfficialAdapter,
@@ -236,4 +239,26 @@ test('配置支持官方 AppID/AppSecret 环境变量，AppSecret 不落盘', ()
   assert.equal(ACCESS_ID_RE.test(OPENID), true);
   assert.equal(ACCESS_ID_RE.test('810590512'), true);
   assert.equal(normalizeAccessId(OPENID), OPENID.toUpperCase());
+});
+
+test('官方机器人凭据单独保存为 0600，且不写进 config.json', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-official-cred-'));
+  const dataDir = path.join(tmp, 'data');
+  assert.equal(loadOfficialCredentials(dataDir), null);
+  const file = saveOfficialCredentials(dataDir, { appId: ' 1906823973 ', appSecret: ' page-secret ' });
+  assert.equal(file, officialCredentialsFile(dataDir));
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  assert.deepEqual(loadOfficialCredentials(dataDir), { appId: '1906823973', appSecret: 'page-secret' });
+
+  const configPath = path.join(tmp, 'config.json');
+  const cfg = loadConfig({
+    configPath,
+    env: { XIAOYU_BOT_APP_ID: 'env-app', XIAOYU_BOT_APP_SECRET: 'env-secret', XIAOYU_BOT_ADAPTER: 'official' },
+  });
+  saveConfig(configPath, cfg);
+  const disk = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  assert.equal(disk.adapter.appId, 'env-app');
+  assert.equal(disk.adapter.appSecret, '');
+  assert.equal(fs.readFileSync(configPath, 'utf8').includes('page-secret'), false);
+  assert.equal(fs.readFileSync(configPath, 'utf8').includes('env-secret'), false);
 });

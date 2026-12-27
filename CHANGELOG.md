@@ -2,6 +2,19 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.13（2026-12-27）
+
+### 功能
+
+- 控制台「QQ 接入」页改为分类选择卡片：**QQ 协议**、**腾讯官方机器人**、**微信接入（开发中）**；选好方式后再显示对应表单与引导，演练模式入口保留在卡片下方。
+- 腾讯官方机器人支持在控制台直接填写 AppID / AppSecret 并保存、热切换；AppSecret 单独保存在 `<数据目录>/official-credentials.json`（0600），不写进 `config.json`，页面和接口不回显；留空沿用已保存凭据，更换 AppID 时必须重填；页面保存的凭据优先于环境变量，环境变量可作初始值或回退。官方表单顶部增加警戒提醒，微信接入仅标记「开发中」。
+- 更新静态资源版本与 PWA 缓存版本（v15）。
+
+### 文档与测试
+
+- `tests/official-adapter.test.mjs`、`tests/app.test.mjs` 新增凭据单文件存储、接口不回显、更换 AppID 校验、启动时页面凭据优先、HTML 分类与警戒提醒断言；全量 `npm test` 193 项通过。
+- 版本号升至 `0.3.13`，同步更新 README、`docs/CONFIGURATION.md`、`docs/QUICKSTART.md`、`docs/PLATFORMS.md`、`docs/CHECKLIST.md` 与官网文案。
+
 ## 0.3.12（2026-12-27）
 
 ### 界面

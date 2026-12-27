@@ -133,6 +133,9 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     const avatarRes = await fetch(`${base}/console/icons/avatar.jpg`);
     assert.equal(avatarRes.status, 200);
     assert.match(avatarRes.headers.get('content-type'), /image\/jpeg/);
+    const heroBgRes = await fetch(`${base}/console/hero-bg.jpg`);
+    assert.equal(heroBgRes.status, 200);
+    assert.match(heroBgRes.headers.get('content-type'), /image\/jpeg/);
     assert.equal((await fetch(`${base}/console/icons/missing.png`)).status, 404);
   } finally { await app.close(); }
 });

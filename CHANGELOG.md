@@ -2,6 +2,16 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.11（2026-12-27）
+
+### 界面
+
+- 控制台首页欢迎卡片换用鲸鱼女仆插画背景（`src/web/hero-bg.jpg`，取自官网视觉）：宽屏时文字在左、插画在右并柔和过渡，窄屏改为上下布局；移除原来的内置鲸鱼 SVG。新增 `/console/hero-bg.jpg` 静态路由，并把图片加入 PWA 离线缓存（缓存版本升到 v13）。
+
+### 文档与测试
+
+- `tests/app.test.mjs` 增加首页背景图片路由断言；版本号升至 `0.3.11`，README、`docs/QUICKSTART.md`、`docs/CHECKLIST.md` 与官网文案同步。
+
 ## 0.3.10（2026-12-27）
 
 ### 功能

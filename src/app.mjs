@@ -543,6 +543,7 @@ export async function createApp({
     if (pathname === '/console/' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.html'));
     if (pathname === '/console/console.css' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.css'));
     if (pathname === '/console/console.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'console.js'));
+    if (pathname === '/console/hero-bg.jpg' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'hero-bg.jpg'));
     if (pathname === '/console/uqr.mjs' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'uqr.mjs'));
     if (pathname === '/console/manifest.webmanifest' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'manifest.webmanifest'), { cache: true });
     if (pathname === '/console/sw.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'sw.js'));

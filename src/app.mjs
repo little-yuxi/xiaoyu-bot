@@ -23,7 +23,7 @@ import { maskWsUrl, probeOneBot } from './adapters/onebot.mjs';
 import { PluginHost } from './plugin-host.mjs';
 import { checkForUpdate } from './update.mjs';
 import { createNapcatManager } from './napcat.mjs';
-import { createAssetPackManager, GAME_PLUGIN_IDS } from './asset-packs.mjs';
+import { createAssetPackManager, GAME_PLUGIN_IDS, gamePluginsFor } from './asset-packs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -219,7 +219,6 @@ export async function createApp({
   const scheduler = new Scheduler({ logger: log });
   const sessions = new Map();
   let manager;
-  let lastHasGamePacks = false;
   const resolvedPluginsDir = pluginsDir || path.resolve(root, config.plugins.dir || 'plugins');
   const gameAssets = createAssetPackManager({
     root,
@@ -230,7 +229,6 @@ export async function createApp({
     onChange: () => handleAssetPacksChanged(),
   });
   gameAssets.applyRoots();
-  lastHasGamePacks = gameAssets.installedGamePacks().length > 0;
   const adapterHooks = {
     logger: log,
     onMessage: (message) => {
@@ -269,14 +267,23 @@ export async function createApp({
   async function handleAssetPacksChanged() {
     if (!manager) return;
     gameAssets.applyRoots();
-    const hasGame = gameAssets.installedGamePacks().length > 0;
+    const games = gameAssets.installedGamePacks();
+    const hasGame = games.length > 0;
     const legacy = gameAssets.legacy.present;
+    const relevant = gamePluginsFor(games);
     const disabled = new Set(config.plugins.disabled || []);
     let changed = false;
-    if (hasGame && !lastHasGamePacks) {
-      // 第一次装上游戏素材包时，自动启用四个游戏相关的功能插件。
-      for (const id of GAME_PLUGIN_IDS) if (disabled.delete(id)) changed = true;
-    } else if (!hasGame && !legacy) {
+    if (hasGame) {
+      // 装了哪些游戏包，就只启用这些游戏实际有素材的功能插件（例如绝区零没有图鉴）。
+      for (const id of GAME_PLUGIN_IDS) {
+        const want = relevant.has(id);
+        if (want && disabled.delete(id)) changed = true;
+        if (!want && !disabled.has(id)) {
+          disabled.add(id);
+          changed = true;
+        }
+      }
+    } else if (!legacy) {
       // 游戏素材包全卸掉且没有旧版整包素材时，游戏插件一起停用。
       for (const id of GAME_PLUGIN_IDS) {
         if (!disabled.has(id)) {
@@ -285,7 +292,6 @@ export async function createApp({
         }
       }
     }
-    lastHasGamePacks = hasGame;
     if (changed) {
       config.plugins.disabled = [...disabled];
       try {

@@ -8,6 +8,21 @@ import { clearPluginAssetRoots, setPluginAssetRoot } from './asset-roots.mjs';
 
 export const GAME_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'];
 export const ASSET_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe'];
+// 每个游戏素材包实际包含哪些功能插件的素材：没有图鉴数据的游戏不启用图鉴插件，依此类推。
+export const GAME_PACK_PLUGINS = Object.freeze({
+  gs: ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'],
+  sr: ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'],
+  zzz: ['official.guide', 'official.miyoushe', 'official.calendar'],
+  xbgd: ['official.catalog', 'official.miyoushe', 'official.calendar'],
+});
+
+export function gamePluginsFor(installedGames = []) {
+  const plugins = new Set();
+  for (const game of installedGames) {
+    for (const id of GAME_PACK_PLUGINS[String(game)] || []) plugins.add(id);
+  }
+  return plugins;
+}
 const COMMON_ID = 'common';
 const DOWNLOAD_TIMEOUT_MS = 45 * 60 * 1000;
 

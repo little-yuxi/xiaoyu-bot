@@ -6,7 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { AssetPackManager } from '../src/asset-packs.mjs';
+import { AssetPackManager, gamePluginsFor } from '../src/asset-packs.mjs';
 import { clearPluginAssetRoots, pluginAssetRoot } from '../src/asset-roots.mjs';
 
 const logger = { debug() {}, info() {}, warn() {}, error() {}, child() { return this; } };
@@ -184,4 +184,12 @@ test('按需素材包：旧版整包素材会被识别，校验失败会记录�
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('gamePluginsFor 按游戏包对应功能插件', () => {
+  assert.deepEqual([...gamePluginsFor(['gs'])].sort(), ['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe']);
+  assert.deepEqual([...gamePluginsFor(['zzz'])].sort(), ['official.calendar', 'official.guide', 'official.miyoushe']);
+  assert.deepEqual([...gamePluginsFor(['xbgd'])].sort(), ['official.calendar', 'official.catalog', 'official.miyoushe']);
+  assert.deepEqual([...gamePluginsFor(['zzz', 'gs'])].sort(), ['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe']);
+  assert.equal(gamePluginsFor(['common']).size, 0);
 });

@@ -531,21 +531,27 @@ function renderCardArt() {
   const draft = syncCardArtDraft();
   const builtin = ca.builtin || [];
   const custom = ca.custom || [];
+  const deleted = Array.isArray(ca.deletedBuiltin) ? ca.deletedBuiltin : [];
   const count = $('#cardArtCount');
-  if (count) count.textContent = `内置 ${builtin.length} 张 · 自定义 ${custom.length} 张`;
+  if (count) count.textContent = `内置 ${builtin.length} 张 · 自定义 ${custom.length} 张${deleted.length ? ` · 已删除 ${deleted.length} 张` : ''}`;
+  const restoreBtn = $('#cardArtRestoreBtn');
+  if (restoreBtn) {
+    restoreBtn.hidden = deleted.length === 0;
+    restoreBtn.textContent = `恢复已删除内置 (${deleted.length})`;
+  }
   $$('input[name="cardArtMode"]').forEach((el) => { el.checked = el.value === draft.mode; });
   const items = [];
   for (const art of custom) {
     items.push(`<div class="card-art-item${draft.selectedId === art.id ? ' selected' : ''}">
       <button type="button" class="card-art-thumb" data-art-select="${html(art.id)}" title="${html(art.name)}"><img loading="lazy" src="${html(art.url)}" alt="${html(art.name)}"></button>
-      <div class="card-art-meta"><span class="name" title="${html(art.name)}">${html(art.name)}</span><button type="button" data-art-remove="${html(art.id)}" title="删除这张自定义背景">删</button></div>
+      <div class="card-art-meta"><span class="name" title="${html(art.name)}">${html(art.name)}</span><button type="button" data-art-remove="${html(art.id)}" data-art-kind="custom" title="删除这张自定义背景">删</button></div>
     </div>`);
   }
   for (const art of builtin) {
     const off = draft.disabledBuiltin.includes(art.name);
     items.push(`<div class="card-art-item${draft.selectedId === art.id ? ' selected' : ''}${off ? ' off' : ''}">
       <button type="button" class="card-art-thumb" data-art-select="${html(art.id)}" title="${html(art.name)}"><img loading="lazy" src="${html(art.url)}" alt="${html(art.name)}"></button>
-      <div class="card-art-meta"><span class="name" title="${html(art.name)}">${html(art.name)}</span><label title="参与随机背景"><input type="checkbox" data-art-enabled="${html(art.name)}"${off ? '' : ' checked'}>随机</label></div>
+      <div class="card-art-meta"><span class="name" title="${html(art.name)}">${html(art.name)}</span><label title="参与随机背景"><input type="checkbox" data-art-enabled="${html(art.name)}"${off ? '' : ' checked'}>随机</label><button type="button" data-art-remove="${html(art.id)}" data-art-kind="builtin" title="删除这张内置背景">删</button></div>
     </div>`);
   }
   grid.innerHTML = items.length ? items.join('') : '<div class="empty">还没有可用的背景图。</div>';
@@ -688,14 +694,18 @@ function bindEvents() {
   $('#cardArtGrid').addEventListener('click', async (e) => {
     const removeBtn = e.target.closest('[data-art-remove]');
     if (removeBtn) {
-      if (!window.confirm('删除这张自定义背景吗？')) return;
+      const isBuiltin = removeBtn.dataset.artKind === 'builtin';
+      const prompt = isBuiltin
+        ? '删除这张内置背景吗？删除后不再出现在背景列表和随机池里，之后可以用「恢复已删除内置」找回。'
+        : '删除这张自定义背景吗？此操作不能恢复。';
+      if (!window.confirm(prompt)) return;
       removeBtn.disabled = true;
       try {
         const data = await api('/api/card-art/remove', { method: 'POST', body: JSON.stringify({ id: removeBtn.dataset.artRemove }) });
         state.cardArt = data.cardArt;
         cardArtDraft = null;
         renderCardArt();
-        toast('已删除自定义背景');
+        toast(isBuiltin ? '已删除内置背景' : '已删除自定义背景');
       } catch (err) {
         removeBtn.disabled = false;
         toast(`删除失败：${err.message}`);
@@ -786,6 +796,24 @@ function bindEvents() {
       toast('背景设置已保存');
     } catch (err) {
       toast(`保存失败：${err.message}`);
+    }
+  });
+  $('#cardArtRestoreBtn').addEventListener('click', async () => {
+    const restoreBtn = $('#cardArtRestoreBtn');
+    const deleted = state.cardArt?.deletedBuiltin?.length || 0;
+    if (!deleted) return;
+    if (!window.confirm(`恢复已删除的 ${deleted} 张内置背景吗？`)) return;
+    restoreBtn.disabled = true;
+    try {
+      const data = await api('/api/card-art/restore', { method: 'POST', body: JSON.stringify({}) });
+      state.cardArt = data.cardArt;
+      cardArtDraft = null;
+      renderCardArt();
+      toast(`已恢复 ${Array.isArray(data.restored) ? data.restored.length : deleted} 张内置背景`);
+    } catch (err) {
+      toast(`恢复失败：${err.message}`);
+    } finally {
+      restoreBtn.disabled = false;
     }
   });
   $('#chatForm').addEventListener('submit', (e) => {

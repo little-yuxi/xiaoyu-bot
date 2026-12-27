@@ -30,6 +30,8 @@ import {
   parseCardArtSettings,
   saveCustomCardArt,
   removeCustomCardArt,
+  removeBuiltinCardArt,
+  restoreBuiltinCardArt,
   getCardArtFile,
   MAX_CARD_ART_BYTES,
 } from './card-art.mjs';
@@ -597,13 +599,32 @@ export async function createApp({
       if (pathname === '/api/card-art/remove' && method === 'POST') {
         try {
           const body = await readBody(req);
-          const removed = removeCustomCardArt(body.id);
+          const rawId = typeof body?.id === 'string' ? body.id.trim() : '';
+          const removed = rawId.startsWith('builtin:') ? removeBuiltinCardArt(rawId) : removeCustomCardArt(rawId);
+          let configChanged = false;
           if (config.cardArt.selectedId === removed.id) {
             config.cardArt.selectedId = '';
             if (config.cardArt.mode === 'fixed') config.cardArt.mode = 'random';
-            saveConfig(resolvedConfigPath, config);
+            configChanged = true;
           }
+          if (removed.kind === 'builtin' && Array.isArray(config.cardArt.disabledBuiltin)) {
+            const next = config.cardArt.disabledBuiltin.filter((name) => name !== removed.name);
+            if (next.length !== config.cardArt.disabledBuiltin.length) {
+              config.cardArt.disabledBuiltin = next;
+              configChanged = true;
+            }
+          }
+          if (configChanged) saveConfig(resolvedConfigPath, config);
           return sendJson(res, 200, { ok: true, removed, cardArt: cardArtState() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/card-art/restore' && method === 'POST') {
+        try {
+          const body = await readBody(req);
+          const restored = restoreBuiltinCardArt(body?.id);
+          return sendJson(res, 200, { ok: true, restored, cardArt: cardArtState() });
         } catch (err) {
           return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
         }

@@ -13,6 +13,8 @@ import {
   artCss,
   saveCustomCardArt,
   removeCustomCardArt,
+  removeBuiltinCardArt,
+  restoreBuiltinCardArt,
   getCardArtFile,
   MAX_CARD_ART_BYTES,
 } from '../src/card-art.mjs';
@@ -102,6 +104,64 @@ test('自定义背景上传、校验、固定和删除', () => {
   resetCardArtRuntime();
 });
 
+test('内置背景删除、持久化、与自定义共存和恢复', () => {
+  const dataDir = tmpData();
+  const cfg = config();
+  configureCardArt({ dataDir, config: cfg });
+  const before = cardArtState();
+  const first = before.builtin[0];
+  const second = before.builtin[1];
+
+  cfg.cardArt = parseCardArtSettings({ mode: 'fixed', selectedId: first.id, disabledBuiltin: [second.name] });
+  const removed = removeBuiltinCardArt(first.id);
+  assert.equal(removed.id, first.id);
+  assert.equal(removed.kind, 'builtin');
+
+  let state = cardArtState();
+  assert.equal(state.builtin.length, 63);
+  assert.deepEqual(state.deletedBuiltin, [first.name]);
+  assert.equal(state.selectedId, '');
+  assert.equal(state.mode, 'random');
+  assert.equal(getCardArtFile('builtin', first.name), null);
+  assert.throws(() => parseCardArtSettings({ mode: 'fixed', selectedId: first.id }), /选中的背景不存在/);
+  // 已删除的内置不再被视为“停用”，也不会让旧设置保存失败。
+  assert.deepEqual(parseCardArtSettings({ mode: 'random', disabledBuiltin: [first.name] }).disabledBuiltin, []);
+  assert.throws(() => removeBuiltinCardArt(first.id), /已经删除/);
+  assert.throws(() => removeBuiltinCardArt('builtin:不存在的背景'), /不存在/);
+
+  const metaPath = path.join(dataDir, 'card-art', 'index.json');
+  let meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+  assert.equal(meta.version, 2);
+  assert.deepEqual(meta.deletedBuiltin, [first.name]);
+
+  // 删除自定义或上传自定义时，不能把内置删除记录覆盖掉。
+  const uploaded = saveCustomCardArt({ name: '共存测试.png', dataUrl: PNG_URL });
+  state = cardArtState();
+  assert.equal(state.builtin.length, 63);
+  assert.deepEqual(state.deletedBuiltin, [first.name]);
+  assert.equal(state.custom.length, 1);
+  removeCustomCardArt(uploaded.id);
+  meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+  assert.deepEqual(meta.deletedBuiltin, [first.name]);
+
+  configureCardArt({ dataDir, config: config() });
+  assert.equal(cardArtState().builtin.length, 63);
+  assert.deepEqual(restoreBuiltinCardArt(first.id), [first.name]);
+  state = cardArtState();
+  assert.equal(state.builtin.length, 64);
+  assert.deepEqual(state.deletedBuiltin, []);
+  assert.ok(getCardArtFile('builtin', first.name));
+  assert.throws(() => restoreBuiltinCardArt(first.id), /没有被删除/);
+
+  removeBuiltinCardArt(first.id);
+  removeBuiltinCardArt(second.id);
+  assert.equal(cardArtState().builtin.length, 62);
+  assert.deepEqual(new Set(restoreBuiltinCardArt()), new Set([first.name, second.name]));
+  assert.equal(cardArtState().builtin.length, 64);
+  assert.deepEqual(restoreBuiltinCardArt(), []);
+  resetCardArtRuntime();
+});
+
 test('控制台背景 API：读取、固定、上传、图片和删除', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-app-card-art-'));
   const configPath = path.join(tmp, 'config.json');
@@ -149,6 +209,38 @@ test('控制台背景 API：读取、固定、上传、图片和删除', async (
     assert.equal(removed.body.cardArt.custom.length, 0);
     assert.equal(removed.body.cardArt.mode, 'random');
     assert.equal(removed.body.cardArt.selectedId, '');
+
+    const [firstBuiltin, secondBuiltin] = state.body.cardArt.builtin;
+    const fixedWithDisabled = await call('/api/card-art/config', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'fixed', selectedId: firstBuiltin.id, disabledBuiltin: [secondBuiltin.name] }),
+    });
+    assert.equal(fixedWithDisabled.status, 200);
+    assert.deepEqual(fixedWithDisabled.body.cardArt.disabledBuiltin, [secondBuiltin.name]);
+    const removeSecond = await call('/api/card-art/remove', { method: 'POST', body: JSON.stringify({ id: secondBuiltin.id }) });
+    assert.equal(removeSecond.status, 200);
+    assert.equal(removeSecond.body.removed.kind, 'builtin');
+    assert.equal(removeSecond.body.cardArt.builtin.length, 63);
+    assert.deepEqual(removeSecond.body.cardArt.deletedBuiltin, [secondBuiltin.name]);
+    assert.deepEqual(removeSecond.body.cardArt.disabledBuiltin, []);
+    assert.equal((await call(secondBuiltin.url)).status, 404);
+    const savedConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.deepEqual(savedConfig.cardArt.disabledBuiltin, []);
+
+    const restore = await call('/api/card-art/restore', { method: 'POST', body: JSON.stringify({}) });
+    assert.equal(restore.status, 200);
+    assert.deepEqual(restore.body.restored, [secondBuiltin.name]);
+    assert.equal(restore.body.cardArt.builtin.length, 64);
+    assert.deepEqual(restore.body.cardArt.deletedBuiltin, []);
+    assert.equal((await call(secondBuiltin.url)).status, 200);
+
+    const fixFirst = await call('/api/card-art/config', { method: 'POST', body: JSON.stringify({ mode: 'fixed', selectedId: firstBuiltin.id, disabledBuiltin: [] }) });
+    assert.equal(fixFirst.status, 200);
+    const removeSelected = await call('/api/card-art/remove', { method: 'POST', body: JSON.stringify({ id: firstBuiltin.id }) });
+    assert.equal(removeSelected.status, 200);
+    assert.equal(removeSelected.body.cardArt.mode, 'random');
+    assert.equal(removeSelected.body.cardArt.selectedId, '');
+    assert.equal(removeSelected.body.cardArt.builtin.length, 63);
   } finally {
     await app.close();
   }

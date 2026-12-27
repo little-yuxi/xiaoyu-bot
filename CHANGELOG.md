@@ -2,6 +2,17 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.10（2026-12-27）
+
+### 功能
+
+- 控制台「自定义 → 指令卡片背景」现在支持删除内置背景：每张内置卡片也带「删」按钮，删除后不再出现在背景列表、随机池、固定背景选项和图片接口（返回 404）；删除当前选中的背景会自动清空选择并把固定模式切回随机，同时从停用列表移除；删除记录写入 `<数据目录>/card-art/index.json` 的 `deletedBuiltin`（索引升为版本 2，兼容旧版仅有 `images` 的文件），和自定义背景上传/删除互不覆盖。新增「恢复已删除内置」按钮可一次找回所有已删除的内置背景；对应新增 `removeBuiltinCardArt()` / `restoreBuiltinCardArt()` 与 `POST /api/card-art/restore` 接口，`/api/card-art/remove` 同时支持内置和自定义背景。
+
+### 文档与测试
+
+- `tests/card-art.test.mjs` 新增内置删除、持久化、与自定义背景共存、恢复/单张恢复、API 端到端断言；全量 `npm test` 190 项通过，密钥扫描 334 个文件通过。
+- 版本号升至 `0.3.10`；README、`docs/QUICKSTART.md`、`docs/CONFIGURATION.md`、`docs/CHECKLIST.md` 与官网文案同步补充内置背景删除/恢复说明与 0.3.10 版本号。
+
 ## 0.3.9（2026-12-27）
 
 ### 功能

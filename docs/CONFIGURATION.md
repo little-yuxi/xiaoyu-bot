@@ -80,7 +80,7 @@ node src\cli.mjs start
 | `theme.radius` | `16` | 卡片圆角像素，限制 8–32 |
 | `theme.font` | 系统字体栈 | CSS 字体字符串，会过滤 `;{}<>` |
 | `cardArt.mode` | `random` | 指令卡片背景：`random` 每次随机；`fixed` 固定使用 `cardArt.selectedId` |
-| `cardArt.selectedId` | 空 | 固定背景 id：内置 `builtin:<name>`，自定义 `custom:<id>`；内置需未被停用 |
+| `cardArt.selectedId` | 空 | 固定背景 id：内置 `builtin:<name>`，自定义 `custom:<id>`；内置需未被停用或删除 |
 | `cardArt.disabledBuiltin` | `[]` | 不参与随机的内置背景名称列表（每项最多 160 字符） |
 | `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖 |
 | `server.adminToken` | 空 | 不推荐写进文件；用 `XIAOYU_BOT_ADMIN_TOKEN` 或 `data/admin-token` |
@@ -130,7 +130,7 @@ node src\cli.mjs start
 | `admin-token` | 管理员口令（0600）；可由控制台修改，存在时优先于环境变量 |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件 |
 | `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；旧版整包素材位于 `plugins/official.*/assets/`，仍可识别为已装底座 |
-| `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除） |
+| `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除；`deletedBuiltin` 记录已删除的内置背景，可在控制台恢复） |
 | `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
 | `asset-packs.json` | 素材包安装记录（哪些包已安装、安装时间） |
 

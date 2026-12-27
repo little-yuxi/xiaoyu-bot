@@ -90,10 +90,6 @@ function toBuiltinArt(raw) {
   };
 }
 
-function builtinArts() {
-  return readBuiltinRaw().map(toBuiltinArt);
-}
-
 function customDir(dataDir = runtime.dataDir) {
   return dataDir ? path.join(dataDir, CUSTOM_DIR_NAME) : '';
 }
@@ -103,34 +99,65 @@ function customMetaPath(dataDir = runtime.dataDir) {
   return dir ? path.join(dir, CUSTOM_META_NAME) : '';
 }
 
-function loadCustomRecords(dataDir = runtime.dataDir) {
-  if (!dataDir) return [];
-  try {
-    const parsed = JSON.parse(fs.readFileSync(customMetaPath(dataDir), 'utf8'));
-    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.images) ? parsed.images : []);
-    return list
-      .filter((item) => item && /^[a-z0-9_-]+$/i.test(String(item.id || '')) &&
-        typeof item.file === 'string' && path.basename(item.file) === item.file &&
-        EXT_MIME[path.extname(item.file).toLowerCase()])
-      .map((item) => ({
-        id: String(item.id),
-        name: String(item.name || '自定义背景').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40) || '自定义背景',
-        file: String(item.file),
-        mime: EXT_MIME[path.extname(item.file).toLowerCase()],
-        bytes: Number(item.bytes) || 0,
-        createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
-      }));
-  } catch {
-    return [];
+function cleanDeletedBuiltin(list) {
+  const known = new Set(readBuiltinRaw().map((item) => item.name));
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const name = String(raw ?? '').trim();
+    if (known.has(name) && !out.includes(name)) out.push(name);
   }
+  return out;
 }
 
-function saveCustomRecords(dataDir, records) {
+function loadCardArtMeta(dataDir = runtime.dataDir) {
+  if (!dataDir) return { records: [], deletedBuiltin: [] };
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(customMetaPath(dataDir), 'utf8'));
+  } catch {
+    return { records: [], deletedBuiltin: [] };
+  }
+  const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.images) ? parsed.images : []);
+  const records = list
+    .filter((item) => item && /^[a-z0-9_-]+$/i.test(String(item.id || '')) &&
+      typeof item.file === 'string' && path.basename(item.file) === item.file &&
+      EXT_MIME[path.extname(item.file).toLowerCase()])
+    .map((item) => ({
+      id: String(item.id),
+      name: String(item.name || '自定义背景').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40) || '自定义背景',
+      file: String(item.file),
+      mime: EXT_MIME[path.extname(item.file).toLowerCase()],
+      bytes: Number(item.bytes) || 0,
+      createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+    }));
+  return { records, deletedBuiltin: cleanDeletedBuiltin(parsed?.deletedBuiltin) };
+}
+
+function writeCardArtMeta(dataDir, { records, deletedBuiltin }) {
+  if (!dataDir) throw cardArtError('当前没有可用的数据目录', 500);
   const dir = customDir(dataDir);
   fs.mkdirSync(dir, { recursive: true });
   const tmp = `${customMetaPath(dataDir)}.tmp-${process.pid}-${Date.now()}`;
-  fs.writeFileSync(tmp, JSON.stringify({ version: 1, images: records }, null, 2) + '\n', { mode: 0o600 });
+  const payload = { version: 2, images: records, deletedBuiltin: cleanDeletedBuiltin(deletedBuiltin) };
+  fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', { mode: 0o600 });
   fs.renameSync(tmp, customMetaPath(dataDir));
+}
+
+function loadCustomRecords(dataDir = runtime.dataDir) {
+  return loadCardArtMeta(dataDir).records;
+}
+
+function loadDeletedBuiltin(dataDir = runtime.dataDir) {
+  return loadCardArtMeta(dataDir).deletedBuiltin;
+}
+
+function saveCustomRecords(dataDir, records) {
+  writeCardArtMeta(dataDir, { records, deletedBuiltin: loadDeletedBuiltin(dataDir) });
+}
+
+function builtinArts() {
+  const deleted = new Set(loadDeletedBuiltin());
+  return readBuiltinRaw().filter((item) => !deleted.has(item.name)).map(toBuiltinArt);
 }
 
 function customArts(dataDir = runtime.dataDir) {
@@ -176,15 +203,21 @@ function stripInternal(art) {
 
 export function cardArtState() {
   const settings = currentSettings();
-  const disabled = new Set(settings.disabledBuiltin);
+  const builtin = builtinArts();
+  const custom = customArts();
+  const builtinNames = new Set(builtin.map((art) => art.name));
+  const disabled = new Set(settings.disabledBuiltin.filter((name) => builtinNames.has(name)));
+  const selectedId = [...builtin, ...custom].some((art) => art.id === settings.selectedId) ? settings.selectedId : '';
+  const mode = settings.mode === 'fixed' && selectedId ? 'fixed' : 'random';
   return {
-    mode: settings.mode,
-    selectedId: settings.selectedId,
-    disabledBuiltin: [...settings.disabledBuiltin],
+    mode,
+    selectedId,
+    disabledBuiltin: [...disabled],
+    deletedBuiltin: loadDeletedBuiltin(),
     maxUploadBytes: MAX_CARD_ART_BYTES,
     maxCustomImages: MAX_CUSTOM_CARD_ART,
-    builtin: builtinArts().map((art) => ({ ...stripInternal(art), enabled: !disabled.has(art.name) })),
-    custom: customArts().map(stripInternal),
+    builtin: builtin.map((art) => ({ ...stripInternal(art), enabled: !disabled.has(art.name) })),
+    custom: custom.map(stripInternal),
   };
 }
 
@@ -194,13 +227,15 @@ export function parseCardArtSettings(input) {
   if (mode !== 'random' && mode !== 'fixed') throw cardArtError('背景模式只能是 random 或 fixed');
   const builtin = builtinArts();
   const knownBuiltin = new Set(builtin.map((art) => art.name));
+  const allBuiltin = new Set(readBuiltinRaw().map((art) => art.name));
   const disabledBuiltin = [];
   if (input.disabledBuiltin !== undefined) {
     if (!Array.isArray(input.disabledBuiltin)) throw cardArtError('disabledBuiltin 必须是数组');
     for (const raw of input.disabledBuiltin) {
       const name = String(raw ?? '').trim();
       if (!name) continue;
-      if (!knownBuiltin.has(name)) throw cardArtError(`没有这张内置背景：${name.slice(0, 40)}`);
+      if (!allBuiltin.has(name)) throw cardArtError(`没有这张内置背景：${name.slice(0, 40)}`);
+      if (!knownBuiltin.has(name)) continue;
       if (!disabledBuiltin.includes(name)) disabledBuiltin.push(name);
     }
   }
@@ -373,6 +408,48 @@ export function removeCustomCardArt(rawId) {
   } catch {}
   saveCustomRecords(dataDir, records.filter((item) => item.id !== id));
   return { id: `custom:${id}`, name: hit.name };
+}
+
+function findBuiltinRaw(rawId) {
+  const raw = String(rawId ?? '').trim();
+  const name = raw.startsWith('builtin:') ? raw.slice('builtin:'.length) : raw;
+  return readBuiltinRaw().find((item) => item.name === name) || null;
+}
+
+export function removeBuiltinCardArt(rawId) {
+  const dataDir = runtime.dataDir;
+  if (!dataDir) throw cardArtError('当前没有可用的数据目录', 500);
+  const hit = findBuiltinRaw(rawId);
+  if (!hit) throw cardArtError('这个背景不存在', 404);
+  const deleted = loadDeletedBuiltin(dataDir);
+  if (deleted.includes(hit.name)) throw cardArtError('这个背景已经删除了', 404);
+  writeCardArtMeta(dataDir, {
+    records: loadCustomRecords(dataDir),
+    deletedBuiltin: [...deleted, hit.name],
+  });
+  return { id: `builtin:${hit.name}`, name: hit.name, kind: 'builtin' };
+}
+
+export function restoreBuiltinCardArt(rawId) {
+  const dataDir = runtime.dataDir;
+  if (!dataDir) throw cardArtError('当前没有可用的数据目录', 500);
+  const deleted = loadDeletedBuiltin(dataDir);
+  const raw = rawId === undefined || rawId === null ? '' : String(rawId).trim();
+  let restored;
+  if (raw) {
+    const hit = findBuiltinRaw(raw);
+    if (!hit) throw cardArtError('这个内置背景不存在', 404);
+    if (!deleted.includes(hit.name)) throw cardArtError('这张内置背景没有被删除', 404);
+    restored = [hit.name];
+  } else {
+    restored = [...deleted];
+  }
+  if (!restored.length) return [];
+  writeCardArtMeta(dataDir, {
+    records: loadCustomRecords(dataDir),
+    deletedBuiltin: deleted.filter((name) => !restored.includes(name)),
+  });
+  return restored;
 }
 
 export function getCardArtFile(kind, key) {

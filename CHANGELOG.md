@@ -2,6 +2,17 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.3（2026-12-28）
+
+### 安卓控制台 App
+
+- 已安装的安卓控制台 App 在 WebView 中打开控制台时，自动隐藏右上角「下载 App」按钮；普通浏览器仍照常显示下载入口。检测 App 注入的 `WebToApk` 桥接对象，只需要更新服务端，不需要重新安装 APK。
+- 控制台静态资源版本更新为 `20261228inapp`，PWA 缓存递增到 v19。
+
+### 验证
+
+- `tests/app-shell.test.mjs` 增加 `WebToApk` 检测与隐藏样式断言；全量 `npm test` 203 项通过，密钥扫描通过。
+
 ## 0.4.2（2026-12-28）
 
 ### 安卓控制台 App（预览）

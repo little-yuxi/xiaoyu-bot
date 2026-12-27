@@ -7,6 +7,10 @@ const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 const APP_DOWNLOAD_VERSION = '0.2.0-preview';
 const APP_DOWNLOAD_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk';
 const APP_RELEASES_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest';
+// The Android console shell exposes WebToApk inside its WebView. The download
+// button is pointless there, while it must stay visible in regular browsers.
+const isConsoleApp = typeof window.WebToApk !== 'undefined';
+if (isConsoleApp) document.documentElement.classList.add('in-console-app');
 
 let state = null;
 let activeTab = 'home';
@@ -933,7 +937,7 @@ function bindEvents() {
 
   const downloadModal = $('#appDownloadModal');
   if (downloadModal) {
-    $('#downloadAppBtn').addEventListener('click', openAppDownload);
+  if (!isConsoleApp) $('#downloadAppBtn').addEventListener('click', openAppDownload);
     $('#appDownloadClose').addEventListener('click', () => closeAppDownload());
     downloadModal.addEventListener('click', (event) => {
       if (event.target === downloadModal) closeAppDownload();

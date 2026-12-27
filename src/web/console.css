@@ -509,6 +509,7 @@ button:active { transform: translateY(1px) scale(.99); }
   white-space: nowrap;
   box-shadow: 0 7px 15px color-mix(in srgb, var(--yc-accent) 27%, transparent), inset 0 -2px 0 rgba(0, 0, 0, .06);
 }
+html.in-console-app #downloadAppBtn { display: none !important; }
 .top-actions .download-app:hover {
   transform: translateY(-1px);
   box-shadow: 0 10px 20px color-mix(in srgb, var(--yc-accent) 34%, transparent), inset 0 -2px 0 rgba(0, 0, 0, .06);

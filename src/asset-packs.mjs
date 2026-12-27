@@ -258,9 +258,9 @@ export class AssetPackManager {
     if (base) return [`${base.replace(/\/+$/, '')}/${pack.file}`];
     if (!this.meta.repo || !this.meta.releaseTag) return [];
     const direct = `https://github.com/${this.meta.repo}/releases/download/${this.meta.releaseTag}/${pack.file}`;
-    const urls = [direct];
-    if (this.env.XIAOYU_ASSETS_MIRROR !== 'off') urls.push(`https://gh-proxy.com/${direct}`);
-    return urls;
+    const mirror = `https://gh-proxy.com/${direct}`;
+    // 国内网络直连 GitHub Release 容易卡住，默认先走镜像，失败再直连；完整性由 sha256 校验保证。
+    return this.env.XIAOYU_ASSETS_MIRROR === 'off' ? [direct] : [mirror, direct];
   }
 
   async _download(url, dest, pack) {

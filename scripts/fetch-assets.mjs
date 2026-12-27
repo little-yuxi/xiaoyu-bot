@@ -58,9 +58,8 @@ function urlsFor(meta, pack) {
   const base = String(process.env.XIAOYU_ASSETS_BASE_URL || '').trim();
   if (base) return [`${base.replace(/\/+$/, '')}/${pack.file}`];
   const direct = `https://github.com/${meta.repo}/releases/download/${meta.releaseTag}/${pack.file}`;
-  const urls = [direct];
-  if (process.env.XIAOYU_ASSETS_MIRROR !== 'off') urls.push(`https://gh-proxy.com/${direct}`);
-  return urls;
+  const mirror = `https://gh-proxy.com/${direct}`;
+  return process.env.XIAOYU_ASSETS_MIRROR === 'off' ? [direct] : [mirror, direct];
 }
 
 async function downloadFile(url, dest, pack) {

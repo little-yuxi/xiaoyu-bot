@@ -199,7 +199,7 @@ node src/cli.mjs update rollback --dir /opt/xiaoyu-bot/app
 
 - 控制台「插件 → 游戏素材包」可查看安装状态、下载进度，按游戏安装或卸载；主人在私聊里可发 `~下载 原神` 触发下载（也认 `崩铁` / `绝区零` / `星布谷地` / `gs` / `sr` / `zzz` / `xbgd`），`~卸载 原神` 卸载，`~游戏包` 查看清单和安装状态。
 - 装任一游戏包会自动带上公共底座（队列里先下公共底座）；装好第一个游戏包会自动启用 `official.catalog` / `official.guide` / `official.miyoushe` / `official.calendar`，卸掉最后一个游戏包会自动关掉它们，公共底座先卸载会被拒绝并提示先卸游戏包。
-- 下载地址默认走 GitHub Release；国内网络会自动在 `gh-proxy.com` 镜像重试，也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 关闭镜像回退。文件会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
+- 下载地址默认先走 `gh-proxy.com` 镜像（失败再直连 GitHub Release），也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 关闭镜像优先。文件会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
 - 旧版 `plugins/official.*/assets/` 里的整包素材仍会被当作「已装公共底座」识别，无需重下；新装的游戏素材放在数据目录，不再写进插件源码目录。
 - 没装对应游戏素材包时，相关指令会回复提示（去控制台「插件 → 游戏素材包」下载，或主人私聊 `~下载 <游戏>`），不会直接报错。
 - 维护者更新素材：`node scripts/pack-assets.mjs --publish`（需 `GITHUB_TOKEN`）会重新打包 5 个素材包、上传 GitHub Release `assets-2` 并更新 `scripts/assets-meta.json`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性拉取全部素材到旧目录，启动时脚本不会再自动调用它，也不会后台预下载。

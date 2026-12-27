@@ -34,7 +34,7 @@
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发）；省略时按 `scripts/assets-meta.json` 的 repo/tag 走 GitHub Release |
-| `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 关闭 `gh-proxy.com` 镜像回退（默认开启回退） |
+| `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 关闭 `gh-proxy.com` 镜像优先（默认先镜像、失败再直连 GitHub） |
 | `XIAOYU_ASSETS_CACHE_DIR` | `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
 | `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用，不落盘到 config.json） |
 | `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用，只从环境变量读取，控制台保存时不会写入 config.json） |

@@ -2,6 +2,29 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.0（2026-12-27）
+
+### 一键安装与看护进程
+
+- 新增 `scripts/install-vps.sh`：在带 systemd 的 Linux VPS（Ubuntu/Debian 等）上用一条命令安装或升级。脚本读取最新 `update.json`，必要时自动下载 Node.js 22.14，安装目录默认为 `/opt/xiaoyu-bot`：`releases/<版本>` 独立版本目录 + `current`/`previous` 软链接，`data/`、`config.json`、`.env` 与版本分离；注册 `xiaoyu-bot` systemd 服务并等待 `/healthz` 就绪，最后打印控制台地址和管理员令牌。旧 git 源码安装会自动停止旧服务，把旧文件备份为 `legacy-backup-<时间>`，保留 `data/`、`config.json`、`.env`。支持 `XIAOYU_BOT_HOME`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_MANIFEST_URL`、`XIAOYU_BOT_GITHUB_MIRROR`、`XIAOYU_BOT_NODE_VERSION`、`XIAOYU_BOT_NO_SERVICE` 等变量；缺少 Node.js 时从 nodejs.org（失败回退 npmmirror）下载官方包并校验 SHA-256。
+- 新增 `src/supervisor.mjs`（`node src/cli.mjs supervise`）：systemd 只拉起一个看护进程，由它启动当前版本、在重启/更新时切换版本、执行本机 `/healthz` 健康检查并在新版本启动失败或健康检查不通过时自动切回上一版本；连续崩溃有退避，记录状态到 `<数据目录>/supervisor.json`。`npm start`、直接 `node src/cli.mjs start` 仍按原来的单进程方式运行。
+- 新增 `src/update-service.mjs` 与控制台「软件更新」页：托管模式下可以检查更新、一键更新和回滚。任务先写 `<数据目录>/update-job.json` 再通知看护进程；下载时显示进度，校验 sha256，解压并原子切换；看护进程重启到新版本，健康检查通过则标记完成，失败自动回滚。支持经 SSE 推送进度、单任务互斥、过期任务检测和服务重启后的状态恢复；非托管/无看护模式下仍只提供版本检查。
+- 控制台更新接口：`GET /api/update`（检查）、`POST /api/update/apply`、`POST /api/update/rollback`、`GET /api/update/events`（SSE 进度），以及 `GET /api/update/job`。写操作要求登录会话，并校验同源 `Origin`；更新任务进行中会拒绝重复触发。`src/update.mjs` 增加更新任务读写、过期检测与跨重启恢复，并保留原 `check/apply/rollback` 命令行兼容。
+
+### 会话与安全
+
+- 控制台会话持久化到 `<数据目录>/sessions.json`（只存会话 id 的 sha256，0600）；服务重启后无需重新登录。登出或修改管理员口令仍会立即使对应会话失效。
+- 控制台与 `/api/*` 仍要求登录会话；更新写接口增加 Origin 校验（无 Origin 的非浏览器请求按测试/CLI 放行），下载源仍受 `update.manifestUrl` 配置约束，包内容需 sha256 校验。
+
+### 构建与文档
+
+- `scripts/make-release.mjs` 生成的更新包现在自带运行依赖（含官方 QQ SDK），同时排除按需下载的游戏素材目录；更新包体积从数百 MB 降到约 16 MB，VPS 安装后无需再运行 `npm install`。
+- 新增 VPS 一键安装、看护进程、控制台一键更新、手动 CLI 更新和旧源码迁移文档；README、`docs/QUICKSTART.md`、`docs/CONFIGURATION.md`、`docs/DEPLOY.md`、`docs/PLATFORMS.md`、`docs/CHECKLIST.md`、`SECURITY.md` 与官网同步到 `0.4.0`。静态资源版本与 PWA 缓存版本更新到 v17。
+
+### 测试
+
+- 新增 `tests/update-supervisor.test.mjs`（更新任务下载/校验/切换/回滚、通知看护进程、看护进程健康检查与失败自动回滚等）；`tests/app.test.mjs` 增加会话持久化、更新接口鉴权/Origin/进度事件/重复任务与换管理员口令失效测试；全量 `npm test` 201 项通过，密钥扫描 338 个文件通过。
+
 ## 0.3.14（2026-12-27）
 
 ### 界面与文档

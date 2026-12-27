@@ -20,7 +20,7 @@
 | adapter | `src/adapters/*` | 把协议消息转为统一的 `Message`，发送文本/图片 | 注册指令、访问业务存储 |
 | plugin | `plugins/*`、用户插件目录 | 提供群功能：指令、事件监听、页面、路由、定时任务、素材 | 直接访问其他插件目录、绕过权限 |
 | console | `src/web/*`、`src/app.mjs` | 控制台页面、认证、配置与插件管理 | 绕过核心 API 直接写文件 |
-| update | `src/update.mjs` | 清单校验、sha256、原子版本切换、回滚 | 自动重启进程 |
+| update / supervisor | `src/update.mjs`、`src/update-service.mjs`、`src/supervisor.mjs` | 清单校验、sha256、原子版本切换、回滚、更新任务状态、看护进程重启与健康检查 | 替用户选择更新源、绕过进程管理器 |
 
 ## 消息模型
 
@@ -85,7 +85,8 @@ manifest 的 `permissions` 是白名单：
 2. `update check` 读取清单，比较当前版本，必要时拒绝低于 `minVersion` 的升级；
 3. `update apply` 下载到临时文件、校验 sha256、解压并核验 `package.json` 版本，再以 `current.tmp -> releases/x.y.z` 原子切换软链接；旧 `current` 变为 `previous`；
 4. `update rollback` 交换 `current` 与 `previous`；
-5. 更新完成后需要手动重启进程，清单、校验失败和回滚都不会破坏当前可运行版本。
+5. 直接运行（`node src/cli.mjs start`）时，更新完成后需要手动重启进程；一键安装的受管目录由 `src/supervisor.mjs` 启动当前版本。控制台发起的更新（`src/update-service.mjs`）先把任务写入 `<数据目录>/update-job.json`，再让看护进程切换并重启，使用本机 `/healthz` 确认新版本可服务；失败会自动切回上一版；
+6. 清单、校验、解压、切换或健康检查失败都会保留/恢复当前可运行版本。
 
 ## 已知边界与后续重构
 

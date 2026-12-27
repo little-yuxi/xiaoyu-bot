@@ -155,6 +155,13 @@ Linux x64 注意：需要 Ubuntu/Debian 系系统（使用 `dpkg-deb`、`apt-get
 
 没有真实 QQ 时，用默认 `mock` 适配器，在控制台首页「演练聊天」里输入 `~dice 2d6` 或 `~help` 验证页面和指令；接入 QQ 后想临时回到演练模式，在「QQ 接入」页切回「演练模式（mock）」并保存即可。
 
+## 更新
+
+- **VPS 一键安装（systemd，推荐）**：用 `curl -fsSL https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash` 安装。程序进入 `/opt/xiaoyu-bot/releases/<版本>`，`data/`、`config.json`、`.env` 独立于版本目录；systemd 拉起看护进程。控制台「设置 → 软件更新」可以检查更新，并点「一键更新」自动完成下载、校验、切换、重启和健康检查；新版本起不来会自动切回上一版，也可以手动回滚。安装、迁移旧源码目录和可选环境变量见 [DEPLOY.md](DEPLOY.md)。
+- **源码运行**：`git pull` 后按原来的方式重启进程。控制台「软件更新」页只会检查新版本，不提供一键更新按钮。
+- **Docker / Compose**：拉取或构建新镜像后重启容器；容器内页面同样只检查版本，不会自我替换镜像。注意保留数据卷。
+- **手动命令行**：非托管安装可以用 `node src/cli.mjs update check/apply/rollback --dir <安装目录>` 验证或切换 `~/.xiaoyu-bot/app`；切换后需要自行重启进程。更新包和更新清单在 GitHub Release 中同时提供。
+
 ## 常见问题
 
 - **端口被占用**：改 `XIAOYU_BOT_PORT` 或停掉占用进程。

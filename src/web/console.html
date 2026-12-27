@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261227qqguide">
+  <link rel="stylesheet" href="/console/console.css?v=20261227update">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -333,24 +333,35 @@
         <div class="section-head">
           <div>
             <h2>更新</h2>
-            <p class="muted">检查更新清单、下载并校验 sha256；安装升级使用命令行原子切换版本并支持回滚。</p>
+            <p class="muted">检查更新清单、一键下载校验并切换版本；如果新版本起不来，看护进程会自动回滚。</p>
           </div>
         </div>
         <div class="grid-2">
           <section class="card">
             <div class="card-head"><div><h3>当前版本</h3><p class="muted" id="updateCurrent">—</p></div></div>
             <p class="muted" id="updateManifest">未配置更新清单</p>
+            <p class="muted" id="updateModeHint"></p>
             <div class="form-actions">
-              <button type="button" class="primary" id="checkUpdateBtn">检查更新</button>
-              <span class="muted" id="updateResult"></span>
+              <button type="button" class="ghost" id="checkUpdateBtn">检查更新</button>
+              <button type="button" class="primary" id="applyUpdateBtn" hidden>一键更新</button>
+              <button type="button" class="ghost" id="rollbackUpdateBtn" hidden>回滚到上一版本</button>
             </div>
+            <p class="muted" id="updateResult"></p>
+            <div class="update-progress" id="updateProgressWrap" hidden>
+              <div class="update-progress-top">
+                <span id="updateProgressLabel">准备中…</span>
+                <span id="updateProgressPercent">0%</span>
+              </div>
+              <div class="update-progress-track"><div class="update-progress-bar" id="updateProgressBar"></div></div>
+            </div>
+            <p class="muted" id="updateJobMessage"></p>
           </section>
           <section class="card">
             <h3>命令行更新</h3>
             <pre class="codeblock">xiaoyu-bot update check
 xiaoyu-bot update apply --manifest URL
 xiaoyu-bot update rollback</pre>
-            <p class="muted">下载包必须匹配更新清单中的 sha256；解压后切到新版本，重启服务生效；失败可回滚上一版本。</p>
+            <p class="muted">网页一键更新需要由看护进程（一键安装/系统服务）托管启动；没有看护进程或容器部署时，请用命令行更新并重启。下载包必须匹配更新清单中的 sha256，失败可回滚上一版本。</p>
           </section>
         </div>
       </section>
@@ -360,6 +371,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261227qqguide"></script>
+  <script type="module" src="/console/console.js?v=20261227update"></script>
 </body>
 </html>

@@ -16,6 +16,16 @@ let napcatBusy = false;
 let cardArtDraft = null;
 let cardArtUploading = false;
 let qqPick = 'mock';
+const UPDATE_ACTIVE_STATUSES = new Set([
+  'queued', 'checking', 'downloading', 'verifying', 'extracting', 'preparing', 'restarting', 'healthcheck',
+]);
+let updateChecked = null;
+let updateNotice = null;
+let updatePollTimer = null;
+let updatePollFails = 0;
+let updateReloadTimer = null;
+let updateChecking = false;
+let updateStarting = false;
 const DEFAULT_THEME = {
   accent: '#5b9bff', accentSoft: '#eaf4ff', background: '#f3f9ff', surface: '#ffffff',
   text: '#1f2e52', muted: '#7383a6', radius: 24, font: 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif',
@@ -79,6 +89,15 @@ function showLogin() {
   napcat = null;
   napcatQrShown = '';
   cardArtDraft = null;
+  updateChecked = null;
+  updateNotice = null;
+  updateChecking = false;
+  updateStarting = false;
+  stopUpdatePolling();
+  if (updateReloadTimer) {
+    clearTimeout(updateReloadTimer);
+    updateReloadTimer = null;
+  }
   $('#appView').hidden = true;
   $('#loginView').hidden = false;
   $('#tokenInput').focus();
@@ -236,11 +255,132 @@ function renderSettings() {
   $('#tokenHint').textContent = hints[source] || hints.config;
 }
 
+function updateStatusLabel(status) {
+  const labels = {
+    queued: '排队中',
+    checking: '检查更新',
+    downloading: '下载安装包',
+    verifying: '校验安装包',
+    extracting: '解压新版本',
+    preparing: '准备切换',
+    restarting: '切换并重启',
+    healthcheck: '等待新版本就绪',
+    success: '更新完成',
+    rolled_back: '已回滚',
+    failed: '更新失败',
+  };
+  return labels[status] || status || '';
+}
+
+function setUpdateNotice(text, tone = 'muted') {
+  updateNotice = text ? { text, tone } : null;
+  const el = $('#updateResult');
+  if (!el) return;
+  el.textContent = updateNotice ? updateNotice.text : '';
+  el.className = updateNotice ? updateNotice.tone : 'muted';
+}
+
+function stopUpdatePolling() {
+  if (updatePollTimer) {
+    clearInterval(updatePollTimer);
+    updatePollTimer = null;
+  }
+  updatePollFails = 0;
+}
+
+function ensureUpdatePolling() {
+  if (updatePollTimer) return;
+  updatePollFails = 0;
+  updatePollTimer = setInterval(pollUpdateJob, 1000);
+}
+
+async function pollUpdateJob() {
+  const wasActive = Boolean(state?.update?.active || UPDATE_ACTIVE_STATUSES.has(state?.update?.job?.status));
+  try {
+    const data = await api('/api/update/job');
+    if (!state) return;
+    updatePollFails = 0;
+    state.update = { ...(state.update || {}), ...data };
+    if (data.currentVersion) state.version = data.currentVersion;
+    renderChrome();
+    const job = data.job;
+    const active = Boolean(data.active || UPDATE_ACTIVE_STATUSES.has(job?.status));
+    if (!active) {
+      stopUpdatePolling();
+      if (wasActive) {
+        if (job?.status === 'success' || job?.status === 'rolled_back') {
+          toast(job.status === 'success' ? '更新完成，正在刷新页面…' : '已回滚到上一版本，正在刷新页面…');
+          if (!updateReloadTimer) updateReloadTimer = setTimeout(() => location.reload(), 1800);
+        } else if (job?.status === 'failed') {
+          toast(`更新失败：${job.error || '看下方任务信息'}`);
+        }
+      }
+    }
+    renderUpdate();
+  } catch (err) {
+    if (!state) return;
+    updatePollFails += 1;
+    if (updatePollFails >= 45) {
+      stopUpdatePolling();
+      setUpdateNotice('等待新版本服务响应超时，请稍后刷新页面或查看服务日志。', 'text-bad');
+      renderUpdate();
+    }
+  }
+}
+
+async function refreshUpdatePanel() {
+  try {
+    const data = await api('/api/update/job');
+    if (!state) return;
+    state.update = { ...(state.update || {}), ...data };
+    if (data.currentVersion) state.version = data.currentVersion;
+    renderChrome();
+    renderUpdate();
+  } catch {}
+}
+
 function renderUpdate() {
+  const u = state.update || {};
+  const job = u.job || null;
+  const active = Boolean(u.active || UPDATE_ACTIVE_STATUSES.has(job?.status));
   $('#updateCurrent').textContent = `当前版本 v${state.version}`;
-  $('#updateManifest').textContent = state.update.manifestUrl ? `更新清单：${state.update.manifestUrl}` : '未配置更新清单（config.update.manifestUrl 或 XIAOYU_BOT_UPDATE_URL）';
-  $('#updateResult').textContent = '';
-  $('#updateResult').className = 'muted';
+  $('#updateManifest').textContent = u.manifestUrl ? `更新清单：${u.manifestUrl}` : '未配置更新清单（config.update.manifestUrl 或 XIAOYU_BOT_UPDATE_URL）';
+  $('#updateModeHint').textContent = u.supervised
+    ? '看护进程托管中：可一键更新；新版本启动失败会自动回滚到上一版本。'
+    : u.managed
+      ? '当前在托管目录里直接运行、没有看护进程：只能检查更新，请用命令行更新并重启。'
+      : '当前直接由 Node 运行：只支持检查更新；自动更新需使用一键安装或看护进程模式。';
+  const progressWrap = $('#updateProgressWrap');
+  if (active && job) {
+    progressWrap.hidden = false;
+    const pct = Math.max(0, Math.min(100, Number(job.percent) || 0));
+    $('#updateProgressLabel').textContent = job.message || `${updateStatusLabel(job.status)}…`;
+    $('#updateProgressPercent').textContent = `${pct}%`;
+    $('#updateProgressBar').style.width = `${pct}%`;
+    $('#updateJobMessage').textContent = '';
+    $('#updateJobMessage').className = 'muted';
+  } else {
+    progressWrap.hidden = true;
+    if (job?.status && !UPDATE_ACTIVE_STATUSES.has(job.status)) {
+      $('#updateJobMessage').textContent = job.message || `最近一次任务：${updateStatusLabel(job.status)}`;
+      $('#updateJobMessage').className = job.status === 'success'
+        ? 'text-good'
+        : job.status === 'rolled_back' ? 'text-warn' : 'text-bad';
+    } else {
+      $('#updateJobMessage').textContent = '';
+      $('#updateJobMessage').className = 'muted';
+    }
+  }
+  setUpdateNotice(updateNotice?.text, updateNotice?.tone);
+  const busy = active || updateStarting || updateChecking;
+  $('#checkUpdateBtn').disabled = busy;
+  $('#applyUpdateBtn').hidden = !(u.supervised && !busy && updateChecked?.available);
+  $('#applyUpdateBtn').disabled = busy;
+  if (updateChecked?.latestVersion) $('#applyUpdateBtn').textContent = `一键更新到 v${updateChecked.latestVersion}`;
+  $('#rollbackUpdateBtn').hidden = !(u.supervised && !busy && u.previousVersion);
+  $('#rollbackUpdateBtn').disabled = busy;
+  if (u.previousVersion) $('#rollbackUpdateBtn').textContent = `回滚到 v${u.previousVersion}`;
+  if (active) ensureUpdatePolling();
 }
 
 function fmtTime(iso) {
@@ -617,6 +757,7 @@ function switchTab(tab) {
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
   if (tab === 'qq' && state) refreshNapcat();
+  if (tab === 'update' && state) refreshUpdatePanel();
 }
 
 async function loadState() {
@@ -915,17 +1056,66 @@ function bindEvents() {
     }
   });
   $('#checkUpdateBtn').addEventListener('click', async () => {
-    const el = $('#updateResult');
-    el.textContent = '检查中…';
-    el.className = 'muted';
+    if (updateChecking) return;
+    updateChecking = true;
+    updateChecked = null;
+    setUpdateNotice('检查中…');
+    renderUpdate();
     try {
       const res = await api('/api/update');
-      if (!res.configured) el.textContent = '还没有配置更新清单地址';
-      else if (res.error) el.textContent = `检查失败：${res.error}`;
-      else if (res.available) el.textContent = `发现新版本 v${res.latestVersion}${res.notes ? `：${res.notes}` : ''}`;
-      else el.textContent = '已经是最新版本';
+      if (!res.configured) setUpdateNotice('还没有配置更新清单地址');
+      else if (res.error) setUpdateNotice(`检查失败：${res.error}`, 'text-bad');
+      else if (res.available) {
+        updateChecked = { available: true, latestVersion: res.latestVersion };
+        const notes = res.notes ? `：${res.notes}` : '';
+        const tip = state.update?.supervised ? '点「一键更新」开始。' : '当前不是看护进程托管，请用命令行更新并重启。';
+        setUpdateNotice(`发现新版本 v${res.latestVersion}${notes}。${tip}`);
+      } else setUpdateNotice(`已经是最新版本（v${state.version}）`);
     } catch (err) {
-      el.textContent = `检查失败：${err.message}`;
+      setUpdateNotice(`检查失败：${err.message}`, 'text-bad');
+    } finally {
+      updateChecking = false;
+      renderUpdate();
+    }
+  });
+  $('#applyUpdateBtn').addEventListener('click', async () => {
+    if (updateStarting || !updateChecked?.available) return;
+    if (!confirm(`确认更新到 v${updateChecked.latestVersion}？更新时服务会重启，页面稍后自动刷新。`)) return;
+    updateStarting = true;
+    setUpdateNotice('正在提交更新任务…');
+    renderUpdate();
+    try {
+      const data = await api('/api/update/apply', { method: 'POST', body: '{}' });
+      state.update = { ...(state.update || {}), ...data };
+      updatePollFails = 0;
+      toast('已开始更新');
+      renderUpdate();
+      ensureUpdatePolling();
+    } catch (err) {
+      setUpdateNotice(`更新失败：${err.message}`, 'text-bad');
+    } finally {
+      updateStarting = false;
+      renderUpdate();
+    }
+  });
+  $('#rollbackUpdateBtn').addEventListener('click', async () => {
+    if (updateStarting || !state.update?.previousVersion) return;
+    if (!confirm(`确认回滚到 v${state.update.previousVersion}？当前版本会保留在 releases 里。`)) return;
+    updateStarting = true;
+    setUpdateNotice('正在提交回滚任务…');
+    renderUpdate();
+    try {
+      const data = await api('/api/update/rollback', { method: 'POST', body: '{}' });
+      state.update = { ...(state.update || {}), ...data };
+      updatePollFails = 0;
+      toast('已开始回滚');
+      renderUpdate();
+      ensureUpdatePolling();
+    } catch (err) {
+      setUpdateNotice(`回滚失败：${err.message}`, 'text-bad');
+    } finally {
+      updateStarting = false;
+      renderUpdate();
     }
   });
 

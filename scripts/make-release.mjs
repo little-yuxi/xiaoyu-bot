@@ -14,22 +14,16 @@ const baseFlag = args.indexOf('--base-url');
 const baseUrl = (baseFlag >= 0 ? args[baseFlag + 1] : process.env.XIAOYU_BOT_RELEASE_BASE_URL || '').replace(/\/+$/, '');
 const notesIdx = args.indexOf('--notes');
 const notes = notesIdx >= 0 ? args[notesIdx + 1] : '';
-const requiredAssets = [
-  'plugins/official.catalog/assets',
-  'plugins/official.guide/assets',
-  'plugins/official.miyoushe/assets',
-];
-const missingAssets = requiredAssets.filter((dir) => !fs.existsSync(path.join(ROOT, dir)));
-if (missingAssets.length) {
-  console.error(`缺少官方素材目录：${missingAssets.join('、')}；请先运行 node scripts/fetch-assets.mjs 再打包发布。`);
-  process.exit(1);
-}
 fs.mkdirSync(outDir, { recursive: true });
 const file = `xiaoyu-bot-${pkg.version}.tar.gz`;
 const archive = path.join(outDir, file);
 const excludes = [
-  '.git', 'data', 'node_modules', 'dist', 'releases', 'current', 'previous',
+  '.git', 'data', 'dist', 'releases', 'current', 'previous',
   'config.json', '.env', '.env.local', '*.log', '.tmp', 'tmp', 'coverage', '.assets-installed.json',
+  // 游戏素材按需下载到 data/game-assets，不随更新包分发；官方 QQ SDK 等运行依赖随包携带，用户无需再跑 npm install。
+  'plugins/official.catalog/assets',
+  'plugins/official.guide/assets',
+  'plugins/official.miyoushe/assets',
 ];
 const tarArgs = ['-czf', archive, '-C', path.dirname(ROOT), ...excludes.flatMap((x) => ['--exclude', `${path.basename(ROOT)}/${x}`]), path.basename(ROOT)];
 execFileSync('tar', tarArgs);

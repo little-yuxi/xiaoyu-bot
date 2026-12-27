@@ -25,6 +25,7 @@ import { createAdapter } from './adapters/index.mjs';
 import { maskWsUrl, probeOneBot } from './adapters/onebot.mjs';
 import { PluginHost } from './plugin-host.mjs';
 import { checkForUpdate } from './update.mjs';
+import { UpdateService } from './update-service.mjs';
 import { createNapcatManager } from './napcat.mjs';
 import { createAssetPackManager, GAME_PLUGIN_IDS, gamePluginsFor } from './asset-packs.mjs';
 import {
@@ -75,6 +76,21 @@ function safeEqual(a, b) {
   const x = Buffer.from(String(a || ''));
   const y = Buffer.from(String(b || ''));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+function isSameOriginRequest(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const hostHeader = forwardedHost || String(req.headers.host || '');
+  if (!hostHeader) return false;
+  return parsed.host.toLowerCase() === hostHeader.toLowerCase();
 }
 
 function readBody(req, limit = 1_000_000) {
@@ -205,6 +221,9 @@ export async function createApp({
   platform,
   arch,
   adapterFactory = createAdapter,
+  supervised,
+  updateNotify: customUpdateNotify,
+  home,
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -239,9 +258,59 @@ export async function createApp({
   }
   const log = logger || defaultCreateLogger();
   const version = readPackageVersion(root);
+  const managedHome = (home || env.XIAOYU_BOT_HOME) ? path.resolve(home || env.XIAOYU_BOT_HOME) : '';
   const storage = new Storage(resolvedDataDir);
   const scheduler = new Scheduler({ logger: log });
   const sessions = new Map();
+  const sessionFile = path.join(resolvedDataDir, 'sessions.json');
+  const sessionStoreKey = (sid) => crypto.createHash('sha256').update(String(sid || '')).digest('hex');
+  function loadSessionsFromDisk() {
+    try {
+      const data = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+      const saved = data && typeof data === 'object' && data.sessions && typeof data.sessions === 'object' ? data.sessions : {};
+      const now = Date.now();
+      for (const [key, exp] of Object.entries(saved)) {
+        if (/^[a-f0-9]{64}$/.test(key) && Number.isFinite(Number(exp)) && Number(exp) > now) sessions.set(key, Number(exp));
+      }
+    } catch {}
+  }
+  function saveSessionsToDisk() {
+    try {
+      const now = Date.now();
+      const out = {};
+      for (const [key, exp] of [...sessions]) {
+        if (exp > now) out[key] = exp;
+        else sessions.delete(key);
+      }
+      const tmp = `${sessionFile}.tmp-${process.pid}`;
+      fs.writeFileSync(tmp, JSON.stringify({ version: 1, sessions: out }), { mode: 0o600 });
+      fs.renameSync(tmp, sessionFile);
+      try { fs.chmodSync(sessionFile, 0o600); } catch {}
+    } catch (err) {
+      log.warn('保存登录会话失败:', err.message);
+    }
+  }
+  loadSessionsFromDisk();
+  const updateNotify = typeof customUpdateNotify === 'function'
+    ? customUpdateNotify
+    : (typeof process.send === 'function'
+      ? (message) => new Promise((resolve, reject) => {
+        try {
+          process.send(message, (err) => (err ? reject(err) : resolve()));
+        } catch (err) {
+          reject(err);
+        }
+      })
+      : null);
+  const updateService = new UpdateService({
+    dataDir: resolvedDataDir,
+    installDir: managedHome,
+    manifestUrl: config.update.manifestUrl,
+    currentVersion: version,
+    supervised: supervised ?? (env.XIAOYU_BOT_SUPERVISED === '1'),
+    notify: updateNotify,
+    logger: typeof log.child === 'function' ? log.child('update') : log,
+  });
   let manager;
   const resolvedPluginsDir = pluginsDir || path.resolve(root, config.plugins.dir || 'plugins');
   const gameAssets = createAssetPackManager({
@@ -499,14 +568,16 @@ export async function createApp({
     const cookies = parseCookies(req.headers.cookie || '');
     const sid = cookies[SESSION_COOKIE];
     if (!sid) return null;
-    const exp = sessions.get(sid);
+    const key = sessionStoreKey(sid);
+    const exp = sessions.get(key);
     if (!exp) return null;
     if (exp < Date.now()) {
-      sessions.delete(sid);
+      sessions.delete(key);
+      saveSessionsToDisk();
       return null;
     }
-    sessions.set(sid, Date.now() + SESSION_TTL_MS);
-    return sid;
+    sessions.set(key, Date.now() + SESSION_TTL_MS);
+    return key;
   }
 
   function requireAuth(req, res) {
@@ -537,7 +608,11 @@ export async function createApp({
       theme: config.theme,
       command: { prefixes: config.command.prefixes, disabled: [...(config.command.disabled || [])] },
       features: config.features,
-      update: { manifestUrl: config.update.manifestUrl, channel: config.update.channel },
+      update: {
+        manifestUrl: config.update.manifestUrl,
+        channel: config.update.channel,
+        ...updateService.getStatus(),
+      },
       access: {
         allowAll: Boolean(config.access.allowAll),
         allowPrivate: config.access.allowPrivate !== false,
@@ -613,14 +688,18 @@ export async function createApp({
           return sendJson(res, 401, { ok: false, error: '口令不对' });
         }
         const sid = crypto.randomBytes(24).toString('hex');
-        sessions.set(sid, Date.now() + SESSION_TTL_MS);
+        sessions.set(sessionStoreKey(sid), Date.now() + SESSION_TTL_MS);
+        saveSessionsToDisk();
         return sendJson(res, 200, { ok: true }, {
           'Set-Cookie': `${SESSION_COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
         });
       }
       if (pathname === '/api/logout' && method === 'POST') {
         const cookies = parseCookies(req.headers.cookie || '');
-        if (cookies[SESSION_COOKIE]) sessions.delete(cookies[SESSION_COOKIE]);
+        if (cookies[SESSION_COOKIE]) {
+          sessions.delete(sessionStoreKey(cookies[SESSION_COOKIE]));
+          saveSessionsToDisk();
+        }
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': `${SESSION_COOKIE}=; Path=/; Max-Age=0` });
       }
       if (!requireAuth(req, res)) return;
@@ -826,9 +905,11 @@ export async function createApp({
         config.server.adminToken = newToken;
         tokenSource = 'file';
         const currentSid = parseCookies(req.headers.cookie || '')[SESSION_COOKIE];
-        for (const sid of [...sessions.keys()]) {
-          if (sid !== currentSid) sessions.delete(sid);
+        const currentKey = currentSid ? sessionStoreKey(currentSid) : null;
+        for (const key of [...sessions.keys()]) {
+          if (key !== currentKey) sessions.delete(key);
         }
+        saveSessionsToDisk();
         log.info('管理员口令已修改');
         return sendJson(res, 200, { ok: true, changed: true });
       }
@@ -862,6 +943,37 @@ export async function createApp({
           return sendJson(res, 200, { ok: true, ...result });
         } catch (err) {
           return sendJson(res, 200, { ok: false, configured: true, currentVersion: version, error: err.message });
+        }
+      }
+      if (pathname === '/api/update/job' && method === 'GET') {
+        return sendJson(res, 200, { ok: true, ...updateService.getStatus() });
+      }
+      if (pathname === '/api/update/apply' && method === 'POST') {
+        if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+        try {
+          await readBody(req, 64 * 1024);
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+        try {
+          const job = updateService.startUpdate();
+          return sendJson(res, 202, { ok: true, job, ...updateService.getStatus() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/update/rollback' && method === 'POST') {
+        if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+        try {
+          await readBody(req, 64 * 1024);
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+        try {
+          const job = updateService.startRollback();
+          return sendJson(res, 202, { ok: true, job, ...updateService.getStatus() });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
         }
       }
 
@@ -938,6 +1050,7 @@ export async function createApp({
     adapter,
     napcat,
     assetPacks: gameAssets,
+    updateService,
     server,
     port: actualPort,
     adminToken: config.server.adminToken,

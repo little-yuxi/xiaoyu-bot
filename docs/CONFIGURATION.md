@@ -1,6 +1,6 @@
 # 配置与环境变量
 
-小鱼机器人运行时是纯 Node.js（ESM），**没有数据库、没有构建步骤**。默认 mock / OneBot 模式不需要 npm 运行时依赖；使用官方机器人适配器时需 `npm install --omit=dev --no-package-lock` 安装 `@tencent-connect/qqbot-nodejs`（已列为 optionalDependencies）。所有配置来自 JSON 文件和环境变量。
+小鱼机器人运行时是纯 Node.js（ESM），**没有数据库、没有构建步骤**。从源码运行时，默认 mock / OneBot 模式不需要 npm 运行时依赖；使用官方机器人适配器时需 `npm install --omit=dev --no-package-lock` 安装 `@tencent-connect/qqbot-nodejs`（已列为 optionalDependencies）；发布包和 VPS 一键安装已自带运行依赖。所有配置来自 JSON 文件和环境变量。
 
 > 0.3.0 更名为小鱼机器人后环境变量使用 `XIAOYU_BOT_*` 前缀。已有部署继续兼容旧 `MIYOUCABIN_*` 与更早的 `YUCABIN_*` 变量（`CONFIG` / `DATA_DIR` / `DATA` / `HOST` / `PORT` / `ADMIN_TOKEN` / `UPDATE_URL` / `ADAPTER` / `INSTALL_DIR`）；三者同时存在时 `XIAOYU_BOT_*` 优先。建议升级时把 `.env` 或 compose 文件里的旧前缀改成新前缀。
 
@@ -29,8 +29,9 @@
 | `XIAOYU_BOT_HOST` | 主进程（`start`/`dev`） | `127.0.0.1`；对外提供服务时改成 `0.0.0.0` |
 | `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
-| `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径，默认 `<项目根>/config.json` |
-| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录，默认 `<项目根>/data`；包含 `admin-token`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json` |
+| `XIAOYU_BOT_HOME` | 一键安装、看护进程（`cli supervise`）、`cli update` | 受管安装目录（VPS 安装脚本设为 `/opt/xiaoyu-bot`）；`supervise` 从 `<home>/.env` 读取环境变量，默认 `<home>/config.json` 与 `<home>/data`，并把 `XIAOYU_BOT_HOME`/`XIAOYU_BOT_CONFIG`/`XIAOYU_BOT_DATA_DIR` 传给子进程。未设置时受管命令默认 `~/.xiaoyu-bot/app` |
+| `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径；未设置时，受管布局默认 `<安装目录>/config.json`，直接运行默认 `<项目根>/config.json` |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发）；省略时按 `scripts/assets-meta.json` 的 repo/tag 走 GitHub Release |
@@ -39,8 +40,9 @@
 | `XIAOYU_CARD_ART` | 主进程 | 旧版兼容：未在控制台固定背景时按名称指定的内置卡片背景（如 `20261219-maid-gaming`）；控制台设置优先，未设时随机 |
 | `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用；可被控制台页面保存的凭据覆盖） |
 | `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用；可被控制台页面保存的凭据覆盖，均不会写进 config.json） |
-| `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；也只被更新检查/应用命令使用 |
-| `XIAOYU_BOT_INSTALL_DIR` | `cli update apply/rollback` | 默认安装目录，默认 `~/.xiaoyu-bot/app`；也可传 `--dir` |
+| `XIAOYU_BOT_UPDATE_URL` | 主进程 | 覆盖 `update.manifestUrl`；控制台检查更新、托管模式下的一键更新，以及 `cli update` 命令都使用它 |
+| `XIAOYU_BOT_INSTALL_DIR` | `cli update`、`cli supervise`（兼容） | 受管安装目录的旧名称；`XIAOYU_BOT_HOME` 未设置时兜底，默认 `~/.xiaoyu-bot/app`；`update` 命令也可传 `--dir` |
+| `XIAOYU_BOT_MANIFEST_URL`、`XIAOYU_BOT_GITHUB_MIRROR`、`XIAOYU_BOT_NODE_VERSION`、`XIAOYU_BOT_NO_SERVICE` | `scripts/install-vps.sh` | 仅一键安装脚本使用：指定清单/下载镜像/Node.js 版本，或设为 `XIAOYU_BOT_NO_SERVICE=1` 时只安装文件不注册 systemd；详见 [DEPLOY.md](DEPLOY.md) |
 | `XIAOYU_BOT_PUBLIC_PORT` | Docker Compose 示例 | 宿主机公开端口，默认 `80`（在 `deploy/.env` 或当前环境设置） |
 | `XIAOYU_BOT_RELEASE_BASE_URL` | `scripts/make-release.mjs` | 发布包下载基址；也可传 `--base-url` |
 
@@ -101,7 +103,7 @@ node src\cli.mjs start
 | `plugins.disabled` | 除 `official.menu` 外的 7 个内置插件 | 被停用的插件 id；默认只启用基础菜单，控制台「插件」页开关会写入这里；装/卸游戏素材包时自动切换 4 个游戏插件（`official.catalog`/`guide`/`miyoushe`/`calendar`）的启用状态 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
 | `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“演练聊天”依赖它（切到 `onebot` 后演练聊天会隐藏） |
-| `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查。控制台「更新 → 检查更新」只会读它查看版本，不会下载或应用；应用/回滚用命令行 `update apply` / `update rollback` |
+| `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查。控制台「软件更新」读取它检查版本；只有由看护进程托管（一键安装）时才能从页面一键更新/回滚，其他部署方式只显示检查结果并提示手动更新方式 |
 | `update.channel` | `stable` | 清单声明的更新频道（展示/策略用） |
 
 访问控制示例：
@@ -135,14 +137,17 @@ node src\cli.mjs start
 | 路径 | 内容 |
 |---|---|
 | `admin-token` | 管理员口令（0600）；可由控制台修改，存在时优先于环境变量 |
+| `sessions.json` | 控制台登录会话（只保存会话 id 的 sha256，0600）；重启后保留登录，登出或改口令会让对应会话立即失效；删除文件会让所有会话失效 |
 | `official-credentials.json` | 控制台「QQ 接入」页保存的官方机器人 AppID / AppSecret（0600）；优先于环境变量，接口和配置不回显 AppSecret |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件 |
 | `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；旧版整包素材位于 `plugins/official.*/assets/`，仍可识别为已装底座 |
 | `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除；`deletedBuiltin` 记录已删除的内置背景，可在控制台恢复） |
 | `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
 | `asset-packs.json` | 素材包安装记录（哪些包已安装、安装时间） |
+| `update-job.json` | 最近一次更新/回滚任务的状态、进度与结果（由看护进程和更新服务读写，用于进度恢复和防止重复触发） |
+| `supervisor.json` | 看护进程最近记录的状态、当前版本与重启信息（受管模式使用） |
 
-控制台登录会话只保存在内存，不写入磁盘；重启服务后重新登录即可。移机/备份时连同 `config.json`、`.env` 和整个数据目录一起备份，但不要把备份上传到公开仓库。
+控制台登录会话持久化在 `sessions.json`，文件里只有哈希，不保存明文会话 id；重启服务后仍保持登录。移机/备份时连同 `config.json`、`.env` 和整个数据目录一起备份，但不要把备份上传到公开仓库。
 
 ### 游戏素材包
 

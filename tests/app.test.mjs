@@ -5,8 +5,10 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createApp } from '../src/app.mjs';
 import { officialCredentialsFile } from '../src/config.mjs';
+import { currentReleaseVersion, previousReleaseVersion, readUpdateJob, writeUpdateJob } from '../src/update.mjs';
 
 const logger = { debug() {}, info() {}, warn() {}, error() {}, child() { return this; } };
 
@@ -622,6 +624,152 @@ test('启动时页面保存的官方机器人凭据优先于环境变量', async
     assert.equal(seen[0].appId, 'page-app');
     assert.equal(seen[0].appSecret, 'page-secret');
     assert.equal(fs.readFileSync(configPath, 'utf8').includes('page-secret'), false);
+  } finally {
+    await app.close();
+  }
+});
+
+test('登录会话持久化：重启后旧 cookie 仍有效，退出登录后失效，磁盘不存原始令牌', async () => {
+  const first = await boot();
+  let app2;
+  let app3;
+  try {
+    const sid = first.cookie.split('=')[1];
+    const sessionFile = path.join(first.dataDir, 'sessions.json');
+    assert.equal(fs.statSync(sessionFile).mode & 0o777, 0o600);
+    assert.equal(fs.readFileSync(sessionFile, 'utf8').includes(sid), false);
+    await first.app.close();
+
+    app2 = await createApp({ configPath: first.configPath, dataDir: first.dataDir, adminToken: 'unit-token', logger });
+    const base2 = `http://127.0.0.1:${app2.port}`;
+    const state = await fetch(`${base2}/api/state`, { headers: { cookie: first.cookie } });
+    assert.equal(state.status, 200);
+    const logout = await fetch(`${base2}/api/logout`, { method: 'POST', headers: { cookie: first.cookie } });
+    assert.equal(logout.status, 200);
+    await app2.close();
+    app2 = null;
+
+    app3 = await createApp({ configPath: first.configPath, dataDir: first.dataDir, adminToken: 'unit-token', logger });
+    const base3 = `http://127.0.0.1:${app3.port}`;
+    const afterLogout = await fetch(`${base3}/api/state`, { headers: { cookie: first.cookie } });
+    assert.equal(afterLogout.status, 401);
+  } finally {
+    await first.app.close().catch(() => {});
+    if (app2) await app2.close().catch(() => {});
+    if (app3) await app3.close().catch(() => {});
+  }
+});
+
+test('更新 API：需登录、拒绝跨站来源；看护模式下可一键更新并回滚，状态可查询', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-update-api-'));
+  const installDir = path.join(tmp, 'app');
+  const dataDir = path.join(tmp, 'data');
+  const releases = path.join(installDir, 'releases');
+  fs.mkdirSync(path.join(releases, '0.0.1'), { recursive: true });
+  fs.writeFileSync(path.join(releases, '0.0.1', 'package.json'), JSON.stringify({ name: 'xiaoyu-bot', version: '0.0.1' }));
+  fs.symlinkSync(path.join('releases', '0.0.1'), path.join(installDir, 'current'), 'dir');
+  fs.mkdirSync(dataDir, { recursive: true });
+  const build = path.join(tmp, 'build');
+  const archiveRoot = path.join(build, 'xiaoyu-bot');
+  fs.mkdirSync(archiveRoot, { recursive: true });
+  fs.writeFileSync(path.join(archiveRoot, 'package.json'), JSON.stringify({ name: 'xiaoyu-bot', version: '99.0.0' }));
+  const archive = path.join(tmp, 'xiaoyu-bot-99.0.0.tar.gz');
+  execFileSync('tar', ['-czf', archive, '-C', build, 'xiaoyu-bot']);
+  const manifestFile = path.join(tmp, 'update.json');
+  fs.writeFileSync(manifestFile, JSON.stringify({
+    version: '99.0.0',
+    url: path.basename(archive),
+    sha256: crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex'),
+    size: fs.statSync(archive).size,
+  }));
+  const configPath = path.join(tmp, 'config.json');
+  fs.writeFileSync(configPath, JSON.stringify({
+    server: { host: '127.0.0.1', port: 0 },
+    update: { manifestUrl: manifestFile },
+    access: { allowAll: true, allowPrivate: true },
+  }));
+  const updateNotify = async (message) => {
+    const job = readUpdateJob(dataDir);
+    writeUpdateJob(dataDir, {
+      ...job,
+      status: message.action === 'rollback' ? 'rolled_back' : 'success',
+      message: message.action === 'rollback' ? '已回滚' : '已更新',
+      rolledBackTo: message.action === 'rollback' ? message.targetVersion : '',
+      percent: 100,
+      finishedAt: new Date().toISOString(),
+    });
+  };
+  const app = await createApp({ configPath, dataDir, adminToken: 'unit-token', home: installDir, supervised: true, updateNotify, logger });
+  const base = `http://127.0.0.1:${app.port}`;
+  try {
+    assert.equal((await fetch(`${base}/api/update/job`)).status, 401);
+    const login = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'unit-token' }) });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const call = async (url, opts = {}) => {
+      const res = await fetch(base + url, { ...opts, headers: { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), cookie, ...(opts.headers || {}) } });
+      const text = await res.text();
+      let body = text;
+      try { body = JSON.parse(text); } catch {}
+      return { status: res.status, body, headers: res.headers };
+    };
+    const check = await call('/api/update');
+    assert.equal(check.status, 200);
+    assert.equal(check.body.ok, true);
+    assert.equal(check.body.available, true);
+    assert.equal(check.body.latestVersion, '99.0.0');
+
+    const cross = await call('/api/update/apply', { method: 'POST', body: '{}', headers: { Origin: 'http://evil.example' } });
+    assert.equal(cross.status, 403);
+    assert.equal(cross.body.ok, false);
+
+    const started = await call('/api/update/apply', { method: 'POST', body: '{}', headers: { Origin: base } });
+    assert.equal(started.status, 202);
+    assert.equal(started.body.ok, true);
+    assert.equal(started.body.supervised, true);
+    assert.equal(started.body.managed, true);
+    let job;
+    for (let i = 0; i < 100; i++) {
+      const poll = await call('/api/update/job');
+      job = poll.body.job;
+      if (job && job.status === 'success') break;
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    assert.equal(job.status, 'success');
+    assert.equal(job.targetVersion, '99.0.0');
+    assert.equal(currentReleaseVersion(installDir), '99.0.0');
+    assert.equal(previousReleaseVersion(installDir), '0.0.1');
+    const afterState = await call('/api/state');
+    assert.equal(afterState.body.update.previousVersion, '0.0.1');
+    assert.equal(afterState.body.update.job.status, 'success');
+
+    const rollback = await call('/api/update/rollback', { method: 'POST', body: '{}', headers: { Origin: base } });
+    assert.equal(rollback.status, 202);
+    for (let i = 0; i < 100; i++) {
+      const poll = await call('/api/update/job');
+      job = poll.body.job;
+      if (job && job.status === 'rolled_back') break;
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    assert.equal(job.status, 'rolled_back');
+    assert.equal(job.rolledBackTo, '0.0.1');
+    assert.equal(currentReleaseVersion(installDir), '0.0.1');
+    assert.equal(previousReleaseVersion(installDir), '99.0.0');
+  } finally {
+    await app.close();
+  }
+});
+
+test('更新 API：非看护模式返回明确提示，不创建任务', async () => {
+  const { app, call } = await boot();
+  try {
+    const state = await call('/api/update/job');
+    assert.equal(state.status, 200);
+    assert.equal(state.body.supervised, false);
+    const apply = await call('/api/update/apply', { method: 'POST', body: '{}' });
+    assert.equal(apply.status, 409);
+    assert.match(apply.body.error, /看护进程/);
+    const rollback = await call('/api/update/rollback', { method: 'POST', body: '{}' });
+    assert.equal(rollback.status, 409);
   } finally {
     await app.close();
   }

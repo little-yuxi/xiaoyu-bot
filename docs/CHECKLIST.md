@@ -1,7 +1,7 @@
 # 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.3.14 已上线（2026-12-27 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.4.0 已上线（2026-12-27 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 > 说明：这是维护者发布前自查用的内部清单，不是使用教程；各条勾选记录停在对应发布/核查时间，最新用法请以 [README](../README.md) 和 [QUICKSTART.md](QUICKSTART.md) 为准。
 
 ## 0. 发布边界
@@ -36,6 +36,9 @@
 - [x] 渲染：卡片/图片发送接口 `ctx.sendImage`；无 AI 也能出图。
 - [x] 更新：`make-release` 生成 tar/清单（含 sha256）；`update check/apply/rollback` 可校验并切换版本。
 - [x] 更新：更新失败时保留旧版本；`previous` 可回滚；压缩包路径安全校验。
+- [x] 一键安装与看护（2026-12-27，0.4.0）：`scripts/install-vps.sh` 支持 systemd Linux 一键安装/升级、缺少 Node.js 时自动下载 22.14、版本目录 + `current`/`previous`、旧源码目录迁移备份、控制台地址/令牌输出；`src/supervisor.mjs` 由 systemd 唯一拉起并看护子进程，健康检查失败自动回滚；`src/update-service.mjs` 支持下载进度、sha256 校验、任务互斥、更新/回滚与进度事件，控制台可一键更新。已在真实 VPS 上迁移验证。
+- [x] 控制台更新接口和 UI：`GET /api/update`、`POST /api/update/apply|rollback`、`GET /api/update/events|job`；写接口要求登录会话并校验同源 Origin；非托管部署只检查版本并提示手动更新。
+- [x] 会话持久化：控制台登录会话写入 `<数据目录>/sessions.json`（只存 sha256，0600），重启后仍登录；登出/改管理员口令即时失效。
 - [x] 适配器：mock 适配器用于演练；OneBot 11 正向 WebSocket 适配器已实现。
 - [x] 适配器：OneBot 非消息事件忽略，消息统一为 `{chatId,userId,nickname,text,...}`。
 - [x] 真实 QQ/NapCat 环境跑通 OneBot 适配器（2026-12-27 联调通过）。
@@ -91,7 +94,7 @@
 
 ## 6. 测试矩阵
 
-- [x] 单元测试：`node --test`（配置、主题、路径安全、cron、更新校验/切换/回滚、OneBot 归一化）。
+- [x] 单元测试：`node --test`（配置、主题、路径安全、cron、更新校验/切换/回滚、更新任务、看护进程启动/健康检查/自动回滚、OneBot 归一化）。
 - [x] 集成测试：服务器登录/鉴权、插件启停、mock 指令、图鉴页面与素材路由、设置不回写令牌。
 - [x] 动态卡片 HTML 截图：`tests/gacha-html.test.mjs` 在存在 Chromium 时验证三游戏总览 1200px PNG；`tests/zzz-endgame.test.mjs`、`tests/zzz-more.test.mjs` 在存在 Chromium 时验证绝区零 8 张纯 HTML 终局卡为 1200px PNG；CI 显式选择 Chromium/Chrome 并设置 `CHROME_BIN`（找不到会失败），本地无 Chromium 时这些测试跳过；原有 15 类由纯 Node.js Canvas 文字卡回退覆盖；`tests/gs-profile.test.mjs` 在存在 Chromium 时验证原神角色面板 HTML 出图（1200px），并覆盖动态角色名解析与监听；`tests/sr-profile.test.mjs` 在存在 Chromium 时验证崩铁角色面板 HTML 出图（1200px），并覆盖崩铁角色名解析、FP/DS/目标区服回退与监听；`tests/zzz-profile.test.mjs` 在存在 Chromium 时验证绝区零角色面板 HTML 出图（1200px），并覆盖绝区零角色名解析、FP/DS、指定 UID 官服查询与监听；`tests/html-shot.test.mjs` 在存在 Chromium 时验证常驻浏览器复用、内容缓存、三卡并行与崩溃自动恢复。
 - [x] 冒烟测试：`node scripts/smoke-test.mjs` 覆盖 3 个官方插件、4 条指令、1 个页面。
@@ -99,6 +102,7 @@
 - [x] 控制台 UI：Playwright 检查登录/主体互斥、首页、插件页、设置页、390px 手机宽度无横向溢出。
 - [x] 网站 UI：桌面/手机截图与基本结构检查（详见演练记录）。
 - [x] 更新演练：`make-release` 生成清单；`check/apply/rollback` 全链路本地验证。
+- [x] 托管更新测试：本地模拟下载/校验/看护进程切换、通知失败回滚、健康检查失败自动回滚、更新任务互斥与 API 鉴权/Origin/进度事件、会话持久化；全量 `npm test` 201 项通过。
 - [x] 密钥扫描：`node scripts/check-secrets.mjs` 通过。
 - [~] 浏览器兼容：只做过 Chromium/WebView 与手机宽度；正式版补充 Firefox/Safari 说明。
 - [~] 性能基线与长稳测试：正式版补 24h 长稳；当前内存上限 256MB 容器演练。
@@ -139,3 +143,4 @@
 - [ ] 插件同进程运行，信任本地管理员安装的插件，不提供强隔离。
 - [ ] 无数据库，所有数据为本地 JSON/文件；大规模部署需自行备份。
 - [ ] HTTPS/域名/更新签名/登录限速等公网部署项，正式上线前补齐。
+- [ ] 本地电脑一键安装包/桌面看护进程、手机 App 的服务器地址与扫码配对流程仍是后续阶段；当前 0.4.0 只交付 VPS systemd 一键安装与网页一键更新，不宣称已支持 Windows 服务或手机 App 直接管理。

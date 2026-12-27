@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { PROJECT_ROOT, defaultConfigPath, loadConfig, saveConfig } from './config.mjs';
 import { createApp } from './app.mjs';
 import { checkForUpdate, loadManifest, downloadUpdate, extractRelease, rollbackUpdate } from './update.mjs';
+import { runSupervisor } from './supervisor.mjs';
 
 function parseArgs(argv) {
   const positional = [];
@@ -33,13 +34,26 @@ function pkgVersion(root = PROJECT_ROOT) {
 }
 
 function loadProjectEnv() {
-  const envFile = path.join(PROJECT_ROOT, '.env');
+  const home = process.env.XIAOYU_BOT_HOME;
+  const envFile = home ? path.join(path.resolve(home), '.env') : path.join(PROJECT_ROOT, '.env');
   if (!fs.existsSync(envFile)) return;
   try {
     process.loadEnvFile(envFile);
   } catch (err) {
     throw new Error(`读取 ${envFile} 失败：${err.message}`);
   }
+}
+
+function managedHome(flags = {}) {
+  return path.resolve(
+    flags.home
+    || flags.dir
+    || process.env.XIAOYU_BOT_HOME
+    || process.env.XIAOYU_BOT_INSTALL_DIR
+    || process.env.MIYOUCABIN_INSTALL_DIR
+    || process.env.YUCABIN_INSTALL_DIR
+    || path.join(os.homedir(), '.xiaoyu-bot', 'app')
+  );
 }
 
 async function warnIfChromiumMissing() {
@@ -100,7 +114,7 @@ async function cmdUpdate(action, flags) {
   if (!manifestUrl) throw new Error('未配置 update.manifestUrl，或用 --manifest 指定');
   if (action === 'apply') {
     const manifest = await loadManifest(manifestUrl);
-    const installDir = path.resolve(flags.dir || process.env.XIAOYU_BOT_INSTALL_DIR || process.env.MIYOUCABIN_INSTALL_DIR || process.env.YUCABIN_INSTALL_DIR || path.join(os.homedir(), '.xiaoyu-bot', 'app'));
+    const installDir = managedHome(flags);
     fs.mkdirSync(installDir, { recursive: true });
     const work = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoyu-bot-update-'));
     const archive = path.join(work, `xiaoyu-bot-${manifest.version}.tar.gz`);
@@ -114,11 +128,28 @@ async function cmdUpdate(action, flags) {
     return;
   }
   if (action === 'rollback') {
-    const installDir = path.resolve(flags.dir || process.env.XIAOYU_BOT_INSTALL_DIR || process.env.MIYOUCABIN_INSTALL_DIR || process.env.YUCABIN_INSTALL_DIR || path.join(os.homedir(), '.xiaoyu-bot', 'app'));
+    const installDir = managedHome(flags);
     console.log(JSON.stringify({ ok: true, ...rollbackUpdate(installDir), note: '已切回上一版本，请重启进程' }, null, 2));
     return;
   }
   throw new Error(`未知 update 操作: ${action}`);
+}
+
+async function cmdSupervise(flags) {
+  const installDir = managedHome(flags);
+  const envFile = path.join(installDir, '.env');
+  if (fs.existsSync(envFile)) {
+    try {
+      process.loadEnvFile(envFile);
+    } catch (err) {
+      throw new Error(`读取 ${envFile} 失败：${err.message}`);
+    }
+  }
+  await runSupervisor({
+    installDir,
+    configPath: flags.config || process.env.XIAOYU_BOT_CONFIG || path.join(installDir, 'config.json'),
+    dataDir: flags['data-dir'] || process.env.XIAOYU_BOT_DATA_DIR || path.join(installDir, 'data'),
+  });
 }
 
 async function main() {
@@ -140,11 +171,13 @@ async function main() {
   xiaoyu-bot update check [--manifest URL]
   xiaoyu-bot update apply [--manifest URL] [--dir 安装目录]
   xiaoyu-bot update rollback [--dir 安装目录]
+  xiaoyu-bot supervise                   看护进程（一键安装/系统服务使用）
   xiaoyu-bot version`);
     return;
   }
   if (cmd === 'plugin') return cmdPlugin(sub, rest);
   if (cmd === 'update') return cmdUpdate(sub, flags);
+  if (cmd === 'supervise') return cmdSupervise(flags);
   if (cmd === 'start' || cmd === 'dev') {
     if (cmd === 'dev') process.env.XIAOYU_BOT_DEV = '1';
     await warnIfChromiumMissing();
@@ -162,8 +195,16 @@ async function main() {
         process.exit(0);
       }
     };
+    process.on('message', (message) => {
+      if (message && message.type === 'xiaoyu-bot:shutdown') void stop();
+    });
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
+    if (typeof process.send === 'function') {
+      try {
+        process.send({ type: 'xiaoyu-bot:ready', version: pkgVersion(), pid: process.pid });
+      } catch {}
+    }
     return;
   }
   throw new Error(`未知命令: ${cmd}`);

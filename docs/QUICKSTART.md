@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.3.14 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.4.0 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -13,11 +13,21 @@
 | 按需磁盘空间 | 素材包按游戏下载：公共底座约 10.8 MB，原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20 MB、星布谷地约 244.3 MB；全装约 700 MB |
 | Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字；启动时会提醒安装 |
 
-不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`。获取 AppID / AppSecret：用 QQ 登录 <https://q.qq.com/#/apps>，点「创建机器人」并按提示创建、按需开通私聊 / 群聊能力；再到机器人的「开发设置 / 开发管理」页复制 AppID，点生成 / 重置 AppSecret 并立刻保存（通常只完整显示一次，丢了只能重新生成）。拿到 AppID / AppSecret 后，可在控制台「QQ 接入 → 腾讯官方机器人」页面直接填写，也可用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值（页面保存的凭据优先）。
+不需要数据库、Redis、AI 服务或 Docker。从源码运行时，默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`；发布包和 VPS 一键安装已自带运行依赖（含官方 QQ SDK）。获取 AppID / AppSecret：用 QQ 登录 <https://q.qq.com/#/apps>，点「创建机器人」并按提示创建、按需开通私聊 / 群聊能力；再到机器人的「开发设置 / 开发管理」页复制 AppID，点生成 / 重置 AppSecret 并立刻保存（通常只完整显示一次，丢了只能重新生成）。拿到 AppID / AppSecret 后，可在控制台「QQ 接入 → 腾讯官方机器人」页面直接填写，也可用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值（页面保存的凭据优先）。
+
+## 最快路径：VPS 一键安装
+
+有一台带 systemd 的 Ubuntu / Debian 服务器时，用 root 执行一条命令，脚本会自动装好 Node.js、程序、systemd 看护服务并打印控制台地址和管理员令牌，可以跳过下面的手动步骤：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
+```
+
+登录控制台后可在「设置 → 软件更新」检查更新、一键更新到最新版（失败自动回滚），不需要手动解压；安装、迁移和可选环境变量见 [DEPLOY.md](DEPLOY.md)。本地电脑（Windows / macOS / Linux）以及不想用一键脚本的服务器，继续看下面的步骤。
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.14.tar.gz`，解压后进入解压出来的目录。发布包是否内置素材以对应 Release 的说明为准，未内置时首次按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.4.0.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
 **方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件 → 游戏素材包」按游戏下载（或主人私聊 `~下载 原神`）：
 
@@ -153,7 +163,7 @@ node src/cli.mjs start
 - **切换 QQ 接入**：控制台「QQ 接入」页修改 OneBot 地址、token、白名单并保存，立即生效；Windows / Linux 一键接入的扫码在本页二维码完成，手动管理的 NapCat 小号登录在 NapCat 自己的 WebUI。
 - **手机管理**：控制台是响应式网页；用 `https://` 域名或 `localhost` 打开时，可安装为 PWA（Android Chrome 添加到主屏幕、iOS Safari 分享 → 添加到主屏幕）。
 - **备份**：把 `config.json` 和 `data/` 目录备份好；它们可能含 Cookie 和缓存，不要上传到公开仓库或发给别人。`.env` 里有口令，也不要分享。
-- **更新**：源码方式可以 `git pull` 后重启；控制台「更新」页的「检查更新」只负责查看有没有新版本，下载/应用/回滚用命令行（见根目录 README 的「更新」与 [PLATFORMS.md](PLATFORMS.md)）。更新**不会自动重启进程**，切换后要手动重启。
+- **更新**：用 VPS 一键安装并由看护进程托管时，在控制台「设置 → 软件更新」检查并一键更新，更新会自动重启，新版本起不来会自动切回上一版；源码、Docker 或手动启动等未托管部署方式按各自方式更新（`git pull` 后重启 / 更新镜像 / 重新部署），详见根目录 README 的「更新」与 [PLATFORMS.md](PLATFORMS.md)。
 - **别把 8730 裸奔到公网**：默认只监听 `127.0.0.1`。要让外网或手机访问，请按 [DEPLOY.md](DEPLOY.md) 用反向代理 + HTTPS，并设置强口令与白名单。
 
 ## 常见问题
@@ -171,7 +181,7 @@ node src/cli.mjs start
 | 群里发了指令没理，私聊却行 | 群号是否在 `allowedGroups`（注意群是看群号，不看发言人的 QQ 号）；消息开头是否带了 `@机器人`（不要带，前缀要写在最前面） |
 | 卡片是纯文字 / 提示缺少 Chromium | 安装 Chromium / Chrome / Edge；Linux 如 `sudo apt install chromium`；也可用 `CHROME_BIN` 指定路径。角色面板与绝区零部分终局卡目前只有 HTML 版，必须要有 Chromium |
 | 绑定米游社失败 | 二维码过期就重新 `~扫码绑定`；Cookie 方式要私聊发且包含 `stoken`；群里发 Cookie 会被拒绝并提示撤回 |
-| 更新后没变化 | 更新切换了版本目录但**不会自动重启**，请重启进程（`Ctrl+C` 再 `node src/cli.mjs start`，或重启你的 systemd/服务）。控制台「检查更新」只检查版本，不会下载或切换 |
+| 更新后没变化 / 一键更新不可用 | 只有经一键安装脚本安装且看护进程运行时才能一键更新（自动重启和失败回滚）；源码、Docker、手动启动部署不会自动切换，请 `git pull`/更新镜像后按你的方式重启。控制台会显示当前部署方式与可用操作 |
 
 ## 下一步可以看
 

@@ -92,6 +92,12 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 curl -fsSL https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
 ```
 
+如果 `raw.githubusercontent.com` 打不开，可以改用镜像地址（以 `gh-proxy.com` 为例）：
+
+```bash
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
+```
+
 脚本会读取最新正式版更新清单，必要时自动下载 Node.js 22.14，把程序装到 `/opt/xiaoyu-bot` 的版本目录 `releases/<版本>` 并注册 `xiaoyu-bot` systemd 服务，最后打印控制台地址和管理员令牌。登录控制台后，在「设置 → 软件更新」可以检查更新、一键更新到最新版；看护进程负责重启和失败自动回滚，不需要再手动解压或输入命令。旧的源码安装目录会被自动备份为 `legacy-backup-*`，`data/`、`config.json`、`.env` 保持不动。安装目录、端口、更新清单或镜像可通过 `XIAOYU_BOT_HOME`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_MANIFEST_URL`、`XIAOYU_BOT_GITHUB_MIRROR` 调整；详细说明见 [docs/DEPLOY.md](docs/DEPLOY.md)。
 
 ## 接入 QQ

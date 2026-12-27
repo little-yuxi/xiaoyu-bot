@@ -8,6 +8,12 @@ Ubuntu / Debian 等带 systemd 的 Linux 服务器用 root 执行：
 curl -fsSL https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
 ```
 
+如果 `raw.githubusercontent.com` 打不开，可以改用镜像地址（以 `gh-proxy.com` 为例）：
+
+```bash
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
+```
+
 脚本流程：读取最新 GitHub Release 的 `update.json` → 校验版本与下载地址 → 需要时自动下载并校验 Node.js 22.14（nodejs.org，失败回退 npmmirror）→ 下载并校验发布包（GitHub 下载失败会回退 `gh-proxy.com` 镜像）→ 解压到 `/opt/xiaoyu-bot/releases/<版本>`，切换 `current` 软链接 → 生成 `.env`（随机管理员令牌、端口 8730）→ 注册并启动 `xiaoyu-bot` systemd 服务 → 等待 `/healthz` 就绪 → 尝试用 ufw / firewalld 放行端口并打印控制台地址、安全组提醒和令牌。
 
 ```text

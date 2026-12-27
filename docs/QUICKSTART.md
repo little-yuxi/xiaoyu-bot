@@ -23,6 +23,12 @@
 curl -fsSL https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
 ```
 
+如果 `raw.githubusercontent.com` 打不开，可以改用镜像地址（以 `gh-proxy.com` 为例）：
+
+```bash
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xiaoyu-bot/main/scripts/install-vps.sh | sudo bash
+```
+
 登录控制台后可在「设置 → 软件更新」检查更新、一键更新到最新版（失败自动回滚），不需要手动解压；安装、迁移和可选环境变量见 [DEPLOY.md](DEPLOY.md)。本地电脑（Windows / macOS / Linux）以及不想用一键脚本的服务器，继续看下面的步骤。
 
 ## 第 1 步：拿到代码

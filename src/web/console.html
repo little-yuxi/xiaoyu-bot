@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261227qqchoose">
+  <link rel="stylesheet" href="/console/console.css?v=20261227qqguide">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -201,9 +201,10 @@
           <section class="card qq-guide" id="qqOfficialGuide" hidden>
             <h3>接入腾讯官方 QQ 机器人</h3>
             <ol class="steps">
-              <li><b>创建官方机器人</b><span>在 QQ 开放平台（q.qq.com）创建机器人并开通需要的私聊 / 群聊能力，拿到 AppID 和 AppSecret。</span></li>
+              <li><b>到 QQ 开放平台创建机器人</b><span>打开 <a href="https://q.qq.com/#/apps" target="_blank" rel="noopener">QQ 开放平台（q.qq.com）</a>，用 QQ 登录后点「创建机器人」，按页面提示创建；需要的话在平台里开通私聊 / 群聊能力（新机器人可能要先配置沙箱 / 测试名单）。</span></li>
+              <li><b>复制 AppID，生成 AppSecret</b><span>进入这个机器人的「开发设置 / 开发管理」页：复制 AppID，点生成 / 重置 AppSecret 后立刻保存。AppSecret 通常只完整显示一次，丢了只能重新生成；不要截图或发给别人。</span></li>
               <li><b>在下面填 AppID 和 AppSecret</b><span>在「连接与白名单」里填写官方机器人凭据，保存并应用后会直接连接，不需要装 NapCat，也不用扫码登录 QQ 小号。</span></li>
-              <li><b>配置白名单并保存</b><span>填允许私聊 / 群聊的 QQ 号或 32 位开放平台 openid；群聊默认只响应 @ 机器人。第一次使用官方模式前，项目目录要先跑过 <code>npm install</code> 安装官方 SDK。</span></li>
+              <li><b>配置白名单并保存</b><span>官方机器人的用户 / 群标识是 32 位 openid，不是 QQ 号或群号；填好允许私聊 / 群聊的 openid 后保存。群聊默认只响应 @ 机器人；第一次使用官方模式前，要先在项目目录跑过 <code>npm install</code> 安装官方 SDK。</span></li>
             </ol>
           </section>
           <section class="card qq-guide" id="qqMockGuide" hidden>
@@ -220,13 +221,13 @@
             <label class="span-2">NapCat WebSocket 地址<input name="wsUrl" maxlength="512" placeholder="ws://127.0.0.1:3001"></label>
             <label class="span-2">访问 token（可选）<input name="accessToken" type="password" maxlength="512" autocomplete="new-password"></label>
             <label class="span-2 inline-check"><input name="clearAccessToken" type="checkbox"><span>清除已保存的访问 token</span></label>
-            <label class="span-2">允许私聊的 QQ 号 / openid（每行或逗号分隔，留空=不允许）<textarea name="allowedUsers" rows="2" placeholder="123456789"></textarea></label>
-            <label class="span-2">允许的群号 / 群 openid（每行或逗号分隔，留空=不允许）<textarea name="allowedGroups" rows="2" placeholder="987654321"></textarea></label>
+            <label class="span-2">允许私聊的 QQ 号（QQ 协议）/ openid（官方机器人）（每行或逗号分隔，留空=不允许）<textarea name="allowedUsers" rows="2" placeholder="123456789"></textarea></label>
+            <label class="span-2">允许的群号（QQ 协议）/ 群 openid（官方机器人）（每行或逗号分隔，留空=不允许）<textarea name="allowedGroups" rows="2" placeholder="987654321"></textarea></label>
             <label class="span-2">主人 QQ 号 / openid（每行或逗号分隔；主人私聊不受白名单限制，可发 ~主人 指令）<textarea name="ownerUsers" rows="2" placeholder="123456789"></textarea></label>
             <label class="inline-check"><input name="allowPrivate" type="checkbox"><span>允许已填写名单的私聊</span></label>
             <label class="inline-check"><input name="allowAll" type="checkbox"><span>允许全部来源（不推荐）</span></label>
           </div>
-          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人私聊会自动放行。腾讯官方机器人的 AppID / AppSecret 可在上方直接填：AppID 存在配置里，AppSecret 单独存在本机数据目录（不进 Git 仓库），页面和接口都不会回显 AppSecret；环境变量可作初始值，页面保存后以页面凭据为准。白名单可填 QQ 号或 32 位官方 openid。内容写错会直接提示，不会改动现有配置。</p>
+          <p class="fineprint">保存后会立即切换适配器，不需要重启控制台。不填任何白名单且没开「允许全部」时，真实 QQ 消息会被忽略；主人私聊会自动放行。腾讯官方机器人的 AppID / AppSecret 可在上方直接填：AppID 存在配置里，AppSecret 单独存在本机数据目录（不进 Git 仓库），页面和接口都不会回显 AppSecret；环境变量可作初始值，页面保存后以页面凭据为准。白名单要填对应平台的 id：QQ 协议填 QQ 号 / 群号，官方机器人填 32 位 openid（不能填 QQ 号或群号）。内容写错会直接提示，不会改动现有配置。</p>
           <div class="form-actions">
             <button type="button" class="ghost" id="qqTestBtn">测试连接</button>
             <button type="submit" class="primary" id="qqSaveBtn">保存并应用</button>
@@ -359,6 +360,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261227qqchoose"></script>
+  <script type="module" src="/console/console.js?v=20261227qqguide"></script>
 </body>
 </html>

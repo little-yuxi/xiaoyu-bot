@@ -6,7 +6,7 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.3.13 已上线**（2026-12-27 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 状态：**0.3.14 已上线**（2026-12-27 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
 
@@ -18,13 +18,13 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.3.13 已可用）
+## 现在能做什么（0.3.14 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、骰子 `~dice 2d6`、随机图库 `~gallery`、今日热榜 `~热搜` |
-| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件启停与插件页、品牌/主题自定义、管理员口令、更新检查、演练聊天（mock）、PWA 安装 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
@@ -101,7 +101,7 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 3. 打开控制台「QQ 接入」页，在顶部选择卡点「QQ 协议」（OneBot 11 / NapCat），填 WebSocket 地址（如 `ws://127.0.0.1:3001`）、token（NapCat 没设就留空）和允许私聊的 QQ 号 / 群号 / 主人 QQ 号，先点「测试连接」再「保存并应用」；也可以在项目目录把 `config.example.json` 复制为 `config.json` 手改 `adapter` 与 `access`；
 4. 保存后立即切换适配器并开始连接，页面会显示连接状态（顶栏也会变成 `onebot · 已连接/重连中/未连接`），不需要重启；用白名单里的 QQ 私聊机器人，或在群里直接发 `~help` 测试（群消息开头不要带 `@`，指令前缀必须位于最前面）。
 
-**用腾讯官方 QQ 机器人（不需要 NapCat）**：在 [q.qq.com](https://q.qq.com/) 创建机器人拿到 AppID / AppSecret，先在项目目录运行 `npm install --omit=dev --no-package-lock` 安装官方 SDK。然后在控制台「QQ 接入」页点「腾讯官方机器人」选择卡，直接填 AppID 和 AppSecret 并「保存并应用」：AppID 写入配置，AppSecret 单独保存在 `<数据目录>/official-credentials.json`（0600），不写进 `config.json`，页面和接口都不会回显；AppSecret 留空会沿用已保存凭据，更换 AppID 时必须重新填写。也可以改用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值，页面保存的凭据优先。私聊/群白名单填 QQ 号或官方 32 位十六进制 openid。页面上有警戒提醒，别把 AppSecret 截图发给别人或提交到仓库。注意官方机器人群里默认只响应 @ 机器人，全量群消息需在 QQ 开放平台开启相应权限；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次/60 分钟，群主/管理员更高）。
+**用腾讯官方 QQ 机器人（不需要 NapCat）**：先在项目目录运行 `npm install --omit=dev --no-package-lock` 安装官方 SDK。获取 AppID / AppSecret：用 QQ 登录 [QQ 开放平台](https://q.qq.com/#/apps) → 点「创建机器人」按提示创建，按需在平台里开通私聊 / 群聊能力（新机器人可能要先配置沙箱 / 测试名单）→ 进入机器人的「开发设置 / 开发管理」页复制 AppID，点生成 / 重置 AppSecret 并立刻保存（AppSecret 通常只完整显示一次，丢了只能重新生成；不要截图或发给别人）。然后在控制台「QQ 接入」页点「腾讯官方机器人」选择卡，直接填 AppID 和 AppSecret 并「保存并应用」：AppID 写入配置，AppSecret 单独保存在 `<数据目录>/official-credentials.json`（0600），不写进 `config.json`，页面和接口都不会回显；AppSecret 留空会沿用已保存凭据，更换 AppID 时必须重新填写。也可以改用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值，页面保存的凭据优先。私聊 / 群白名单要填对应平台的 id：QQ 协议填 QQ 号 / 群号，官方机器人填 32 位十六进制 openid（不能填 QQ 号或群号）。页面上有警戒提醒，别把 AppSecret 截图发给别人或提交到仓库。注意官方机器人群里默认只响应 @ 机器人，全量群消息需在 QQ 开放平台开启相应权限；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次/60 分钟，群主/管理员更高）。
 
 `access` 默认最安全：未配置白名单时只有 mock 演练可用；真实 QQ 适配器启动后会拒绝未授权用户和群，除非显式 `allowAll` 或填白名单。`QQ 接入`页把 `adapter.accessToken` 与白名单保存在 `config.json`（文件权限 0600），可勾选清除已保存的 token；其他页面的保存不会覆盖已有 token。不要把带 token 的 `config.json` 提交到公开仓库。完整 JSON 示例和排错见 [docs/QUICKSTART.md](docs/QUICKSTART.md) 与 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 

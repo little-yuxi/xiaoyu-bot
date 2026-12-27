@@ -128,6 +128,12 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.match(consoleHtml, /微信接入/);
     assert.match(consoleHtml, /开发中/);
     assert.match(consoleHtml, /id="qqOfficialWarning"/);
+    assert.match(consoleHtml, /https:\/\/q\.qq\.com\/#\/apps/);
+    assert.match(consoleHtml, /创建机器人/);
+    assert.match(consoleHtml, /开发设置 \/ 开发管理/);
+    assert.match(consoleHtml, /AppSecret 通常只完整显示一次/);
+    assert.match(consoleHtml, /32 位 openid/);
+    assert.doesNotMatch(consoleHtml, /白名单可填 QQ 号或 32 位官方 openid/);
     assert.match(consoleHtml, /name="appId"/);
     assert.match(consoleHtml, /name="appSecret"/);
     assert.doesNotMatch(consoleHtml, /name="mode"/);

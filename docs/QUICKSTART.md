@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.3.13 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.3.14 已上线（2026-12-27 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -13,11 +13,11 @@
 | 按需磁盘空间 | 素材包按游戏下载：公共底座约 10.8 MB，原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20 MB、星布谷地约 244.3 MB；全装约 700 MB |
 | Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字；启动时会提醒安装 |
 
-不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`。拿到 AppID / AppSecret 后，可在控制台「QQ 接入 → 腾讯官方机器人」页面直接填写，也可用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值（页面保存的凭据优先）。
+不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`。获取 AppID / AppSecret：用 QQ 登录 <https://q.qq.com/#/apps>，点「创建机器人」并按提示创建、按需开通私聊 / 群聊能力；再到机器人的「开发设置 / 开发管理」页复制 AppID，点生成 / 重置 AppSecret 并立刻保存（通常只完整显示一次，丢了只能重新生成）。拿到 AppID / AppSecret 后，可在控制台「QQ 接入 → 腾讯官方机器人」页面直接填写，也可用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值（页面保存的凭据优先）。
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.13.tar.gz`，解压后进入解压出来的目录。发布包是否内置素材以对应 Release 的说明为准，未内置时首次按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载带素材的发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.3.14.tar.gz`，解压后进入解压出来的目录。发布包是否内置素材以对应 Release 的说明为准，未内置时首次按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
 **方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件 → 游戏素材包」按游戏下载（或主人私聊 `~下载 原神`）：
 
@@ -83,7 +83,7 @@ node src/cli.mjs start
 4. 「允许私聊的 QQ 号」和「允许的群号」填你的号，多个用换行或逗号分隔；勾选「允许已填写 QQ 号的私聊」（群消息靠群号放行）。
 5. 可以先点「测试连接」确认能握手，再点「保存并应用」。保存后会立即切换适配器并开始连接，**不需要重启**；页面会显示连接状态（`连接中 / 已连接 / 重连中`）、最近消息时间和最近错误。
 
-> **用腾讯官方 QQ 机器人**：不需要 NapCat。先在项目目录执行 `npm install --omit=dev --no-package-lock` 安装官方 SDK，然后在「QQ 接入」页点「腾讯官方机器人」选择卡，直接填 AppID / AppSecret 并保存（AppSecret 单独存在 `<数据目录>/official-credentials.json`，页面不回显；也可以用环境变量 `XIAOYU_BOT_APP_ID`、`XIAOYU_BOT_APP_SECRET`，页面保存的凭据优先）。官方机器人群里默认只响应 @ 机器人，白名单用 QQ 号或 32 位 openid；被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次），详见 [CONFIGURATION.md](CONFIGURATION.md)。
+> **用腾讯官方 QQ 机器人**：不需要 NapCat。先执行 `npm install --omit=dev --no-package-lock` 安装官方 SDK。获取 AppID / AppSecret：用 QQ 登录 [QQ 开放平台](https://q.qq.com/#/apps) → 创建机器人，按需开通私聊 / 群聊能力（新机器人可能要先配置沙箱 / 测试名单）→ 在机器人的「开发设置 / 开发管理」页复制 AppID，点生成 / 重置 AppSecret 并立刻保存（AppSecret 通常只完整显示一次，丢了只能重新生成）。然后在「QQ 接入」页点「腾讯官方机器人」选择卡，直接填 AppID / AppSecret 并保存（AppSecret 单独存在 `<数据目录>/official-credentials.json`，页面不回显；也可以用环境变量 `XIAOYU_BOT_APP_ID`、`XIAOYU_BOT_APP_SECRET`，页面保存的凭据优先）。官方机器人的用户 / 群标识是 32 位 openid，不是 QQ 号或群号，白名单和主人列表要填对应平台实际收到的 id；群聊默认只响应 @ 机器人，被动回复有频率限制（单聊约每 60 分钟 4 次、群聊 5 次），详见 [CONFIGURATION.md](CONFIGURATION.md)。
 
 也可以随时在「QQ 接入」页切回 **演练模式（mock）** 并保存，旧连接会立刻断开，首页的「演练聊天」会重新出现。
 

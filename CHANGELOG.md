@@ -2,6 +2,18 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.3.14（2026-12-27）
+
+### 界面与文档
+
+- 控制台「QQ 接入 → 腾讯官方机器人」引导补充 AppID / AppSecret 获取步骤：用 QQ 登录 QQ 开放平台并创建机器人，在「开发设置 / 开发管理」页复制 AppID、生成 / 重置 AppSecret 并立即保存；附开放平台链接、AppSecret 仅完整显示一次的提醒，并明确官方机器人白名单填 32 位 openid，不能填 QQ 号或群号。
+- 同步更新 README、`docs/QUICKSTART.md`、`docs/CONFIGURATION.md`、`docs/PLATFORMS.md`、`docs/CHECKLIST.md` 与官网版本号，补齐官方机器人凭据获取步骤和白名单 id 说明。
+- 更新静态资源版本与 PWA 缓存版本（v16）。
+
+### 测试
+
+- `tests/app.test.mjs` 增加官方引导步骤、QQ 开放平台链接、AppSecret 提醒、openid 说明和旧文案移除断言；全量 `npm test` 193 项通过。
+
 ## 0.3.13（2026-12-27）
 
 ### 功能

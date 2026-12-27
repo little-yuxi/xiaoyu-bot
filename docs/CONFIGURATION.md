@@ -92,9 +92,9 @@ node src\cli.mjs start
 | `adapter.markdownSupport` | `false` | 官方机器人是否发送 Markdown 消息（群聊/单聊需平台支持） |
 | `access.allowAll` | `false` | 放开所有真实消息，仅测试/私用环境使用 |
 | `access.allowPrivate` | `true` | 白名单用户私聊是否可用 |
-| `access.allowedUsers` | `[]` | 允许私聊的 QQ 号或 32 位官方 openid 字符串列表 |
-| `access.allowedGroups` | `[]` | 允许响应的群号或 32 位官方群 openid 字符串列表 |
-| `access.ownerUsers` | `[]` | 主人 QQ 号或官方 openid 列表；主人私聊自动放行，并可使用 `~主人` / `~插件` / `~指令` 等主人指令 |
+| `access.allowedUsers` | `[]` | 允许私聊的用户 id：QQ 协议填 QQ 号，官方机器人填 32 位 openid |
+| `access.allowedGroups` | `[]` | 允许响应的群 id：QQ 协议填群号，官方机器人填 32 位群 openid |
+| `access.ownerUsers` | `[]` | 主人 id：QQ 协议填 QQ 号，官方机器人填 openid；主人私聊自动放行，并可使用 `~主人` / `~插件` / `~指令` 等主人指令 |
 | `command.prefixes` | `["~","/","！","!"]` | 指令前缀，最多 3 字符，可在控制台改 |
 | `command.disabled` | `[]` | 被主人关闭的指令名（小写）；不响应也不出现在公开菜单里，可用 `~指令 开启` 恢复 |
 | `plugins.dir` | `plugins` | 插件目录，相对项目根或绝对路径 |
@@ -120,6 +120,13 @@ node src\cli.mjs start
 ```
 
 `mock` 消息始终允许便于本地演练；`onebot` / `official` 等真实平台默认拒绝未授权用户/群，必须显式配置白名单或 `allowAll`。`ownerUsers` 里的主人私聊自动放行（不受 `allowPrivate` 限制，也不必再写进 `allowedUsers`），群聊仍按 `allowedGroups` 判断；主人指令只在主人私聊里生效。官方机器人的 openid 为 32 位十六进制（大小写不敏感，保存为大写）；QQ 号与 openid 不能混用，白名单里要填对应平台实际收到的 id。`command.disabled` 一般不用手改，由主人私聊 `~指令 关闭 <指令名>` 自动写入；保留的主人指令本身不能被关闭。
+
+### 如何获取官方机器人 AppID / AppSecret
+
+1. 打开 QQ 开放平台 <https://q.qq.com/#/apps>，用 QQ 登录后点「创建机器人」，按页面提示创建；需要的话在平台里开通私聊 / 群聊能力（新机器人可能要先配置沙箱 / 测试名单）。
+2. 进入这个机器人的「开发设置 / 开发管理」页，复制 AppID；点生成 / 重置 AppSecret 后立刻保存。AppSecret 通常只完整显示一次，丢了只能重新生成，不要截图或发给别人。
+3. 在控制台「QQ 接入 → 腾讯官方机器人」填 AppID / AppSecret 并保存，也可以设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 环境变量作为初始值或回退（页面保存的凭据优先）。
+4. 官方机器人的用户 / 群标识是 32 位 openid，不是 QQ 号或群号；白名单和主人列表要填对应平台实际收到的 id。
 
 ## 4. 数据目录
 

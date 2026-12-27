@@ -13,7 +13,7 @@
 | 按需磁盘空间 | 素材包按游戏下载：公共底座约 10.8 MB，原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20 MB、星布谷地约 244.3 MB；全装约 700 MB |
 | Chromium（可选） | 用来把动态卡片画成图片；Windows/macOS 会自动找已装的 Chrome/Chromium/Edge，Linux 可 `sudo apt install chromium`。没装也能用，部分卡片会变成文字；启动时会提醒安装 |
 
-不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`，并设置 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`。
+不需要数据库、Redis、AI 服务或 Docker。默认 mock / OneBot 模式不需要 `npm install`；只有接入腾讯官方 QQ 机器人时才需要运行 `npm install --omit=dev --no-package-lock`。拿到 AppID / AppSecret 后，可在控制台「QQ 接入 → 腾讯官方机器人」页面直接填写，也可用环境变量 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET` 作为初始值或回退值（页面保存的凭据优先）。
 
 ## 第 1 步：拿到代码
 

@@ -167,7 +167,7 @@ export class OfficialAdapter {
       this.lastDisconnectAt = Date.now();
       const detail = event?.message || event?.reason || event?.code || '';
       this.lastError = detail ? `连接已断开：${detail}` : '连接已断开';
-      this.logger.warn?.('官方机器人连接断开:', detail || '未知原因');
+      this.logger.error?.('官方机器人连接断开:', detail || '未知原因');
     });
     bot.on('error', (err) => {
       if (this.stopped || this.bot !== bot) return;

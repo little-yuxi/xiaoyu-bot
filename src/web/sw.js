@@ -1,4 +1,4 @@
-const CACHE = 'xiaoyu-bot-console-v19';
+const CACHE = 'xiaoyu-bot-console-v20';
 const SHELL = [
   '/console/',
   '/console/console.css',

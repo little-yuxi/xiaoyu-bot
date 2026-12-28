@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261228inapp">
+  <link rel="stylesheet" href="/console/console.css?v=20261228logs">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -53,10 +53,12 @@
       <button type="button" data-tab="pages" class="tab">应用页</button>
       <button type="button" data-tab="settings" class="tab">自定义</button>
       <button type="button" data-tab="update" class="tab">更新</button>
+      <button type="button" data-tab="logs" class="tab">日志</button>
     </nav>
 
     <main class="main">
       <section class="view active" id="view-home">
+        <div class="health-banner" id="healthBanner" role="alert" hidden></div>
         <div class="hero">
           <div>
             <div class="eyebrow">SELF-HOSTED · PLUGIN-FIRST</div>
@@ -69,6 +71,17 @@
         </div>
 
         <div class="stats-grid" id="statCards"></div>
+
+        <section class="card health-card" id="healthCard">
+          <div class="card-head">
+            <div>
+              <h2>运行健康</h2>
+              <p class="muted">进程与 QQ 连接状态 · 每 5 秒刷新</p>
+            </div>
+            <span class="tag" id="healthConnTag">—</span>
+          </div>
+          <div class="health-grid" id="healthGrid"></div>
+        </section>
 
         <div class="grid-2">
           <section class="card chat-card" id="chatCard">
@@ -366,6 +379,28 @@ xiaoyu-bot update rollback</pre>
           </section>
         </div>
       </section>
+
+      <section class="view" id="view-logs">
+        <div class="section-head">
+          <div>
+            <h2>日志</h2>
+            <p class="muted">服务最近 500 条日志，每 2 秒自动拉取；只保留在内存里，重启后清空。</p>
+          </div>
+          <div class="log-toolbar">
+            <select id="logLevel" aria-label="日志级别">
+              <option value="debug">全部（debug 及以上）</option>
+              <option value="info">info 及以上</option>
+              <option value="warn">warn 及以上</option>
+              <option value="error">只有 error</option>
+            </select>
+            <button type="button" class="ghost" id="logPauseBtn">暂停</button>
+            <button type="button" class="ghost" id="logRefreshBtn">刷新</button>
+            <button type="button" class="ghost" id="logClearBtn">清空</button>
+          </div>
+        </div>
+        <div class="log-meta" id="logMeta">加载中…</div>
+        <div class="log-list" id="logList" role="log" aria-label="服务日志" tabindex="0"></div>
+      </section>
     </main>
 
     <footer class="footer" id="footer">本地优先 · 数据在你手里</footer>
@@ -415,6 +450,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261228inapp"></script>
+  <script type="module" src="/console/console.js?v=20261228logs"></script>
 </body>
 </html>

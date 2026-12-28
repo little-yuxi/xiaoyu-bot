@@ -18,7 +18,7 @@ import {
   deepMerge,
   themeCss,
 } from './config.mjs';
-import { createLogger as defaultCreateLogger } from './logger.mjs';
+import { attachLogBuffer, createLogBuffer, createLogger as defaultCreateLogger } from './logger.mjs';
 import { Storage } from './storage.mjs';
 import { Scheduler } from './scheduler.mjs';
 import { createAdapter } from './adapters/index.mjs';
@@ -52,6 +52,11 @@ function readPackageVersion(root) {
   } catch {
     return '0.0.0';
   }
+}
+
+function localDayKey(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function parseCookies(header = '') {
@@ -256,7 +261,10 @@ export async function createApp({
     try { fs.chmodSync(adminTokenFile, 0o600); } catch {}
     tokenSource = 'generated';
   }
-  const log = logger || defaultCreateLogger();
+  const logBuffer = createLogBuffer({ capacity: 500 });
+  const log = attachLogBuffer(logger || defaultCreateLogger(), logBuffer);
+  const startedAt = Date.now();
+  const daily = { date: localDayKey(), received: 0, denied: 0, failed: 0 };
   const version = readPackageVersion(root);
   const managedHome = (home || env.XIAOYU_BOT_HOME) ? path.resolve(home || env.XIAOYU_BOT_HOME) : '';
   const storage = new Storage(resolvedDataDir);
@@ -555,13 +563,43 @@ export async function createApp({
     return result.ok ? { ok: true } : { ok: false, error: result.error };
   }
 
+  function ensureDaily() {
+    const key = localDayKey();
+    if (daily.date !== key) {
+      daily.date = key;
+      daily.received = 0;
+      daily.denied = 0;
+      daily.failed = 0;
+    }
+  }
+
+  function healthSnapshot() {
+    ensureDaily();
+    const memory = process.memoryUsage();
+    return {
+      startedAt: new Date(startedAt).toISOString(),
+      uptime: Math.round(process.uptime()),
+      memory: { rss: memory.rss, heapUsed: memory.heapUsed, heapTotal: memory.heapTotal },
+      node: process.version,
+      messages: { date: daily.date, received: daily.received, denied: daily.denied, failed: daily.failed },
+    };
+  }
+
   async function handleIncoming(message) {
+    ensureDaily();
+    daily.received += 1;
     if (!isAllowed(message)) {
+      daily.denied += 1;
       log.debug(`拒绝未授权消息: platform=${message.platform} user=${message.userId} group=${message.groupId}`);
       return { ok: true, denied: true };
     }
-    const result = await manager.dispatchIncoming(message);
-    return { ok: true, ...result };
+    try {
+      const result = await manager.dispatchIncoming(message);
+      return { ok: true, ...result };
+    } catch (err) {
+      daily.failed += 1;
+      throw err;
+    }
   }
 
   function getSession(req) {
@@ -637,6 +675,7 @@ export async function createApp({
         lastError: status.lastError || '',
         reconnectAttempts: status.reconnectAttempts || 0,
       },
+      health: healthSnapshot(),
       stats: publicStats(),
       plugins: manager.listPlugins(),
       commands: manager.listCommands(),
@@ -705,6 +744,16 @@ export async function createApp({
       if (!requireAuth(req, res)) return;
 
       if (pathname === '/api/state' && method === 'GET') return sendJson(res, 200, apiState());
+      if (pathname === '/api/logs' && method === 'GET') {
+        return sendJson(res, 200, {
+          ok: true,
+          ...logBuffer.list({
+            since: url.searchParams.get('since'),
+            level: url.searchParams.get('level') || '',
+            limit: url.searchParams.get('limit'),
+          }),
+        });
+      }
       if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });
       if (pathname === '/api/pages' && method === 'GET') return sendJson(res, 200, { ok: true, pages: manager.listPages() });
 
@@ -1051,6 +1100,7 @@ export async function createApp({
     napcat,
     assetPacks: gameAssets,
     updateService,
+    logBuffer,
     server,
     port: actualPort,
     adminToken: config.server.adminToken,

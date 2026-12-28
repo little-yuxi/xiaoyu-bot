@@ -162,6 +162,7 @@ export class OneBotAdapter {
         const code = event?.code ?? '?';
         this.lastError = `连接已断开（code ${code}${event?.reason ? `，${event.reason}` : ''}）`;
       }
+      this.logger.error?.(`OneBot 连接已断开：${this.lastError}`);
       this.scheduleReconnect();
     });
     ws.addEventListener('error', (event) => {

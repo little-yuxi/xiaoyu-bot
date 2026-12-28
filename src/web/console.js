@@ -28,6 +28,12 @@ const UPDATE_ACTIVE_STATUSES = new Set([
   'queued', 'checking', 'downloading', 'verifying', 'extracting', 'preparing', 'restarting', 'healthcheck',
 ]);
 let updateChecked = null;
+let logEntries = [];
+let logSince = 0;
+let logLevel = 'debug';
+let logPaused = false;
+let logLoading = false;
+let logLoaded = false;
 let updateNotice = null;
 let updatePollTimer = null;
 let updatePollFails = 0;
@@ -511,6 +517,61 @@ function fmtTime(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+function fmtDuration(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (days) return `${days} 天 ${hours} 小时`;
+  if (hours) return `${hours} 小时 ${mins} 分`;
+  if (mins) return `${mins} 分 ${secs} 秒`;
+  return `${secs} 秒`;
+}
+
+function renderHealth() {
+  if (!state) return;
+  const type = state.adapter?.type || 'mock';
+  const conn = state.connection || {};
+  const health = state.health || {};
+  const cState = conn.state || (type === 'mock' ? 'mock' : 'idle');
+  const labels = {
+    mock: '演练模式', idle: '未连接', connecting: '连接中', connected: '已连接',
+    reconnecting: '重连中', disconnected: '已断开', stopped: '已停止',
+  };
+  const stateText = labels[cState] || cState;
+  const bad = type !== 'mock' && !['connected', 'connecting'].includes(cState);
+  const msg = health.messages || {};
+  const mem = health.memory || {};
+  const items = [
+    ['运行时间', fmtDuration(health.uptime), ''],
+    ['内存（RSS）', fmtBytes(mem.rss || 0), ''],
+    ['启动时间', fmtTime(health.startedAt), 'small'],
+    ['QQ 连接', type === 'mock' ? '演练模式' : stateText, bad ? 'bad' : (cState === 'connected' ? 'good' : 'warn')],
+    ['今日收到消息', String(msg.received ?? 0), ''],
+    ['今日失败', String(msg.failed ?? 0), msg.failed ? 'bad' : 'good'],
+  ];
+  const grid = $('#healthGrid');
+  if (grid) {
+    grid.innerHTML = items.map(([k, v, cls]) => `<div class="health-item ${cls === 'bad' || cls === 'good' || cls === 'warn' ? cls : ''}"><div class="k">${html(k)}</div><div class="v ${cls === 'small' ? 'small' : ''}">${html(v)}</div></div>`).join('');
+  }
+  const tag = $('#healthConnTag');
+  if (tag) {
+    tag.textContent = type === 'mock' ? '演练' : stateText;
+    tag.className = `tag ${bad ? 'warn' : cState === 'connected' ? 'good' : ''}`.trim();
+  }
+  const banner = $('#healthBanner');
+  if (banner) {
+    if (bad) {
+      banner.innerHTML = `⚠ QQ 连接异常（${html(stateText)}）${conn.lastError ? `：${html(conn.lastError)}` : ''}<span class="health-banner-hint">控制台仍可正常使用，可以去「QQ 接入」查看或重新连接。</span>`;
+      banner.hidden = false;
+    } else {
+      banner.innerHTML = '';
+      banner.hidden = true;
+    }
+  }
+}
+
 function renderQQConnection() {
   if (!state) return;
   const type = state.adapter?.type || 'mock';
@@ -866,6 +927,7 @@ function renderAll() {
   renderUpdate();
   renderQQForm();
   renderQQConnection();
+  renderHealth();
   renderNapcat();
   const chatCard = $('#chatCard');
   chatCard.hidden = !(state.features?.mockChat && state.adapter.type === 'mock');
@@ -878,6 +940,10 @@ function switchTab(tab) {
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
   if (tab === 'qq' && state) refreshNapcat();
   if (tab === 'update' && state) refreshUpdatePanel();
+  if (tab === 'logs' && state) {
+    if (!logLoaded) fetchLogs({ reset: true });
+    else if (!logPaused) fetchLogs();
+  }
 }
 
 async function loadState() {
@@ -1385,9 +1451,81 @@ async function refreshLive() {
     renderChrome();
     renderStats();
     renderQQConnection();
+    renderHealth();
     renderAssetPacks();
     renderPlugins();
   } catch {}
+}
+
+function fmtLogTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '--:--:--';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function renderLogs() {
+  const list = $('#logList');
+  if (!list) return;
+  const stick = list.scrollTop + list.clientHeight >= list.scrollHeight - 48;
+  if (!logEntries.length) {
+    list.innerHTML = '<div class="empty">还没有日志。</div>';
+  } else {
+    list.innerHTML = logEntries.map((entry) => `<div class="log-line ${html(entry.level)}"><span class="log-time">${html(fmtLogTime(entry.time))}</span><span class="log-level">${html(String(entry.level || 'info').toUpperCase())}</span><span class="log-text">${html(entry.message)}</span></div>`).join('');
+  }
+  if (stick) list.scrollTop = list.scrollHeight;
+  const meta = $('#logMeta');
+  if (meta) {
+    const levelText = logLevel === 'debug' ? '全部' : `${logLevel} 及以上`;
+    meta.textContent = `显示 ${logEntries.length} 条 · 级别：${levelText} · 最近 500 条在内存里${logPaused ? ' · 已暂停' : ''}`;
+  }
+}
+
+async function fetchLogs({ reset = false } = {}) {
+  if (!state || logLoading) return;
+  logLoading = true;
+  try {
+    if (reset) {
+      logEntries = [];
+      logSince = 0;
+    }
+    const params = new URLSearchParams();
+    params.set('since', String(logSince));
+    params.set('level', logLevel);
+    params.set('limit', reset ? '500' : '200');
+    const data = await api(`/api/logs?${params.toString()}`);
+    const incoming = Array.isArray(data.entries) ? data.entries : [];
+    if (reset) logEntries = incoming;
+    else if (incoming.length) logEntries = logEntries.concat(incoming).slice(-500);
+    if (Number.isFinite(Number(data.lastSeq))) logSince = Math.max(logSince, Number(data.lastSeq));
+    if (reset) logLoaded = true;
+    renderLogs();
+  } catch (err) {
+    const meta = $('#logMeta');
+    if (meta) meta.textContent = `日志加载失败：${err.message}`;
+  } finally {
+    logLoading = false;
+  }
+}
+
+function bindLogEvents() {
+  const levelSelect = $('#logLevel');
+  if (!levelSelect) return;
+  levelSelect.addEventListener('change', () => {
+    logLevel = levelSelect.value;
+    fetchLogs({ reset: true });
+  });
+  $('#logPauseBtn').addEventListener('click', () => {
+    logPaused = !logPaused;
+    $('#logPauseBtn').textContent = logPaused ? '继续' : '暂停';
+    if (!logPaused) fetchLogs();
+    renderLogs();
+  });
+  $('#logRefreshBtn').addEventListener('click', () => fetchLogs({ reset: true }));
+  $('#logClearBtn').addEventListener('click', () => {
+    logEntries = [];
+    renderLogs();
+  });
 }
 
 function mixHex(a, b, ratio) {
@@ -1402,9 +1540,13 @@ function hexToRgb(h) {
   return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
 }
 
+bindLogEvents();
 bindEvents();
 setInterval(refreshLive, 5000);
 setInterval(() => {
   if (state && !document.hidden && activeTab === 'qq') refreshNapcat();
+}, 2000);
+setInterval(() => {
+  if (state && !document.hidden && activeTab === 'logs' && !logPaused) fetchLogs();
 }, 2000);
 loadState();

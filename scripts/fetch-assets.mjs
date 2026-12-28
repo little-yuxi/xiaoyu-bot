@@ -122,12 +122,14 @@ function extractPack(archive, pack) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.cpSync(src, dest, { recursive, force: true });
     };
-    for (const entry of fs.readdirSync(path.join(tmp, 'official.catalog'), { withFileTypes: true })) {
-      if (!entry.name) continue;
-      copy(`official.catalog/${entry.name}`, `plugins/official.catalog/assets/${entry.name}`, entry.isDirectory());
-    }
-    for (const entry of fs.readdirSync(path.join(tmp, 'official.miyoushe'), { withFileTypes: true })) {
-      copy(`official.miyoushe/${entry.name}`, `plugins/official.miyoushe/assets/${entry.name}`, entry.isDirectory());
+    // 拆包后单个游戏包不一定包含所有顶层目录（例如 zzz 包没有 official.catalog），缺了就直接跳过。
+    for (const dir of ['official.catalog', 'official.miyoushe']) {
+      const srcDir = path.join(tmp, dir);
+      if (!fs.existsSync(srcDir)) continue;
+      for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+        if (!entry.name) continue;
+        copy(`${dir}/${entry.name}`, `plugins/${dir}/assets/${entry.name}`, entry.isDirectory());
+      }
     }
     copy('official.guide/NOTICE.md', 'plugins/official.guide/assets/NOTICE.md', false);
     copy('official.guide/manifest.json', 'plugins/official.guide/assets/cards/manifest.json', false);

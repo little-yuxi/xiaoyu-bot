@@ -6,7 +6,7 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.4.12 已上线**（2026-12-30 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 状态：**0.4.13 已上线**（2026-12-30 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -19,7 +19,7 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.4.12 已可用）
+## 现在能做什么（0.4.13 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
@@ -233,7 +233,7 @@ node src/cli.mjs update rollback --dir ~/.xiaoyu-bot/app
 
 - 控制台「插件 → 游戏素材包」可查看安装状态、下载进度，按游戏安装或卸载；主人在私聊里可发 `~下载 原神` 触发下载（也认 `崩铁` / `绝区零` / `星布谷地` / `gs` / `sr` / `zzz` / `xbgd`），`~卸载 原神` 卸载，`~游戏包` 查看清单和安装状态。
 - 装任一游戏包会自动带上公共底座（队列里先下公共底座）；装好游戏包后自动启用它实际有素材的功能插件（原神/崩铁四种都启用；绝区零不启用图鉴，星布谷地不启用攻略；米游社与日历四个游戏都有），卸掉最后一个游戏包会自动关掉四个游戏插件，公共底座先卸载会被拒绝并提示先卸游戏包。
-- 下载地址默认先走 `gh-proxy.com` 镜像（失败再直连 GitHub Release），也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 关闭镜像优先。文件会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
+- 下载前会测速选源：候选源包括 `gh-proxy.com`、`ghproxy.net` 镜像和 GitHub 直连，自动优先用最快的可用源；可设 `XIAOYU_ASSETS_MIRRORS` 提供自己的镜像列表，也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 只用直连。支持 HTTP Range 的安装包会按 1 MiB 分片、默认 4 路并发，断线后从已下载的分片续传；连续 30 秒没有新数据会自动换源。文件仍会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
 - 旧版 `plugins/official.*/assets/` 里的整包素材仍会被当作「已装公共底座」识别，无需重下；新装的游戏素材放在数据目录，不再写进插件源码目录。
 - 没装对应游戏素材包时，相关指令会回复提示（去控制台「插件 → 游戏素材包」下载，或主人私聊 `~下载 <游戏>`），不会直接报错。
 - 维护者更新素材：`node scripts/pack-assets.mjs --publish`（需 `GITHUB_TOKEN`）会重新打包 5 个素材包、上传 GitHub Release `assets-2` 并更新 `scripts/assets-meta.json`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性拉取全部素材到旧目录，启动时脚本不会再自动调用它，也不会后台预下载。

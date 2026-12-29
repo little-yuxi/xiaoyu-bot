@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { writeJsonAtomic } from './storage.mjs';
 import { clearPluginAssetRoots, setPluginAssetRoot } from './asset-roots.mjs';
 import { tarExtractArgs } from './tar.mjs';
+import { downloadAssetPack } from './asset-download.mjs';
 
 export const GAME_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'];
 export const ASSET_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe'];
@@ -25,7 +26,6 @@ export function gamePluginsFor(installedGames = []) {
   return plugins;
 }
 const COMMON_ID = 'common';
-const DOWNLOAD_TIMEOUT_MS = 45 * 60 * 1000;
 
 export class AssetPackError extends Error {
   constructor(message, statusCode = 400) {
@@ -274,53 +274,22 @@ export class AssetPackManager {
     if (base) return [`${base.replace(/\/+$/, '')}/${pack.file}`];
     if (!this.meta.repo || !this.meta.releaseTag) return [];
     const direct = `https://github.com/${this.meta.repo}/releases/download/${this.meta.releaseTag}/${pack.file}`;
-    const mirror = `https://gh-proxy.com/${direct}`;
-    // 国内网络直连 GitHub Release 容易卡住，默认先走镜像，失败再直连；完整性由 sha256 校验保证。
-    return this.env.XIAOYU_ASSETS_MIRROR === 'off' ? [direct] : [mirror, direct];
-  }
-
-  async _download(url, dest, pack) {
-    const tmp = `${dest}.part`;
-    try {
-      const response = await fetch(url, {
-        headers: { 'user-agent': 'xiaoyu-bot-asset-packs' },
-        signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-      });
-      if (!response.ok || !response.body) {
-        throw new Error(`HTTP ${response.status} ${response.statusText}`);
-      }
-      const total = Number(response.headers.get('content-length')) || pack.size || 0;
-      const hash = crypto.createHash('sha256');
-      let received = 0;
-      const out = fs.createWriteStream(tmp);
-      try {
-        for await (const chunk of response.body) {
-          const buffer = Buffer.from(chunk);
-          received += buffer.length;
-          hash.update(buffer);
-          if (!out.write(buffer)) await new Promise((resolve) => out.once('drain', resolve));
-          if (this.busy) {
-            this.busy.received = received;
-            this.busy.total = total;
-          }
-        }
-        await new Promise((resolve, reject) => out.end((err) => (err ? reject(err) : resolve())));
-      } catch (err) {
-        out.destroy();
-        throw new Error(`下载中断：${err.message}`);
-      }
-      if (pack.size && received !== pack.size) {
-        throw new Error(`大小不符（期望 ${pack.size} 字节，实际 ${received} 字节）`);
-      }
-      const actual = hash.digest('hex');
-      if (pack.sha256 && actual !== pack.sha256) {
-        throw new Error(`sha256 校验失败（期望 ${pack.sha256.slice(0, 12)}…，实际 ${actual.slice(0, 12)}…）`);
-      }
-      fs.renameSync(tmp, dest);
-    } catch (err) {
-      try { fs.rmSync(tmp, { force: true }); } catch {}
-      throw err;
+    if (this.env.XIAOYU_ASSETS_MIRROR === 'off') return [direct];
+    const custom = String(this.env.XIAOYU_ASSETS_MIRRORS || '').trim();
+    const mirrors = custom
+      ? custom.split(/[\s,]+/).filter(Boolean)
+      : ['https://gh-proxy.com', 'https://ghproxy.net'];
+    const urls = [];
+    for (const mirror of mirrors) {
+      const clean = mirror.replace(/\/+$/, '');
+      if (mirror.includes('{url}')) urls.push(mirror.replaceAll('{url}', direct));
+      else if (mirror.includes('{file}')) urls.push(mirror.replaceAll('{file}', pack.file));
+      else if (/^https?:\/\//i.test(mirror)) urls.push(`${clean}/${direct}`);
+      else urls.push(`${clean}/${pack.file}`);
     }
+    // 多源测速后选择更快的源；完整性由 size / sha256 校验保证。
+    urls.push(direct);
+    return [...new Set(urls.filter(Boolean))];
   }
 
   async _obtainArchive(pack, cachePath) {
@@ -335,23 +304,24 @@ export class AssetPackManager {
     }
     const urls = this._urlsFor(pack);
     if (!urls.length) throw new Error('没有可用的素材包下载地址（assets-meta.json 缺少 repo/releaseTag）');
-    let lastError = null;
-    for (const url of urls) {
-      try {
-        if (this.busy) {
-          this.busy.phase = 'downloading';
-          this.busy.received = 0;
-          this.busy.total = pack.size || 0;
-        }
-        await this._download(url, cachePath, pack);
-        lastError = null;
-        break;
-      } catch (err) {
-        lastError = err;
-        this.logger?.warn?.(`素材包 ${pack.id} 下载失败（${url}）：${err.message}`);
-      }
+    if (this.busy) {
+      this.busy.phase = 'downloading';
+      this.busy.received = 0;
+      this.busy.total = pack.size || 0;
     }
-    if (lastError) throw new Error(`下载失败：${lastError.message}`);
+    await downloadAssetPack({
+      urls,
+      dest: cachePath,
+      size: pack.size,
+      sha256: pack.sha256,
+      logger: this.logger,
+      onProgress: (received, total) => {
+        if (!this.busy) return;
+        this.busy.phase = 'downloading';
+        this.busy.received = received;
+        this.busy.total = total || pack.size || 0;
+      },
+    });
   }
 
   async _downloadAndExtract(pack) {

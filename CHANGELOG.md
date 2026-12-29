@@ -2,6 +2,18 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.13（2026-12-30）
+
+### 改进
+
+- 游戏素材包下载提速：下载前自动测速并优先使用最快的可用源；支持 HTTP Range 的安装包按 1 MiB 分片、默认 4 路并发，断线后从已下载分片续传；连续 30 秒无新数据自动换源（`gh-proxy.com` → `ghproxy.net` → GitHub 直连）。
+- 新增 `XIAOYU_ASSETS_MIRRORS` 自定义镜像列表（空格/逗号分隔，支持 `{url}`、`{file}` 占位）；`XIAOYU_ASSETS_BASE_URL` 与 `XIAOYU_ASSETS_MIRROR=off` 保持原有语义。
+- 下载仍校验大小与 sha256；失败保留分片供续传；素材包内容与安装位置不变。
+
+### 验证
+
+- 新增 `tests/asset-download.test.mjs`（分片计划、多源测速、分片失败换源续传、源列表配置）；`npm test` 全量 228 项通过。
+
 ## 0.4.12（2026-12-30）
 
 ### 改进

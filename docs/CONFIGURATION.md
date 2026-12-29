@@ -34,8 +34,9 @@
 | `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`，DSH 插件模式默认 `$DSH_HOME/plugin-data/xiaoyu-bot`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
-| `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发）；省略时按 `scripts/assets-meta.json` 的 repo/tag 走 GitHub Release |
-| `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 关闭 `gh-proxy.com` 镜像优先（默认先镜像、失败再直连 GitHub） |
+| `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发，优先级最高）；省略时按 `scripts/assets-meta.json` 的 repo/tag 从多个镜像与 GitHub Release 下载 |
+| `XIAOYU_ASSETS_MIRRORS` | 主进程素材下载 | 自定义镜像列表（空白或逗号分隔）：`{url}` 替换为原始 GitHub 地址、`{file}` 替换为文件名；以 `http(s)://` 开头的项会把原始地址接在后面；默认候选源为 `gh-proxy.com`、`ghproxy.net` 与直连 |
+| `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 只用 GitHub 直连（默认 `on`：下载前测速选源，支持 Range 的包分片并发、断点续传、30 秒无新数据换源） |
 | `XIAOYU_ASSETS_CACHE_DIR` | `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
 | `XIAOYU_CARD_ART` | 主进程 | 旧版兼容：未在控制台固定背景时按名称指定的内置卡片背景（如 `20261219-maid-gaming`）；控制台设置优先，未设时随机 |
 | `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用；可被控制台页面保存的凭据覆盖） |

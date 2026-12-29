@@ -6,7 +6,7 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.4.8 已上线**（2026-12-29 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 状态：**0.4.10 已上线**（2026-12-29 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -19,7 +19,7 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.4.8 已可用）
+## 现在能做什么（0.4.10 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
@@ -84,7 +84,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 dsh plugin --profile web add xiaoyu-bot
 ```
 
-安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。DSH「设置 → 小鱼机器人」和插件页「设置」里还有「QQ 接入」页，可一键打开控制台 QQ 接入页，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。DSH「设置 → 小鱼机器人」和插件页「设置」里现在直接提供「外观」「指令卡片背景」「管理员口令」「QQ 接入」四个设置页：外观与卡片背景、管理员口令通过 DSH 宿主插件的本地桥接读写控制台配置，不需要先打开控制台或保持登录；QQ 接入页仍可一键打开控制台 QQ 接入页，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
 
 ### VPS / Linux 服务器一键安装（systemd）
 

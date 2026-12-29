@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   PROJECT_ROOT,
   ACCESS_ID_RE,
+  DEFAULTS,
   defaultConfigPath,
   loadConfig,
   loadOfficialCredentials,
@@ -45,6 +46,7 @@ const WEB_DIR = path.join(HERE, 'web');
 const SESSION_COOKIE = 'yc_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const CARD_ART_BODY_LIMIT = Math.ceil(MAX_CARD_ART_BYTES * 4 / 3) + 64 * 1024;
+const HOST_TOKEN_HEADER = 'x-xiaoyu-host-token';
 
 function readPackageVersion(root) {
   try {
@@ -264,6 +266,7 @@ export async function createApp({
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
+  const hostToken = String(env.XIAOYU_BOT_HOST_TOKEN || '');
   if (adminToken) config.server.adminToken = adminToken;
   if (host) config.server.host = host;
   if (port !== undefined) config.server.port = port;
@@ -737,6 +740,49 @@ export async function createApp({
     };
   }
 
+  function applySettingsPatch(body) {
+    if (!body || typeof body !== 'object') return;
+    if (body.brand && typeof body.brand === 'object') {
+      config.brand = { ...config.brand, ...validateBrand(body.brand) };
+    }
+    if (body.theme && typeof body.theme === 'object') {
+      config.theme = sanitizeTheme({ ...config.theme, ...body.theme });
+    }
+    if (body.command && typeof body.command === 'object') {
+      config.command.prefixes = sanitizePrefixes(body.command.prefixes);
+    }
+    if (body.features && typeof body.features === 'object') {
+      if (typeof body.features.mockChat === 'boolean') config.features.mockChat = body.features.mockChat;
+    }
+    saveConfig(resolvedConfigPath, config);
+  }
+
+  // State exposed to the DSH host plugin over the private loopback host-token
+  // route. Card-art URLs require the console session cookie, so the client
+  // loads image bytes through the host RPC bridge instead.
+  function hostState() {
+    const state = apiState();
+    const stripUrl = ({ url, ...rest }) => rest;
+    return {
+      version: state.version,
+      brand: state.brand,
+      theme: state.theme,
+      command: { prefixes: state.command.prefixes },
+      features: state.features,
+      auth: state.auth,
+      cardArt: {
+        ...state.cardArt,
+        builtin: state.cardArt.builtin.map(stripUrl),
+        custom: state.cardArt.custom.map(stripUrl),
+      },
+      defaults: {
+        brand: DEFAULTS.brand,
+        theme: DEFAULTS.theme,
+        prefixes: DEFAULTS.command.prefixes,
+      },
+    };
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://localhost');
     let pathname;
@@ -772,6 +818,128 @@ export async function createApp({
     }
 
     if (pathname.startsWith('/api/')) {
+      if (pathname.startsWith('/api/host/')) {
+        const supplied = String(req.headers[HOST_TOKEN_HEADER] || '');
+        if (!hostToken || !supplied || !safeEqual(supplied, hostToken)) {
+          return sendJson(res, 403, { ok: false, error: '宿主凭据无效' });
+        }
+        if (pathname === '/api/host/state' && method === 'GET') {
+          return sendJson(res, 200, { ok: true, state: hostState() });
+        }
+        if (pathname === '/api/host/settings' && method === 'POST') {
+          try {
+            applySettingsPatch(await readBody(req));
+            return sendJson(res, 200, { ok: true, state: hostState() });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        if (pathname === '/api/host/admin-token' && method === 'POST') {
+          try {
+            const body = await readBody(req);
+            const currentToken = String(body.currentToken ?? '');
+            const newToken = String(body.newToken ?? '');
+            if (config.server.adminToken && !safeEqual(currentToken, config.server.adminToken)) {
+              await new Promise((r) => setTimeout(r, 120));
+              return sendJson(res, 400, { ok: false, error: '当前口令不正确' });
+            }
+            if (newToken.length < 8 || newToken.length > 256) {
+              return sendJson(res, 400, { ok: false, error: '新口令长度需为 8 到 256 个字符' });
+            }
+            if (newToken !== newToken.trim()) {
+              return sendJson(res, 400, { ok: false, error: '新口令不能以空格开头或结尾' });
+            }
+            if (config.server.adminToken && safeEqual(newToken, currentToken)) {
+              return sendJson(res, 400, { ok: false, error: '新口令不能和当前口令相同' });
+            }
+            const tmp = `${adminTokenFile}.tmp-${process.pid}`;
+            fs.writeFileSync(tmp, newToken + '\n', { mode: 0o600 });
+            fs.renameSync(tmp, adminTokenFile);
+            try { fs.chmodSync(adminTokenFile, 0o600); } catch {}
+            config.server.adminToken = newToken;
+            tokenSource = 'file';
+            sessions.clear();
+            saveSessionsToDisk();
+            log.info('管理员口令已修改');
+            return sendJson(res, 200, { ok: true, changed: true, state: hostState() });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        if (pathname === '/api/host/card-art/config' && method === 'POST') {
+          try {
+            config.cardArt = parseCardArtSettings(await readBody(req, 64 * 1024));
+            saveConfig(resolvedConfigPath, config);
+            return sendJson(res, 200, { ok: true, state: hostState() });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        if (pathname === '/api/host/card-art/upload' && method === 'POST') {
+          try {
+            const body = await readBody(req, CARD_ART_BODY_LIMIT);
+            const uploaded = saveCustomCardArt({ name: body.name, dataUrl: body.dataUrl });
+            return sendJson(res, 200, {
+              ok: true,
+              uploaded: { id: uploaded.id, name: uploaded.name, bytes: uploaded.bytes },
+              state: hostState(),
+            });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        if (pathname === '/api/host/card-art/remove' && method === 'POST') {
+          try {
+            const body = await readBody(req);
+            const rawId = typeof body?.id === 'string' ? body.id.trim() : '';
+            const removed = rawId.startsWith('builtin:') ? removeBuiltinCardArt(rawId) : removeCustomCardArt(rawId);
+            let configChanged = false;
+            if (config.cardArt.selectedId === removed.id) {
+              config.cardArt.selectedId = '';
+              if (config.cardArt.mode === 'fixed') config.cardArt.mode = 'random';
+              configChanged = true;
+            }
+            if (removed.kind === 'builtin' && Array.isArray(config.cardArt.disabledBuiltin)) {
+              const next = config.cardArt.disabledBuiltin.filter((name) => name !== removed.name);
+              if (next.length !== config.cardArt.disabledBuiltin.length) {
+                config.cardArt.disabledBuiltin = next;
+                configChanged = true;
+              }
+            }
+            if (configChanged) saveConfig(resolvedConfigPath, config);
+            return sendJson(res, 200, { ok: true, removed, state: hostState() });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        if (pathname === '/api/host/card-art/restore' && method === 'POST') {
+          try {
+            const body = await readBody(req);
+            const restored = restoreBuiltinCardArt(body?.id);
+            return sendJson(res, 200, { ok: true, restored, state: hostState() });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        if (pathname === '/api/host/card-art/image' && method === 'GET') {
+          const rawId = String(url.searchParams.get('id') || '');
+          const kind = rawId.startsWith('builtin:') ? 'builtin' : rawId.startsWith('custom:') ? 'custom' : '';
+          if (!kind) return sendJson(res, 400, { ok: false, error: '背景编号格式不对' });
+          const file = getCardArtFile(kind, rawId.slice(rawId.indexOf(':') + 1));
+          if (!file) return sendJson(res, 404, { ok: false, error: '背景图片不存在' });
+          try {
+            const bytes = fs.readFileSync(file.filePath);
+            return sendJson(res, 200, {
+              ok: true,
+              mime: file.mime,
+              dataUrl: `data:${file.mime};base64,${bytes.toString('base64')}`,
+            });
+          } catch (err) {
+            return sendJson(res, 500, { ok: false, error: err.message });
+          }
+        }
+        return sendJson(res, 404, { ok: false, error: '接口不存在' });
+      }
       if (pathname === '/api/setup' && method === 'POST') {
         if (config.server.adminToken) {
           return sendJson(res, 409, { ok: false, error: '管理员口令已经设置，请直接登录' });
@@ -994,20 +1162,7 @@ export async function createApp({
       }
 
       if (pathname === '/api/settings' && method === 'POST') {
-        const body = await readBody(req);
-        if (body.brand && typeof body.brand === 'object') {
-          config.brand = { ...config.brand, ...validateBrand(body.brand) };
-        }
-        if (body.theme && typeof body.theme === 'object') {
-          config.theme = sanitizeTheme({ ...config.theme, ...body.theme });
-        }
-        if (body.command && typeof body.command === 'object') {
-          config.command.prefixes = sanitizePrefixes(body.command.prefixes);
-        }
-        if (body.features && typeof body.features === 'object') {
-          if (typeof body.features.mockChat === 'boolean') config.features.mockChat = body.features.mockChat;
-        }
-        saveConfig(resolvedConfigPath, config);
+        applySettingsPatch(await readBody(req));
         return sendJson(res, 200, apiState());
       }
 

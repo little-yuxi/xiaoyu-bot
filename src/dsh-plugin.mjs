@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -10,9 +9,6 @@ const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 8730;
 const HEALTH_POLL_MS = 400;
 const DSH_DATA_SUBDIR = path.join('plugin-data', 'xiaoyu-bot');
-const HOST_TOKEN_FILE = 'host-token';
-export const HOST_RPC_CHANNEL = '/xiaoyu-bot';
-const HOST_TOKEN_HEADER = 'x-xiaoyu-host-token';
 
 function warn(message) {
   console.warn(`[xiaoyu-bot] ${message}`);
@@ -129,99 +125,6 @@ async function isHealthy(baseUrl) {
   }
 }
 
-export function ensureHostToken(dataDir) {
-  fs.mkdirSync(dataDir, { recursive: true });
-  const tokenPath = path.join(dataDir, HOST_TOKEN_FILE);
-  try {
-    const existing = fs.readFileSync(tokenPath, 'utf8').trim();
-    if (existing.length >= 32) {
-      try { fs.chmodSync(tokenPath, 0o600); } catch {}
-      return existing;
-    }
-  } catch {}
-  const token = crypto.randomBytes(32).toString('hex');
-  const tempPath = `${tokenPath}.tmp-${process.pid}`;
-  fs.writeFileSync(tempPath, `${token}\n`, { mode: 0o600 });
-  fs.renameSync(tempPath, tokenPath);
-  try { fs.chmodSync(tokenPath, 0o600); } catch {}
-  return token;
-}
-
-function hostBridgeRequest(endpoint, payload) {
-  const body = payload && typeof payload === 'object' ? payload : {};
-  switch (endpoint) {
-    case 'state':
-      return { method: 'GET', path: '/api/host/state' };
-    case 'saveSettings':
-      return { method: 'POST', path: '/api/host/settings', body };
-    case 'setAdminToken':
-      return { method: 'POST', path: '/api/host/admin-token', body };
-    case 'cardArtConfig':
-      return { method: 'POST', path: '/api/host/card-art/config', body };
-    case 'cardArtUpload':
-      return { method: 'POST', path: '/api/host/card-art/upload', body };
-    case 'cardArtRemove':
-      return { method: 'POST', path: '/api/host/card-art/remove', body };
-    case 'cardArtRestore':
-      return { method: 'POST', path: '/api/host/card-art/restore', body };
-    case 'cardArtImage': {
-      const id = typeof body.id === 'string' ? body.id : '';
-      return { method: 'GET', path: `/api/host/card-art/image?id=${encodeURIComponent(id)}` };
-    }
-    default:
-      return null;
-  }
-}
-
-export function createHostRpcHandler({ baseUrl, getToken, fetchImpl = globalThis.fetch }) {
-  const root = String(baseUrl).replace(/\/+$/, '');
-  return async function handleHostRpc(endpoint, payload, signal) {
-    try {
-      const token = await getToken();
-      if (!token) {
-        return { ok: false, error: { code: 'XIAOYU_HOST_TOKEN_MISSING', message: '宿主桥接凭据还没准备好' } };
-      }
-      const request = hostBridgeRequest(endpoint, payload);
-      if (!request) {
-        return { ok: false, error: { code: 'XIAOYU_RPC_UNKNOWN', message: `未知的小鱼机器人接口：${String(endpoint)}` } };
-      }
-      const headers = { [HOST_TOKEN_HEADER]: token };
-      const init = { method: request.method, headers, signal };
-      if (request.body !== undefined) {
-        headers['content-type'] = 'application/json';
-        init.body = JSON.stringify(request.body);
-      }
-      const response = await fetchImpl(`${root}${request.path}`, init);
-      let data = null;
-      try { data = await response.json(); } catch {}
-      if (!response.ok) {
-        return {
-          ok: false,
-          error: {
-            code: `XIAOYU_HTTP_${response.status}`,
-            message: (data && data.error) || `小鱼机器人返回 ${response.status}`,
-          },
-        };
-      }
-      if (!data || data.ok === false) {
-        return {
-          ok: false,
-          error: { code: 'XIAOYU_API_ERROR', message: (data && data.error) || '小鱼机器人返回了失败结果' },
-        };
-      }
-      return { ok: true, value: data };
-    } catch (error) {
-      return {
-        ok: false,
-        error: {
-          code: error && error.name === 'AbortError' ? 'XIAOYU_ABORTED' : 'XIAOYU_BRIDGE_FAILED',
-          message: (error && error.message) || String(error),
-        },
-      };
-    }
-  };
-}
-
 export const inject = [];
 
 export function apply(ctx, config = {}) {
@@ -240,12 +143,6 @@ export function apply(ctx, config = {}) {
   const baseUrl = `http://${localHost}:${port}`;
   const autoStart = config.autoStart !== false;
   const waitMs = Math.min(Math.max(Number(config.waitMs) || 20000, 1000), 120000);
-  const runtime = resolveRuntimePaths({ config, env: process.env, installRoot });
-  let hostToken = '';
-  const getHostToken = () => {
-    if (!hostToken) hostToken = ensureHostToken(runtime.dataDir);
-    return hostToken;
-  };
 
   let stopped = false;
   let child = null;
@@ -273,28 +170,6 @@ export function apply(ctx, config = {}) {
 
   ctx.on('dispose', cleanup);
 
-  try {
-    if (typeof ctx.inject === 'function') {
-      ctx.inject(['connection'], (connectionCtx) => {
-        const connection = connectionCtx && connectionCtx.connection;
-        const rpc = connection && connection.rpc;
-        if (!rpc || typeof rpc.handle !== 'function') {
-          warn('connection.rpc.handle is unavailable; DSH settings bridge disabled.');
-          return;
-        }
-        const handler = createHostRpcHandler({ baseUrl, getToken: getHostToken });
-        const register = () => rpc.handle(HOST_RPC_CHANNEL, handler, { authority: 'loopback' });
-        if (typeof connectionCtx.effect === 'function') {
-          connectionCtx.effect(register);
-        } else {
-          register();
-        }
-      });
-    }
-  } catch (error) {
-    warn(`failed to register DSH RPC bridge: ${error.message}`);
-  }
-
   if (!autoStart) {
     info(`autoStart disabled; console is expected at ${baseUrl}/console/`);
     return;
@@ -317,6 +192,7 @@ export function apply(ctx, config = {}) {
       return;
     }
     if (stopped) return;
+    const runtime = resolveRuntimePaths({ config, env: process.env, installRoot });
     const migrated = await migrateLegacyRuntimeFiles({
       installRoot,
       dataDir: runtime.dataDir,
@@ -337,11 +213,6 @@ export function apply(ctx, config = {}) {
       XIAOYU_BOT_DATA_DIR: runtime.dataDir,
       XIAOYU_BOT_CONFIG: runtime.configPath,
     };
-    try {
-      env.XIAOYU_BOT_HOST_TOKEN = getHostToken();
-    } catch (error) {
-      warn(`failed to prepare host bridge token: ${error.message}`);
-    }
     const adminToken = process.env.XIAOYU_BOT_ADMIN_TOKEN || process.env.MIYOUCABIN_ADMIN_TOKEN;
     if (adminToken) env.XIAOYU_BOT_ADMIN_TOKEN = adminToken;
 

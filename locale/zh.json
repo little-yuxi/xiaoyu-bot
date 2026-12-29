@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "小鱼机器人 XiaoyuBot",
-    "description": "在 DSH 里启动和停止小鱼机器人，提供 QQ 接入设置页和网页控制台；接入前自动检查其他 QQ 插件，避免同一个 QQ 号被抢。",
+    "description": "在 DSH 里启动和停止小鱼机器人，提供控制台连接入口和网页控制台；接入前自动检查其他 QQ 插件，避免同一个 QQ 号被抢。",
     "detail": "docs/DSH_PLUGIN.md"
   }
 }

@@ -5,6 +5,7 @@ import { createReadStream } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { writeJsonAtomic } from './storage.mjs';
 import { clearPluginAssetRoots, setPluginAssetRoot } from './asset-roots.mjs';
+import { tarExtractArgs } from './tar.mjs';
 
 export const GAME_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'];
 export const ASSET_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe'];
@@ -78,7 +79,7 @@ function runTar(archive, dest) {
   return new Promise((resolve, reject) => {
     let child;
     try {
-      child = spawn('tar', ['-xzf', archive, '-C', dest], { stdio: ['ignore', 'ignore', 'pipe'] });
+      child = spawn('tar', tarExtractArgs(archive, dest), { stdio: ['ignore', 'ignore', 'pipe'] });
     } catch (err) {
       reject(new Error(`解压素材包需要系统 tar 命令：${err.message}`));
       return;

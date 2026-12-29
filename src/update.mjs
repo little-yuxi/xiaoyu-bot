@@ -4,6 +4,7 @@ import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { spawnSync } from 'node:child_process';
+import { tarExtractArgs } from './tar.mjs';
 
 export const UPDATE_JOB_FILE = 'update-job.json';
 export const ACTIVE_UPDATE_STATUSES = new Set([
@@ -273,7 +274,7 @@ export function extractRelease({ archivePath, manifest, installDir }) {
   fs.mkdirSync(releases, { recursive: true });
   const tmp = path.join(releases, `.tmp-${process.pid}-${Date.now()}`);
   fs.mkdirSync(tmp, { recursive: true });
-  const r = spawnSync('tar', ['-xzf', archivePath, '-C', tmp], { encoding: 'utf8' });
+  const r = spawnSync('tar', tarExtractArgs(archivePath, tmp), { encoding: 'utf8' });
   if (r.status !== 0) {
     fs.rmSync(tmp, { recursive: true, force: true });
     throw new Error(`解压更新包失败: ${(r.stderr || r.stdout || '').trim()}`);

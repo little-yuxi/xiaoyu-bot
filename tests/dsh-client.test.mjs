@@ -35,28 +35,31 @@ test('client module registers a DSH settings page with only stable services', ()
     assert.equal(name, 'react');
     return fakeReact;
   });
-  assert.deepEqual(Array.from(mod.inject), ['connection', 'slots', 'remote']);
+  assert.deepEqual(Array.from(mod.inject), ['slots', 'remote']);
 
-  let injectedSlot;
-  let registered;
+  const injectedSlots = [];
+  const registrations = [];
   mod.apply({
     slots: {
       inject(slot, callback) {
-        injectedSlot = slot;
+        injectedSlots.push(slot);
         return callback();
       },
       register(options, component) {
-        registered = { options, component };
+        registrations.push({ options, component });
         return () => {};
       },
     },
     remote: { pluginManager: {} },
   });
-  assert.equal(injectedSlot, 'settings.section');
-  assert.equal(registered.options.name, 'settings.section');
-  assert.equal(registered.options.id, 'xiaoyu-bot');
-  assert.equal(registered.options.label(), '小鱼机器人');
-  assert.equal(typeof registered.component, 'function');
+  assert.deepEqual(injectedSlots, ['settings.section', 'plugins.bundle.config']);
+  const section = registrations.find((entry) => entry.options.name === 'settings.section');
+  const bundleConfig = registrations.find((entry) => entry.options.name === 'plugins.bundle.config');
+  assert.equal(section.options.id, 'xiaoyu-bot');
+  assert.equal(section.options.label(), '小鱼机器人');
+  assert.equal(typeof section.component, 'function');
+  assert.equal(bundleConfig.options.key, 'xiaoyu-bot');
+  assert.equal(typeof bundleConfig.component, 'function');
 });
 
 test('QQ plugin detection finds enabled conflicts but not xiaoyu-bot itself', () => {
@@ -78,7 +81,6 @@ test('QQ plugin detection finds enabled conflicts but not xiaoyu-bot itself', ()
 
 test('package exposes the client entry, matching DSH icon, and console avatar file', () => {
   assert.equal(packageJson.exports['./client'], './client.js');
-  assert.equal(packageJson.exports['./host'], './src/dsh-plugin.mjs');
   assert.equal(packageJson.exports['./icon'], './icon.jpg');
   assert.equal(packageJson.exports['./package.json'], './package.json');
   assert.equal(packageJson.icon, 'icon.jpg');
@@ -88,22 +90,6 @@ test('package exposes the client entry, matching DSH icon, and console avatar fi
   assert.ok(fs.existsSync(path.join(ROOT, 'icon.jpg')));
   assert.ok(fs.statSync(path.join(ROOT, 'icon.jpg')).size <= 256 * 1024);
   assert.ok(fs.existsSync(path.join(ROOT, 'src/web/icons/avatar.jpg')));
-  const patch = fs.readFileSync(path.join(ROOT, 'cordis.patch.yml'), 'utf8');
-  assert.match(patch, /name: xiaoyu-bot\/host/);
-});
-
-test('console prefixes and appearance form helpers handle list input', () => {
-  const spec = loadClientModule();
-  const mod = spec.factory(() => fakeReact);
-  assert.deepEqual(Array.from(mod.__test.parsePrefixes('~, /，\n！, !')), ['~', '/', '！', '!']);
-  const form = mod.__test.appearanceFromHost({
-    brand: { name: '小鱼', englishName: 'Xiaoyu', tagline: '标语', footer: '页脚' },
-    theme: { accent: '#112233', background: '#ffffff', surface: '#fafafa', text: '#222222', radius: 18 },
-    command: { prefixes: ['~', '/'] },
-  });
-  assert.equal(form.brandName, '小鱼');
-  assert.equal(form.radius, '18');
-  assert.equal(form.prefixes, '~, /');
 });
 
 test('DSH overview document is written in Chinese and mentions the QQ settings entry', () => {

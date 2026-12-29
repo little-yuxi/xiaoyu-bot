@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { tarExtractArgs } from '../src/tar.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META_FILE = path.join(ROOT, 'scripts', 'assets-meta.json');
@@ -107,7 +108,7 @@ function extractPack(archive, pack) {
   const tmp = path.join(ROOT, '.tmp-assets-extract');
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  const tar = spawnSync('tar', ['-xzf', archive, '-C', tmp], { stdio: 'inherit' });
+  const tar = spawnSync('tar', tarExtractArgs(archive, tmp), { stdio: 'inherit' });
   if (tar.error) throw new Error(`解压素材包失败，需要系统 tar 命令：${tar.error.message}`);
   if (tar.status !== 0) throw new Error(`解压素材包失败，tar 退出码 ${tar.status}`);
   try {

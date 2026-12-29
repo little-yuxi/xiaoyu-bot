@@ -10,6 +10,7 @@ const APP_RELEASES_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/lat
 const LOGIN_FINEPRINT = '首次打开会先设置管理员口令；也可以用环境变量 XIAOYU_BOT_ADMIN_TOKEN 作为初始口令。';
 const SETUP_FINEPRINT = '首次使用：输入两次管理员口令，至少 8 位；保存后自动进入控制台。口令只保存在本机 data/admin-token（0600）。';
 const SETUP_BLOCKED_FINEPRINT = '还没有管理员口令。首次设置只允许在本机或局域网打开控制台时进行；也可以先设置环境变量 XIAOYU_BOT_ADMIN_TOKEN 再重启。';
+const DEFAULT_ONEBOT_WS_URL = 'ws://127.0.0.1:3001';
 // The Android console shell exposes WebToApk inside its WebView. The download
 // button is pointless there, while it must stay visible in regular browsers.
 const isConsoleApp = typeof window.WebToApk !== 'undefined';
@@ -679,7 +680,7 @@ function renderQQForm() {
   updateQQModeCopy(type);
   f.appId.value = state.adapter?.appId || '';
   f.appSecret.value = '';
-  f.wsUrl.value = state.adapter?.wsUrl || '';
+  f.wsUrl.value = state.adapter?.wsUrl || DEFAULT_ONEBOT_WS_URL;
   f.accessToken.value = '';
   f.clearAccessToken.checked = false;
   f.allowedUsers.value = (state.access?.allowedUsers || []).join('\n');

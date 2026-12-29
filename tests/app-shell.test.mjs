@@ -48,7 +48,7 @@ test('控制台包含下载 App 入口、弹窗与当前 APK 资产地址', () =
   assert.match(html, /aria-modal="true"/);
   assert.match(html, /当前安装包版本/);
   assert.match(html, /releases\/latest/);
-  assert.match(html, /console\.js\?v=20261229setup/);
+  assert.match(html, /console\.js\?v=20261230wsfill/);
 
   const script = read('src/web/console.js');
   assert.match(script, /releases\/latest\/download\/xiaoyu-bot-console\.apk/);
@@ -67,4 +67,10 @@ test('控制台包含下载 App 入口、弹窗与当前 APK 资产地址', () =
   assert.match(css, /\.top-actions \.download-app/);
   assert.match(css, /html\.in-console-app #downloadAppBtn/);
   assert.match(css, /\.app-download-qr-box\.is-unavailable/);
+});
+
+test('控制台 QQ 接入未保存地址时自动填入本机 NapCat 默认地址', () => {
+  const script = read('src/web/console.js');
+  assert.ok(script.includes("const DEFAULT_ONEBOT_WS_URL = 'ws://127.0.0.1:3001';"));
+  assert.ok(script.includes('f.wsUrl.value = state.adapter?.wsUrl || DEFAULT_ONEBOT_WS_URL;'));
 });

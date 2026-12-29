@@ -30,8 +30,8 @@
 | `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时，第一次打开控制台会要求设置口令，不再自动生成随机口令 |
 | `XIAOYU_BOT_HOME` | 一键安装、看护进程（`cli supervise`）、`cli update` | 受管安装目录（VPS 安装脚本设为 `/opt/xiaoyu-bot`）；`supervise` 从 `<home>/.env` 读取环境变量，默认 `<home>/config.json` 与 `<home>/data`，并把 `XIAOYU_BOT_HOME`/`XIAOYU_BOT_CONFIG`/`XIAOYU_BOT_DATA_DIR` 传给子进程。未设置时受管命令默认 `~/.xiaoyu-bot/app` |
-| `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径；未设置时，受管布局默认 `<安装目录>/config.json`，直接运行默认 `<项目根>/config.json` |
-| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
+| `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径；未设置时，受管布局默认 `<安装目录>/config.json`，直接运行默认 `<项目根>/config.json`，DSH 插件模式默认 `<数据目录>/config.json` |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`，DSH 插件模式默认 `$DSH_HOME/plugin-data/xiaoyu-bot`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发）；省略时按 `scripts/assets-meta.json` 的 repo/tag 走 GitHub Release |

@@ -27,7 +27,9 @@ dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 安装后有两个入口：
 
 - **DSH「设置 → 小鱼机器人」**，以及插件页里小鱼机器人的「设置」页，都会显示「QQ 接入」设置页；
-- 小鱼机器人自己的网页控制台：`http://127.0.0.1:8730/console/`。没有设置 `XIAOYU_BOT_ADMIN_TOKEN` 时，第一次打开控制台会先要求设置管理员口令（保存在数据目录的 `data/admin-token`）。
+- 小鱼机器人自己的网页控制台：`http://127.0.0.1:8730/console/`。没有设置 `XIAOYU_BOT_ADMIN_TOKEN` 时，第一次打开控制台会先要求设置管理员口令（保存在数据目录的 `admin-token`）。
+
+插件默认把数据目录放在 DSH 数据目录下：`$DSH_HOME/plugin-data/xiaoyu-bot`（`DSH_HOME` 默认是 `~/.dsh`），配置文件是其中的 `config.json`。也可以用插件配置或环境变量 `XIAOYU_BOT_DATA_DIR`、`XIAOYU_BOT_CONFIG` 指定其他位置。从旧版升级时，如果包目录里还留着旧的 `data/` 或 `config.json`，首次启动会把它们迁移到新位置，不会覆盖新位置已有文件。
 
 ## 怎么接 QQ
 
@@ -56,8 +58,8 @@ DSH 插件只负责托管小鱼进程，不内置 QQ 协议。小鱼必须接入
 | `xiaoyuBotDir` | `XIAOYU_BOT_DIR` 或本包目录 | 包含 `src/cli.mjs` 的小鱼机器人目录；旧键 `miyoucabinDir` 和旧环境变量 `MIYOUCABIN_DIR`、`YUCABIN_DIR` 仍然兼容 |
 | `host` | `XIAOYU_BOT_HOST` 或 `127.0.0.1` | 小鱼机器人 HTTP 服务监听地址 |
 | `port` | `XIAOYU_BOT_PORT` 或 `8730` | 控制台和接口端口 |
-| `dataDir` | `XIAOYU_BOT_DATA_DIR` 或 `data/` | 数据目录 |
-| `configPath` | `XIAOYU_BOT_CONFIG` 或 `config.json` | 配置文件路径 |
+| `dataDir` | `XIAOYU_BOT_DATA_DIR` 或 `$DSH_HOME/plugin-data/xiaoyu-bot` | 数据目录；默认放在插件包外面，更新插件时不会被占用或覆盖 |
+| `configPath` | `XIAOYU_BOT_CONFIG` 或 `<dataDir>/config.json` | 配置文件路径 |
 | `autoStart` | `true` | 设为 `false` 时只保留插件、不自动启动子进程 |
 | `inheritStdio` | `false` | 是否把小鱼子进程的输出转发到 DSH 进程 |
 | `waitMs` | `20000` | 等待 `/healthz` 就绪的毫秒数（限制在 1000 到 120000 之间） |
@@ -67,6 +69,7 @@ DSH 插件只负责托管小鱼进程，不内置 QQ 协议。小鱼必须接入
 ## 说明与限制
 
 - 如果在配置的地址和端口上已经有健康的小鱼机器人，插件不会重复启动第二个。
+- 子进程的工作目录固定在数据目录（不在插件包内），所以 Windows 上更新插件时不会因为进程占着包目录而卡住。0.4.8 及更早版本仍会占着包目录；从旧版第一次升级到 0.4.9 时，请先在 DSH 插件页停用小鱼机器人（或完全退出 DSH）再更新。
 - 插件只管理本机进程。使用远端小鱼机器人时，请单独运行那台服务并在浏览器里访问它的控制台；本插件不代理远端流量。
 - 端口被占用时会给出警告，但不会阻止 DSH 加载。
 - 如果改过控制台的 `host` 或 `port`，设置页默认的 `http://127.0.0.1:8730/console/#qq` 按钮不会自动跟着变，请直接访问实际地址。

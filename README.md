@@ -84,7 +84,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 dsh plugin --profile web add xiaoyu-bot
 ```
 
-安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH「设置 → 小鱼机器人」和插件页「设置」里还有「QQ 接入」页，可一键打开控制台 QQ 接入页，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。DSH「设置 → 小鱼机器人」和插件页「设置」里还有「QQ 接入」页，可一键打开控制台 QQ 接入页，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
 
 ### VPS / Linux 服务器一键安装（systemd）
 

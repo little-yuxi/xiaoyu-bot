@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 8730;
 const HEALTH_POLL_MS = 400;
+const DSH_DATA_SUBDIR = path.join('plugin-data', 'xiaoyu-bot');
 
 function warn(message) {
   console.warn(`[xiaoyu-bot] ${message}`);
@@ -18,6 +20,100 @@ function info(message) {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function firstValue(...values) {
+  return values.find((value) => value !== undefined && value !== null && String(value).trim() !== '');
+}
+
+export function isInsideDirectory(parent, child) {
+  const relative = path.relative(path.resolve(parent), path.resolve(child));
+  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
+}
+
+export function resolveRuntimePaths({ config = {}, env = process.env, installRoot = PACKAGE_ROOT } = {}) {
+  const explicitDataDir = firstValue(
+    config.dataDir,
+    env.XIAOYU_BOT_DATA_DIR,
+    env.XIAOYU_BOT_DATA,
+    env.MIYOUCABIN_DATA_DIR,
+    env.MIYOUCABIN_DATA,
+    env.YUCABIN_DATA_DIR,
+    env.YUCABIN_DATA,
+  );
+  const explicitConfigPath = firstValue(
+    config.configPath,
+    env.XIAOYU_BOT_CONFIG,
+    env.MIYOUCABIN_CONFIG,
+    env.YUCABIN_CONFIG,
+  );
+  const dshHome = path.resolve(firstValue(env.DSH_HOME) || path.join(os.homedir(), '.dsh'));
+  const dataDir = explicitDataDir ? path.resolve(String(explicitDataDir)) : path.join(dshHome, DSH_DATA_SUBDIR);
+  const configPath = explicitConfigPath ? path.resolve(String(explicitConfigPath)) : path.join(dataDir, 'config.json');
+  return {
+    dshHome,
+    dataDir,
+    configPath,
+    legacyDataDir: path.join(installRoot, 'data'),
+    legacyConfigPath: path.join(installRoot, 'config.json'),
+    explicitDataDir: Boolean(explicitDataDir),
+    explicitConfigPath: Boolean(explicitConfigPath),
+  };
+}
+
+export function resolveChildCwd({ installRoot = PACKAGE_ROOT, dataDir, dshHome, home = os.homedir() } = {}) {
+  for (const candidate of [dataDir, dshHome, home, os.tmpdir()]) {
+    if (candidate && !isInsideDirectory(installRoot, candidate)) return path.resolve(candidate);
+  }
+  return path.resolve(os.tmpdir());
+}
+
+export async function migrateLegacyRuntimeFiles({
+  installRoot = PACKAGE_ROOT,
+  dataDir,
+  configPath,
+  migrateData = true,
+  migrateConfig = true,
+} = {}) {
+  const legacyDataDir = path.join(installRoot, 'data');
+  const legacyConfigPath = path.join(installRoot, 'config.json');
+  const result = { migratedData: false, migratedConfig: false };
+
+  if (migrateData && dataDir && path.resolve(legacyDataDir) !== path.resolve(dataDir) && fs.existsSync(legacyDataDir)) {
+    try {
+      fs.mkdirSync(path.dirname(dataDir), { recursive: true });
+      if (!fs.existsSync(dataDir)) {
+        try {
+          fs.renameSync(legacyDataDir, dataDir);
+        } catch {
+          await fs.promises.cp(legacyDataDir, dataDir, { recursive: true, force: false, errorOnExist: false });
+        }
+      } else {
+        await fs.promises.cp(legacyDataDir, dataDir, { recursive: true, force: false, errorOnExist: false });
+      }
+      result.migratedData = true;
+    } catch (error) {
+      warn(`failed to migrate legacy data to ${dataDir}: ${error.message}`);
+    }
+  }
+
+  if (
+    migrateConfig
+    && configPath
+    && path.resolve(legacyConfigPath) !== path.resolve(configPath)
+    && fs.existsSync(legacyConfigPath)
+    && !fs.existsSync(configPath)
+  ) {
+    try {
+      fs.mkdirSync(path.dirname(configPath), { recursive: true });
+      fs.copyFileSync(legacyConfigPath, configPath);
+      result.migratedConfig = true;
+    } catch (error) {
+      warn(`failed to migrate legacy config to ${configPath}: ${error.message}`);
+    }
+  }
+
+  return result;
 }
 
 async function isHealthy(baseUrl) {
@@ -96,20 +192,32 @@ export function apply(ctx, config = {}) {
       return;
     }
     if (stopped) return;
+    const runtime = resolveRuntimePaths({ config, env: process.env, installRoot });
+    const migrated = await migrateLegacyRuntimeFiles({
+      installRoot,
+      dataDir: runtime.dataDir,
+      configPath: runtime.configPath,
+      migrateData: !runtime.explicitDataDir,
+      migrateConfig: !runtime.explicitConfigPath,
+    });
+    if (migrated.migratedData || migrated.migratedConfig) {
+      info(`migrated legacy runtime files to ${runtime.dataDir}`);
+    }
+    fs.mkdirSync(runtime.dataDir, { recursive: true });
+    const cwd = resolveChildCwd({ installRoot, dataDir: runtime.dataDir, dshHome: runtime.dshHome });
+    fs.mkdirSync(cwd, { recursive: true });
     const env = {
       ...process.env,
       XIAOYU_BOT_HOST: host,
       XIAOYU_BOT_PORT: String(port),
+      XIAOYU_BOT_DATA_DIR: runtime.dataDir,
+      XIAOYU_BOT_CONFIG: runtime.configPath,
     };
-    const dataDir = config.dataDir ?? process.env.XIAOYU_BOT_DATA_DIR ?? process.env.MIYOUCABIN_DATA_DIR;
-    if (dataDir) env.XIAOYU_BOT_DATA_DIR = path.resolve(String(dataDir));
-    const configPath = config.configPath ?? process.env.XIAOYU_BOT_CONFIG ?? process.env.MIYOUCABIN_CONFIG;
-    if (configPath) env.XIAOYU_BOT_CONFIG = path.resolve(String(configPath));
     const adminToken = process.env.XIAOYU_BOT_ADMIN_TOKEN || process.env.MIYOUCABIN_ADMIN_TOKEN;
     if (adminToken) env.XIAOYU_BOT_ADMIN_TOKEN = adminToken;
 
     const launched = spawn(process.execPath, [cliPath, 'start'], {
-      cwd: installRoot,
+      cwd,
       env,
       stdio: config.inheritStdio === true ? 'inherit' : ['ignore', 'ignore', 'inherit'],
     });

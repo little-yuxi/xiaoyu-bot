@@ -93,7 +93,8 @@ test('DSH overview document is written in Chinese and mentions the QQ settings e
   const doc = fs.readFileSync(path.join(ROOT, 'docs/DSH_PLUGIN.md'), 'utf8');
   assert.match(doc, /# 小鱼机器人的 DSH 插件/);
   assert.match(doc, /QQ 接入/);
-  assert.match(doc, /data\/admin-token/);
+  assert.match(doc, /plugin-data\/xiaoyu-bot/);
+  assert.match(doc, /admin-token/);
   assert.doesNotMatch(doc, /^# XiaoyuBot as a DSH plugin/);
 });
 

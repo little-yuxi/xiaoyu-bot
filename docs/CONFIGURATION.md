@@ -18,7 +18,7 @@
 ### 控制台保存行为
 
 - 控制台「自定义」保存品牌、主题、指令前缀等，插件开关保存 `plugins.disabled`；写回的是 `XIAOYU_BOT_CONFIG` 指向的文件（默认 `config.json`）。
-- `server.adminToken` **不会**写回配置 JSON；生效口令按「启动参数（测试）> 数据目录 `admin-token` > `XIAOYU_BOT_ADMIN_TOKEN`（兼容旧 `YUCABIN_ADMIN_TOKEN`）> 配置文件/自动生成」确定。控制台「自定义 → 管理员口令」可修改口令（8–256 位），写入 `<数据目录>/admin-token`（0600）并立即生效，其他登录会话失效；想改回由环境变量接管，删除该文件后重启。
+- `server.adminToken` **不会**写回配置 JSON；生效口令按「启动参数（测试）> 数据目录 `admin-token` > `XIAOYU_BOT_ADMIN_TOKEN`（兼容旧 `YUCABIN_ADMIN_TOKEN`）> 配置文件」确定；以上都没有时不会自动生成随机口令，第一次打开控制台会要求设置管理员口令（8–256 位）。控制台「自定义 → 管理员口令」可修改口令，写入 `<数据目录>/admin-token`（0600）并立即生效，其他登录会话失效；想改回由环境变量接管，删除该文件后重启。
 - 控制台「QQ 接入」页会更新 `adapter.type` / `adapter.wsUrl` / `adapter.accessToken` 与 `access` 白名单并写回 `config.json`（文件权限 0600），切换立即生效；token 留空表示保持已有值，要清空需勾选「清除已保存的访问 token」。其他页面的保存会保留磁盘上已有的 token，不会覆盖或清空它；不要把真实 token 提交到公开仓库。
 - 保存会把当前生效配置（管理员令牌除外）写回文件；建议长期不变的放 `config.json`，机器相关差异放 `.env` / 系统环境变量。
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | `XIAOYU_BOT_HOST` | 主进程（`start`/`dev`） | `127.0.0.1`；对外提供服务时改成 `0.0.0.0` |
 | `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
-| `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时首次生成随机口令 |
+| `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时，第一次打开控制台会要求设置口令，不再自动生成随机口令 |
 | `XIAOYU_BOT_HOME` | 一键安装、看护进程（`cli supervise`）、`cli update` | 受管安装目录（VPS 安装脚本设为 `/opt/xiaoyu-bot`）；`supervise` 从 `<home>/.env` 读取环境变量，默认 `<home>/config.json` 与 `<home>/data`，并把 `XIAOYU_BOT_HOME`/`XIAOYU_BOT_CONFIG`/`XIAOYU_BOT_DATA_DIR` 传给子进程。未设置时受管命令默认 `~/.xiaoyu-bot/app` |
 | `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径；未设置时，受管布局默认 `<安装目录>/config.json`，直接运行默认 `<项目根>/config.json` |
 | `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
@@ -156,7 +156,7 @@ node src\cli.mjs start
 ## 5. 常见配置问题
 
 - **改了端口访问不了**：确认 `XIAOYU_BOT_PORT` 没被占用，防火墙/安全组放行，反向代理指到同一端口。
-- **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `XIAOYU_BOT_ADMIN_TOKEN`，都没有会重新生成。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
+- **管理员口令忘了**：查看 `<数据目录>/admin-token`；若文件不存在则看 `XIAOYU_BOT_ADMIN_TOKEN`，都没有时第一次打开控制台会要求重新设置口令（不再自动生成）。改完口令后旧环境变量不再生效，需删除 `admin-token` 才会重新采用环境变量。
 - **控制台设置重启后丢失**：确认 `XIAOYU_BOT_CONFIG` 指向的路径可写；Docker 用命名卷 `/data`（见 [DEPLOY.md](DEPLOY.md)）。
 - **保存「QQ 接入」后连不上**：看页面的最近错误和「测试连接」结果；OneBot 地址必须以 `ws://` 或 `wss://` 开头，端口与 token 要和 NapCat 的正向 WebSocket 服务器一致；官方机器人要确认已执行 `npm install`、已在控制台填写 AppID / AppSecret（或设置了 `XIAOYU_BOT_APP_ID` / `XIAOYU_BOT_APP_SECRET`）、机器人已被添加到对应 QQ 并启用相应事件权限；页面保存后立即生效，无需重启。要临时回演练模式，点「使用演练模式」后再保存即可。
 - **Docker 里改了配置没生效**：检查 `deploy/.env` 是否随 compose 传入（`--env-file`），以及命名卷中的 `/data/config.json`。

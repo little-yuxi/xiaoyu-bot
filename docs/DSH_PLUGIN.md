@@ -1,57 +1,73 @@
-# XiaoyuBot as a DSH plugin
+# 小鱼机器人的 DSH 插件
 
-This package is also a DeepSeek Harness bundle. Installing it adds a host plugin
-that starts a local XiaoyuBot process, waits until `/healthz` answers, and stops the
-process when the plugin is unloaded.
+小鱼机器人（XiaoyuBot）本身是可独立运行的 QQ 群插件平台。安装这个包后，它同时作为 DeepSeek Harness（DSH）的宿主插件运行：DSH 启动时拉起小鱼机器人进程并等待 `/healthz` 就绪，停用或卸载插件时停止该进程。
 
-## Use
+当前支持的 DSH 版本：`^0.3.0-rc.2 || ^0.4.0-rc.1`。
+
+## 安装
+
+在 DSH 的插件页选择「添加插件 → 安装第三方插件」，填入包名：
+
+```text
+xiaoyu-bot
+```
+
+也可以在命令行里安装：
+
+```sh
+dsh plugin --profile web add xiaoyu-bot
+```
+
+如果 npm 暂时装不上，原有的 GitHub 地址仍可使用：
 
 ```sh
 dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
 ```
 
-从 GitHub 仓库安装时，默认只启用基础菜单，不会自动下载素材；游戏素材按游戏拆成 5 个包，在控制台「插件 → 游戏素材包」按需下载（或主人私聊 `~下载 原神`）。如果需要开发/CI 一次性全量拉取，可在 XiaoyuBot 目录运行 `node scripts/fetch-assets.mjs`。
+安装后有两个入口：
 
-Then open the XiaoyuBot console at `http://127.0.0.1:8730/console/`. The first
-administrator token is stored in `data/admin-token` under the XiaoyuBot directory
-unless `XIAOYU_BOT_ADMIN_TOKEN` is set.
+- **DSH「设置 → 小鱼机器人」**，以及插件页里小鱼机器人的「设置」页，都会显示「QQ 接入」设置页；
+- 小鱼机器人自己的网页控制台：`http://127.0.0.1:8730/console/`。没有设置 `XIAOYU_BOT_ADMIN_TOKEN` 时，第一次打开控制台会先要求设置管理员口令（保存在数据目录的 `data/admin-token`）。
 
-## QQ protocol prerequisite
+## 怎么接 QQ
 
-The DSH plugin only hosts the XiaoyuBot process. It does not implement the QQ
-protocol itself. To connect to QQ, install [NapCat](https://github.com/NapNeko/NapCatQQ)
-(or any other OneBot 11 forward WebSocket implementation), log in with the bot QQ
-account, enable a WebSocket server (for example `ws://127.0.0.1:3001`), and set
-`adapter.wsUrl` plus the required allowlist in `config.json`. See the “接入 QQ”
-section in the repository README for the step-by-step walkthrough.
+DSH 插件只负责托管小鱼进程，不内置 QQ 协议。小鱼必须接入 QQ 才能接收消息。
 
-If another XiaoyuBot process is already healthy on the configured address and port,
-the plugin does not start a second one. In both cases the plugin does not touch
-the console's data files directly.
+1. 打开 DSH「设置 → 小鱼机器人」，点「打开控制台 · QQ 接入」，会直接跳到控制台的 QQ 接入页（`http://127.0.0.1:8730/console/#qq`）。
+2. 在控制台按页面提示选一种接入方式：
+   - **NapCat 一键接入**（Windows、Ubuntu / Debian Linux x64）：页面会下载并启动 NapCat，显示二维码，用机器人 QQ 小号扫码登录；
+   - **手动填 OneBot**：已有 NapCat 或其他 OneBot 11 正向 WebSocket 实现时，填写 WebSocket 地址和白名单；
+   - **腾讯官方机器人**：填写 AppID 和 AppSecret，不需要 NapCat。
 
-## Configuration
+如果 DSH 里还装了其他 QQ 相关插件，设置页会自动检查并提示冲突，给出三种分工：
 
-The plugin accepts these fields in its DSH plugin row configuration:
+- **让小鱼接管这个 QQ**：确认后由设置页停用旧插件，再用同一个 QQ 号登录小鱼；
+- **给小鱼另一个 QQ 号**：旧插件不动；
+- **共用现有 NapCat / OneBot**：旧插件继续运行，小鱼连接同一个 OneBot WebSocket（前提是旧插件已经开了这个连接）。
 
-| Field | Default | Meaning |
+同一个 QQ 号不要同时被两套机器人连接，否则可能出现一条消息回复两次，或者互相顶号。设置页只会提示，不会自动停用其他插件；点确认后才会停用。
+
+## 配置
+
+插件行配置支持以下字段：
+
+| 字段 | 默认值 | 说明 |
 |---|---|---|
-| `xiaoyuBotDir` | `XIAOYU_BOT_DIR` or this package directory | Directory containing `src/cli.mjs`；旧键 `miyoucabinDir` 与旧环境变量 `MIYOUCABIN_DIR` / `YUCABIN_DIR` 仍兼容 |
-| `host` | `XIAOYU_BOT_HOST` or `127.0.0.1` | Address the XiaoyuBot HTTP server listens on |
-| `port` | `XIAOYU_BOT_PORT` or `8730` | Console/API port |
-| `dataDir` | `XIAOYU_BOT_DATA_DIR` or `data/` | XiaoyuBot data directory |
-| `configPath` | `XIAOYU_BOT_CONFIG` or `config.json` | XiaoyuBot configuration file |
-| `autoStart` | `true` | Set to `false` to disable automatic process start |
-| `inheritStdio` | `false` | Pipe the child's stdout/stderr into the DSH process |
-| `waitMs` | `20000` | How long to wait for `/healthz` |
+| `xiaoyuBotDir` | `XIAOYU_BOT_DIR` 或本包目录 | 包含 `src/cli.mjs` 的小鱼机器人目录；旧键 `miyoucabinDir` 和旧环境变量 `MIYOUCABIN_DIR`、`YUCABIN_DIR` 仍然兼容 |
+| `host` | `XIAOYU_BOT_HOST` 或 `127.0.0.1` | 小鱼机器人 HTTP 服务监听地址 |
+| `port` | `XIAOYU_BOT_PORT` 或 `8730` | 控制台和接口端口 |
+| `dataDir` | `XIAOYU_BOT_DATA_DIR` 或 `data/` | 数据目录 |
+| `configPath` | `XIAOYU_BOT_CONFIG` 或 `config.json` | 配置文件路径 |
+| `autoStart` | `true` | 设为 `false` 时只保留插件、不自动启动子进程 |
+| `inheritStdio` | `false` | 是否把小鱼子进程的输出转发到 DSH 进程 |
+| `waitMs` | `20000` | 等待 `/healthz` 就绪的毫秒数（限制在 1000 到 120000 之间） |
 
-Secrets such as `XIAOYU_BOT_ADMIN_TOKEN` should be supplied through the environment,
-not committed to a repository or pasted into a shared config file.
+密钥（例如 `XIAOYU_BOT_ADMIN_TOKEN`）应通过环境变量提供，不要写进仓库或共享配置文件。
 
-## Limitations
+## 说明与限制
 
-- The plugin manages one local process. If you use a remote XiaoyuBot server, run
-  that server separately and point your browser at it; this plugin does not proxy
-  remote traffic.
-- Port conflicts are reported as a warning and do not prevent DSH from loading.
-- XiaoyuBot itself is licensed under Apache-2.0, with the official.miyoushe plugin under AGPL-3.0-only. Installing this plugin runs
-  XiaoyuBot's source on your machine with your permissions.
+- 如果在配置的地址和端口上已经有健康的小鱼机器人，插件不会重复启动第二个。
+- 插件只管理本机进程。使用远端小鱼机器人时，请单独运行那台服务并在浏览器里访问它的控制台；本插件不代理远端流量。
+- 端口被占用时会给出警告，但不会阻止 DSH 加载。
+- 如果改过控制台的 `host` 或 `port`，设置页默认的 `http://127.0.0.1:8730/console/#qq` 按钮不会自动跟着变，请直接访问实际地址。
+- 小鱼机器人本体使用 Apache-2.0 许可，`official.miyoushe` 插件使用 AGPL-3.0-only 许可。安装插件会在你的机器上以你的权限运行小鱼机器人的源码。

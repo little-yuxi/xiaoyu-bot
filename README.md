@@ -74,17 +74,17 @@ node src/cli.mjs start
 
 Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。首次启动只会加载基础插件，不会自动下载任何素材；需要游戏功能时在控制台「插件 → 游戏素材包」里按游戏点下载（公共底座约 10.8 MB，原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20.0 MB、星布谷地约 244.3 MB），或主人私聊发 `~下载 原神`。
 
-启动后打开 <http://127.0.0.1:8730/console/>。没设置口令时，首次启动会在 `data/admin-token` 生成一个管理员口令（Windows 用 `type data\admin-token` 查看），用它登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~游戏包` 体验（默认只开基础菜单，想玩骰子先在「插件」页启用 `official.dice`），适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
+启动后打开 <http://127.0.0.1:8730/console/>。如果既没有设置 `XIAOYU_BOT_ADMIN_TOKEN`，数据目录里也没有 `admin-token`，第一次打开控制台时会先让你设置管理员口令（输入两遍，8～256 位），保存后自动登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~游戏包` 体验（默认只开基础菜单，想玩骰子先在「插件」页启用 `official.dice`），适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
 
 素材包按需下载：默认只启用基础菜单，游戏素材不会在启动时自动下载；装好对应游戏的素材包后，相关游戏插件会自动启用（旧版已装的全量素材也会被识别）。
 
-完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。Windows 电脑和 Ubuntu/Debian Linux x64 主机可以在控制台「QQ 接入」页直接点「一键接入 QQ」下载并启动 NapCat（按机器人所在系统自动选择物料），扫码登录后自动接上，并记住该 QQ 让下次启动自动快速登录。也可以直接在 DeepSeek Harness 里托管：
+完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。Windows 电脑和 Ubuntu/Debian Linux x64 主机可以在控制台「QQ 接入」页直接点「一键接入 QQ」下载并启动 NapCat（按机器人所在系统自动选择物料），扫码登录后自动接上，并记住该 QQ 让下次启动自动快速登录。也可以在 DeepSeek Harness（DSH）里托管（npm 包名 `xiaoyu-bot`）：
 
 ```bash
-dsh plugin --profile web add github:little-yuxi/xiaoyu-bot
+dsh plugin --profile web add xiaoyu-bot
 ```
 
-安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat，并在控制台「QQ 接入」页（或 `config.json`）填写连接信息。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH「设置 → 小鱼机器人」和插件页「设置」里还有「QQ 接入」页，可一键打开控制台 QQ 接入页，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
 
 ### VPS / Linux 服务器一键安装（systemd）
 
@@ -191,7 +191,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 | 路径 | 内容 |
 |---|---|
 | `config.json`（或 `XIAOYU_BOT_CONFIG`） | 基础配置；控制台「自定义」与插件开关会保存到这里（不写管理员令牌；保留磁盘上已有的 `adapter.accessToken`）；「QQ 接入」页会更新 `adapter` 与 `access`（含 token，0600） |
-| `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN` |
+| `data/admin-token`（位于 `XIAOYU_BOT_DATA_DIR`） | 管理员口令（0600）；可由控制台修改，存在时优先于 `XIAOYU_BOT_ADMIN_TOKEN`；两者都没有时，第一次打开控制台会要求设置口令 |
 | `data/napcat/`（一键接入时） | Windows 一键接入下载的 NapCat 便携版；`data/napcat/linux/` 为 Linux x64 的便携 QQ + NapCat。配置：`webui.json`（仅 127.0.0.1:6099，0600）、`onebot11.json`（启用本机 127.0.0.1:3001 的 OneBot 11 WS 服务器）、`profile/`（QQNT 独立的登录数据目录，不和桌面 QQ 共用登录库） |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261228logs">
+  <link rel="stylesheet" href="/console/console.css?v=20261229setup">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -22,9 +22,11 @@
       <p class="muted" id="loginTagline">可自托管、插件化的 QQ 群生活助理平台</p>
       <label class="sr-only" for="tokenInput">管理员口令</label>
       <input id="tokenInput" name="token" type="password" placeholder="输入管理员口令" autocomplete="current-password" required>
-      <button type="submit" class="primary wide">进入控制台</button>
+      <label class="sr-only" for="tokenConfirmInput">再输入一次口令</label>
+      <input id="tokenConfirmInput" name="confirmToken" type="password" placeholder="再输入一次口令" autocomplete="new-password" hidden disabled>
+      <button type="submit" class="primary wide" id="loginSubmitBtn">进入控制台</button>
       <p id="loginError" class="form-error" role="alert"></p>
-      <p class="fineprint">口令来自数据目录的 admin-token；首次启动可用环境变量 XIAOYU_BOT_ADMIN_TOKEN 设置初始口令。</p>
+      <p class="fineprint" id="loginFineprint">首次打开会先设置管理员口令；也可以用环境变量 XIAOYU_BOT_ADMIN_TOKEN 作为初始口令。</p>
     </form>
   </div>
 
@@ -450,6 +452,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261228logs"></script>
+  <script type="module" src="/console/console.js?v=20261229setup"></script>
 </body>
 </html>

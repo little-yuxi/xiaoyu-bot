@@ -2,6 +2,50 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.8（2026-12-29）
+
+### 控制台
+
+- 首次打开不再自动生成随机管理员口令：没有 `data/admin-token`、没有 `XIAOYU_BOT_ADMIN_TOKEN`、也没有启动参数口令时，控制台显示「设置管理员口令」页面，输入两遍（8–256 位），保存到 `data/admin-token`（0600）并自动登录。
+- 首次设置只允许本机或局域网请求，拒绝代理转发和跨站请求；环境变量、已有口令与 VPS 安装流程的优先级保持不变。
+- 控制台登录页新增确认口令输入与首次设置提示；静态资源版本更新为 `20261229setup`，Service Worker 缓存升到 v22。
+
+### 文档
+
+- 更新 README、QUICKSTART、CONFIGURATION、SECURITY、DSH_PLUGIN、CLI 与 DSH 设置页中的初始口令说明。
+
+### 验证
+
+- 新增 `tests/setup.test.mjs`：首次设置、重启保留、代理/跨源限制、环境变量不触发设置、前端结构断言。`npm test` 全量 218 项通过。
+
+## 0.4.7（2026-12-29）
+
+### 修复
+
+- DSH 插件图标在部分 0.4.0 环境仍显示旧图标：在 `package.json` 顶层声明 `icon: icon.jpg` 并导出 `./package.json`，让 DSH 优先按声明的图标文件读取；`./icon` 与 `icon.svg` 同步换成控制台同款头像。
+- 新增 256px 的 `icon.jpg`（约 30KB，低于 DSH 图标 256KiB 上限），与控制台登录页使用同一张头像。
+
+### 验证
+
+- 更新 `tests/dsh-client.test.mjs` 的图标与包导出断言；`npm test` 214 项通过。
+
+## 0.4.6（2026-12-28）
+
+### DSH 插件
+
+- DSH 插件页「设置」和 DSH「设置 → 小鱼机器人」新增「QQ 接入」设置页：一键打开控制台 QQ 接入页（控制台支持 `#qq` 直达）；自动检查 DSH 里其他已启用的 QQ 相关插件，发现冲突时提供三种分工——让小鱼接管（确认后停用旧插件）、给小鱼另一个 QQ 号、共用现有 NapCat / OneBot。不会自动停用其他插件。
+- DSH 插件图标换成与控制台一致的头像（`src/web/icons/avatar.jpg`）；`docs/DSH_PLUGIN.md` 重写为中文，并更新安装方式、QQ 接入和冲突处理说明。
+- 新增 DSH 网页端 client 模块（`client.js`），只注入 `slots`、`remote`，同时兼容 DSH 0.3.0-rc.2 与 0.4.0-rc.1。
+- 控制台静态资源版本更新为 `20261228dshui`，Service Worker 缓存升到 v21。
+
+### 验证
+
+- 新增 `tests/dsh-client.test.mjs` 5 项：设置页注册、QQ 插件冲突识别、包导出与图标、中文概述、控制台 hash 直达；全量 `npm test` 214 项通过。
+
+## 0.4.5（2026-12-28）
+
+- 兼容 DSH 0.4.0-rc.1：`engines.dsh` 放宽为 `^0.3.0-rc.2 || ^0.4.0-rc.1`，重新发布 npm 包。
+
 ## 0.4.4（2026-12-28）
 
 ### 控制台

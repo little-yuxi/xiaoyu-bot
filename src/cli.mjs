@@ -184,7 +184,7 @@ async function main() {
     const app = await createApp();
     const host = app.config.server.host || '127.0.0.1';
     console.log(`\n请在浏览器打开 http://${host}:${app.port}/console/`);
-    console.log(`首次启动管理员令牌在 ${path.join(app.dataDir, 'admin-token')}，或通过 XIAOYU_BOT_ADMIN_TOKEN 设置。\n`);
+    console.log('第一次打开控制台时会要求设置管理员口令（保存在 data/admin-token）；也可以通过 XIAOYU_BOT_ADMIN_TOKEN 设置初始口令。\n');
     let stopping = false;
     const stop = async () => {
       if (stopping) return;

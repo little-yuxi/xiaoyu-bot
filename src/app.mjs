@@ -98,6 +98,38 @@ function isSameOriginRequest(req) {
   return parsed.host.toLowerCase() === hostHeader.toLowerCase();
 }
 
+function normalizeSocketAddress(value) {
+  const text = String(value || '').trim().toLowerCase();
+  return text.startsWith('::ffff:') ? text.slice(7) : text;
+}
+
+function isPrivateOrLoopbackAddress(value) {
+  const addr = normalizeSocketAddress(value);
+  if (!addr) return false;
+  if (addr === '::1' || addr === 'localhost' || addr.endsWith('.localhost')) return true;
+  if (/^127\./.test(addr) || /^10\./.test(addr) || /^192\.168\./.test(addr)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(addr)) return true;
+  if (/^fe[89ab][0-9a-f]:/.test(addr) || /^f[cd][0-9a-f]{2}:/.test(addr)) return true;
+  return false;
+}
+
+function isLocalSetupRequest(req) {
+  if (!isSameOriginRequest(req)) return false;
+  for (const header of ['x-forwarded-for', 'x-real-ip', 'forwarded', 'via', 'x-forwarded-host', 'cf-connecting-ip']) {
+    if (req.headers[header]) return false;
+  }
+  if (!isPrivateOrLoopbackAddress(req.socket?.remoteAddress)) return false;
+  const hostHeader = String(req.headers.host || '').trim();
+  if (!hostHeader) return false;
+  let hostname;
+  try {
+    hostname = new URL(`http://${hostHeader}`).hostname;
+  } catch {
+    return false;
+  }
+  return isPrivateOrLoopbackAddress(hostname.replace(/^\[|\]$/g, ''));
+}
+
 function readBody(req, limit = 1_000_000) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -249,17 +281,26 @@ export async function createApp({
   if (adminToken) {
     config.server.adminToken = String(adminToken);
     tokenSource = 'explicit';
-  } else if (fs.existsSync(adminTokenFile)) {
-    config.server.adminToken = fs.readFileSync(adminTokenFile, 'utf8').trim();
-    tokenSource = 'file';
-  } else if (env.XIAOYU_BOT_ADMIN_TOKEN || env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN) {
-    config.server.adminToken = String(env.XIAOYU_BOT_ADMIN_TOKEN || env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN);
-    tokenSource = 'env';
-  } else if (!config.server.adminToken) {
-    config.server.adminToken = crypto.randomBytes(24).toString('hex');
-    fs.writeFileSync(adminTokenFile, config.server.adminToken + '\n', { mode: 0o600 });
-    try { fs.chmodSync(adminTokenFile, 0o600); } catch {}
-    tokenSource = 'generated';
+  } else {
+    let fileToken = '';
+    let hasTokenFile = false;
+    try {
+      hasTokenFile = fs.existsSync(adminTokenFile);
+      if (hasTokenFile) fileToken = fs.readFileSync(adminTokenFile, 'utf8').trim();
+    } catch {}
+    const envToken = String(env.XIAOYU_BOT_ADMIN_TOKEN || env.MIYOUCABIN_ADMIN_TOKEN || env.YUCABIN_ADMIN_TOKEN || '');
+    if (hasTokenFile) {
+      config.server.adminToken = fileToken;
+      tokenSource = fileToken ? 'file' : 'setup';
+    } else if (envToken) {
+      config.server.adminToken = envToken;
+      tokenSource = 'env';
+    } else if (config.server.adminToken) {
+      tokenSource = 'config';
+    } else {
+      config.server.adminToken = '';
+      tokenSource = 'setup';
+    }
   }
   const logBuffer = createLogBuffer({ capacity: 500 });
   const log = attachLogBuffer(logger || defaultCreateLogger(), logBuffer);
@@ -619,9 +660,20 @@ export async function createApp({
   }
 
   function requireAuth(req, res) {
+    if (!config.server.adminToken) {
+      sendJson(res, 401, { ok: false, error: '请先登录', setupRequired: true, setupAllowed: isLocalSetupRequest(req) });
+      return false;
+    }
     if (getSession(req)) return true;
     sendJson(res, 401, { ok: false, error: '请先登录' });
     return false;
+  }
+
+  function issueSessionCookie() {
+    const sid = crypto.randomBytes(24).toString('hex');
+    sessions.set(sessionStoreKey(sid), Date.now() + SESSION_TTL_MS);
+    saveSessionsToDisk();
+    return `${SESSION_COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`;
   }
 
   function publicStats() {
@@ -720,18 +772,44 @@ export async function createApp({
     }
 
     if (pathname.startsWith('/api/')) {
+      if (pathname === '/api/setup' && method === 'POST') {
+        if (config.server.adminToken) {
+          return sendJson(res, 409, { ok: false, error: '管理员口令已经设置，请直接登录' });
+        }
+        if (!isLocalSetupRequest(req)) {
+          return sendJson(res, 403, { ok: false, error: '首次设置口令仅允许在本机或局域网进行；也可以用 XIAOYU_BOT_ADMIN_TOKEN 设置初始口令后重启' });
+        }
+        const body = await readBody(req, 64 * 1024);
+        if (config.server.adminToken) {
+          return sendJson(res, 409, { ok: false, error: '管理员口令已经设置，请直接登录' });
+        }
+        const newToken = String(body.token ?? '');
+        if (newToken.length < 8 || newToken.length > 256) {
+          return sendJson(res, 400, { ok: false, error: '口令长度需为 8 到 256 个字符' });
+        }
+        if (newToken !== newToken.trim()) {
+          return sendJson(res, 400, { ok: false, error: '口令不能以空格开头或结尾' });
+        }
+        const tmp = `${adminTokenFile}.tmp-${process.pid}`;
+        fs.writeFileSync(tmp, newToken + '\n', { mode: 0o600 });
+        fs.renameSync(tmp, adminTokenFile);
+        try { fs.chmodSync(adminTokenFile, 0o600); } catch {}
+        config.server.adminToken = newToken;
+        tokenSource = 'file';
+        sessions.clear();
+        log.info('已通过控制台完成首次管理员口令设置');
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': issueSessionCookie() });
+      }
       if (pathname === '/api/login' && method === 'POST') {
+        if (!config.server.adminToken) {
+          return sendJson(res, 409, { ok: false, error: '还没有设置管理员口令，请先在控制台完成首次设置', setupRequired: true, setupAllowed: isLocalSetupRequest(req) });
+        }
         const body = await readBody(req);
         if (!safeEqual(body.token, config.server.adminToken)) {
           await new Promise((r) => setTimeout(r, 120));
           return sendJson(res, 401, { ok: false, error: '口令不对' });
         }
-        const sid = crypto.randomBytes(24).toString('hex');
-        sessions.set(sessionStoreKey(sid), Date.now() + SESSION_TTL_MS);
-        saveSessionsToDisk();
-        return sendJson(res, 200, { ok: true }, {
-          'Set-Cookie': `${SESSION_COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
-        });
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': issueSessionCookie() });
       }
       if (pathname === '/api/logout' && method === 'POST') {
         const cookies = parseCookies(req.headers.cookie || '');
@@ -1086,7 +1164,7 @@ export async function createApp({
   const address = server.address();
   const actualPort = typeof address === 'object' && address ? address.port : config.server.port;
   log.info(`小鱼机器人已启动：http://${config.server.host}:${actualPort}/console/`);
-  if (tokenSource === 'generated') log.info(`初始管理员令牌已写入 ${adminTokenFile}`);
+  if (tokenSource === 'setup') log.info('还没有管理员口令：请打开控制台完成首次设置（仅本机或局域网允许）');
 
   return {
     config,

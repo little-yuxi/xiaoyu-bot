@@ -7,13 +7,22 @@ const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 const APP_DOWNLOAD_VERSION = '0.2.0-preview';
 const APP_DOWNLOAD_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk';
 const APP_RELEASES_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest';
+const LOGIN_FINEPRINT = '首次打开会先设置管理员口令；也可以用环境变量 XIAOYU_BOT_ADMIN_TOKEN 作为初始口令。';
+const SETUP_FINEPRINT = '首次使用：输入两次管理员口令，至少 8 位；保存后自动进入控制台。口令只保存在本机 data/admin-token（0600）。';
+const SETUP_BLOCKED_FINEPRINT = '还没有管理员口令。首次设置只允许在本机或局域网打开控制台时进行；也可以先设置环境变量 XIAOYU_BOT_ADMIN_TOKEN 再重启。';
 // The Android console shell exposes WebToApk inside its WebView. The download
 // button is pointless there, while it must stay visible in regular browsers.
 const isConsoleApp = typeof window.WebToApk !== 'undefined';
 if (isConsoleApp) document.documentElement.classList.add('in-console-app');
 
+const TAB_NAMES = ['home', 'qq', 'plugins', 'pages', 'settings', 'update', 'logs'];
+function tabFromHash() {
+  const hash = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+  return TAB_NAMES.includes(hash) ? hash : '';
+}
+
 let state = null;
-let activeTab = 'home';
+let activeTab = tabFromHash() || 'home';
 let toastTimer = null;
 let installPrompt = null;
 let appDownloadOpener = null;
@@ -24,6 +33,7 @@ let napcatBusy = false;
 let cardArtDraft = null;
 let cardArtUploading = false;
 let qqPick = 'mock';
+let setupMode = false;
 const UPDATE_ACTIVE_STATUSES = new Set([
   'queued', 'checking', 'downloading', 'verifying', 'extracting', 'preparing', 'restarting', 'healthcheck',
 ]);
@@ -78,8 +88,11 @@ async function api(path, opts = {}) {
   let data = null;
   try { data = await res.json(); } catch {}
   if (res.status === 401) {
-    showLogin();
-    throw new Error(data?.error || '请先登录');
+    if (data?.setupRequired) showSetup(data.setupAllowed === true);
+    else showLogin();
+    const err = new Error(data?.error || '请先登录');
+    err.setupRequired = data?.setupRequired === true;
+    throw err;
   }
   if (!res.ok || data?.ok === false) throw new Error(data?.error || `请求失败 HTTP ${res.status}`);
   return data;
@@ -211,6 +224,7 @@ function applyTheme(theme = {}) {
 
 function showLogin() {
   closeAppDownload({ restoreFocus: false });
+  setupMode = false;
   state = null;
   napcat = null;
   napcatQrShown = '';
@@ -224,9 +238,40 @@ function showLogin() {
     clearTimeout(updateReloadTimer);
     updateReloadTimer = null;
   }
+  const tokenInput = $('#tokenInput');
+  tokenInput.disabled = false;
+  tokenInput.placeholder = '输入管理员口令';
+  tokenInput.autocomplete = 'current-password';
+  const confirmInput = $('#tokenConfirmInput');
+  confirmInput.hidden = true;
+  confirmInput.disabled = true;
+  confirmInput.value = '';
+  const submit = $('#loginSubmitBtn');
+  submit.disabled = false;
+  submit.textContent = '进入控制台';
+  $('#loginFineprint').textContent = LOGIN_FINEPRINT;
   $('#appView').hidden = true;
   $('#loginView').hidden = false;
-  $('#tokenInput').focus();
+  tokenInput.focus();
+}
+
+function showSetup(allowed = true) {
+  showLogin();
+  setupMode = true;
+  const tokenInput = $('#tokenInput');
+  const confirmInput = $('#tokenConfirmInput');
+  tokenInput.value = '';
+  tokenInput.disabled = !allowed;
+  tokenInput.placeholder = allowed ? '设置管理员口令（8～256 位）' : '首次设置仅限本机或局域网';
+  tokenInput.autocomplete = 'new-password';
+  confirmInput.hidden = !allowed;
+  confirmInput.disabled = !allowed;
+  confirmInput.value = '';
+  const submit = $('#loginSubmitBtn');
+  submit.disabled = !allowed;
+  submit.textContent = allowed ? '保存口令并进入' : '首次设置需本机或局域网';
+  $('#loginFineprint').textContent = allowed ? SETUP_FINEPRINT : SETUP_BLOCKED_FINEPRINT;
+  if (allowed) tokenInput.focus();
 }
 
 function showApp() {
@@ -374,7 +419,8 @@ function renderSettings() {
   const hints = {
     env: '当前口令来自环境变量 XIAOYU_BOT_ADMIN_TOKEN；在这里修改后会写入 data/admin-token，并在之后优先于环境变量。',
     file: '口令保存在数据目录的 admin-token（0600）；修改后立即生效，其他登录会话会失效。',
-    generated: '首次启动已生成随机口令；可以在这里改成自己的口令，写入数据目录的 admin-token。',
+    generated: '当前口令由旧版本自动生成；可以在这里改成自己的口令，写入数据目录的 admin-token。',
+    setup: '还没有设置管理员口令；首次打开控制台时设置，设置后保存在数据目录的 admin-token（0600）。',
     explicit: '当前口令由启动参数指定；在这里修改后会写入数据目录的 admin-token。',
     config: '当前口令来自配置文件；建议在这里改成自己的口令，写入数据目录的 admin-token。',
   };
@@ -935,9 +981,18 @@ function renderAll() {
 }
 
 function switchTab(tab) {
+  if (!TAB_NAMES.includes(tab)) tab = 'home';
   activeTab = tab;
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
+  const nextHash = `#${tab}`;
+  if (window.location.hash !== nextHash) {
+    try {
+      window.history.replaceState(null, '', nextHash);
+    } catch {
+      window.location.hash = nextHash;
+    }
+  }
   if (tab === 'qq' && state) refreshNapcat();
   if (tab === 'update' && state) refreshUpdatePanel();
   if (tab === 'logs' && state) {
@@ -952,7 +1007,7 @@ async function loadState() {
     state = data;
     showApp();
   } catch (err) {
-    if (!/请先登录/.test(err.message)) showLogin();
+    if (!err.setupRequired && !/请先登录/.test(err.message)) showLogin();
     $('#loginError').textContent = '';
   }
 }
@@ -987,9 +1042,25 @@ function bindEvents() {
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('#loginError').textContent = '';
+    const tokenInput = $('#tokenInput');
+    const token = tokenInput.value;
     try {
-      await api('/api/login', { method: 'POST', body: JSON.stringify({ token: $('#tokenInput').value }) });
-      $('#tokenInput').value = '';
+      if (setupMode) {
+        const confirmInput = $('#tokenConfirmInput');
+        if (token.length < 8 || token.length > 256) {
+          $('#loginError').textContent = '口令长度需为 8 到 256 个字符';
+          return;
+        }
+        if (token !== confirmInput.value) {
+          $('#loginError').textContent = '两次输入的口令不一致';
+          return;
+        }
+        await api('/api/setup', { method: 'POST', body: JSON.stringify({ token }) });
+        confirmInput.value = '';
+      } else {
+        await api('/api/login', { method: 'POST', body: JSON.stringify({ token }) });
+      }
+      tokenInput.value = '';
       await loadState();
     } catch (err) {
       $('#loginError').textContent = err.message;
@@ -1539,6 +1610,12 @@ function hexToRgb(h) {
   if (!m) return null;
   return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
 }
+
+window.addEventListener('hashchange', () => {
+  if (!state) return;
+  const next = tabFromHash();
+  if (next && next !== activeTab) switchTab(next);
+});
 
 bindLogEvents();
 bindEvents();

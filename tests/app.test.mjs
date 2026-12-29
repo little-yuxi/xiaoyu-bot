@@ -250,7 +250,7 @@ test('XIAOYU_BOT_DATA_DIR 决定数据目录，优先于旧 XIAOYU_BOT_DATA', as
     logger,
   });
   try {
-    assert.equal(fs.existsSync(path.join(preferred, 'admin-token')), true);
+    assert.equal(fs.existsSync(path.join(preferred, 'admin-token')), false);
     assert.equal(fs.existsSync(path.join(legacy, 'admin-token')), false);
   } finally {
     await app.close();

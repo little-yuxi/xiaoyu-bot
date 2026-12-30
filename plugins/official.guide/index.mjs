@@ -19,7 +19,7 @@ function loadCards () {
 function missingPackNotice (game) {
   const label = PACK_LABELS[game] || ''
   const which = label ? `「${label}」的` : '游戏'
-  return `${which}素材包还没下载～可以在控制台「插件 → 游戏素材包」里下载，或者主人私聊发 ~下载 ${label || '游戏名'}，装好后再查攻略～`
+  return `${which}素材包还没下载～可以在控制台「插件」页的对应游戏分类里下载，或者主人私聊发 ~下载 ${label || '游戏名'}，装好后再查攻略～`
 }
 
 const GAME_NAMES = new Map([

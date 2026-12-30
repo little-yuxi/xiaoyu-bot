@@ -323,73 +323,100 @@ function renderStats() {
   $('#statCards').innerHTML = cards.map(([num, label]) => `<div class="stat"><div class="num">${html(num)}</div><div class="label">${html(label)}</div></div>`).join('');
 }
 
-function renderAssetPacks() {
-  const box = $('#assetPacksList');
+const PLUGIN_GROUP_DEFS = [
+  { pack: 'gs', title: '原神' },
+  { pack: 'sr', title: '崩坏：星穹铁道' },
+  { pack: 'zzz', title: '绝区零' },
+  { pack: 'xbgd', title: '星布谷地' },
+  { title: '今日热搜', plugins: ['official.hotnews'] },
+  { title: '通用插件', plugins: ['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe'] },
+];
+
+function renderPackCard(pack, ap) {
+  const tag = pack.installed ? '✅ 已安装' : (pack.installing ? '⏳ 下载中' : '⬇️ 未安装');
+  const size = `${pack.uncompressedText ? `${pack.uncompressedText}（解压后） · ` : ''}${pack.sizeText}`;
+  let action;
+  if (pack.installed) {
+    action = ap.operation ? '' : `<button type="button" class="ghost" data-pack-remove="${html(pack.id)}">卸载</button>`;
+  } else if (pack.installing) {
+    action = '<button type="button" class="primary" disabled>下载中…</button>';
+  } else {
+    action = `<button type="button" class="primary" data-pack-install="${html(pack.id)}" ${ap.operation ? 'disabled' : ''}>下载（${html(pack.sizeText)}）</button>`;
+  }
+  const deps = pack.deps && pack.deps.length ? ' · 自动装公共底座' : '';
+  return `<article class="plugin-card">
+    <div class="plugin-top">
+      <div><div class="plugin-title">${html(pack.name)}</div><div class="plugin-id">${html(pack.id)}${deps} · ${html(size)}</div></div>
+      <span class="tag">${tag}</span>
+    </div>
+    <p class="plugin-desc">${html(pack.description || '')}</p>
+    <div class="plugin-actions">${action}</div>
+  </article>`;
+}
+
+function renderPluginCard(p) {
+  const perms = (p.permissions || []).map((x) => `<span class="perm">${html(x)}</span>`).join('');
+  const pages = (p.pages || []).map((pg) => `<a href="${html(pg.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(pg.slug)}`)}" target="_blank" rel="noopener">${html(pg.title)} ↗</a>`).join('');
+  return `<article class="plugin-card">
+    <div class="plugin-top">
+      <div><div class="plugin-title">${html(p.name)}</div><div class="plugin-id">${html(p.id)} · v${html(p.version)}${p.author ? ` · ${html(p.author)}` : ''}</div></div>
+      <span class="tag">${p.enabled ? '已启用' : '已停用'}</span>
+    </div>
+    <p class="plugin-desc">${html(p.description || '暂无描述')}</p>
+    <div class="plugin-meta">${perms}${p.error ? `<span class="perm" style="color:#c23">加载错误：${html(p.error)}</span>` : ''}</div>
+    <div class="plugin-actions">
+      <label class="switch"><input type="checkbox" data-plugin-toggle="${html(p.id)}" ${p.enabled ? 'checked' : ''}><span class="track"></span>${p.enabled ? '已启用' : '已停用'}</label>
+      <div class="page-links">${pages}</div>
+    </div>
+  </article>`;
+}
+
+function renderPlugins() {
+  const box = $('#pluginGroups');
   const opEl = $('#assetPackOp');
   if (!box || !state) return;
-  const ap = state.assetPacks;
-  if (opEl) opEl.textContent = '';
-  if (!ap) { box.innerHTML = ''; return; }
-  if (ap.metaError) {
-    box.innerHTML = `<div class="empty">${html(ap.metaError)}</div>`;
-    return;
+  const ap = state.assetPacks || {};
+  if (opEl) opEl.textContent = ap.metaError || '';
+  const packs = new Map((ap.packs || []).map((p) => [p.id, p]));
+  const plugins = (state.plugins || []).filter((p) => !p.hidden && p.id !== 'official.menu');
+  const defs = PLUGIN_GROUP_DEFS.map((d) => ({ ...d, pluginIds: [...(d.plugins || [])] }));
+  const general = defs[defs.length - 1];
+  const known = new Set(defs.flatMap((d) => d.pluginIds));
+  for (const p of plugins) {
+    if (!known.has(p.id)) general.pluginIds.push(p.id);
   }
-  const packs = ap.packs || [];
-  box.innerHTML = packs.length ? packs.map((pack) => {
-    const tag = pack.installed ? '✅ 已安装' : (pack.installing ? '⏳ 下载中' : '⬇️ 未安装');
-    const size = `${pack.uncompressedText ? `${pack.uncompressedText}（解压后） · ` : ''}${pack.sizeText}`;
-    let action;
-    if (pack.installed) {
-      action = ap.operation ? '' : `<button type="button" class="ghost" data-pack-remove="${html(pack.id)}">卸载</button>`;
-    } else if (pack.installing) {
-      action = '<button type="button" class="primary" disabled>下载中…</button>';
-    } else {
-      action = `<button type="button" class="primary" data-pack-install="${html(pack.id)}" ${ap.operation ? 'disabled' : ''}>下载（${html(pack.sizeText)}）</button>`;
+  const groups = [];
+  const packGroups = [];
+  for (const d of defs) {
+    const cards = [];
+    if (d.pack) {
+      const pack = packs.get(d.pack);
+      if (pack) cards.push(renderPackCard(pack, ap));
     }
-    return `<article class="plugin-card">
-      <div class="plugin-top">
-        <div><div class="plugin-title">${html(pack.name)}</div><div class="plugin-id">${html(pack.id)}${pack.deps && pack.deps.length ? ' · 含公共底座依赖' : ''} · ${html(size)}</div></div>
-        <span class="tag">${tag}</span>
-      </div>
-      <p class="plugin-desc">${html(pack.description || '')}</p>
-      <div class="plugin-actions">${action}</div>
-    </article>`;
-  }).join('') : '<div class="empty">还没有配置素材包索引。</div>';
+    for (const id of d.pluginIds) {
+      const p = plugins.find((x) => x.id === id);
+      if (p) cards.push(renderPluginCard(p));
+    }
+    if (!cards.length) continue;
+    const group = `<div class="plugin-cat"><h3 class="plugin-cat-title">${html(d.title)}</h3><div class="plugin-grid">${cards.join('')}</div></div>`;
+    if (d.pack) packGroups.push(group);
+    else groups.push(group);
+  }
+  if (packGroups.length) groups.unshift(`<div class="plugin-cat-row">${packGroups.join('')}</div>`);
+  box.innerHTML = groups.length ? groups.join('') : '<div class="empty">还没有发现插件。</div>';
   if (!opEl) return;
   const op = ap.operation;
   if (op) {
-    const current = (packs.find((p) => p.id === op.current) || {}).name || op.current || op.target || '';
+    const current = (ap.packs || []).find((p) => p.id === op.current)?.name || op.current || op.target || '';
     const percent = op.total ? ` ${Math.min(100, Math.round((op.received / op.total) * 100))}%` : '';
     opEl.innerHTML = `⏳ 正在处理「${html(current)}」：${html(op.phase || '')}${percent}${op.queue && op.queue.length ? ` · 队列：${html(op.queue.join(' → '))}` : ''}`;
   } else if (ap.lastError) {
     opEl.innerHTML = `<span style="color:#c23">上次失败：${html(ap.lastError.error || '')}</span>`;
   } else if (ap.legacy?.present) {
     opEl.textContent = 'ℹ️ 检测到旧版全量素材，正在继续使用；装好新游戏包后会优先用新包。';
+  } else if (!ap.metaError) {
+    opEl.textContent = '';
   }
-}
-
-function renderPlugins() {
-  const plugins = (state.plugins || []).filter((p) => !p.hidden);
-  if (!plugins.length) {
-    $('#pluginsList').innerHTML = '<div class="empty">还没有发现插件。</div>';
-    return;
-  }
-  $('#pluginsList').innerHTML = plugins.map((p) => {
-    const perms = (p.permissions || []).map((x) => `<span class="perm">${html(x)}</span>`).join('');
-    const pages = (p.pages || []).map((pg) => `<a href="${html(pg.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(pg.slug)}`)}" target="_blank" rel="noopener">${html(pg.title)} ↗</a>`).join('');
-    return `<article class="plugin-card">
-      <div class="plugin-top">
-        <div><div class="plugin-title">${html(p.name)}</div><div class="plugin-id">${html(p.id)} · v${html(p.version)}${p.author ? ` · ${html(p.author)}` : ''}</div></div>
-        <span class="tag">${p.enabled ? '已启用' : '已停用'}</span>
-      </div>
-      <p class="plugin-desc">${html(p.description || '暂无描述')}</p>
-      <div class="plugin-meta">${perms}${p.error ? `<span class="perm" style="color:#c23">加载错误：${html(p.error)}</span>` : ''}</div>
-      <div class="plugin-actions">
-        <label class="switch"><input type="checkbox" data-plugin-toggle="${html(p.id)}" ${p.enabled ? 'checked' : ''}><span class="track"></span>${p.enabled ? '已启用' : '已停用'}</label>
-        <div class="page-links">${pages}</div>
-      </div>
-    </article>`;
-  }).join('');
 }
 
 function renderPages() {
@@ -966,7 +993,6 @@ function renderAll() {
   applyTheme(state.theme);
   renderChrome();
   renderStats();
-  renderAssetPacks();
   renderPlugins();
   renderPages();
   renderSettings();
@@ -1096,7 +1122,7 @@ function bindEvents() {
     const btn = e.target.closest('[data-tab]');
     if (btn) switchTab(btn.dataset.tab);
   });
-  $('#pluginsList').addEventListener('change', async (e) => {
+  $('#pluginGroups').addEventListener('change', async (e) => {
     const cb = e.target.closest('[data-plugin-toggle]');
     if (!cb) return;
     const id = cb.dataset.pluginToggle;
@@ -1114,7 +1140,7 @@ function bindEvents() {
       cb.disabled = false;
     }
   });
-  $('#assetPacksList').addEventListener('click', async (e) => {
+  $('#pluginGroups').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-pack-install],[data-pack-remove]');
     if (!btn) return;
     const install = Boolean(btn.dataset.packInstall);
@@ -1524,7 +1550,6 @@ async function refreshLive() {
     renderStats();
     renderQQConnection();
     renderHealth();
-    renderAssetPacks();
     renderPlugins();
   } catch {}
 }

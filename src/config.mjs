@@ -8,7 +8,6 @@ export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.
 export const DEFAULT_DISABLED_PLUGINS = [
   'official.calendar',
   'official.catalog',
-  'official.dice',
   'official.gallery',
   'official.guide',
   'official.hotnews',

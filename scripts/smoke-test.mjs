@@ -27,15 +27,15 @@ try {
   };
   const state = await call('/api/state');
   assert.equal(state.status, 200);
-  assert.equal(state.body.plugins.length, 8);
+  assert.equal(state.body.plugins.length, 7);
   assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);
   assert.equal(state.body.assetPacks.packs.length, 5);
-  for (const id of ['official.dice', 'official.gallery']) {
+  for (const id of ['official.gallery']) {
     const on = await call(`/api/plugins/${id}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: true }) });
     assert.equal(on.status, 200);
   }
-  const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 3d6' }) });
-  assert.match(dice.body.replies[0].text, /^🎲/);
+  const galleryMsg = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
+  assert.match(galleryMsg.body.replies[0].text, /抽到一张素材/);
   const help = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~help' }) });
   const helpReply = help.body.replies[0];
   if (helpReply.type === 'image') assert.ok(helpReply.bytes > 1000);

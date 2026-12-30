@@ -11,7 +11,6 @@ const WIDTH = 760
 let templateCache = null
 
 const CAT_ORDER = ['原神', '崩铁', '绝区零', '星布谷地', '其他']
-const WIDE_CATS = new Set(['星布谷地'])
 const SKIP_NAMES = new Set(['原神', '星铁名片', '星铁抽卡记录'])
 
 const SHORT_DESC = {
@@ -134,8 +133,7 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
   // 其他公开指令
   for (const c of all) {
     if (c.permission || c.disabled) continue
-    if (c.pluginId === 'official.dice') add('其他', { cmd: '~dice 2d6', desc: '掷骰子' })
-    else if (c.pluginId === 'official.gallery') add('其他', { cmd: '~gallery', desc: '从内置素材包随机抽一张图' })
+    if (c.pluginId === 'official.gallery') add('其他', { cmd: '~gallery', desc: '从内置素材包随机抽一张图' })
     else if (c.pluginId === 'official.hotnews') add('其他', { cmd: '~热搜', desc: '今日热榜（B站 + 知乎）' })
     else if (c.pluginId === 'official.menu' && c.name === 'help') add('其他', { cmd: '~help / ~菜单', desc: '查看这张指令菜单' })
     else if (c.pluginId === 'official.menu' && c.name === '游戏包') add('其他', { cmd: '~游戏包', desc: '看游戏素材包清单与下载状态' })
@@ -150,13 +148,12 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
   ]
   const hasGame = ['official.calendar', 'official.guide', 'official.catalog', 'official.miyoushe'].some((id) => enabled.has(id))
   if (!hasGame) {
-    parts.push('<div class="hint">游戏素材包还没装～发 <b>~游戏包</b> 看清单，主人私聊发 <b>~下载 原神</b>（或崩铁 / 绝区零 / 星布谷地），也可以到控制台「插件 → 游戏素材包」按游戏下载。</div>')
+    parts.push('<div class="hint">游戏素材包还没装～发 <b>~游戏包</b> 看清单，主人私聊发 <b>~下载 原神</b>（或崩铁 / 绝区零 / 星布谷地），也可以到控制台「插件」页对应游戏分类下载。</div>')
   }
   for (const cat of CAT_ORDER) {
     const items = cats[cat]
     if (!items.length) continue
-    const wide = WIDE_CATS.has(cat) ? ' wide' : ''
-    parts.push(`<div class="sec"><div class="cat-head public"><span class="bar"></span><span class="cat-name">${esc(cat)}</span></div><div class="grid${wide}">`)
+    parts.push(`<div class="sec"><div class="cat-head public"><span class="bar"></span><span class="cat-name">${esc(cat)}</span></div><div class="grid">`)
     parts.push(...items.map(itemHtml))
     parts.push('</div></div>')
     if (cat === '其他' && items.some((it) => String(it.cmd).includes('扫码绑定'))) {

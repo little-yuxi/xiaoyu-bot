@@ -19,7 +19,6 @@ function sample () {
     { name: '崩铁日历', pluginId: 'official.calendar', description: '崩铁日历', permission: null },
     { name: '绝区零日历', pluginId: 'official.calendar', description: '绝区零日历', permission: null },
     { name: '星布谷地日历', pluginId: 'official.calendar', description: '星布谷地日历', permission: null },
-    { name: 'dice', pluginId: 'official.dice', description: '掷骰子', permission: null },
     { name: 'gallery', pluginId: 'official.gallery', description: '随机图', permission: null },
     { name: '热搜', pluginId: 'official.hotnews', description: '今日热榜', permission: null },
     { name: 'help', pluginId: 'official.menu', description: '帮助', permission: null },
@@ -29,7 +28,7 @@ function sample () {
   const plugins = [
     { id: 'official.miyoushe', enabled: true }, { id: 'official.calendar', enabled: true },
     { id: 'official.guide', enabled: true }, { id: 'official.catalog', enabled: true },
-    { id: 'official.dice', enabled: true }, { id: 'official.gallery', enabled: true },
+    { id: 'official.gallery', enabled: true },
     { id: 'official.hotnews', enabled: true }, { id: 'official.menu', enabled: true },
   ];
   return { commands, plugins };
@@ -44,7 +43,7 @@ test('指令菜单卡按启用插件动态生成，不包含仅主人指令和�
   assert.match(html, /星布谷地日历/);
   assert.match(html, /女皇攻略/);
   assert.match(html, /雾切/);
-  assert.match(html, /~dice 2d6/);
+  assert.match(html, /~gallery/);
   assert.match(html, /~热搜/);
   assert.doesNotMatch(html, /主人|仅主人生效|810590512/);
   assert.doesNotMatch(html, /备份/);
@@ -114,7 +113,7 @@ test('~游戏包 / ~下载 / ~卸载 按素材包状态提示', async () => {
   assert.match(list, /公共底座/);
   assert.match(list, /原神素材包（296\.1 MB）/);
   assert.match(list, /~下载 原神/);
-  assert.match(list, /控制台「插件 → 游戏素材包」/);
+  assert.match(list, /控制台「插件」页/);
 
   const down = commands.get('下载').handler({}, '原神');
   assert.equal(installed, 'gs');

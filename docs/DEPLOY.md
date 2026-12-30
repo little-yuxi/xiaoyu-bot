@@ -18,7 +18,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ```text
 /opt/xiaoyu-bot/
-├── current -> releases/0.4.16    当前版本
+├── current -> releases/0.4.17    当前版本
 ├── previous -> releases/0.3.x    上一版本（更新成功后自动保留）
 ├── releases/<版本>/              每次更新独立目录，更新包自带运行依赖
 ├── runtime/node/                 没有可用 Node.js 22.14+ 时自动装到这里
@@ -53,7 +53,7 @@ cp .env.example .env
 node src/cli.mjs start
 ```
 
-默认只启用基础菜单，不会自动下载素材；启动后在控制台「插件 → 游戏素材包」按游戏下载（公共底座约 10.8 MB + 原神约 296.1 MB / 崩铁约 127.1 MB / 绝区零约 20 MB / 星布谷地约 244.3 MB），或主人私聊 `~下载 原神`。
+默认只启用基础菜单，不会自动下载素材；启动后在控制台「插件」页对应游戏分类按游戏下载（公共底座约 10.8 MB + 原神约 296.1 MB / 崩铁约 127.1 MB / 绝区零约 20 MB / 星布谷地约 244.3 MB），或主人私聊 `~下载 原神`。
 
 Windows PowerShell 用 `Copy-Item .env.example .env`；`.env` 会被 CLI 自动读取。打开 `http://127.0.0.1:8730/console/`。系统差异（Windows / macOS / Linux / WSL / Docker）见 [PLATFORMS.md](PLATFORMS.md)，全部配置项见 [CONFIGURATION.md](CONFIGURATION.md)。
 

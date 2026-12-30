@@ -81,27 +81,27 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
   try {
     const state = await call('/api/state');
     assert.equal(state.status, 200);
-    assert.equal(state.body.plugins.length, 8);
+    assert.equal(state.body.plugins.length, 7);
     assert.equal(state.body.stats.commands, 5);
-    assert.equal(state.body.stats.pluginsTotal, 7);
+    assert.equal(state.body.stats.pluginsTotal, 6);
     assert.equal(state.body.plugins.find((p) => p.id === 'official.gallery').hidden, true);
     // 新安装默认只开基础指令菜单，轻量插件和游戏包默认停用待按需启用。
     assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);
-    assert.ok(state.body.plugins.find((p) => p.id === 'official.dice').enabled === false);
+    assert.ok(state.body.plugins.find((p) => p.id === 'official.hotnews').enabled === false);
     assert.deepEqual(state.body.assetPacks.packs.map((p) => p.id), ['common', 'gs', 'sr', 'zzz', 'xbgd']);
     const packList = await call('/api/asset-packs');
     assert.equal(packList.status, 200);
     assert.match(packList.body.metaError, /^$/);
     assert.equal(packList.body.packs.length, 5);
 
-    for (const id of ['official.dice', 'official.gallery']) {
+    for (const id of ['official.gallery']) {
       const on = await call(`/api/plugins/${id}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: true }) });
       assert.equal(on.status, 200);
       assert.equal(on.body.plugin.enabled, true);
     }
-    const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
-    assert.equal(dice.status, 200);
-    assert.match(dice.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);
+    const galleryMsg = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
+    assert.equal(galleryMsg.status, 200);
+    assert.match(galleryMsg.body.replies[0].text, /抽到一张素材/);
 
     const gallery = await call('/api/plugins/official.gallery/list');
     assert.equal(gallery.body.count, 6);
@@ -177,25 +177,25 @@ test('插件开关持久化：启用后指令可用，停用后指令消失，�
   try {
     const initial = await call('/api/state');
     assert.equal(initial.body.stats.commands, 5);
-    assert.ok(initial.body.plugins.find((p) => p.id === 'official.dice').enabled === false);
-    const on = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    assert.ok(initial.body.plugins.find((p) => p.id === 'official.gallery').enabled === false);
+    const on = await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
     assert.equal(on.status, 200);
     assert.equal(on.body.plugin.enabled, true);
-    const enabled = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
-    assert.match(enabled.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);
-    const off = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: false }) });
+    const enabled = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
+    assert.match(enabled.body.replies[0].text, /抽到一张素材/);
+    const off = await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: false }) });
     assert.equal(off.status, 200);
     assert.equal(off.body.plugin.enabled, false);
     const afterOff = await call('/api/state');
     assert.equal(afterOff.body.stats.commands, 5);
-    const diceOff = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
-    assert.deepEqual(diceOff.body.replies, []);
+    const galleryOff = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
+    assert.deepEqual(galleryOff.body.replies, []);
     const saved = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    assert.ok(saved.plugins.disabled.includes('official.dice'));
-    const again = await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    assert.ok(saved.plugins.disabled.includes('official.gallery'));
+    const again = await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
     assert.equal(again.body.plugin.enabled, true);
-    const restored = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 3d6' }) });
-    assert.match(restored.body.replies[0].text, /^🎲/);
+    const restored = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
+    assert.match(restored.body.replies[0].text, /抽到一张素材/);
   } finally { await app.close(); }
 });
 
@@ -471,10 +471,10 @@ test('控制台 QQ 接入：校验输入、保存配置与热切换适配器', a
     assert.equal(disk.adapter.type, 'mock');
     assert.equal(disk.adapter.wsUrl, wsUrl);
     assert.equal(disk.server.adminToken, '');
-    await call('/api/plugins/official.dice/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
-    const dice = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~dice 2d6' }) });
-    assert.equal(dice.status, 200);
-    assert.match(dice.body.replies[0].text, /^🎲 \d+ \+ \d+ = \d+$/);
+    await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    const gallery = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
+    assert.equal(gallery.status, 200);
+    assert.match(gallery.body.replies[0].text, /抽到一张素材/);
   } finally {
     await app.close();
     await wsServer.close();

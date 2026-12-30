@@ -10,7 +10,7 @@ const PACK_LABELS = { gs: '原神', sr: '崩坏：星穹铁道', xbgd: '星布�
 
 function missingPackNotice (game) {
   const label = PACK_LABELS[game] || game
-  return `「${label}」的游戏素材包还没下载～可以在控制台「插件 → 游戏素材包」里下载，或者主人私聊发 ~下载 ${label}，装好后再查图鉴。`
+  return `「${label}」的游戏素材包还没下载～可以在控制台「插件」页的对应游戏分类里下载，或者主人私聊发 ~下载 ${label}，装好后再查图鉴。`
 }
 
 const CATALOGS = {

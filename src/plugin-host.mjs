@@ -491,7 +491,7 @@ export class PluginHost {
       const hasLegacy = this.assetPacks.legacy.present;
       if (!hasPacks && !hasLegacy) {
         try {
-          await this.adapter.sendMessage(message, '这个游戏相关的素材包还没下载～可以在控制台「插件 → 游戏素材包」里按游戏下载，或者主人私聊发 ~游戏包 看清单。');
+          await this.adapter.sendMessage(message, '这个游戏相关的素材包还没下载～可以在控制台「插件」页的对应游戏分类里下载，或者主人私聊发 ~游戏包 看清单。');
         } catch (err) {
           this.logger.warn('发送缺素材提示失败:', err.message);
         }
@@ -503,7 +503,7 @@ export class PluginHost {
         if (missing) {
           const info = GAME_PACK_TOKENS[missing];
           try {
-            await this.adapter.sendMessage(message, `「${info.name}」的素材包还没下载～去控制台「插件 → 游戏素材包」下载${info.name}素材包，或者主人私聊发 ~下载 ${info.download}。`);
+            await this.adapter.sendMessage(message, `「${info.name}」的素材包还没下载～去控制台「插件」页的对应游戏分类下载${info.name}素材包，或者主人私聊发 ~下载 ${info.download}。`);
           } catch (err) {
             this.logger.warn('发送缺素材提示失败:', err.message);
           }
@@ -530,7 +530,7 @@ export class PluginHost {
       this.logger.error(`插件 ${cmd.pluginId} 的指令 ${cmd.name} 执行失败:`, err.stack || err);
       if (err?.code === 'ENOENT' && this.assetPacks) {
         try {
-          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件 → 游戏素材包」按游戏下载，或者主人私聊发 ~游戏包 看清单。');
+          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件」页的对应游戏分类下载，或者主人私聊发 ~游戏包 看清单。');
         } catch {
           // 提示发送失败时仍然返回原始错误，方便日志排查
         }

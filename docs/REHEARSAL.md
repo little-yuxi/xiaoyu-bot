@@ -38,12 +38,12 @@
   - `POST /api/login`（正确令牌）200；错误令牌 401
   - 未登录访问 `/api/state`、`/api/plugins/official.gallery/list`、插件页 `/p/official.gallery/index` 均 401
   - 登录后 `/api/state` 200：品牌「小鱼机器人」，插件 3 个全部启用，4 条命令、1 个插件页面、0 个定时任务
-  - mock 消息 `~dice 2d6` 返回 `🎲 6 + 6 = 12`
+  - mock 消息 `~gallery` 返回一张随机素材图
   - `/api/plugins/official.gallery/list` 返回 6 个素材文件；图鉴页标题为「素材图鉴 · 小鱼机器人」
 - 浏览器 E2E（Playwright，Chromium）：
   - 网站桌面 1280：scrollWidth=1280，5 个 section，0 张坏图
   - 网站手机 390：scrollWidth=390
-  - 控制台登录后 `.appView` 可见、登录界面隐藏，插件列表显示骰子/素材图鉴/指令菜单，页面列表可打开图鉴（新标签页）
+  - 控制台登录后 `.appView` 可见、登录界面隐藏，插件列表显示素材图鉴/指令菜单，页面列表可打开图鉴（新标签页）
   - 除一条预期 401 外无 JS/页面错误
 - 资源占用：
   - `xiaoyu-bot-app` 约 14.4 MiB / 256 MiB 限额；`xiaoyu-bot-web` 约 9.2 MiB / 64 MiB 限额

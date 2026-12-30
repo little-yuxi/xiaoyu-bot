@@ -100,7 +100,7 @@
             <div class="quick-chips" id="quickChips">
               <button type="button" data-send="~help">~help</button>
               <button type="button" data-send="~status">~status</button>
-              <button type="button" data-send="~dice 2d6">~dice 2d6</button>
+              <button type="button" data-send="~游戏包">~游戏包</button>
               <button type="button" data-send="~gallery">~gallery</button>
             </div>
             <form id="chatForm" class="chat-form" autocomplete="off">
@@ -255,19 +255,12 @@
       <section class="view" id="view-plugins">
         <div class="section-head">
           <div>
-            <h2>游戏素材包</h2>
-            <p class="muted">按游戏按需下载，不用一次装全部。下载任意一个游戏包会自动带上公共底座；装好后对应游戏的图鉴、攻略、米游社和日历指令才会生效。</p>
+            <h2>插件与素材</h2>
+            <p class="muted">素材包按游戏分类下载，不用一次装全部；下载任意一个游戏包会自动带上公共底座，装好后对应游戏的图鉴、攻略、米游社和日历指令才会生效。插件可按需启用，停用或卸载不会删除数据。</p>
           </div>
         </div>
         <div class="muted" id="assetPackOp" style="margin: 0 0 12px"></div>
-        <div id="assetPacksList" class="plugin-grid" style="margin-bottom: 24px"></div>
-        <div class="section-head">
-          <div>
-            <h2>功能插件</h2>
-            <p class="muted">默认只开启基础指令菜单（帮助/状态/游戏包），其余插件可按需启用；停用或卸载不会删除数据。</p>
-          </div>
-        </div>
-        <div id="pluginsList" class="plugin-grid"></div>
+        <div id="pluginGroups"></div>
       </section>
 
       <section class="view" id="view-pages">

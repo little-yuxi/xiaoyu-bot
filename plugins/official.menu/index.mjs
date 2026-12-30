@@ -100,7 +100,7 @@ export default {
         if (status.legacy?.present) lines.push('', 'ℹ️ 还检测到旧版全量素材，正在继续使用；装好新游戏包后优先用新包。');
         lines.push('', '下载方式：');
         lines.push('· 主人私聊发 ~下载 原神 / 崩铁 / 绝区零 / 星布谷地（公共底座自动带上）');
-        lines.push('· 或打开控制台「插件 → 游戏素材包」点下载；进度也在这里看');
+        lines.push('· 或打开控制台「插件」页对应游戏分类点下载；进度也在这里看');
         lines.push('装好对应游戏包后，游戏的图鉴、攻略、米游社名片和日历指令才会生效～');
         return lines.join('\n');
       },
@@ -119,7 +119,7 @@ export default {
           const result = ctx.assetPacks.install(pack.id);
           if (result.alreadyInstalled) return `「${pack.name}」已经装好了～`;
           const queueNames = (result.queue || []).map((id) => packs.find((p) => p.id === id)?.name || id).join(' → ');
-          return `⬇️ 开始下载 ${queueNames}（${pack.sizeText}）...下完解压后对应游戏指令就能用啦，进度可以发 ~游戏包 或到控制台「插件 → 游戏素材包」看～`;
+          return `⬇️ 开始下载 ${queueNames}（${pack.sizeText}）...下完解压后对应游戏指令就能用啦，进度可以发 ~游戏包 或到控制台「插件」页看～`;
         } catch (err) {
           return `❌ 没开始下载：${err.message}`;
         }

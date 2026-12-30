@@ -41,7 +41,7 @@ test('resolveWithin 与 safeId 阻止路径穿越', () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-path-'));
   assert.throws(() => resolveWithin(base, '../etc/passwd'), /路径越界/);
   assert.throws(() => resolveWithin(base, '/etc/passwd'), /路径/);
-  assert.equal(safeId('official.dice'), 'official.dice');
+  assert.equal(safeId('official.gallery'), 'official.gallery');
   assert.equal(safeId('../bad').includes('/'), false);
   assert.equal(safeId('../bad').includes('..'), false);
 });

@@ -101,7 +101,7 @@ node src\cli.mjs start
 | `command.prefixes` | `["~","/","！","!"]` | 指令前缀，最多 3 字符，可在控制台改 |
 | `command.disabled` | `[]` | 被主人关闭的指令名（小写）；不响应也不出现在公开菜单里，可用 `~指令 开启` 恢复 |
 | `plugins.dir` | `plugins` | 插件目录，相对项目根或绝对路径 |
-| `plugins.disabled` | 除 `official.menu` 外的 7 个内置插件 | 被停用的插件 id；默认只启用基础菜单，控制台「插件」页开关会写入这里；装/卸游戏素材包时自动切换 4 个游戏插件（`official.catalog`/`guide`/`miyoushe`/`calendar`）的启用状态 |
+| `plugins.disabled` | 除 `official.menu` 外的 6 个内置插件 | 被停用的插件 id；默认只启用基础菜单，控制台「插件」页开关会写入这里；装/卸游戏素材包时自动切换 4 个游戏插件（`official.catalog`/`guide`/`miyoushe`/`calendar`）的启用状态 |
 | `plugins.config` | `{}` | 按插件 id（或 `插件id.键`）保存的插件配置，插件用 `ctx.config` 读取 |
 | `features.mockChat` | `true` | 仅 `mock` 适配器有用；控制台“演练聊天”依赖它（切到 `onebot` 后演练聊天会隐藏） |
 | `update.manifestUrl` | `https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/update.json` | 更新清单 URL，默认指向最新 GitHub Release；可由 `XIAOYU_BOT_UPDATE_URL` 覆盖，也可留空关闭检查。控制台「软件更新」读取它检查版本；只有由看护进程托管（一键安装）时才能从页面一键更新/回滚，其他部署方式只显示检查结果并提示手动更新方式 |
@@ -152,7 +152,7 @@ node src\cli.mjs start
 
 ### 游戏素材包
 
-默认只启用 `official.menu`；素材包分为公共底座 `common` 与 `gs`（原神）、`sr`（崩铁）、`zzz`（绝区零）、`xbgd`（星布谷地）。在控制台「插件 → 游戏素材包」点击安装/卸载，或主人私聊 `~下载 原神` / `~卸载 原神`，`~游戏包` 查看清单。每个包下载后会校验大小与 sha256 再解压到 `<数据目录>/game-assets/`，安装记录写入 `<数据目录>/asset-packs.json`；尚无游戏包时会给出下载指引，旧版 `plugins/official.*/assets/` 存在时自动当底座已装。
+默认只启用 `official.menu`；素材包分为公共底座 `common` 与 `gs`（原神）、`sr`（崩铁）、`zzz`（绝区零）、`xbgd`（星布谷地）。在控制台「插件」页对应游戏分类点击安装/卸载，或主人私聊 `~下载 原神` / `~卸载 原神`，`~游戏包` 查看清单。每个包下载后会校验大小与 sha256 再解压到 `<数据目录>/game-assets/`，安装记录写入 `<数据目录>/asset-packs.json`；尚无游戏包时会给出下载指引，旧版 `plugins/official.*/assets/` 存在时自动当底座已装。
 
 ## 5. 常见配置问题
 

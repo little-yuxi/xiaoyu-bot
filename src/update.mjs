@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { spawnSync } from 'node:child_process';
-import { tarExtractArgs } from './tar.mjs';
+import { extractTarGz, tarExtractArgs } from './tar.mjs';
 
 export const UPDATE_JOB_FILE = 'update-job.json';
 export const ACTIVE_UPDATE_STATUSES = new Set([
@@ -268,16 +268,21 @@ export function previousReleaseVersion(installDir) {
   return releaseVersionInSlot(installDir, 'previous');
 }
 
-export function extractRelease({ archivePath, manifest, installDir }) {
+export async function extractRelease({ archivePath, manifest, installDir }) {
   if (sha256File(archivePath) !== manifest.sha256) throw new Error('更新包 sha256 不一致');
   const releases = path.join(installDir, 'releases');
   fs.mkdirSync(releases, { recursive: true });
   const tmp = path.join(releases, `.tmp-${process.pid}-${Date.now()}`);
   fs.mkdirSync(tmp, { recursive: true });
-  const r = spawnSync('tar', tarExtractArgs(archivePath, tmp), { encoding: 'utf8' });
-  if (r.status !== 0) {
+  try {
+    if (process.platform === 'win32') await extractTarGz(archivePath, tmp);
+    else {
+      const r = spawnSync('tar', tarExtractArgs(archivePath, tmp), { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').trim());
+    }
+  } catch (err) {
     fs.rmSync(tmp, { recursive: true, force: true });
-    throw new Error(`解压更新包失败: ${(r.stderr || r.stdout || '').trim()}`);
+    throw new Error(`解压更新包失败: ${err.message}`);
   }
   const entries = fs.readdirSync(tmp).filter((n) => !n.startsWith('.'));
   const root = entries.length === 1 && fs.statSync(path.join(tmp, entries[0])).isDirectory() ? path.join(tmp, entries[0]) : tmp;

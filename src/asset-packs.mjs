@@ -5,7 +5,7 @@ import { createReadStream } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { writeJsonAtomic } from './storage.mjs';
 import { clearPluginAssetRoots, setPluginAssetRoot } from './asset-roots.mjs';
-import { tarExtractArgs } from './tar.mjs';
+import { extractTarGz, tarExtractArgs } from './tar.mjs';
 import { downloadAssetPack } from './asset-download.mjs';
 
 export const GAME_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'];
@@ -76,6 +76,11 @@ function pruneEmptyDirs(dir) {
 }
 
 function runTar(archive, dest) {
+  if (process.platform === 'win32') {
+    return extractTarGz(archive, dest).catch((err) => {
+      throw new Error(`解压素材包失败：${err.message}`);
+    });
+  }
   return new Promise((resolve, reject) => {
     let child;
     try {

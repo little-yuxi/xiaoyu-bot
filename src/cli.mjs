@@ -120,7 +120,7 @@ async function cmdUpdate(action, flags) {
     const archive = path.join(work, `xiaoyu-bot-${manifest.version}.tar.gz`);
     try {
       await downloadUpdate({ manifestUrl, manifest, destFile: archive });
-      const result = extractRelease({ archivePath: archive, manifest, installDir });
+      const result = await extractRelease({ archivePath: archive, manifest, installDir });
       console.log(JSON.stringify({ ok: true, ...result, installDir, note: '请重启小鱼机器人进程以使用新版本；失败可用 update rollback 回滚' }, null, 2));
     } finally {
       fs.rmSync(work, { recursive: true, force: true });

@@ -77,7 +77,7 @@ test('版本比较与更新清单校验', () => {
   assert.throws(() => validateManifest({ version: '0.2.0', url: 'x', sha256: 'abc' }), /sha256/);
 });
 
-test('更新包校验 sha256、原子切换版本、保留 previous 并支持回滚', () => {
+test('更新包校验 sha256、原子切换版本、保留 previous 并支持回滚', async () => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-update-'));
   const build = path.join(work, 'pkg');
   fs.mkdirSync(build, { recursive: true });
@@ -93,11 +93,11 @@ test('更新包校验 sha256、原子切换版本、保留 previous 并支持回
   const installDir = path.join(work, 'install');
   const m1 = { version: '0.1.0', sha256: sha(archive1) };
   const m2 = { version: '0.2.0', sha256: sha(archive2) };
-  assert.throws(() => extractRelease({ archivePath: archive2, manifest: m1, installDir }), /sha256/);
-  const r1 = extractRelease({ archivePath: archive1, manifest: m1, installDir });
+  await assert.rejects(extractRelease({ archivePath: archive2, manifest: m1, installDir }), /sha256/);
+  const r1 = await extractRelease({ archivePath: archive1, manifest: m1, installDir });
   assert.equal(JSON.parse(fs.readFileSync(path.join(r1.current, 'package.json'))).version, '0.1.0');
   assert.equal(r1.previous, null);
-  const r2 = extractRelease({ archivePath: archive2, manifest: m2, installDir });
+  const r2 = await extractRelease({ archivePath: archive2, manifest: m2, installDir });
   assert.equal(JSON.parse(fs.readFileSync(path.join(r2.current, 'package.json'))).version, '0.2.0');
   assert.equal(JSON.parse(fs.readFileSync(path.join(r2.previous, 'package.json'))).version, '0.1.0');
   const rb = rollbackUpdate(installDir);

@@ -2,6 +2,17 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.14（2026-12-30）
+
+### 修复
+
+- 修复 Windows 自带 bsdtar 解压素材包时文件名中的「•」（U+2022）等 GBK 无法表示的字符被当成空路径跳过、`tar` 退出码 1 导致整包安装失败的问题：Windows 上的素材包与更新包解压改用随包携带的 `modern-tar`（纯 JS、零依赖、MIT），文件名按 UTF-8 落盘；Linux/macOS 继续使用系统 tar。
+- `extractRelease` 改为异步，更新服务与 `update apply` 命令已同步 await。
+
+### 验证
+
+- `tests/tar-args.test.mjs` 新增「•」文件名解压测试；`npm test` 全量 229 项通过。
+
 ## 0.4.13（2026-12-30）
 
 ### 改进

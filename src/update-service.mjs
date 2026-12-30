@@ -141,7 +141,7 @@ export class UpdateService {
       });
       patch({ status: 'verifying', percent: 55, message: '校验更新包…' });
       patch({ status: 'extracting', percent: 62, message: `解压并切换到 v${manifest.version}…` });
-      extractRelease({ archivePath: archive, manifest, installDir: this.installDir });
+      await extractRelease({ archivePath: archive, manifest, installDir: this.installDir });
       switched = true;
       patch({
         status: 'restarting',

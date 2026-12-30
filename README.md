@@ -1,12 +1,12 @@
 # 小鱼机器人 XiaoyuBot
 
-一个可自托管的米游游戏 QQ 群插件机器人：原神、崩坏：星穹铁道、绝区零的签到、角色面板、终局战绩、抽卡记录、角色攻略与图鉴，加上活动日历、今日热榜、指令菜单和随机图库，自带网页控制台。
+一个可自托管的米游游戏 QQ 群插件机器人：原神、崩坏：星穹铁道、绝区零的签到、角色面板、终局战绩、抽卡记录、角色攻略与图鉴，加上活动日历、今日热榜、B 站官方动态推送、指令菜单和随机图库，自带网页控制台。
 
 **第一次用？直接看 [新手教程（docs/QUICKSTART.md）](docs/QUICKSTART.md)**，从安装 Node.js 到群里发出第一条 `~help` 一步一步来。全部指令与别名见 [指令手册（docs/COMMANDS.md）](docs/COMMANDS.md)，各系统差异见 [各系统使用指南（docs/PLATFORMS.md）](docs/PLATFORMS.md)。
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.4.18 已上线**（2026-12-30 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 状态：**0.4.19 已上线**（2026-12-30 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -19,12 +19,13 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.4.18 已可用）
+## 现在能做什么（0.4.19 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、随机图库 `~gallery`、今日热榜 `~热搜` |
+| 动态推送 | 原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；控制台「B 站动态推送」设置页配置 Cookie 与 QQ 群号 |
 | 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件启停与插件页、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
@@ -47,6 +48,7 @@
 | `official.guide` | `~女皇攻略`、`~崩铁流萤攻略` | 原神、崩坏：星穹铁道、绝区零角色攻略卡（293 张预渲染 WebP，约 93 MB） |
 | `official.catalog` | `~雾切`、`~绝缘`、`~星布谷地 云果` | 原神武器/圣遗物/料理/怪物、崩铁光锥/遗器/怪物、星布谷地六类图鉴（共 4946 张预渲染图，支持名称直出与 `~武器 雾切` 之类的显式写法） |
 | `official.hotnews` | `~热搜` | B站综合热门与知乎实时热榜卡片 |
+| `official.bili-dynamic` | 控制台「B 站动态推送」设置页 | 每 60 秒检查原神 / 崩铁 / 绝区零 / 星布谷地 B 站官方动态，自动过滤抽奖与中奖转发，推送到配置的 QQ 群；卡片带配图（单条最多 4 张，合并卡片每条 1 张缩略图），首次启用只建立基线不补发旧动态 |
 | `official.miyoushe` | `~扫码绑定`、`~签到`、`~自动签到`、`~体力提醒` | 米游社账号与签到、自动签到、体力提醒与体力查询、名片、终局战绩、抽卡记录、原神/崩铁/绝区零角色面板 |
 
 米游社插件的常用入口（只列代表，完整用法与别名看 [docs/COMMANDS.md](docs/COMMANDS.md)）：
@@ -138,7 +140,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ## HTML 卡片与 Chromium
 
-`official.miyoushe` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）、`official.calendar` 的四游戏日历、`official.hotnews` 热榜和 `official.menu` 菜单卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
+`official.miyoushe` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）、`official.calendar` 的四游戏日历、`official.hotnews` 热榜、`official.bili-dynamic` 的动态速报和 `official.menu` 菜单卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
 
 - Windows 与 macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`，也可用 `CHROME_BIN` 指定路径。
 - 部署时没装 Chromium：启动时终端会提醒安装；受影响指令的回复和日志也会带上安装提示（Linux 可装系统 `chromium`、运行 `npx playwright install chromium`，或设置 `CHROME_BIN`），装好后重启即可。
@@ -245,7 +247,7 @@ android/       可选安卓控制台 App 的构建配置、图标与本地引导
 src/asset-packs.mjs 按游戏素材包管理：元数据、下载校验、解压、按需安装/卸载与素材根映射
 src/napcat.mjs 控制台 Windows / Linux x64 一键接入：按宿主系统下载/校验/解压/启动 NapCat（Linux 另带便携 QQ 与 Xvfb），登录后自动写 OneBot 11 配置
 src/web/       无构建步骤的控制台页面（含 uqr 二维码渲染库）
-plugins/       官方插件（menu/gallery/calendar/guide/catalog/hotnews/miyoushe）
+plugins/       官方插件（menu/gallery/calendar/guide/catalog/hotnews/bili-dynamic/miyoushe）
 tests/         Node 内置测试
 examples/      可复制示例（community.ai-chat 等）
 scripts/       冒烟测试、插件脚手架、发布打包、素材、密钥扫描

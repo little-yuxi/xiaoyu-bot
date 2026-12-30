@@ -27,7 +27,7 @@ try {
   };
   const state = await call('/api/state');
   assert.equal(state.status, 200);
-  assert.equal(state.body.plugins.length, 7);
+  assert.equal(state.body.plugins.length, 8);
   assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);
   assert.equal(state.body.assetPacks.packs.length, 5);
   for (const id of ['official.gallery']) {

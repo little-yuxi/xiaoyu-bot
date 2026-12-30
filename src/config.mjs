@@ -12,6 +12,7 @@ export const DEFAULT_DISABLED_PLUGINS = [
   'official.guide',
   'official.hotnews',
   'official.miyoushe',
+  'official.bili-dynamic',
 ];
 
 export const DEFAULTS = {

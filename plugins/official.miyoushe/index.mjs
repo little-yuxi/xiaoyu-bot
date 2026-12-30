@@ -44,6 +44,10 @@ import { loadZzzProfile, parseZzzProfileRequest } from './lib/zzz-profile.mjs'
 import { renderZzzProfileHtml } from './lib/zzz-profile-html.mjs'
 import { renderEndgameHtml } from './lib/endgame-html.mjs'
 import { renderGachaHtml } from './lib/gacha-html.mjs'
+import { loadStamina, formatDuration, isLoginErrorText, shanghaiDate, STAMINA_ALERT_SECONDS } from './lib/note.mjs'
+import { buildStaminaView, renderStaminaCard, staminaText } from './lib/stamina-html.mjs'
+import { parseSignLines, buildSignView, renderSignCard } from './lib/sign-html.mjs'
+import { cookiesPageHtml } from './lib/cookies-page.mjs'
 
 const BINDING_PREFIX = 'binding:'
 const renderGsNamecardCard = async (card) => {
@@ -91,9 +95,16 @@ const renderGachaCardWithHtml = async (card, game, fallback) => {
 const renderZzzEndgameCard = async (card) => renderZzzEndgameHtml(card)
 const activeControllers = new Set()
 const DEFAULTS = { pollIntervalMs: 3000, pollMax: 102, qrTtlMs: 300000, qrPixelSize: 720 }
+const FEATURE_PREFIX = 'feature:'
+const AUTO_SIGN_POLL_MS = 10 * 60 * 1000
+const STAMINA_POLL_MS = 30 * 60 * 1000
 
 export function bindingKey (userId) {
   return BINDING_PREFIX + String(userId)
+}
+
+export function featureKey (userId) {
+  return FEATURE_PREFIX + String(userId)
 }
 
 function privateMessage (message) {
@@ -137,6 +148,46 @@ export default {
     const signing = new Set()
     const gachaing = new Set()
     const profiling = new Set()
+    const staminaing = new Set()
+
+    const argOnOff = (args) => {
+      const s = String(args || '').trim().toLowerCase()
+      if (['开', '开启', '打开', '启用', 'on', 'enable', '1'].includes(s)) return true
+      if (['关', '关闭', '停用', '关掉', 'off', 'disable', '0'].includes(s)) return false
+      return null
+    }
+
+    const featureOf = async (userId) => (await ctx.storage.get(featureKey(userId))) || {}
+
+    const patchFeature = async (userId, patch) => {
+      const next = { ...(await featureOf(userId)), ...patch, updatedAt: new Date().toISOString() }
+      await ctx.storage.set(featureKey(userId), next)
+      return next
+    }
+
+    const checkKey = (userId) => `cookie-check:${String(userId)}`
+    const alertKey = (userId) => `stamina-alert:${String(userId)}`
+    const noticeKey = (userId) => `stamina-notice:${String(userId)}`
+    const signDayKey = (userId) => `auto-sign-day:${String(userId)}`
+
+    const setCheck = async (userId, ok, message) => {
+      try {
+        await ctx.storage.set(checkKey(userId), { at: new Date().toISOString(), ok: Boolean(ok), message: String(message || '') })
+      } catch {}
+    }
+
+    const clearNoteCaches = async (userId) => {
+      for (const key of [`cache:full-cookie:${userId}`, `cache:roles:${userId}`, checkKey(userId), alertKey(userId), noticeKey(userId), signDayKey(userId)]) {
+        try { await ctx.storage.delete(key) } catch {}
+      }
+    }
+
+    const recordNoteCheck = async (userId, games) => {
+      const ok = games.some((g) => g.ok)
+      const loginErr = games.some((g) => !g.ok && !g.skip && isLoginErrorText(g.error))
+      if (ok) await setCheck(userId, true, '体力查询正常')
+      else if (loginErr) await setCheck(userId, false, '登录态过期了，要重新绑定')
+    }
 
     const cancelSession = (userId) => {
       const s = sessions.get(String(userId))
@@ -153,13 +204,14 @@ export default {
       }
     }
 
-    const persistBinding = async (userId, rawCookie) => {
+    const persistBinding = async (userId, rawCookie, meta = {}) => {
       const parsed = normCookie(rawCookie)
       if (!parsed.raw || !parsed.parts || !Object.keys(parsed.parts).length) {
         throw new Error('没看到有效的 Cookie，请把米游社登录后的完整 Cookie 复制过来再试～')
       }
       const auth = makeAuthCookie(parsed.parts)
       const role = await queryRoles(ctx, parsed.raw)
+      const old = await ctx.storage.get(bindingKey(userId))
       const binding = {
         uid: role.uid,
         nickname: role.nickname,
@@ -167,8 +219,10 @@ export default {
         ck: auth.cookie,
         deviceId: crypto.randomUUID(),
         boundAt: new Date().toISOString(),
+        qqName: String(meta.qqName || old?.qqName || '').trim(),
       }
       await clearGachaCache(userId)
+      await clearNoteCaches(userId)
       await ctx.storage.set(bindingKey(userId), binding)
       return { ...role, binding }
     }
@@ -176,7 +230,7 @@ export default {
     const bindAndReply = async (message, rawCookie) => {
       const userId = String(message.userId || '')
       try {
-        const role = await persistBinding(userId, rawCookie)
+        const role = await persistBinding(userId, rawCookie, { qqName: message?.nickname })
         await ctx.reply(message, bindSuccessText(role, privateMessage(message)))
       } catch (err) {
         await ctx.reply(message, errorText(err, 'Cookie 无效或过期啦，重新获取完整 Cookie 再私聊发给小鱼～'))
@@ -279,7 +333,7 @@ export default {
             }
             if (result.status === 'confirmed') {
               try {
-                const role = await persistBinding(userId, result.cookie)
+                const role = await persistBinding(userId, result.cookie, { qqName: message?.nickname })
                 await ctx.reply(message, bindSuccessText(role, privateMessage(message)))
               } catch (err) {
                 await ctx.reply(message, errorText(err, '扫码绑定没成功，稍后再试试～'))
@@ -295,6 +349,15 @@ export default {
         }
       }
       void loop()
+    }
+
+    const sendSignCard = async (message, text, owner) => {
+      try {
+        const rows = parseSignLines(text)
+        if (!rows.length) return
+        const png = await renderSignCard(buildSignView({ owner, rows }))
+        await ctx.sendImage(message, { filename: '签到便笺.png', buffer: png, contentType: 'image/png' })
+      } catch {}
     }
 
     ctx.on('message', async (message) => {
@@ -968,6 +1031,8 @@ export default {
         }
         await ctx.storage.delete(bindingKey(userId))
         await clearGachaCache(userId)
+        await clearNoteCaches(userId)
+        await ctx.storage.delete(featureKey(userId))
         await ctx.reply(message, '已解绑你的米游社 Cookie，签到等查询就不会再用它啦。')
       },
     })
@@ -992,10 +1057,112 @@ export default {
           await ctx.reply(message, '小鱼去米游社签到啦，稍等一下～')
           const text = await signAccount(ctx, binding)
           await ctx.reply(message, '米游社签到结果：\n' + text)
+          await sendSignCard(message, text, message.nickname || binding.qqName || '')
         } catch (err) {
           await ctx.reply(message, errorText(err, '签到没成功，稍后再试试～'))
         } finally {
           signing.delete(userId)
+        }
+      },
+    })
+
+    ctx.command('自动签到', {
+      description: '米游社每日自动签到（默认关闭，签完在群里@你）',
+      usage: '~自动签到 开/关',
+      handler: async (message, args) => {
+        const userId = String(message.userId || '')
+        if (!userId) return
+        const want = argOnOff(args)
+        const feature = await featureOf(userId)
+        const current = Boolean(feature?.autoSign?.enabled)
+        if (want === null) {
+          const where = current && feature?.autoSign?.groupId ? `（发到群 ${feature.autoSign.groupId}）` : ''
+          await ctx.reply(message, `自动签到现在是「${current ? '开' : '关'}」${where}～ 发「~自动签到 开」或「~自动签到 关」来切换。`)
+          return
+        }
+        if (!want) {
+          await patchFeature(userId, { autoSign: { ...(feature?.autoSign || {}), enabled: false, disabledAt: new Date().toISOString() } })
+          await ctx.reply(message, '自动签到关掉啦～')
+          return
+        }
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck) {
+          await ctx.reply(message, '你还没绑定米游社呢，先发「~扫码绑定」绑定，再来开自动签到～')
+          return
+        }
+        if (!message?.groupId) {
+          await ctx.reply(message, '自动签到要在群里开哦～ 到群里发「~自动签到 开」，签到结果小鱼会在群里@你。')
+          return
+        }
+        await patchFeature(userId, { autoSign: { ...(feature?.autoSign || {}), enabled: true, groupId: String(message.groupId), enabledAt: new Date().toISOString() } })
+        await ctx.reply(message, '自动签到开启啦～ 每天签完小鱼会在群里@你报结果，今天也会先帮你签一次。')
+      },
+    })
+
+    ctx.command('体力提醒', {
+      description: '体力快回满时在群里@你（默认关闭，全天提醒）',
+      usage: '~体力提醒 开/关',
+      handler: async (message, args) => {
+        const userId = String(message.userId || '')
+        if (!userId) return
+        const want = argOnOff(args)
+        const feature = await featureOf(userId)
+        const current = Boolean(feature?.stamina?.enabled)
+        if (want === null) {
+          const where = current && feature?.stamina?.groupId ? `（发到群 ${feature.stamina.groupId}）` : ''
+          await ctx.reply(message, `体力提醒现在是「${current ? '开' : '关'}」${where}～ 发「~体力提醒 开」或「~体力提醒 关」来切换。`)
+          return
+        }
+        if (!want) {
+          await patchFeature(userId, { stamina: { ...(feature?.stamina || {}), enabled: false, disabledAt: new Date().toISOString() } })
+          await ctx.reply(message, '体力提醒关掉啦～')
+          return
+        }
+        const binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck) {
+          await ctx.reply(message, '你还没绑定米游社呢，先发「~扫码绑定」绑定，再来开体力提醒～')
+          return
+        }
+        if (!message?.groupId) {
+          await ctx.reply(message, '体力提醒要在群里开哦～ 到群里发「~体力提醒 开」。')
+          return
+        }
+        await patchFeature(userId, { stamina: { ...(feature?.stamina || {}), enabled: true, groupId: String(message.groupId), enabledAt: new Date().toISOString() } })
+        await ctx.reply(message, '体力提醒开启啦～ 快回满（剩半小时左右）时小鱼会在群里@你，全天都会提醒哦。')
+      },
+    })
+
+    ctx.command('体力', {
+      description: '查看原神 / 崩铁 / 绝区零的体力与回满时间',
+      usage: '~体力',
+      handler: async (message) => {
+        const userId = String(message.userId || '')
+        if (!userId) return
+        if (staminaing.has(userId)) {
+          await ctx.reply(message, '小鱼还在看上一份体力呢，等一下下～')
+          return
+        }
+        staminaing.add(userId)
+        try {
+          const binding = await ctx.storage.get(bindingKey(userId))
+          if (!binding || !binding.ck) {
+            await startQr(message, '诶嘿～ 你还没有绑定米游社 Cookie 呢，扫一下这张二维码绑定吧（只给本人扫哦）～ 也可以把完整 Cookie（含 stoken）私聊发给小鱼，收到会自动绑定～')
+            return
+          }
+          await ctx.reply(message, '小鱼去看看体力，稍等一下～')
+          const games = await loadStamina(ctx, userId, binding)
+          await recordNoteCheck(userId, games)
+          const view = buildStaminaView({ owner: message.nickname || binding.qqName || '', games })
+          try {
+            const png = await renderStaminaCard(view)
+            await ctx.sendImage(message, { filename: '体力便笺.png', buffer: png, contentType: 'image/png' })
+          } catch {
+            await ctx.reply(message, staminaText(view))
+          }
+        } catch (err) {
+          await ctx.reply(message, errorText(err, '体力没查到，稍后再试试～'))
+        } finally {
+          staminaing.delete(userId)
         }
       },
     })
@@ -1264,6 +1431,208 @@ export default {
       aliases: ['绝区零迷宫', '迷宫诡域', '迷宫'],
       handler: (message, args) => zzzMoreHandler('maze')(message, args),
     })
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+    const autoSignOne = async (userId, feature) => {
+      const groupId = String(feature?.autoSign?.groupId || '')
+      if (!groupId) return
+      const target = { groupId, chatId: groupId, userId }
+      let text = ''
+      let binding = null
+      try {
+        binding = await ctx.storage.get(bindingKey(userId))
+        if (!binding || !binding.ck) text = '米游社还没绑定呢，先发「~扫码绑定」绑定一下吧～'
+        else text = await signAccount(ctx, binding)
+      } catch (err) {
+        text = '❌ ' + errorText(err, '签到没成功，稍后再试试～')
+      }
+      if (!text) return
+      try {
+        await ctx.reply(target, `[CQ:at,qq=${userId}] 米游社自动签到结果：\n${text}`)
+        await sendSignCard(target, text, binding?.qqName || binding?.nickname || '')
+      } catch (err) {
+        ctx.logger?.warn?.('自动签到通知发送失败：' + (err?.message || err))
+      }
+    }
+
+    const autoSignTick = async () => {
+      let keys = []
+      try { keys = await ctx.storage.keys() } catch { return }
+      const today = shanghaiDate()
+      for (const key of keys) {
+        if (!String(key).startsWith(FEATURE_PREFIX)) continue
+        const userId = String(key).slice(FEATURE_PREFIX.length)
+        let feature
+        try { feature = await ctx.storage.get(key) } catch { continue }
+        if (!feature?.autoSign?.enabled || !feature.autoSign.groupId) continue
+        try {
+          const done = await ctx.storage.get(signDayKey(userId))
+          if (done === today) continue
+          await ctx.storage.set(signDayKey(userId), today)
+        } catch { continue }
+        await autoSignOne(userId, feature)
+        await sleep(1200)
+      }
+    }
+
+    const notifyStaminaProblem = async (userId, target, text) => {
+      const today = shanghaiDate()
+      try {
+        const last = await ctx.storage.get(noticeKey(userId))
+        if (last === today) return
+        await ctx.storage.set(noticeKey(userId), today)
+      } catch {}
+      try {
+        await ctx.reply(target, `[CQ:at,qq=${userId}] ⚠️ ${text}`)
+      } catch {}
+    }
+
+    const staminaOne = async (userId, feature) => {
+      const groupId = String(feature?.stamina?.groupId || '')
+      if (!groupId) return
+      const target = { groupId, chatId: groupId, userId }
+      let binding
+      try { binding = await ctx.storage.get(bindingKey(userId)) } catch { return }
+      if (!binding || !binding.ck) {
+        await notifyStaminaProblem(userId, target, '体力提醒查不到你绑定的米游社 Cookie 啦，先发「~扫码绑定」重新绑定一下吧～')
+        return
+      }
+      let games = []
+      try {
+        games = await loadStamina(ctx, userId, binding)
+      } catch (err) {
+        await notifyStaminaProblem(userId, target, errorText(err, '体力查询没成功，稍后再试试～'))
+        return
+      }
+      await recordNoteCheck(userId, games)
+      let alertState = {}
+      try { alertState = (await ctx.storage.get(alertKey(userId))) || {} } catch {}
+      const fresh = []
+      for (const g of games) {
+        if (g.ok) {
+          const secs = Number(g.recoverSeconds) || 0
+          if (secs <= STAMINA_ALERT_SECONDS) {
+            if (!alertState[g.id]) {
+              alertState[g.id] = new Date().toISOString()
+              fresh.push(g)
+            }
+          } else if (alertState[g.id]) {
+            delete alertState[g.id]
+          }
+        } else if (!g.skip && isLoginErrorText(g.error)) {
+          await notifyStaminaProblem(userId, target, '体力查询发现登录态过期了，重新发一次「~扫码绑定」绑定吧～')
+        }
+      }
+      try { await ctx.storage.set(alertKey(userId), alertState) } catch {}
+      if (!fresh.length) return
+      const hits = fresh.map((g) => {
+        const secs = Number(g.recoverSeconds) || 0
+        return `${g.name}：${g.current}/${g.max} ${g.unit}，${secs <= 0 ? '已经满啦，快清一下～' : `${formatDuration(secs)}后回满`}`
+      }).join('\n')
+      try {
+        await ctx.reply(target, `[CQ:at,qq=${userId}] ⏰ 体力要满啦～\n${hits}`)
+        const view = buildStaminaView({ owner: binding.qqName || binding.nickname || '', games })
+        const png = await renderStaminaCard(view)
+        await ctx.sendImage(target, { filename: '体力便笺.png', buffer: png, contentType: 'image/png' })
+      } catch {}
+    }
+
+    const staminaTick = async () => {
+      let keys = []
+      try { keys = await ctx.storage.keys() } catch { return }
+      for (const key of keys) {
+        if (!String(key).startsWith(FEATURE_PREFIX)) continue
+        const userId = String(key).slice(FEATURE_PREFIX.length)
+        let feature
+        try { feature = await ctx.storage.get(key) } catch { continue }
+        if (!feature?.stamina?.enabled || !feature.stamina.groupId) continue
+        try { await staminaOne(userId, feature) } catch {}
+        await sleep(1200)
+      }
+    }
+
+    if (typeof ctx.job === 'function') {
+      try {
+        ctx.job('autoSign', { intervalMs: AUTO_SIGN_POLL_MS, handler: autoSignTick, runOnStart: true })
+        ctx.job('staminaRemind', { intervalMs: STAMINA_POLL_MS, handler: staminaTick, runOnStart: true })
+      } catch (err) {
+        ctx.logger?.warn?.('定时任务注册失败：' + (err?.message || err))
+      }
+    }
+
+    if (ctx.web && typeof ctx.web.page === 'function' && typeof ctx.web.route === 'function') {
+      try {
+        ctx.web.page({ slug: 'cookies', title: 'Cookie 管理', nav: 'more', html: cookiesPageHtml() })
+        ctx.web.route('GET', '/cookies', async () => {
+          const keys = await ctx.storage.keys()
+          const items = []
+          for (const key of keys) {
+            if (!String(key).startsWith(BINDING_PREFIX)) continue
+            const userId = String(key).slice(BINDING_PREFIX.length)
+            let b
+            try { b = await ctx.storage.get(key) } catch { continue }
+            if (!b) continue
+            let feature = {}
+            try { feature = (await ctx.storage.get(featureKey(userId))) || {} } catch {}
+            let check = null
+            try { check = await ctx.storage.get(checkKey(userId)) } catch {}
+            const boundMs = Date.parse(b.boundAt || '')
+            const days = Number.isFinite(boundMs) ? Math.max(0, Math.floor((Date.now() - boundMs) / 86400000)) : null
+            items.push({
+              userId,
+              qqName: b.qqName || '',
+              nickname: b.nickname || '',
+              uid: b.uid || '',
+              region: b.region || '',
+              boundAt: b.boundAt || '',
+              days,
+              check: check ? { at: check.at, ok: Boolean(check.ok), message: check.message || '' } : null,
+              autoSign: Boolean(feature?.autoSign?.enabled),
+              stamina: Boolean(feature?.stamina?.enabled),
+              autoSignGroup: feature?.autoSign?.groupId || '',
+              staminaGroup: feature?.stamina?.groupId || '',
+            })
+          }
+          items.sort((a, b) => String(a.userId).localeCompare(String(b.userId), 'zh'))
+          return { total: items.length, items }
+        })
+        ctx.web.route('DELETE', '/cookies/:userId', async ({ params }) => {
+          const userId = String(params?.userId || '')
+          if (!userId) return { status: 400, body: { ok: false, error: '缺少 userId' } }
+          const existed = await ctx.storage.get(bindingKey(userId))
+          if (!existed) return { status: 404, body: { ok: false, error: '没有这个绑定' } }
+          cancelSession(userId)
+          await ctx.storage.delete(bindingKey(userId))
+          await clearGachaCache(userId)
+          await clearNoteCaches(userId)
+          await ctx.storage.delete(featureKey(userId))
+          return { ok: true, userId }
+        })
+        ctx.web.route('POST', '/cookies/:userId/check', async ({ params }) => {
+          const userId = String(params?.userId || '')
+          if (!userId) return { status: 400, body: { ok: false, error: '缺少 userId' } }
+          const b = await ctx.storage.get(bindingKey(userId))
+          if (!b || !b.ck) return { status: 404, body: { ok: false, error: '没有这个绑定' } }
+          let result
+          try {
+            const games = await loadStamina(ctx, userId, b)
+            const ok = games.some((g) => g.ok)
+            const loginErr = games.some((g) => !g.ok && !g.skip && isLoginErrorText(g.error))
+            const otherErr = games.find((g) => !g.ok && !g.skip && !isLoginErrorText(g.error))
+            result = ok
+              ? { at: new Date().toISOString(), ok: true, message: '体力查询正常' }
+              : { at: new Date().toISOString(), ok: false, message: loginErr ? '登录态过期了，要重新绑定' : (otherErr?.error || '查询失败') }
+          } catch (err) {
+            result = { at: new Date().toISOString(), ok: false, message: errorText(err, 'Cookie 可能过期了') }
+          }
+          await setCheck(userId, result.ok, result.message)
+          return result
+        })
+      } catch (err) {
+        ctx.logger?.warn?.('Cookie 管理页注册失败：' + (err?.message || err))
+      }
+    }
   },
 
   async dispose () {

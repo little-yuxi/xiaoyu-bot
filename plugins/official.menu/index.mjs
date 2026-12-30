@@ -54,6 +54,7 @@ function textMenu (ctx) {
   }
   if (plugins.some((p) => p.id === 'official.miyoushe')) {
     lines.push('· ~原神名片 / ~原神抽卡记录 / ~签到 / ~扫码绑定 — 米游社角色面板与每日签到（崩铁、绝区零、星布谷地同理）');
+    lines.push('· ~自动签到 开/关 / ~体力提醒 开/关 / ~体力 — 自动签到、体力溢出提醒（群里@你）与体力便笺');
   }
   lines.push('', `已启用插件：${plugins.length ? plugins.map((p) => `${p.name}@${p.version}`).join('、') : '无'}`);
   lines.push('提示：如果你改了指令前缀，把 ~ 换成你设置的前缀即可。');

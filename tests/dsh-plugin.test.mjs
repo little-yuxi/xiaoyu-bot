@@ -12,13 +12,17 @@ import {
 } from '../src/dsh-plugin.mjs';
 
 function fakeContext() {
-  const handlers = new Map();
+  const disposers = [];
   return {
-    on(event, handler) {
-      handlers.set(event, handler);
+    effect(execute) {
+      const disposer = execute();
+      if (typeof disposer === 'function') disposers.push(disposer);
+      return disposer;
     },
-    dispose() {
-      handlers.get('dispose')?.();
+    async dispose() {
+      for (const disposer of disposers.splice(0).reverse()) {
+        await disposer();
+      }
     },
   };
 }
@@ -218,7 +222,7 @@ test('DSH plugin starts XiaoyuBot and stops it again on dispose', { timeout: 300
     }
     assert.equal(healthy, true, 'XiaoyuBot should answer /healthz');
     assert.ok(fs.existsSync(tempData), 'explicit data directory should exist');
-    ctx.dispose();
+    await ctx.dispose();
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     let stopped = false;

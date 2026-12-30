@@ -148,7 +148,7 @@ export function apply(ctx, config = {}) {
   let child = null;
   let exitHook = null;
 
-  const cleanup = () => {
+  const cleanup = async () => {
     stopped = true;
     if (exitHook) {
       process.off('exit', exitHook);
@@ -156,19 +156,39 @@ export function apply(ctx, config = {}) {
     }
     const current = child;
     child = null;
-    if (!current || current.exitCode !== null) return;
-    try {
-      current.kill('SIGTERM');
-    } catch {}
-    const force = setTimeout(() => {
+    if (!current || current.exitCode !== null || current.signalCode !== null) return;
+    await new Promise((resolve) => {
+      let settled = false;
+      let force;
+      let giveUp;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(force);
+        clearTimeout(giveUp);
+        resolve();
+      };
+      current.once('exit', finish);
       try {
-        if (current.exitCode === null) current.kill('SIGKILL');
+        current.kill('SIGTERM');
       } catch {}
-    }, 3000);
-    force.unref?.();
+      force = setTimeout(() => {
+        try {
+          if (current.exitCode === null && current.signalCode === null) current.kill('SIGKILL');
+        } catch {}
+      }, 3000);
+      giveUp = setTimeout(finish, 6000);
+      force.unref?.();
+      giveUp.unref?.();
+    });
   };
 
-  ctx.on('dispose', cleanup);
+  // DSH 当前的 Cordis 没有 dispose 事件；清理必须登记为 effect 才会在插件停用时执行。
+  if (typeof ctx.effect === 'function') {
+    ctx.effect(() => cleanup, 'xiaoyu-bot process');
+  } else {
+    ctx.on('dispose', cleanup);
+  }
 
   if (!autoStart) {
     info(`autoStart disabled; console is expected at ${baseUrl}/console/`);
@@ -200,6 +220,7 @@ export function apply(ctx, config = {}) {
       migrateData: !runtime.explicitDataDir,
       migrateConfig: !runtime.explicitConfigPath,
     });
+    if (stopped) return;
     if (migrated.migratedData || migrated.migratedConfig) {
       info(`migrated legacy runtime files to ${runtime.dataDir}`);
     }

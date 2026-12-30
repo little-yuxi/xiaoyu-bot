@@ -2,6 +2,16 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.18（2026-12-30）
+
+### 修复
+
+- DSH 里停用小鱼机器人插件后，后台进程不再残留：插件原来用 `ctx.on('dispose', cleanup)` 收尾，但当前 DSH 使用的 Cordis 4.2.1 没有 `dispose` 事件，子进程从未被回收，停用插件后仍能继续响应 QQ 指令。清理改为登记 Cordis effect（`ctx.effect`），插件停用/卸载时等待子进程退出、超时强制结束；启动过程中被卸载也会中止，不再继续拉起。
+
+### 验证
+
+- `tests/dsh-plugin.test.mjs` 改为按当前 Cordis effect 生命周期模拟插件卸载，并验证停用后子进程确实停止；`npm test` 全量 238 项测试通过。
+
 ## 0.4.17（2026-12-30）
 
 ### 变更

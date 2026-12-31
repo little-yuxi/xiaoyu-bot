@@ -16,7 +16,7 @@ const DEFAULT_ONEBOT_WS_URL = 'ws://127.0.0.1:3001';
 const isConsoleApp = typeof window.WebToApk !== 'undefined';
 if (isConsoleApp) document.documentElement.classList.add('in-console-app');
 
-const TAB_NAMES = ['home', 'qq', 'plugins', 'pages', 'settings', 'update', 'logs'];
+const TAB_NAMES = ['home', 'qq', 'plugins', 'settings', 'update', 'logs'];
 function tabFromHash() {
   const hash = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
   return TAB_NAMES.includes(hash) ? hash : '';
@@ -323,7 +323,7 @@ function renderStats() {
   const cards = [
     [s.pluginsEnabled + '/' + s.pluginsTotal, '已启用插件'],
     [s.commands, '可用指令'],
-    [s.pages, '插件页面'],
+    [s.pages, '插件设置页'],
     [s.jobs, '定时任务'],
   ];
   $('#statCards').innerHTML = cards.map(([num, label]) => `<div class="stat"><div class="num">${html(num)}</div><div class="label">${html(label)}</div></div>`).join('');
@@ -355,7 +355,10 @@ function permissionChip(name) {
 function renderMarketCard(p) {
   const perms = (p.permissions || []).map(permissionChip).join('');
   const repo = /^https?:\/\//i.test(p.repository || '') ? `<a href="${html(p.repository)}" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a>` : '';
-  const pages = [repo, ...(p.pages || []).map((pg) => `<a href="${html(pg.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(pg.slug)}`)}" target="_blank" rel="noopener">${html(pg.title)} ↗</a>`)].filter(Boolean).join('');
+  const settingsPage = (p.pages || []).find((pg) => pg.slug === 'settings') || (p.pages || [])[0];
+  const settings = p.installed && settingsPage
+    ? `<a class="ghost market-action" href="${html(settingsPage.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(settingsPage.slug)}`)}" target="_blank" rel="noopener">设置</a>`
+    : '';
   const source = p.source || 'available';
   const badge = `<span class="source-badge ${html(source)}">${html(SOURCE_LABELS[source] || source)}</span>`;
   const updateBadge = p.updateAvailable ? ` <span class="tag">可更新 v${html(p.latestVersion)}</span>` : '';
@@ -371,7 +374,7 @@ function renderMarketCard(p) {
     const uninstall = p.canUninstall
       ? `<button type="button" class="ghost market-action" data-market-uninstall="${html(p.id)}">卸载</button>`
       : '';
-    actions = toggle + update + uninstall;
+    actions = toggle + update + settings + uninstall;
   } else {
     actions = `<button type="button" class="primary market-action" data-market-install="${html(p.packageName || p.name)}">安装</button>`;
   }
@@ -384,7 +387,7 @@ function renderMarketCard(p) {
     <div class="plugin-meta">${perms}${p.error ? `<span class="perm" style="color:#c23">加载错误：${html(p.error)}</span>` : ''}</div>
     <div class="plugin-actions">
       <div class="market-actions">${actions}</div>
-      <div class="page-links">${pages}</div>
+      <div class="page-links">${repo}</div>
     </div>
   </article>`;
 }
@@ -429,15 +432,8 @@ function renderMarketContent() {
     box.innerHTML = `<div class="empty market-empty">「${html(marketCategory)}」分类下暂时没有插件。</div>`;
     return;
   }
-  const order = marketCategory === MARKET_CATEGORY_ALL ? categories : [marketCategory];
-  const sections = [];
-  for (const cat of order) {
-    const items = filtered.filter((p) => (p.category || '其他') === cat);
-    if (!items.length) continue;
-    items.sort((a, b) => Number(Boolean(b.installed)) - Number(Boolean(a.installed)) || String(a.name).localeCompare(String(b.name), 'zh'));
-    sections.push(`<div class="plugin-cat"><h3 class="plugin-cat-title">${html(cat)} <span class="muted" style="font-size:12px;font-weight:600">${items.length}</span></h3><div class="plugin-grid">${items.map(renderMarketCard).join('')}</div></div>`);
-  }
-  box.innerHTML = sections.length ? sections.join('') : '<div class="empty market-empty">没有找到插件。</div>';
+  const items = filtered.slice().sort((a, b) => Number(Boolean(b.installed)) - Number(Boolean(a.installed)));
+  box.innerHTML = `<div class="plugin-grid">${items.map(renderMarketCard).join('')}</div>`;
 }
 
 async function loadMarket(force = false) {
@@ -529,15 +525,6 @@ function closeMarketModal(ok) {
   const resolve = marketModalResolve;
   marketModalResolve = null;
   if (resolve) resolve(Boolean(ok));
-}
-
-function renderPages() {
-  const pages = (state.pages || []).filter((pg) => !pg.hidden);
-  if (!pages.length) {
-    $('#pagesList').innerHTML = '<div class="empty">还没有插件注册页面。启用带有页面能力的插件后会出现在这里。</div>';
-    return;
-  }
-  $('#pagesList').innerHTML = pages.map((pg) => `<div class="page-card"><div><b>${html(pg.title)}</b><small>${html(pg.pluginId)} · ${html(pg.nav)}</small></div><a class="button-link" href="${html(pg.url)}" target="_blank" rel="noopener">打开 ↗</a></div>`).join('');
 }
 
 function renderSettings() {
@@ -1106,7 +1093,6 @@ function renderAll() {
   renderChrome();
   renderStats();
   renderPlugins();
-  renderPages();
   renderSettings();
   renderCardArt();
   renderUpdate();

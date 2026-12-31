@@ -572,7 +572,7 @@ export class PluginHost {
       this.logger.error(`插件 ${cmd.pluginId} 的指令 ${cmd.name} 执行失败:`, err.stack || err);
       if (err?.code === 'ENOENT' && this.assetPacks) {
         try {
-          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件」页的米游小管家卡片，点「游戏开关」打开并下载素材吧。');
+          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件」页，点米游小管家卡片上的「设置」，在「游戏开关」里打开并下载素材吧。');
         } catch {
           // 提示发送失败时仍然返回原始错误，方便日志排查
         }

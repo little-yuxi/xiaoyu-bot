@@ -52,7 +52,6 @@
       <button type="button" data-tab="home" class="tab active">首页</button>
       <button type="button" data-tab="qq" class="tab">QQ 接入</button>
       <button type="button" data-tab="plugins" class="tab">插件</button>
-      <button type="button" data-tab="pages" class="tab">应用页</button>
       <button type="button" data-tab="settings" class="tab">自定义</button>
       <button type="button" data-tab="update" class="tab">更新</button>
       <button type="button" data-tab="logs" class="tab">日志</button>
@@ -255,7 +254,7 @@
         <div class="section-head">
           <div>
             <h2>插件市场</h2>
-            <p class="muted">官方插件已内置，开箱即用；更多插件从 npm 搜索，点一下就能安装、更新或卸载，不用自己跑命令。装好「米游小管家」后，到它的「游戏开关」页按游戏开启并下载素材。</p>
+            <p class="muted">官方插件已内置，开箱即用；更多插件从 npm 搜索，点一下就能安装、更新或卸载，不用自己跑命令。每个已安装的插件点卡片上的「设置」进入它自己的设置页；例如装好「米游小管家」后，到「设置」→「游戏开关」里按游戏开启并下载素材。</p>
           </div>
           <button type="button" class="ghost" id="marketRefreshBtn">刷新市场</button>
         </div>
@@ -265,16 +264,6 @@
         </div>
         <div class="muted" id="marketNotice"></div>
         <div id="pluginGroups"></div>
-      </section>
-
-      <section class="view" id="view-pages">
-        <div class="section-head">
-          <div>
-            <h2>插件页面</h2>
-            <p class="muted">插件自己在控制台注册的页面入口。</p>
-          </div>
-        </div>
-        <div id="pagesList" class="pages-list"></div>
       </section>
 
       <section class="view" id="view-settings">

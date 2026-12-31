@@ -15,7 +15,7 @@ export const OFFICIAL_CATEGORIES = {
   'xiaoyubot.bili-dynamic': '资讯推送',
   'xiaoyubot.hotnews': '资讯推送',
 };
-// 菜单随本体内置，图鉴已并入米游小管家，不再作为市场插件展示。
+// 菜单随本体内置，旧图鉴包已移除，不再作为市场插件展示。
 export const HIDDEN_MARKET_PACKAGES = new Set(['xiaoyu-bot-plugin-menu', 'xiaoyu-bot-plugin-gallery']);
 
 const DEFAULT_REGISTRIES = ['https://registry.npmjs.org', 'https://registry.npmmirror.com'];

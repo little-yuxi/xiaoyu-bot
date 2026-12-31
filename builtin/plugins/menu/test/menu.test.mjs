@@ -19,7 +19,6 @@ function sample () {
     { name: '崩铁日历', pluginId: 'xiaoyubot.miyou', description: '崩铁日历', permission: null },
     { name: '绝区零日历', pluginId: 'xiaoyubot.miyou', description: '绝区零日历', permission: null },
     { name: '星布谷地日历', pluginId: 'xiaoyubot.miyou', description: '星布谷地日历', permission: null },
-    { name: 'gallery', pluginId: 'xiaoyubot.gallery', description: '随机图', permission: null },
     { name: '热搜', pluginId: 'xiaoyubot.hotnews', description: '今日热榜', permission: null },
     { name: 'help', pluginId: 'xiaoyubot.menu', description: '帮助', permission: null },
     { name: 'status', pluginId: 'xiaoyubot.menu', description: '状态', permission: null },
@@ -27,7 +26,6 @@ function sample () {
   ];
   const plugins = [
     { id: 'xiaoyubot.miyou', enabled: true },
-    { id: 'xiaoyubot.gallery', enabled: true },
     { id: 'xiaoyubot.hotnews', enabled: true }, { id: 'xiaoyubot.menu', enabled: true },
   ];
   return { commands, plugins };
@@ -42,7 +40,6 @@ test('指令菜单卡按启用插件动态生成，不包含仅主人指令和�
   assert.match(html, /星布谷地日历/);
   assert.match(html, /女皇攻略/);
   assert.match(html, /雾切/);
-  assert.match(html, /~gallery/);
   assert.match(html, /~热搜/);
   assert.doesNotMatch(html, /主人|仅主人生效|810590512/);
   assert.doesNotMatch(html, /备份/);

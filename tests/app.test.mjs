@@ -94,7 +94,7 @@ test('未登录访问 API 返回 401，错误口令不能登录', async () => {
   const { app, base } = await boot();
   try {
     assert.equal((await fetch(`${base}/api/state`)).status, 401);
-    assert.equal((await fetch(`${base}/api/plugins/xiaoyubot.gallery/list`)).status, 401);
+    assert.equal((await fetch(`${base}/api/plugins/xiaoyubot.miyou/games/status`)).status, 401);
     const bad = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'wrong' }) });
     assert.equal(bad.status, 401);
     assert.equal((await fetch(`${base}/healthz`)).status, 200);
@@ -233,7 +233,7 @@ test('自定义设置生效并写入磁盘，令牌不会落盘', async () => {
 test('插件路由支持路径参数并阻止目录穿越；未知端点 404', async () => {
   const { app, call } = await boot();
   try {
-    const res = await call('/api/plugins/xiaoyubot.gallery/file/..%2F..%2Fpackage.json');
+    const res = await call('/api/plugins/xiaoyubot.miyou/file/..%2F..%2Fpackage.json');
     assert.equal(res.status, 404);
     assert.equal((await call('/nope')).status, 404);
     assert.equal((await call('/api/plugins/no.such/list')).status, 404);

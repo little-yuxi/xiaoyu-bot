@@ -40,7 +40,6 @@
   "plugins": {
     "dir": "plugins",
     "disabled": [
-      "xiaoyubot.gallery",
       "xiaoyubot.hotnews",
       "xiaoyubot.miyou",
       "xiaoyubot.bili-dynamic"

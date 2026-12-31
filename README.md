@@ -1,17 +1,17 @@
 # 小鱼机器人 XiaoyuBot
 
-一个可自托管的 QQ 群插件机器人本体：自带网页控制台、插件市场、指令菜单、调度与素材管理。原神、崩坏：星穹铁道、绝区零的签到、角色面板、终局战绩、抽卡记录、角色攻略与图鉴、活动日历、今日热榜、B 站官方动态推送和素材图鉴，都以插件形式上架插件市场，按需安装。
+一个可自托管的 QQ 群插件机器人本体：自带网页控制台、插件市场、指令菜单、调度与素材管理。原神、崩坏：星穹铁道、绝区零的签到、角色面板、终局战绩、抽卡记录、角色攻略与图鉴、活动日历、今日热榜、B 站官方动态推送，都以插件形式上架插件市场，按需安装。
 
 **第一次用？直接看 [新手教程（docs/QUICKSTART.md）](docs/QUICKSTART.md)**，从安装 Node.js 到群里发出第一条 `~help` 一步一步来。全部指令与别名见 [指令手册（docs/COMMANDS.md）](docs/COMMANDS.md)，各系统差异见 [各系统使用指南（docs/PLATFORMS.md）](docs/PLATFORMS.md)。
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 官方插件仓库：
-  - 米游小管家（含素材图鉴）<https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou>
+  - 米游小管家 <https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou>
   - B 站动态 <https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic>
   - 今日热搜 <https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews>
   - 插件 SDK 在本仓库 `sdk/`，独立发 npm 包 `xiaoyu-bot-plugin-sdk`
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.7.0 已上线**（2026-12-31 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
+- 状态：**0.7.2 已上线**（2027-01-01 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -28,7 +28,7 @@
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
-| 游戏插件 | 从插件市场安装「米游小管家」后：原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；素材图鉴；四游戏活动日历 |
+| 游戏插件 | 从插件市场安装「米游小管家」后：原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件（内置） | 仅指令菜单：`~help`、`~status`、`~游戏包` |
 | 动态推送 | 从插件市场安装「B 站动态」后：原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；控制台「B 站动态推送」设置页配置 Cookie 与 QQ 群号 |
 | 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场与插件页、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
@@ -50,7 +50,7 @@
 | 插件 | 指令示例 | 说明 |
 |---|---|---|
 | `xiaoyubot.menu` | `~help`、`~status`、`~游戏包` | **随本体内置**：菜单（按当前启用的插件动态生成）、运行状态、游戏素材包清单与下载指引 |
-| `xiaoyubot.miyou` | `~扫码绑定`、`~签到`、`~日历 原神`、`~雾切`、`~女皇攻略`、`~gallery` | 米游小管家（插件市场安装）：米游社签到与体力、名片、终局战绩、抽卡记录、角色面板；四游戏日历；角色攻略（293 张预渲染 WebP，约 93 MB）；图鉴（4946 张预渲染图）；素材图鉴（`~gallery` / `~素材` / `~图鉴`） |
+| `xiaoyubot.miyou` | `~扫码绑定`、`~签到`、`~日历 原神`、`~雾切`、`~女皇攻略` | 米游小管家（插件市场安装）：米游社签到与体力、名片、终局战绩、抽卡记录、角色面板；四游戏日历；角色攻略（293 张预渲染 WebP，约 93 MB）；图鉴（4946 张预渲染图） |
 | `xiaoyubot.hotnews` | `~热搜` | B站综合热门与知乎实时热榜卡片（插件市场安装） |
 | `xiaoyubot.bili-dynamic` | 控制台「B 站动态推送」设置页 | 每 60 秒检查原神 / 崩铁 / 绝区零 / 星布谷地 B 站官方动态，自动过滤抽奖与中奖转发，推送到配置的 QQ 群；卡片带配图（单条最多 4 张，合并卡片每条 1 张缩略图），首次启用只建立基线不补发旧动态（插件市场安装） |
 
@@ -190,7 +190,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 
 想让别人也能在控制台插件市场里搜到：给插件补一个 `package.json`（`name` 以 `xiaoyu-bot-plugin-` 开头，`keywords` 包含 `xiaoyu-bot-plugin`，`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`，`files` 只带运行所需文件），`npm publish --access public` 后即可在「插件」页的「其他」或对应分类里安装；`plugin.json` 可写可选的 `category` 指定分类。详见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md) 的「发布到插件市场」一节。
 
-官方插件已拆分为三个独立仓库并发布 npm 包：`xiaoyu-bot-plugin-miyou`（米游小管家，含素材图鉴，AGPL-3.0-only）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。公共卡片素材与无头截图等工具抽成 `xiaoyu-bot-plugin-sdk`，源码在本仓库 `sdk/`、独立发版；旧版 0.6.0 里一仓多包的 `xiaoyu-bot-plugins` 仓库已停止维护。本体不再依赖官方插件，首次启动 0.7.0 时会自动把 0.6.0 已装的官方插件迁移到插件市场目录并保留原来的启用 / 停用状态（指令菜单改为内置）；插件数据仍在 `data/plugins/`，ID 沿用 `xiaoyubot.*`。
+官方插件已拆分为三个独立仓库并发布 npm 包：`xiaoyu-bot-plugin-miyou`（米游小管家，AGPL-3.0-only）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。公共卡片素材与无头截图等工具抽成 `xiaoyu-bot-plugin-sdk`，源码在本仓库 `sdk/`、独立发版；旧版 0.6.0 里一仓多包的 `xiaoyu-bot-plugins` 仓库已停止维护。本体不再依赖官方插件，首次启动 0.7.0 时会自动把 0.6.0 已装的官方插件迁移到插件市场目录并保留原来的启用 / 停用状态（指令菜单改为内置）；插件数据仍在 `data/plugins/`，ID 沿用 `xiaoyubot.*`。
 
 插件原则：不想要的插件可以在控制台关闭，指令、事件、页面、定时任务全部停用，数据保留；卸载目录即移除代码，但不会自动删数据；插件只能使用 manifest 声明的权限；命令、页面、素材和存储都带插件命名空间。
 

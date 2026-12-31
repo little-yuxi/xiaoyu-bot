@@ -2,6 +2,23 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.7.2（2027-01-01）
+
+### 移除
+
+- 彻底移除「素材图鉴」：米游小管家 0.5.1 不再包含 `~gallery` 指令（别名 `~素材`、`~图鉴`、`~随机素材`）和 `/p/xiaoyubot.miyou/gallery` 页面，`assets/gallery/` 里的 6 张自绘 SVG 一并删除（纯色抽象图，非游戏素材）。
+- 主仓同步清理：内置指令菜单不再有图鉴分组，控制台快捷指令去掉 `~gallery`，示例配置去掉 `xiaoyubot.gallery`，README、指令文档、插件 API 文档、NOTICE 与官网介绍都删掉了素材图鉴。
+- `xiaoyubot.gallery` 这个旧插件 ID 仍保留在配置迁移映射与旧存储路径里，兼容老版本 `official.gallery` 数据；不迁移也不删除任何用户文件。
+
+### 验证
+
+- 米游小管家 `npm test` 131 项通过。
+- 主仓 `npm test` 与 `check:secrets` 通过。
+
+### 升级
+
+- 已装 0.5.0 米游小管家的用户从插件市场更新到 0.5.1 即可；本体需同步更新到 0.7.2（旧图鉴页与 `~gallery` 才能从菜单里消失）。
+
 ## 0.7.1（2027-01-01）
 
 ### 变更

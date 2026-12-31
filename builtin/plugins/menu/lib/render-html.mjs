@@ -134,8 +134,7 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
   // 其他公开指令
   for (const c of all) {
     if (c.permission || c.disabled) continue
-    if (c.pluginId === 'xiaoyubot.gallery') add('其他', { cmd: '~gallery', desc: '从内置素材包随机抽一张图' })
-    else if (c.pluginId === 'xiaoyubot.hotnews') add('其他', { cmd: '~热搜', desc: '今日热榜（B站 + 知乎）' })
+    if (c.pluginId === 'xiaoyubot.hotnews') add('其他', { cmd: '~热搜', desc: '今日热榜（B站 + 知乎）' })
     else if (c.pluginId === 'xiaoyubot.menu' && c.name === 'help') add('其他', { cmd: '~help / ~菜单', desc: '查看这张指令菜单' })
     else if (c.pluginId === 'xiaoyubot.menu' && c.name === '游戏包') add('其他', { cmd: '~游戏包', desc: '看游戏素材包清单与下载状态' })
     else if (c.pluginId === 'xiaoyubot.menu' && c.name === 'status') add('其他', { cmd: '~status', desc: '查看小鱼机器人运行状态' })

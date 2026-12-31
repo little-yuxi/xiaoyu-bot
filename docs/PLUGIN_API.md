@@ -2,7 +2,7 @@
 
 ## 官方插件与 SDK
 
-从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家，含素材图鉴）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源）。自己写的插件可放进 `plugins/` 目录（本地开发），或发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，出现在控制台「插件」页的插件市场里。
+从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源）。自己写的插件可放进 `plugins/` 目录（本地开发），或发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，出现在控制台「插件」页的插件市场里。
 
 公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包，源码在本仓库 `sdk/`，独立发版）里：
 
@@ -114,15 +114,15 @@ ctx.on('message', async (message) => {
 
 `message` 字段见 [ARCHITECTURE.md](ARCHITECTURE.md#消息模型)。监听 `notice` 不会自动回复，需自行判断。
 
-## 示例：图鉴页面
+## 示例：自定义页面
 
-素材图鉴（已并入米游小管家的 `lib/gallery.mjs`）展示了最小可用的组合：
+一个最小可用的页面与接口组合：
 
 ```js
-ctx.web.route('GET', '/list', async () => ok({ items: files.map(...) }));
+ctx.web.route('GET', '/list', async () => ({ ok: true, items: [] }));
 ctx.web.page({
   slug: 'index',
-  title: '素材图鉴',
+  title: '我的页面',
   nav: 'main',
   html: `<!doctype html>...`,
 });

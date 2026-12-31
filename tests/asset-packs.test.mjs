@@ -138,12 +138,13 @@ test('按需素材包：自动带公共底座、安装后切根路径、依赖�
     const removedGs = await manager.remove('gs');
     assert.equal(removedGs.removed, true);
     assert.equal(fs.existsSync(path.join(dataDir, 'game-assets', 'official.catalog', 'gs-weapons')), false);
-    // common 仍在，但已没有游戏包：根路径映射清空，回退旧目录。
-    assert.equal(pluginAssetRoot('official.catalog', '/legacy'), '/legacy');
+    // 0.7.0：公共底座仍在时继续提供基础素材根路径，移除后才回退旧目录。
+    assert.equal(pluginAssetRoot('official.catalog', '/legacy'), path.join(dataDir, 'game-assets', 'official.catalog'));
     assert.deepEqual(manager.installedIds(), ['common']);
     const removedCommon = await manager.remove('common');
     assert.equal(removedCommon.removed, true);
     assert.deepEqual(manager.installedIds(), []);
+    assert.equal(pluginAssetRoot('official.catalog', '/legacy'), '/legacy');
   } finally {
     await manager.remove('gs').catch(() => {});
     clearPluginAssetRoots();

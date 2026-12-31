@@ -1,0 +1,33 @@
+{
+  "name": "xiaoyu-bot-plugin-sdk",
+  "version": "0.1.1",
+  "description": "小鱼机器人插件 SDK：卡片素材、素材根目录、HTML 截图与存储工具",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/little-yuxi/xiaoyu-bot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/little-yuxi/xiaoyu-bot.git",
+    "directory": "sdk"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./card-art": "./card-art.mjs",
+    "./asset-roots": "./asset-roots.mjs",
+    "./html-shot": "./html-shot.mjs",
+    "./storage": "./storage.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "card-art.mjs",
+    "asset-roots.mjs",
+    "html-shot.mjs",
+    "storage.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}

@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.6.0 已上线（2026-12-31 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.7.0 已上线（2026-12-31 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -33,7 +33,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.6.0.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方插件包与 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.7.0.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方插件包与 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
 **方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件」页对应游戏分类按游戏下载（或主人私聊 `~下载 原神`）：
 
@@ -69,7 +69,7 @@ XIAOYU_BOT_ADMIN_TOKEN=change-me-to-a-long-random-token
 node src/cli.mjs start
 ```
 
-- 默认只启用基础插件 `xiaoyubot.menu`；其他插件可在控制台「插件」页手动开启。官方插件由 npm 包 `xiaoyu-bot-plugin-*` 提供（源码在 xiaoyu-bot-plugins 仓库）；游戏插件在下载对应游戏素材包后自动启用；素材下载会显示进度，公共底座和已装游戏包会跳过。下载失败不会阻止启动，可在控制台「插件」页对应游戏分类重试或主人私聊 `~下载 原神`。开发/CI 全量拉取素材请到插件仓库运行 `node scripts/fetch-assets.mjs`。
+- 默认只启用基础插件 `xiaoyubot.menu`；其他插件可在控制台「插件」页手动开启。米游小管家、B 站动态、今日热搜是独立仓库的 npm 包（`xiaoyu-bot-plugin-*`），在控制台「插件」页插件市场安装；公共底座会在首次启动自动下载，游戏素材包按需下载（下载会显示进度，已装包会跳过）。下载失败不会阻止启动，可在控制台「插件」页对应游戏分类重试或主人私聊 `~下载 原神`。开发/CI 全量拉取素材请到米游小管家仓库运行 `npm run fetch-assets`。
 - 看到服务已启动后，打开 <http://127.0.0.1:8730/console/>。
 - 登录口令：你在 `.env` 里设置的那个；如果删了那一行，第一次打开控制台时自己设置，之后用设置的口令登录。
 - 默认适配器是 `mock`（模拟），不接 QQ 也能玩。在控制台首页的「演练聊天」里输入 `~help`、`~游戏包` 试一下（默认只开基础菜单，其他插件可在「插件」页开启）。想先看图片卡片效果，可以试 `~女皇攻略`、`~热搜`、`~雾切`（需要 Chromium 或 Chrome/Edge 才会出图卡，否则多为文字卡）。
@@ -184,7 +184,7 @@ node src/cli.mjs start
 | 控制台打不开 | 确认终端里程序还在运行且没报错；确认访问的是 `127.0.0.1:8730` 且没改过 `XIAOYU_BOT_PORT`；端口被占用时换端口 |
 | 重启或更新后又要扫码 | 一键接入会在扫码成功后记住该 QQ，下次启动自动快速登录（Windows 传 `-q`，Linux 用 `NAPCAT_QUICK_ACCOUNT`），并把 QQNT 登录数据隔离在 `data/napcat/profile/`（Linux 为 `data/napcat/linux/profile/`，不和系统上的桌面 QQ 共用登录库；升级到独立目录版本后需再扫一次）；先确认终端出现过「已记住登录成功的 QQ」或控制台已显示「已登录」再关闭。如果仍然弹出二维码，看控制台「QQ 接入」页的红色提示或终端 `[napcat]` 日志：可能是 QQ 本地登录记录失效、掉登录或触发了设备验证，再扫一次即可，属于 QQ 的安全机制 |
 | 登录口令不对 | 口令优先级：启动参数 > `data/admin-token` 文件 > `.env` 的 `XIAOYU_BOT_ADMIN_TOKEN` > 首次打开控制台时设置（不再随机生成）。曾经启动过时以 `data/admin-token` 为准；改了 `.env` 里口令但没生效，就用 `data/admin-token` 登录，或在控制台「自定义 → 管理员口令」里改 |
-| 素材下载很慢或失败 | 在控制台「插件」页对应游戏分类重试一次，或主人私聊 `~下载 原神`；可用 `XIAOYU_ASSETS_BASE_URL` 指向镜像站。开发/CI 一次性全量拉取可在插件仓库运行 `node scripts/fetch-assets.mjs`（缓存 `~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
+| 素材下载很慢或失败 | 在控制台「插件」页对应游戏分类重试一次，或主人私聊 `~下载 原神`；可用 `XIAOYU_ASSETS_BASE_URL` 指向镜像站。开发/CI 一次性全量拉取可在米游小管家仓库运行 `npm run fetch-assets`（缓存 `~/.cache/xiaoyu-bot/assets/`，可用 `XIAOYU_ASSETS_CACHE_DIR` 改位置）。下载失败不影响核心启动 |
 | 接 QQ 后消息完全没回复 | 按顺序查：NapCat 已登录小号；建的是 **WebSocket 服务器**不是 HTTP/反向 WS；「QQ 接入」页的连接状态为「已连接」（不是的话看最近错误，也可点「测试连接」）；`wsUrl` 端口、`accessToken` 与 NapCat 一致；手改 `config.json` 的需重启，网页保存的立即生效；私聊人在 `allowedUsers`（或在 `ownerUsers` 当主人），群号在 `allowedGroups` |
 | 回复「拒绝未授权」或没反应但日志显示拒绝 | 在「QQ 接入」页把 QQ 号填进 `allowedUsers`（主人填进 `ownerUsers`）、群号填进 `allowedGroups`，保存后立即生效；不建议开 `allowAll` |
 | 群里发了指令没理，私聊却行 | 群号是否在 `allowedGroups`（注意群是看群号，不看发言人的 QQ 号）；消息开头是否带了 `@机器人`（不要带，前缀要写在最前面） |

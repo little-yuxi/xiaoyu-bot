@@ -5,7 +5,7 @@
 ## 开发环境
 
 - Node.js 22.14+（推荐 24）；不需要额外 npm 依赖；
-- 克隆源码后先运行 `npm install` 安装官方插件包；需要跑官方插件测试时，到插件仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins) 运行 `npm run fetch-assets` 一次性下载测试素材（约 700 MB；正常启动不会自动调用，运行期在控制台「插件」页对应游戏分类按游戏下载）；
+- 克隆源码后先运行 `npm install`（只需 `modern-tar` 与可选 QQ SDK）；需要跑官方插件测试时，到对应独立插件仓库（如 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)）运行 `npm run fetch-assets` 一次性下载测试素材（约 700 MB；正常启动不会自动调用，运行期在控制台「插件」页对应游戏分类按游戏下载）；
 - 运行 `node --test`、`node scripts/smoke-test.mjs`、`node scripts/check-secrets.mjs`；
 - 提交前确认 `data/`、`config.json`、`.env`、个人截图和 QQ 凭据**不在改动里**。
 
@@ -30,4 +30,4 @@
 
 ## 许可证
 
-本仓库贡献的代码默认按 Apache License 2.0 提交；官方插件在独立仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)，其中 `plugin-miyou`（`xiaoyubot.miyou`）按 AGPL-3.0-only 发布，向该插件提交代码即按 AGPL-3.0-only 提交。请确认你有权贡献所提交的内容。
+本仓库贡献的代码默认按 Apache License 2.0 提交；官方插件在各自独立仓库（米游小管家 `xiaoyu-bot-plugin-miyou`、B 站动态 `xiaoyu-bot-plugin-bili-dynamic`、今日热搜 `xiaoyu-bot-plugin-hotnews`），其中 `xiaoyu-bot-plugin-miyou`（`xiaoyubot.miyou`）按 AGPL-3.0-only 发布，向该插件提交代码即按 AGPL-3.0-only 提交。请确认你有权贡献所提交的内容。

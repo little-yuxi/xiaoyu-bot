@@ -1,7 +1,7 @@
 # 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.6.0 已上线（2026-12-31 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.7.0 已上线（2026-12-31 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 > 说明：这是维护者发布前自查用的内部清单，不是使用教程；各条勾选记录停在对应发布/核查时间，最新用法请以 [README](../README.md) 和 [QUICKSTART.md](QUICKSTART.md) 为准。
 
 ## 0. 发布边界
@@ -12,7 +12,7 @@
 - [x] 服务器部署使用独立目录 `/opt/xiaoyu-bot-rehearsal`，不覆盖其他服务。
 - [x] 已在真实服务器完成开源前演练（2026-12-20）：站点/控制台/登录/权限/mock 指令/图鉴/资源占用全部验证，记录见 `docs/REHEARSAL.md`；原微信/Redis 服务保持运行。
 - [x] GitHub 仓库归属和名称：`little-yuxi/xiaoyu-bot`；[ ] 自定义主页域名与 HTTPS 待后续迭代。
-- [x] 开源许可证：主仓 Apache-2.0（见 `LICENSE`、`NOTICE`）；官方插件在独立仓库 xiaoyu-bot-plugins，其中 `xiaoyubot.miyou` 插件代码单独按 AGPL-3.0-only 发布（见该仓库 `packages/plugin-miyou/LICENSE-AGPL-3.0.txt`）。
+- [x] 开源许可证：主仓 Apache-2.0（见 `LICENSE`、`NOTICE`）；官方插件在独立仓库（0.7.0 起为 `xiaoyu-bot-plugin-{miyou,bili-dynamic,hotnews}`），其中 `xiaoyubot.miyou` 插件代码按 AGPL-3.0-only 发布（见 `xiaoyu-bot-plugin-miyou/LICENSE-AGPL-3.0.txt`）。
 
 ## 1. 命名与边界
 
@@ -21,7 +21,7 @@
 - [x] README 说明不是什么：不是通用 LLM 聊天框架、不是 QQ 协议端、不强制 DSH/AI。
 - [x] README/网站写清和云崽的差异：不兼容云崽插件，不替代云崽的成熟插件生态。
 - [x] 项目自己带网页控制台，不依赖 DSH 界面或 aurabot。
-- [x] 示例素材为自己绘制的 SVG；动态卡片于 2026-12-24 按维护者要求改为自用版外观，打包官方底图/图标/模板并记录来源与素材声明（见 `NOTICE` 与插件仓库 `packages/plugin-miyou/NOTICE.md`）；此前“不打包版权素材”的旧约定已由维护者更新。
+- [x] 示例素材为自己绘制的 SVG；动态卡片于 2026-12-24 按维护者要求改为自用版外观，打包官方底图/图标/模板并记录来源与素材声明（见 `NOTICE` 与 `xiaoyu-bot-plugin-miyou/NOTICE.md`）；此前“不打包版权素材”的旧约定已由维护者更新。
 
 ## 2. 核心功能验收
 

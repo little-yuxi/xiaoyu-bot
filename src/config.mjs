@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// 新装默认只启用基础指令菜单；轻量插件、米游小管家和四游戏素材包都在控制台/指令里按需开启或下载。
+// 0.7.0 起本体只内置指令菜单；其他插件都由用户在插件市场按需安装。
 // 旧版本里米游社 / 日历 / 图鉴 / 攻略是四个独立插件；0.4.20 起合并为 official.miyou；0.5.0 起官方插件独立成 npm 包，ID 统一改为 xiaoyubot.*。
 export const LEGACY_MIYOU_PLUGIN_IDS = [
   'official.calendar',
@@ -21,12 +21,7 @@ export const LEGACY_OFFICIAL_PLUGIN_IDS = {
   'official.miyou': 'xiaoyubot.miyou',
 };
 
-export const DEFAULT_DISABLED_PLUGINS = [
-  'xiaoyubot.gallery',
-  'xiaoyubot.hotnews',
-  'xiaoyubot.miyou',
-  'xiaoyubot.bili-dynamic',
-];
+export const DEFAULT_DISABLED_PLUGINS = [];
 
 export const DEFAULTS = {
   brand: {
@@ -78,6 +73,7 @@ export const DEFAULTS = {
     dir: 'plugins',
     disabled: [...DEFAULT_DISABLED_PLUGINS],
     config: {},
+    marketMigrated: false,
   },
   features: {
     mockChat: true,

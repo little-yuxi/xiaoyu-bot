@@ -2,6 +2,18 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.7.0（2026-12-31）
+
+### 变更
+
+- 本体只内置指令菜单 `xiaoyubot.menu`（`builtin/plugins/menu/`），插件市场不再显示 / 安装 `xiaoyubot.menu`；其余官方插件全部从插件市场按需安装 / 更新。
+- 官方插件拆成三个独立仓库：`xiaoyu-bot-plugin-miyou`（米游小管家，0.4.0，含原素材图鉴 `~gallery` 与控制台图鉴页，AGPL-3.0-only）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态，0.2.0）、`xiaoyu-bot-plugin-hotnews`（今日热搜，0.2.0）；原一仓多包 `xiaoyu-bot-plugins` 仓库停止维护。
+- 插件 SDK `xiaoyu-bot-plugin-sdk` 源码随本体放在 `sdk/`，仍独立发布 npm（0.1.1，Apache-2.0），各插件只声明对该 SDK 的依赖。
+- 老用户升级自动迁移：0.6.0 中随本体安装的官方插件（米游小管家 / B 站动态 / 今日热搜）自动从 npm 装进插件市场目录，保留原有的启用 / 停用状态；指令菜单改为内置，素材图鉴并入米游小管家；迁移失败下次启动重试，成功后写 `plugins.marketMigrated`。
+- 公共底座（`common` 素材包，约 10.8 MB）首次启动自动下载并挂载素材根；4 个游戏素材包仍按需下载，不再自动安装 / 启用米游小管家。
+- 插件市场卡片新增「源码仓库」链接；`package.json` 的 `repository` 或 npm 元数据里的仓库地址会自动规范化后展示；`xiaoyu-bot-plugin-miyou` 可正常从市场安装，`xiaoyu-bot-plugin-menu` 保留但不再可安装。
+- 新增少量测试：老用户插件自动迁移、素材图鉴并入米游小管家、独立插件仓库测试；`scripts/pack-assets.mjs` 素材源默认改为同级 `../xiaoyu-bot-plugin-miyou/assets`。
+
 ## 0.6.0（2026-12-31）
 
 ### 新增

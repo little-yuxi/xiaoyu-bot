@@ -2,9 +2,9 @@
 
 ## 官方插件与 SDK
 
-官方五个插件已拆到独立仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)（一仓多包，npm 包名 `xiaoyu-bot-plugin-*`）：`plugin-menu`、`plugin-gallery`、`plugin-hotnews`、`plugin-bili-dynamic`、`plugin-miyou`。主仓在 `package.json` 的 `dependencies` 里声明它们，插件宿主会自动发现并加载；自己写的插件仍可放进 `plugins/` 目录（本地开发），或发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，出现在控制台「插件」页的插件市场里。
+从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家，含素材图鉴）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源）。自己写的插件可放进 `plugins/` 目录（本地开发），或发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，出现在控制台「插件」页的插件市场里。
 
-公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包）里：
+公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包，源码在本仓库 `sdk/`，独立发版）里：
 
 - `xiaoyu-bot-plugin-sdk/card-art`：公共卡片素材（`SHARED_ASSETS`、`pickArt`、`artCss` 等）与自定义背景；
 - `xiaoyu-bot-plugin-sdk/html-shot`：无头 Chromium 截图；
@@ -115,7 +115,7 @@ ctx.on('message', async (message) => {
 
 ## 示例：图鉴页面
 
-官方 `xiaoyubot.gallery` 展示了最小可用的组合：
+素材图鉴（已并入米游小管家的 `lib/gallery.mjs`）展示了最小可用的组合：
 
 ```js
 ctx.web.route('GET', '/list', async () => ok({ items: files.map(...) }));
@@ -148,14 +148,14 @@ ctx.web.page({
 ```
 
 2. `name` 必须以 `xiaoyu-bot-plugin-` 开头且与已安装插件不冲突；`version` 与 `plugin.json` 保持一致；`keywords` 必须包含 `xiaoyu-bot-plugin`（市场按这个关键词搜索）；`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`（市场暂不自动安装其他依赖，带额外依赖的包会被拒绝）；`files` 只带运行所需文件（入口、`plugin.json`、`lib/`、`assets/` 与 README）。
-3. 插件入口、`plugin.json` 的 `id` 与 `version` 要和包信息一致；`plugin.json` 可加可选字段 `category`，取值为 `游戏助手` / `资讯推送` / `聊天娱乐` / `实用工具` / `其他`；不写时市场按 ID、关键词、名称与描述推断。
+3. 插件入口、`plugin.json` 的 `id` 与 `version` 要和包信息一致；`plugin.json` 可加可选字段 `category`，取值为 `游戏助手` / `资讯推送` / `聊天娱乐` / `实用工具` / `其他`；不写时市场按 ID、关键词、名称与描述推断。`package.json` 写 `repository`（或从 npm 元数据读取）会在市场卡片上显示「源码仓库」链接；`xiaoyubot.menu` 为内置保留 id，不能通过市场安装。
 4. `npm publish --access public` 发布。用户打开控制台「插件」页即可在对应分类看到并安装；安装前会展示作者、许可证、主页与权限清单并二次确认。
 5. 安装后的插件位于 `<数据目录>/plugin-market/plugins/<包名>/`，SDK 通过 `<数据目录>/plugin-market/node_modules/xiaoyu-bot-plugin-sdk` 软链解析。市场只能更新 / 卸载从这里安装的插件；内置插件和 `plugins/` 本地插件不参与市场更新。
 
 ## 测试清单
 
 1. manifest 的权限最小化；
-2. 用 `node scripts/create-plugin.mjs ../my-plugin` 生成模板并运行 `node --test test/plugin.test.mjs`；官方插件的测试在 xiaoyu-bot-plugins 仓库里用 `npm test` 运行；
+2. 用 `node scripts/create-plugin.mjs ../my-plugin` 生成模板并运行 `node --test test/plugin.test.mjs`；各官方插件都在自己的仓库里用 `npm test` 运行；
 3. 补一个禁用/启用测试，确认停用后命令不再响应；
 4. 涉及文件读写的路径都通过 `ctx.storage` / `ctx.assetDir()`，不要硬编码 `/root` 等个人路径。
 

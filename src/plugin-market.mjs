@@ -14,9 +14,9 @@ export const OFFICIAL_CATEGORIES = {
   'xiaoyubot.miyou': '游戏助手',
   'xiaoyubot.bili-dynamic': '资讯推送',
   'xiaoyubot.hotnews': '资讯推送',
-  'xiaoyubot.gallery': '实用工具',
-  'xiaoyubot.menu': '实用工具',
 };
+// 菜单随本体内置，图鉴已并入米游小管家，不再作为市场插件展示。
+export const HIDDEN_MARKET_PACKAGES = new Set(['xiaoyu-bot-plugin-menu', 'xiaoyu-bot-plugin-gallery']);
 
 const DEFAULT_REGISTRIES = ['https://registry.npmjs.org', 'https://registry.npmmirror.com'];
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -93,9 +93,9 @@ function authorName(author) {
 
 function repoUrl(repository) {
   if (!repository) return '';
-  if (typeof repository === 'string') return repository;
-  if (typeof repository === 'object') return String(repository.url || '');
-  return '';
+  let u = typeof repository === 'string' ? repository : (typeof repository === 'object' ? String(repository.url || '') : '');
+  u = u.trim().replace(/^git\+/, '').replace(/^git:\/\//, 'https://').replace(/^ssh:\/\/git@([^/]+)\//, 'https://$1/').replace(/\.git$/, '');
+  return /^https?:\/\//i.test(u) ? u : '';
 }
 
 function verifyIntegrity(buffer, dist) {
@@ -173,8 +173,9 @@ export class PluginMarket {
     fs.mkdirSync(this.pluginsDir, { recursive: true });
     fs.mkdirSync(this.tmpDir, { recursive: true });
     if (this.sdkLinkReady) return;
-    let target = this.sdkDir;
-    if (!target) {
+    let target = this.sdkDir || path.join(this.root, 'sdk');
+    if (!fs.existsSync(path.join(target, 'package.json'))) {
+      target = '';
       try {
         const req = createRequire(path.join(this.root, 'package.json'));
         target = path.dirname(fs.realpathSync(req.resolve(`${PLUGIN_SDK_PACKAGE}/package.json`)));
@@ -232,6 +233,7 @@ export class PluginMarket {
           const pkg = obj?.package;
           if (!pkg || typeof pkg.name !== 'string') continue;
           if (!pkg.name.startsWith(PLUGIN_PACKAGE_PREFIX) || pkg.name === PLUGIN_SDK_PACKAGE) continue;
+          if (HIDDEN_MARKET_PACKAGES.has(pkg.name)) continue;
           if (seen.has(pkg.name)) continue;
           seen.add(pkg.name);
           items.push(pkg);
@@ -358,8 +360,8 @@ export class PluginMarket {
         description: manifest.description || pkg.description || '',
         author: manifest.author || authorName(pkg.author),
         license: manifest.license || pkg.license || '',
-        homepage: manifest.homepage || pkg.homepage || '',
-        repository: repoUrl(pkg.repository),
+        homepage: manifest.homepage || pkg.homepage || meta.homepage || '',
+        repository: repoUrl(pkg.repository) || repoUrl(pkg.homepage) || repoUrl(meta.repository) || repoUrl(meta.homepage),
         permissions: manifest.permissions,
         category,
         keywords: pkg.keywords,
@@ -404,6 +406,7 @@ export class PluginMarket {
         author: p.author || authorName(pkg?.author) || '',
         license: p.license || pkg?.license || '',
         homepage: p.homepage || pkg?.homepage || repoUrl(pkg?.repository) || '',
+        repository: repoUrl(pkg?.repository) || p.homepage || '',
         permissions: p.permissions || [],
         pages: p.pages || [],
         category,
@@ -449,6 +452,7 @@ export class PluginMarket {
           author: authorName(pkg.author) || pkg.publisher?.username || '',
           license: pkg.license || '',
           homepage: pkg.links?.homepage || pkg.links?.npm || '',
+          repository: repoUrl(pkg.repository) || pkg.links?.repository || '',
           permissions: [],
           pages: [],
           category: inferCategory({ keywords: pkg.keywords || [], name: pkg.name, description: pkg.description || '' }),
@@ -480,7 +484,7 @@ export class PluginMarket {
     return { categories: [...PLUGIN_CATEGORIES], plugins: [...installed, ...available], registry, registryError, refreshAt: Date.now() };
   }
 
-  async install(name, { confirm = false } = {}) {
+  async install(name, { confirm = false, reload = true, keepDisabled = false } = {}) {
     const prep = await this.preparePackage(name);
     try {
       const installed = this.installedItems();
@@ -490,8 +494,10 @@ export class PluginMarket {
           ? `插件 ${conflict.id} 已安装，请在插件卡片上点更新`
           : `已存在相同 id 或同名的插件（${conflict.id}，来源：${conflict.source === 'builtin' ? '内置' : '本地'}），不能重复安装`);
       }
+      if (prep.plan.id === 'xiaoyubot.menu' || prep.plan.name === 'xiaoyu-bot-plugin-menu') {
+        throw marketError('指令菜单随本体内置，不能通过插件市场安装');
+      }
       if (!confirm) return { needsConfirm: true, plan: prep.plan };
-      if (prep.plan.id === 'xiaoyubot.menu' || prep.plan.id === 'xiaoyubot.miyou') throw marketError('官方内置插件不能通过市场覆盖安装');
       const target = path.join(this.pluginsDir, safeId(name));
       fs.rmSync(target, { recursive: true, force: true });
       fs.renameSync(prep.rootDir, target);
@@ -500,10 +506,10 @@ export class PluginMarket {
         this.host.scan();
         if (!this.host.manifests.has(prep.plan.id)) throw marketError('安装后无法识别插件清单', 500);
         const disabled = new Set(this.config.plugins.disabled || []);
-        disabled.delete(prep.plan.id);
+        if (!keepDisabled) disabled.delete(prep.plan.id);
         this.config.plugins.disabled = [...disabled];
         this.host.persistConfig();
-        await this.host.reloadPlugins([prep.plan.id]);
+        if (reload) await this.host.reloadPlugins([prep.plan.id]);
         const plugin = this.installedItems().find((x) => x.id === prep.plan.id);
         return { installed: true, plugin };
       } catch (err) {

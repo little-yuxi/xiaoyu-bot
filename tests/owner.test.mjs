@@ -208,15 +208,15 @@ test('主人私聊自动放行、群聊和管理指令只认主人，指令/插�
     assert.match(plugins.replies[0], /custom\.owner/);
     const disabledPlugin = await incoming(app, '810590512', '~插件 停用 custom.owner');
     assert.match(disabledPlugin.replies[0], /已停用插件 custom\.owner/);
-    assert.deepEqual(diskConfig().plugins.disabled, ['xiaoyubot.gallery', 'xiaoyubot.hotnews', 'xiaoyubot.miyou', 'xiaoyubot.bili-dynamic', 'custom.owner']);
+    assert.deepEqual(diskConfig().plugins.disabled, ['custom.owner']);
     assert.equal(app.manager.listCommands().length, 5);
     assert.equal((await incoming(app, '10001', '~ping')).result.handled, false);
     const nonOwnerPlugin = await incoming(app, '10001', '~插件 启用 custom.owner');
     assert.equal(nonOwnerPlugin.result.handled, false);
-    assert.deepEqual(diskConfig().plugins.disabled, ['xiaoyubot.gallery', 'xiaoyubot.hotnews', 'xiaoyubot.miyou', 'xiaoyubot.bili-dynamic', 'custom.owner']);
+    assert.deepEqual(diskConfig().plugins.disabled, ['custom.owner']);
     const enabledPlugin = await incoming(app, '810590512', '~插件 启用 custom.owner');
     assert.match(enabledPlugin.replies[0], /已启用插件 custom\.owner/);
-    assert.deepEqual(diskConfig().plugins.disabled, ['xiaoyubot.gallery', 'xiaoyubot.hotnews', 'xiaoyubot.miyou', 'xiaoyubot.bili-dynamic']);
+    assert.deepEqual(diskConfig().plugins.disabled, []);
     assert.deepEqual((await incoming(app, '10001', '~ping')).replies, ['pong']);
   } finally { await app.close(); }
 });

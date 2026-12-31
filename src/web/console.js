@@ -376,7 +376,8 @@ function renderPackCard(pack, ap) {
 
 function renderMarketCard(p) {
   const perms = (p.permissions || []).map(permissionChip).join('');
-  const pages = (p.pages || []).map((pg) => `<a href="${html(pg.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(pg.slug)}`)}" target="_blank" rel="noopener">${html(pg.title)} ↗</a>`).join('');
+  const repo = /^https?:\/\//i.test(p.repository || '') ? `<a href="${html(p.repository)}" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a>` : '';
+  const pages = [repo, ...(p.pages || []).map((pg) => `<a href="${html(pg.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(pg.slug)}`)}" target="_blank" rel="noopener">${html(pg.title)} ↗</a>`)].filter(Boolean).join('');
   const source = p.source || 'available';
   const badge = `<span class="source-badge ${html(source)}">${html(SOURCE_LABELS[source] || source)}</span>`;
   const updateBadge = p.updateAvailable ? ` <span class="tag">可更新 v${html(p.latestVersion)}</span>` : '';

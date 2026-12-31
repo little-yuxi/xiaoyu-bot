@@ -227,9 +227,23 @@ export class AssetPackManager {
 
   applyRoots() {
     clearPluginAssetRoots();
-    if (this.installedGamePacks().length === 0) return;
+    const installed = new Set(this.installedIds());
+    // 公共底座（common）里带有官方插件共用的模板/字体等，装好后就设置素材根。
+    // 只有真正下载了游戏包后才把对应目录交给插件；common 已经包含部分目录时也允许根存在。
+    if (!installed.has(COMMON_ID) && this.installedGamePacks().length === 0) return;
     for (const id of ASSET_PLUGIN_IDS) {
       setPluginAssetRoot(id, path.join(this.storeDir, id));
+    }
+  }
+
+  // 0.7.0 起公共底座随本体自动装好（首次启动时后台下载）。
+  ensureCommon() {
+    try {
+      if (this.installedIds().includes(COMMON_ID)) return { alreadyInstalled: true, packId: COMMON_ID };
+      return this.startInstall(COMMON_ID);
+    } catch (err) {
+      this.logger?.warn?.('公共底座素材自动安装跳过:', err.message);
+      return null;
     }
   }
 

@@ -202,11 +202,8 @@ test('控制台插件市场：分类、两段确认安装、更新、卸载与�
     assert.deepEqual(res.body.categories, PLUGIN_CATEGORIES);
     assert.equal(res.body.registryError, '');
     const installed = res.body.plugins.filter((p) => p.installed);
-    assert.equal(installed.length, 5);
-    assert.ok(installed.some((p) => p.id === 'xiaoyubot.miyou' && p.category === '游戏助手' && p.source === 'builtin'));
-    assert.ok(installed.some((p) => p.id === 'xiaoyubot.gallery' && p.hidden === true && p.canUninstall === false));
-    assert.ok(installed.some((p) => p.id === 'xiaoyubot.hotnews' && p.category === '资讯推送'));
-    assert.ok(installed.some((p) => p.id === 'xiaoyubot.menu' && p.category === '实用工具'));
+    assert.equal(installed.length, 1);
+    assert.ok(installed.some((p) => p.id === 'xiaoyubot.menu' && p.source === 'builtin' && p.canUninstall === false));
     const available = res.body.plugins.find((p) => p.packageName === 'xiaoyu-bot-plugin-demo');
     assert.ok(available);
     assert.equal(available.installed, false);
@@ -221,6 +218,7 @@ test('控制台插件市场：分类、两段确认安装、更新、卸载与�
     assert.deepEqual(res.body.plan.permissions, ['messages:read', 'messages:send', 'storage:own']);
     assert.equal(res.body.plan.category, '聊天娱乐');
     assert.ok(res.body.plan.files >= 3);
+    assert.equal(res.body.plan.repository, 'https://example.com/xiaoyu-bot-plugin-demo');
     const target = path.join(dataDir, 'plugin-market', 'plugins', 'xiaoyu-bot-plugin-demo');
     assert.equal(fs.existsSync(target), false);
     assert.equal(fs.existsSync(path.join(dataDir, 'plugin-market', 'node_modules', 'xiaoyu-bot-plugin-sdk')), true);
@@ -277,7 +275,7 @@ test('控制台插件市场：依赖拒绝、内置 id 冲突与内置不可卸�
   const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-market-build-'));
   const registry = await startRegistry(buildRoot);
   registry.add('xiaoyu-bot-plugin-needsdep', '0.1.0', { pluginId: 'custom.needsdep', extraDeps: { 'left-pad': '^1.0.0' } });
-  registry.add('xiaoyu-bot-plugin-dup', '0.1.0', { pluginId: 'xiaoyubot.miyou' });
+  registry.add('xiaoyu-bot-plugin-dup', '0.1.0', { pluginId: 'xiaoyubot.menu' });
   registry.add('xiaoyu-bot-plugin-nokw', '0.1.0', {
     pluginId: 'custom.nokw',
     keywords: ['xiaoyu-bot-plugin'],
@@ -298,15 +296,54 @@ test('控制台插件市场：依赖拒绝、内置 id 冲突与内置不可卸�
     assert.equal(res.status, 400);
     assert.match(res.body.error, /插件包名不合法/);
 
-    res = await call('/api/market/uninstall', { method: 'POST', body: JSON.stringify({ id: 'xiaoyubot.miyou' }) });
+    res = await call('/api/market/uninstall', { method: 'POST', body: JSON.stringify({ id: 'xiaoyubot.menu' }) });
     assert.equal(res.status, 400);
     assert.match(res.body.error, /只能卸载插件市场安装的插件/);
 
-    res = await call('/api/market/update', { method: 'POST', body: JSON.stringify({ id: 'xiaoyubot.miyou' }) });
+    res = await call('/api/market/update', { method: 'POST', body: JSON.stringify({ id: 'xiaoyubot.menu' }) });
     assert.equal(res.status, 400);
     assert.match(res.body.error, /只有从插件市场安装的插件才能在线更新/);
   } finally {
     await app.close();
     await registry.close();
+  }
+});
+
+test('0.6.0 老用户升级：自动迁移已装官方插件到市场并保留启用状态', async () => {
+  const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-market-migrate-'));
+  const registry = await startRegistry(buildRoot);
+  registry.add('xiaoyu-bot-plugin-bili-dynamic', '0.2.0', { pluginId: 'xiaoyubot.bili-dynamic', category: '资讯推送' });
+  registry.add('xiaoyu-bot-plugin-hotnews', '0.2.0', { pluginId: 'xiaoyubot.hotnews', category: '资讯推送' });
+  registry.add('xiaoyu-bot-plugin-miyou', '0.4.0', { pluginId: 'xiaoyubot.miyou', category: '游戏助手' });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-market-old-'));
+  const configPath = path.join(tmp, 'config.json');
+  const dataDir = path.join(tmp, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.writeFileSync(configPath, JSON.stringify({
+    server: { host: '127.0.0.1', port: 0 },
+    access: { allowAll: true, allowPrivate: true, allowedUsers: [], allowedGroups: [] },
+    plugins: { disabled: ['xiaoyubot.hotnews', 'xiaoyubot.miyou', 'xiaoyubot.gallery'] },
+  }));
+  const app = await createApp({
+    configPath,
+    dataDir,
+    adminToken: 'unit-token',
+    logger,
+    marketOptions: { registries: [registry.base] },
+  });
+  try {
+    const ids = app.manager.listPlugins().map((p) => p.id);
+    assert.deepEqual(ids.sort(), ['xiaoyubot.bili-dynamic', 'xiaoyubot.hotnews', 'xiaoyubot.menu', 'xiaoyubot.miyou']);
+    const enabled = app.manager.listPlugins().filter((p) => p.enabled).map((p) => p.id).sort();
+    assert.deepEqual(enabled, ['xiaoyubot.bili-dynamic', 'xiaoyubot.menu']);
+    const disk = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.equal(disk.plugins.marketMigrated, true);
+    assert.deepEqual(disk.plugins.disabled.sort(), ['xiaoyubot.hotnews', 'xiaoyubot.miyou']);
+    const miyou = app.manager.listPlugins().find((p) => p.id === 'xiaoyubot.miyou');
+    assert.equal(miyou.source, 'market');
+  } finally {
+    await app.close();
+    await registry.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

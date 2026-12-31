@@ -263,6 +263,7 @@ export async function createApp({
   updateNotify: customUpdateNotify,
   home,
   marketOptions = {},
+  autoCommonPack = true,
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -271,6 +272,8 @@ export async function createApp({
   if (port !== undefined) config.server.port = port;
 
   const resolvedDataDir = dataDir || env.XIAOYU_BOT_DATA_DIR || env.XIAOYU_BOT_DATA || env.MIYOUCABIN_DATA_DIR || env.MIYOUCABIN_DATA || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
+  const dataDirExisted = fs.existsSync(resolvedDataDir);
+  const needsMarketMigration = dataDirExisted && config.plugins.marketMigrated !== true;
   fs.mkdirSync(resolvedDataDir, { recursive: true });
   const savedOfficial = loadOfficialCredentials(resolvedDataDir);
   if (savedOfficial) {
@@ -405,8 +408,44 @@ export async function createApp({
     logger: typeof log.child === 'function' ? log.child('plugin-market') : log,
   });
   market.ensureLayout();
+  if (needsMarketMigration) {
+    const oldDisabled = new Set(config.plugins.disabled || []);
+    const plan = [
+      ['xiaoyu-bot-plugin-bili-dynamic', 'xiaoyubot.bili-dynamic', oldDisabled.has('xiaoyubot.bili-dynamic')],
+      ['xiaoyu-bot-plugin-hotnews', 'xiaoyubot.hotnews', oldDisabled.has('xiaoyubot.hotnews')],
+      ['xiaoyu-bot-plugin-miyou', 'xiaoyubot.miyou', oldDisabled.has('xiaoyubot.miyou') && oldDisabled.has('xiaoyubot.gallery')],
+    ];
+    const officialIds = new Set(['xiaoyubot.menu', 'xiaoyubot.gallery', 'xiaoyubot.hotnews', 'xiaoyubot.miyou', 'xiaoyubot.bili-dynamic']);
+    // 0.6.0 及以前：已安装的官方插件自动搬到插件市场目录，保留原来的启用/停用状态。
+    const keep = new Set((config.plugins.disabled || []).filter((id) => !officialIds.has(id)));
+    for (const [, id, disabled] of plan) if (disabled) keep.add(id);
+    config.plugins.disabled = [...keep];
+    const installedPackages = new Set(market.installedItems().filter((x) => x.source === 'market').map((x) => x.packageName));
+    let migratedAll = true;
+    for (const [pkg, id, disabled] of plan) {
+      if (installedPackages.has(pkg)) continue;
+      try {
+        await market.install(pkg, { confirm: true, reload: false, keepDisabled: disabled });
+      } catch (err) {
+        migratedAll = false;
+        log.warn(`旧版官方插件自动迁移失败（${pkg}），下次启动会重试：`, err.message);
+        break;
+      }
+    }
+    if (migratedAll) {
+      config.plugins.disabled = [...keep];
+      config.plugins.marketMigrated = true;
+      try { saveConfig(resolvedConfigPath, config); } catch (err) { log.warn('保存插件迁移标记失败:', err.message); }
+    }
+  } else if (config.plugins.marketMigrated !== true) {
+    config.plugins.marketMigrated = true;
+    try { saveConfig(resolvedConfigPath, config); } catch (err) { log.warn('保存插件迁移标记失败:', err.message); }
+  }
   await manager.loadAll();
   await adapter.start();
+  if (autoCommonPack && process.env.NODE_TEST_CONTEXT === undefined && env.XIAOYU_DISABLE_AUTO_ASSETS !== '1') {
+    try { gameAssets.ensureCommon(); } catch (err) { log.debug('公共底座素材自动下载跳过:', err.message); }
+  }
 
   const napcat = createNapcatManager({
     dataDir: resolvedDataDir,
@@ -424,39 +463,7 @@ export async function createApp({
   async function handleAssetPacksChanged() {
     if (!manager) return;
     gameAssets.applyRoots();
-    const games = gameAssets.installedGamePacks();
-    const hasGame = games.length > 0;
-    const legacy = gameAssets.legacy.present;
-    const relevant = gamePluginsFor(games);
-    const disabled = new Set(config.plugins.disabled || []);
-    let changed = false;
-    if (hasGame) {
-      // 装了哪些游戏包，就只启用这些游戏实际有素材的功能插件（例如绝区零没有图鉴）。
-      for (const id of GAME_PLUGIN_IDS) {
-        const want = relevant.has(id);
-        if (want && disabled.delete(id)) changed = true;
-        if (!want && !disabled.has(id)) {
-          disabled.add(id);
-          changed = true;
-        }
-      }
-    } else if (!legacy) {
-      // 游戏素材包全卸掉且没有旧版整包素材时，游戏插件一起停用。
-      for (const id of GAME_PLUGIN_IDS) {
-        if (!disabled.has(id)) {
-          disabled.add(id);
-          changed = true;
-        }
-      }
-    }
-    if (changed) {
-      config.plugins.disabled = [...disabled];
-      try {
-        saveConfig(resolvedConfigPath, config);
-      } catch (err) {
-        log.warn('保存游戏插件启用状态失败:', err.message);
-      }
-    }
+    // 0.7.0 起官方插件由用户自行安装，本体不再根据素材包自动启停某个插件。
     await manager.reloadPlugins([...GAME_PLUGIN_IDS]);
   }
 

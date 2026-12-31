@@ -20,13 +20,13 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(`用法：node scripts/pack-assets.mjs [--source <插件仓目录>] [--publish] [--repo owner/repo] [--release-tag assets-2] [--version YYYYMMDD] [--only common,gs]
 
 生成 5 个按需素材包到 dist/assets/ 并更新 scripts/assets-meta.json。
---source 默认指向同级目录 ../xiaoyu-bot-plugins（素材在 packages/plugin-miyou/assets 下）。
+--source 默认指向同级目录 ../xiaoyu-bot-plugin-miyou（素材在 assets 下）。
 --publish 需要环境变量 GITHUB_TOKEN；会创建/复用 release tag，占用同名资产并上传。`);
   process.exit(0);
 }
 
-const source = path.resolve(argValue('--source') || path.join(ROOT, '..', 'xiaoyu-bot-plugins'));
-const assetRoot = path.join(source, 'packages', 'plugin-miyou', 'assets');
+const source = path.resolve(argValue('--source') || path.join(ROOT, '..', 'xiaoyu-bot-plugin-miyou'));
+const assetRoot = path.join(source, 'assets');
 const oldMeta = (() => {
   try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; }
 })();

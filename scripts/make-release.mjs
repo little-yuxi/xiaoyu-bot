@@ -20,7 +20,7 @@ const archive = path.join(outDir, file);
 const excludes = [
   '.git', 'data', 'dist', 'releases', 'current', 'previous',
   'config.json', '.env', '.env.local', '*.log', '.tmp', 'tmp', 'coverage', '.assets-installed.json',
-  // 游戏素材按需下载到 data/game-assets，不随更新包分发；官方插件与 QQ SDK 等运行依赖装在 node_modules，随包携带，用户无需再跑 npm install。
+  // 游戏素材按需下载到 data/game-assets，不随更新包分发；运行依赖（modern-tar、可选 QQ SDK）装在 node_modules，随包携带，用户无需再跑 npm install。
 ];
 const tarArgs = ['-czf', archive, '-C', path.dirname(ROOT), ...excludes.flatMap((x) => ['--exclude', `${path.basename(ROOT)}/${x}`]), path.basename(ROOT)];
 execFileSync('tar', tarArgs);

@@ -55,7 +55,7 @@ export function normalizeManifest(raw, dir) {
 }
 
 // 列出所有插件目录：本地 plugins 目录里的开发插件 + package.json 依赖里安装的官方插件包 + 控制台插件市场安装的插件。
-export function discoverPluginDirs({ root, pluginsDir, marketPluginsDir }) {
+export function discoverPluginDirs({ root, pluginsDir, marketPluginsDir, builtinPluginsDir }) {
   const dirs = [];
   const seen = new Set();
   const add = (dir) => {
@@ -90,6 +90,15 @@ export function discoverPluginDirs({ root, pluginsDir, marketPluginsDir }) {
       } catch {}
     }
   } catch {}
+  // 随本体一起发布的官方内置插件（例如指令菜单）。
+  const builtinDir = path.resolve(root, builtinPluginsDir || path.join('builtin', 'plugins'));
+  if (fs.existsSync(builtinDir)) {
+    for (const entry of fs.readdirSync(builtinDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+      const dir = path.join(builtinDir, entry.name);
+      if (fs.existsSync(path.join(dir, 'plugin.json'))) add(dir);
+    }
+  }
   // 控制台插件市场安装的第三方插件（数据目录下 plugin-market/plugins）。
   if (marketPluginsDir) {
     const marketDir = path.resolve(marketPluginsDir);
@@ -105,10 +114,11 @@ export function discoverPluginDirs({ root, pluginsDir, marketPluginsDir }) {
 }
 
 export class PluginHost {
-  constructor({ root, pluginsDir, marketDir, config, storage, scheduler, adapter, logger, version, onConfigChange, assetPacks }) {
+  constructor({ root, pluginsDir, marketDir, builtinPluginsDir, config, storage, scheduler, adapter, logger, version, onConfigChange, assetPacks }) {
     this.root = root;
     this.pluginsDir = path.resolve(root, pluginsDir);
     this.marketDir = marketDir ? path.resolve(marketDir) : '';
+    this.builtinPluginsDir = path.resolve(root, builtinPluginsDir || path.join('builtin', 'plugins'));
     this.config = config;
     this.storage = storage;
     this.scheduler = scheduler;
@@ -129,7 +139,7 @@ export class PluginHost {
   scan() {
     this.manifests.clear();
     const marketPluginsDir = this.marketDir ? path.join(this.marketDir, 'plugins') : '';
-    for (const dir of discoverPluginDirs({ root: this.root, pluginsDir: this.pluginsDir, marketPluginsDir })) {
+    for (const dir of discoverPluginDirs({ root: this.root, pluginsDir: this.pluginsDir, marketPluginsDir, builtinPluginsDir: this.builtinPluginsDir })) {
       const file = path.join(dir, 'plugin.json');
       if (!fs.existsSync(file)) continue;
       try {
@@ -560,31 +570,6 @@ export class PluginHost {
     if (cmd.permission && !fromOwner) {
       this.logger.debug?.(`指令 ${cmd.name} 需要主人权限，忽略该消息`);
       return { ok: true, handled: false, denied: true };
-    }
-    if (this.assetPacks && GAME_PLUGIN_IDS.has(cmd.pluginId)) {
-      const hasPacks = this.assetPacks.installedGamePacks().length > 0;
-      const hasLegacy = this.assetPacks.legacy.present;
-      if (!hasPacks && !hasLegacy) {
-        try {
-          await this.adapter.sendMessage(message, '这个游戏相关的素材包还没下载～可以在控制台「插件」页的对应游戏分类里下载，或者主人私聊发 ~游戏包 看清单。');
-        } catch (err) {
-          this.logger.warn('发送缺素材提示失败:', err.message);
-        }
-        return { ok: true, handled: true, command: cmd.name, pluginId: cmd.pluginId, missingAssets: true };
-      }
-      if (hasPacks && !hasLegacy) {
-        const installed = new Set(this.assetPacks.installedGamePacks());
-        const missing = gameMentionedInText(text).find((id) => !installed.has(id));
-        if (missing) {
-          const info = GAME_PACK_TOKENS[missing];
-          try {
-            await this.adapter.sendMessage(message, `「${info.name}」的素材包还没下载～去控制台「插件」页的对应游戏分类下载${info.name}素材包，或者主人私聊发 ~下载 ${info.download}。`);
-          } catch (err) {
-            this.logger.warn('发送缺素材提示失败:', err.message);
-          }
-          return { ok: true, handled: true, command: cmd.name, pluginId: cmd.pluginId, missingAssets: true };
-        }
-      }
     }
     const helpers = {
       reply: (out) => this.adapter.sendMessage(message, String(out)),

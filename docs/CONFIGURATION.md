@@ -38,7 +38,7 @@
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发，优先级最高）；省略时按 `scripts/assets-meta.json` 的 repo/tag 从多个镜像与 GitHub Release 下载 |
 | `XIAOYU_ASSETS_MIRRORS` | 主进程素材下载 | 自定义镜像列表（空白或逗号分隔）：`{url}` 替换为原始 GitHub 地址、`{file}` 替换为文件名；以 `http(s)://` 开头的项会把原始地址接在后面；默认候选源为 `gh-proxy.com`、`ghproxy.net` 与直连 |
 | `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 只用 GitHub 直连（默认 `on`：下载前测速选源，支持 Range 的包分片并发、断点续传、30 秒无新数据换源） |
-| `XIAOYU_ASSETS_CACHE_DIR` | 插件仓库的 `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
+| `XIAOYU_ASSETS_CACHE_DIR` | 米游小管家仓库的 `scripts/fetch-assets.mjs` | 可选全量下载脚本的缓存目录，默认 `~/.cache/xiaoyu-bot/assets` |
 | `XIAOYU_CARD_ART` | 主进程 | 旧版兼容：未在控制台固定背景时按名称指定的内置卡片背景（如 `20261219-maid-gaming`）；控制台设置优先，未设时随机 |
 | `XIAOYU_BOT_APP_ID` | 主进程 | 官方机器人 AppID（仅 `official` 使用；可被控制台页面保存的凭据覆盖） |
 | `XIAOYU_BOT_APP_SECRET` | 主进程 | 官方机器人 AppSecret（仅 `official` 使用；可被控制台页面保存的凭据覆盖，均不会写进 config.json） |
@@ -142,7 +142,7 @@ node src\cli.mjs start
 | `sessions.json` | 控制台登录会话（只保存会话 id 的 sha256，0600）；重启后保留登录，登出或改口令会让对应会话立即失效；删除文件会让所有会话失效 |
 | `official-credentials.json` | 控制台「QQ 接入」页保存的官方机器人 AppID / AppSecret（0600）；优先于环境变量，接口和配置不回显 AppSecret |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件（旧版 `official.*` 文件会在首次读取时迁移到 `xiaoyubot.*`，旧文件改名 `.legacy` 保留） |
-| `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；官方插件素材包解压到 `game-assets/<插件id>/`（资产分区仍用 `official.catalog/guide/miyoushe` 等旧键）；开发时素材位于插件仓库 `packages/plugin-miyou/assets/{miyoushe,calendar,catalog,guide}/`，旧版 `plugins/official.*/assets/` 仍兼容识别为已装底座 |
+| `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；官方插件素材包解压到 `game-assets/<插件id>/`（资产分区仍用 `official.catalog/guide/miyoushe` 等旧键）；开发时素材位于米游小管家仓库 `assets/{miyoushe,calendar,catalog,guide}/`，旧版 `plugins/official.*/assets/` 仍兼容识别为已装底座 |
 | `plugin-market/` | 插件市场安装的第三方插件（`plugins/<包名>/`）、`tmp/` 临时目录与 `node_modules/xiaoyu-bot-plugin-sdk` 软链；内置插件与本地 `plugins/` 插件不在此目录 |
 | `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除；`deletedBuiltin` 记录已删除的内置背景，可在控制台恢复） |
 | `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
@@ -154,7 +154,7 @@ node src\cli.mjs start
 
 ### 游戏素材包
 
-默认只启用 `xiaoyubot.menu`；素材包分为公共底座 `common` 与 `gs`（原神）、`sr`（崩铁）、`zzz`（绝区零）、`xbgd`（星布谷地）。在控制台「插件」页对应游戏分类点击安装/卸载，或主人私聊 `~下载 原神` / `~卸载 原神`，`~游戏包` 查看清单。每个包下载后会校验大小与 sha256 再解压到 `<数据目录>/game-assets/`，安装记录写入 `<数据目录>/asset-packs.json`；尚无游戏包时会给出下载指引，插件仓库的 `packages/plugin-miyou/assets/{miyoushe,calendar,catalog,guide}/` 或旧版 `plugins/official.*/assets/` 存在时自动当底座已装。
+本体只内置并默认启用 `xiaoyubot.menu`；素材包分为公共底座 `common` 与 `gs`（原神）、`sr`（崩铁）、`zzz`（绝区零）、`xbgd`（星布谷地）。在控制台「插件」页对应游戏分类点击安装/卸载，或主人私聊 `~下载 原神` / `~卸载 原神`，`~游戏包` 查看清单。每个包下载后会校验大小与 sha256 再解压到 `<数据目录>/game-assets/`，安装记录写入 `<数据目录>/asset-packs.json`；尚无游戏包时会给出下载指引，米游小管家仓库的 `assets/{miyoushe,calendar,catalog,guide}/` 或旧版 `plugins/official.*/assets/` 存在时自动当底座已装。
 
 ## 5. 常见配置问题
 

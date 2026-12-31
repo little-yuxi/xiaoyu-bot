@@ -8,15 +8,15 @@ import { clearPluginAssetRoots, setPluginAssetRoot } from './asset-roots.mjs';
 import { extractTarGz, tarExtractArgs } from './tar.mjs';
 import { downloadAssetPack } from './asset-download.mjs';
 
-// 0.4.20 起米游社 / 日历 / 图鉴 / 攻略合并为 official.miyou。
-export const GAME_PLUGIN_IDS = ['official.miyou'];
+// 0.5.0 起官方插件拆成 npm 包：米游社 / 日历 / 图鉴 / 攻略合并为 xiaoyubot.miyou。
+export const GAME_PLUGIN_IDS = ['xiaoyubot.miyou'];
 export const ASSET_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe'];
 // 每个游戏素材包对应哪些功能插件：四个游戏素材包都由米游小管家统一使用。
 export const GAME_PACK_PLUGINS = Object.freeze({
-  gs: ['official.miyou'],
-  sr: ['official.miyou'],
-  zzz: ['official.miyou'],
-  xbgd: ['official.miyou'],
+  gs: ['xiaoyubot.miyou'],
+  sr: ['xiaoyubot.miyou'],
+  zzz: ['xiaoyubot.miyou'],
+  xbgd: ['xiaoyubot.miyou'],
 });
 
 export function gamePluginsFor(installedGames = []) {
@@ -220,7 +220,7 @@ export class AssetPackManager {
     return {
       present,
       message: present
-        ? '检测到本地整包素材（plugins/official.miyou/assets 或 plugins/*/assets）。没有下载新素材包时会继续读取它；新素材包装到数据目录的 game-assets/ 后优先用新包，旧目录可手动删除。'
+        ? '检测到旧版本地整包素材（plugins/official.miyou/assets 或 plugins/*/assets）。没有下载新素材包时会继续读取它；新素材包装到数据目录的 game-assets/ 后优先用新包，旧目录可手动删除。'
         : '',
     };
   }

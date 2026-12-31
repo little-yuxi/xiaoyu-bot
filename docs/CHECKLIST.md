@@ -1,7 +1,7 @@
 # 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.4.20 已上线（2026-12-31 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.5.0 已上线（2026-12-31 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 > 说明：这是维护者发布前自查用的内部清单，不是使用教程；各条勾选记录停在对应发布/核查时间，最新用法请以 [README](../README.md) 和 [QUICKSTART.md](QUICKSTART.md) 为准。
 
 ## 0. 发布边界
@@ -12,7 +12,7 @@
 - [x] 服务器部署使用独立目录 `/opt/xiaoyu-bot-rehearsal`，不覆盖其他服务。
 - [x] 已在真实服务器完成开源前演练（2026-12-20）：站点/控制台/登录/权限/mock 指令/图鉴/资源占用全部验证，记录见 `docs/REHEARSAL.md`；原微信/Redis 服务保持运行。
 - [x] GitHub 仓库归属和名称：`little-yuxi/xiaoyu-bot`；[ ] 自定义主页域名与 HTTPS 待后续迭代。
-- [x] 开源许可证：仓库整体 Apache-2.0（见 `LICENSE`、`NOTICE`）；`official.miyou` 插件代码单独按 AGPL-3.0-only 发布（见 `plugins/official.miyou/LICENSE-AGPL-3.0.txt`）。
+- [x] 开源许可证：主仓 Apache-2.0（见 `LICENSE`、`NOTICE`）；官方插件在独立仓库 xiaoyu-bot-plugins，其中 `xiaoyubot.miyou` 插件代码单独按 AGPL-3.0-only 发布（见该仓库 `packages/plugin-miyou/LICENSE-AGPL-3.0.txt`）。
 
 ## 1. 命名与边界
 
@@ -21,7 +21,7 @@
 - [x] README 说明不是什么：不是通用 LLM 聊天框架、不是 QQ 协议端、不强制 DSH/AI。
 - [x] README/网站写清和云崽的差异：不兼容云崽插件，不替代云崽的成熟插件生态。
 - [x] 项目自己带网页控制台，不依赖 DSH 界面或 aurabot。
-- [x] 示例素材为自己绘制的 SVG；动态卡片于 2026-12-24 按维护者要求改为自用版外观，打包官方底图/图标/模板并记录来源与素材声明（见 `NOTICE` 与 `plugins/official.miyou/NOTICE.md`）；此前“不打包版权素材”的旧约定已由维护者更新。
+- [x] 示例素材为自己绘制的 SVG；动态卡片于 2026-12-24 按维护者要求改为自用版外观，打包官方底图/图标/模板并记录来源与素材声明（见 `NOTICE` 与插件仓库 `packages/plugin-miyou/NOTICE.md`）；此前“不打包版权素材”的旧约定已由维护者更新。
 
 ## 2. 核心功能验收
 
@@ -51,6 +51,7 @@
 - [x] DSH 插件停用后子进程残留修复（2026-12-30，0.4.18）：清理从永不触发的 `ctx.on('dispose')` 改为 Cordis `ctx.effect`，停用/卸载时等待子进程退出、超时强制结束；`npm test` 全量 238 项通过。
 - [x] B 站动态推送插件（2026-12-30，0.4.19）：新增 `official.bili-dynamic`（4 个官方账号动态、抽奖/中奖转发过滤、控制台 Cookie 与按游戏分组的群号设置页、单条最多 4 图/合并 1 图卡片），控制台插件页新增「B 站动态」分类；`npm test` 全量 245 项通过。
 - [x] 米游小管家四合一（2026-12-31，0.4.20）：`official.calendar` / `official.catalog` / `official.guide` / `official.miyoushe` 合并为 `official.miyou`（63 个指令、Cookie 管理页、四游戏日历、图鉴、攻略），控制台只保留一个开关；旧插件配置、存储与素材目录自动迁移；素材包仍按游戏分发；`npm test` 全量 249 项通过，新增 `tests/miyou-merge.test.mjs` 4 项验证。
+- [x] 官方插件拆仓与独立 npm 包（2026-12-31，0.5.0）：五个官方插件迁到 `little-yuxi/xiaoyu-bot-plugins` 一仓多包，主仓通过 npm 依赖安装（`xiaoyu-bot-plugin-*`），公共能力抽为 `xiaoyu-bot-plugin-sdk`；插件 ID 从 `official.*` 统一改为 `xiaoyubot.*`，旧配置/存储自动迁移；插件仓库测试 149 项通过，主仓测试 100 项、冒烟测试与密钥扫描通过。
 - [x] 会话持久化：控制台登录会话写入 `<数据目录>/sessions.json`（只存 sha256，0600），重启后仍登录；登出/改管理员口令即时失效。
 - [x] 适配器：mock 适配器用于演练；OneBot 11 正向 WebSocket 适配器已实现。
 - [x] 适配器：OneBot 非消息事件忽略，消息统一为 `{chatId,userId,nickname,text,...}`。

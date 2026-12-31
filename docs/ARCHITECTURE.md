@@ -18,7 +18,7 @@
 |---|---|---|---|
 | core | `src/config.mjs`、`src/storage.mjs`、`src/scheduler.mjs`、`src/plugin-host.mjs`、`src/app.mjs` | 配置、权限、事件分发、命令路由、调度、存储、控制台 API | 某个具体 QQ 协议实现、具体业务功能 |
 | adapter | `src/adapters/*` | 把协议消息转为统一的 `Message`，发送文本/图片 | 注册指令、访问业务存储 |
-| plugin | `plugins/*`、用户插件目录 | 提供群功能：指令、事件监听、页面、路由、定时任务、素材 | 直接访问其他插件目录、绕过权限 |
+| plugin | `plugins/*`（本地开发）与 `package.json` 里 `xiaoyu-bot-plugin-*` 官方插件包 | 提供群功能：指令、事件监听、页面、路由、定时任务、素材 | 直接访问其他插件目录、绕过权限 |
 | console | `src/web/*`、`src/app.mjs` | 控制台页面、认证、配置与插件管理 | 绕过核心 API 直接写文件 |
 | update / supervisor | `src/update.mjs`、`src/update-service.mjs`、`src/supervisor.mjs` | 清单校验、sha256、原子版本切换、回滚、更新任务状态、看护进程重启与健康检查 | 替用户选择更新源、绕过进程管理器 |
 
@@ -45,7 +45,7 @@
 
 ## 插件生命周期
 
-1. `scan()` 读取 `plugins/<dir>/plugin.json`，检查 `apiVersion`、`id`、权限字段；
+1. `scan()` 读取本地 `plugins/<dir>/plugin.json` 与 `package.json` 依赖里的 `xiaoyu-bot-plugin-*/plugin.json`，检查 `apiVersion`、`id`、权限字段；
 2. `loadAll()` 对未禁用插件执行 `import()` 并调用 `setup(ctx)`；
 3. 指令注册时检测冲突，所有名称归一后进入 `commands` 路由；
 4. `setEnabled(id, false)` 注销该插件的命令、事件、路由、页面、定时任务，但保留数据和插件代码；

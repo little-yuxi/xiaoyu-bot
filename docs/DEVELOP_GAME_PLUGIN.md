@@ -21,14 +21,14 @@ node --test test/plugin.test.mjs
 
 ```json
 {
-  "apiVersion": "1.0",
+  "apiVersion": "1",
   "id": "community.yourgame",
   "name": "YourGame 查询",
   "version": "0.1.0",
   "description": "查询 YourGame 的公开公告（示例）",
   "author": "你的名字",
   "license": "MIT",
-  "main": "index.mjs",
+  "entry": "./index.mjs",
   "permissions": ["messages:read", "messages:send", "network:http", "storage:own"]
 }
 ```

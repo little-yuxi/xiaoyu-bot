@@ -1,15 +1,3 @@
-// 运行时把官方游戏的素材根目录指向数据目录里的按需素材包（而不是仓库内的 plugins/*/assets）。
-// 插件在模块加载时读取这里的映射；没有装任何游戏素材包时返回各插件原来的 assets 目录，兼容旧版整包素材。
-const roots = new Map();
-
-export function setPluginAssetRoot(pluginId, dir) {
-  roots.set(String(pluginId), dir);
-}
-
-export function clearPluginAssetRoots() {
-  roots.clear();
-}
-
-export function pluginAssetRoot(pluginId, fallback) {
-  return roots.get(String(pluginId)) || fallback;
-}
+// 0.5.0 起素材根目录映射由插件 SDK 提供；主程序转导出，保证与插件共用同一份实现。
+// 说明：历史版本里插件直接 import 主仓 src/asset-roots.mjs，SDK 保持同样的函数名。
+export * from 'xiaoyu-bot-plugin-sdk/asset-roots';

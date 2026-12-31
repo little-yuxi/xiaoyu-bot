@@ -1,13 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { normalizeAccessId } from './config.mjs';
 import { resolveWithin } from './storage.mjs';
 
 const API_VERSIONS = new Set(['1']);
 const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const RESERVED_COMMANDS = new Set(['主人', '插件', '指令']);
-const GAME_PLUGIN_IDS = new Set(['official.miyou']);
+const GAME_PLUGIN_IDS = new Set(['xiaoyubot.miyou']);
+const PLUGIN_PACKAGE_PREFIX = 'xiaoyu-bot-plugin-';
+const PLUGIN_SDK_PACKAGE = 'xiaoyu-bot-plugin-sdk';
 const GAME_PACK_TOKENS = {
   gs: { name: '原神', download: '原神', words: ['原神', 'genshin', 'gs'] },
   sr: { name: '崩坏：星穹铁道', download: '崩铁', words: ['崩坏：星穹铁道', '崩坏星穹铁道', '星穹铁道', '星铁', '崩铁', 'hsr', 'sr'] },
@@ -50,6 +53,45 @@ function normalizeManifest(raw, dir) {
   };
 }
 
+// 列出所有插件目录：本地 plugins 目录里的开发插件 + package.json 依赖里安装的官方插件包。
+export function discoverPluginDirs({ root, pluginsDir }) {
+  const dirs = [];
+  const seen = new Set();
+  const add = (dir) => {
+    try {
+      const real = fs.realpathSync(dir);
+      if (seen.has(real)) return;
+      seen.add(real);
+      dirs.push(dir);
+    } catch {}
+  };
+  const localDir = path.resolve(root, pluginsDir || 'plugins');
+  if (fs.existsSync(localDir)) {
+    for (const entry of fs.readdirSync(localDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+      const dir = path.join(localDir, entry.name);
+      if (fs.existsSync(path.join(dir, 'plugin.json'))) add(dir);
+    }
+  }
+  try {
+    const pkgPath = path.join(root, 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    const names = new Set([
+      ...Object.keys(pkg.dependencies || {}),
+      ...Object.keys(pkg.optionalDependencies || {}),
+    ]);
+    const req = createRequire(pkgPath);
+    for (const name of names) {
+      if (!name.startsWith(PLUGIN_PACKAGE_PREFIX) || name === PLUGIN_SDK_PACKAGE) continue;
+      try {
+        const manifest = req.resolve(`${name}/plugin.json`);
+        add(path.dirname(manifest));
+      } catch {}
+    }
+  } catch {}
+  return dirs;
+}
+
 export class PluginHost {
   constructor({ root, pluginsDir, config, storage, scheduler, adapter, logger, version, onConfigChange, assetPacks }) {
     this.root = root;
@@ -73,10 +115,7 @@ export class PluginHost {
 
   scan() {
     this.manifests.clear();
-    if (!fs.existsSync(this.pluginsDir)) return [];
-    for (const entry of fs.readdirSync(this.pluginsDir, { withFileTypes: true })) {
-      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-      const dir = path.join(this.pluginsDir, entry.name);
+    for (const dir of discoverPluginDirs({ root: this.root, pluginsDir: this.pluginsDir })) {
       const file = path.join(dir, 'plugin.json');
       if (!fs.existsSync(file)) continue;
       try {

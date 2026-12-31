@@ -328,9 +328,9 @@ const PLUGIN_GROUP_DEFS = [
   { pack: 'sr', title: '崩坏：星穹铁道' },
   { pack: 'zzz', title: '绝区零' },
   { pack: 'xbgd', title: '星布谷地' },
-  { title: 'B 站动态', plugins: ['official.bili-dynamic'] },
-  { title: '今日热搜', plugins: ['official.hotnews'] },
-  { title: '通用插件', plugins: ['official.miyou'] },
+  { title: 'B 站动态', plugins: ['xiaoyubot.bili-dynamic'] },
+  { title: '今日热搜', plugins: ['xiaoyubot.hotnews'] },
+  { title: '通用插件', plugins: ['xiaoyubot.miyou'] },
 ];
 
 function renderPackCard(pack, ap) {
@@ -379,7 +379,7 @@ function renderPlugins() {
   const ap = state.assetPacks || {};
   if (opEl) opEl.textContent = ap.metaError || '';
   const packs = new Map((ap.packs || []).map((p) => [p.id, p]));
-  const plugins = (state.plugins || []).filter((p) => !p.hidden && p.id !== 'official.menu');
+  const plugins = (state.plugins || []).filter((p) => !p.hidden && p.id !== 'xiaoyubot.menu');
   const defs = PLUGIN_GROUP_DEFS.map((d) => ({ ...d, pluginIds: [...(d.plugins || [])] }));
   const general = defs[defs.length - 1];
   const known = new Set(defs.flatMap((d) => d.pluginIds));

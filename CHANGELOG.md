@@ -2,6 +2,20 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.5.0（2026-12-31）
+
+### 变更
+
+- 官方插件拆分为独立仓库 `little-yuxi/xiaoyu-bot-plugins`（一仓多包）：五个官方插件发布为 `xiaoyu-bot-plugin-menu`、`-gallery`、`-hotnews`、`-bili-dynamic`、`-miyou`，公共卡片素材、无头截图、素材根与存储工具抽为 `xiaoyu-bot-plugin-sdk`；主仓在 `package.json` 中声明这些 npm 依赖，插件宿主会同时发现本地 `plugins/` 与依赖里的官方插件包。
+- 插件 ID 从 `official.*` 统一改为 `xiaoyubot.*`：旧配置（禁用列表、`plugins.config`）和旧存储文件（`data/plugins/official.*.json`）在首次读取时自动迁移，旧文件改名为 `.legacy` 保留；素材包与游戏素材目录的资产分区名保持 `official.*` 不变，旧版 `plugins/official.*/assets/` 仍可识别为已装底座。
+- 主仓移除 `plugins/` 源码目录与素材构建脚本（迁至插件仓）；`assets/` 公共卡片素材随主仓保留。主仓 `license` 字段改为 `Apache-2.0`，`xiaoyubot.miyou` 的 AGPL-3.0-only 许可留在插件仓库。
+- 游戏素材包、控制台「B 站动态 / 米游小管家」分组与插件页、指令菜单等行为保持不变，默认仍只启用 `xiaoyubot.menu`。
+
+### 验证
+
+- 插件仓库 `npm test` 149 项通过；主仓 `npm test` 100 项通过，`node scripts/smoke-test.mjs` 与 `secret scan` 通过。
+- 主仓用 npm 安装官方插件包后启动验证：控制台显示 5 个官方插件（1 个默认启用），`xiaoyubot.miyou` 的 Cookie 管理页与接口、日历/图鉴等 63 个指令正常加载。
+
 ## 0.4.20（2026-12-31）
 
 ### 变更

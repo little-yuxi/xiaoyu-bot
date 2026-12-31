@@ -7,15 +7,15 @@
 ## 通用前提
 
 1. 安装 **Node.js 22.14 或更新版本**（<https://nodejs.org/>，Windows/macOS 用官方安装包，Linux 用发行版或 Node 官方二进制）。
-2. 默认不需要 `npm install`；只有使用官方机器人适配器时运行 `npm install --omit=dev --no-package-lock`。不需要数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
+2. 从源码直接运行先执行一次 `npm install`（安装官方插件包、插件 SDK 与 QQ 官方机器人 SDK）；下载发布包或一键安装时已自带，无需再装。不需要数据库、Redis、AI 服务或 DSH；`npm start` 只是 `node src/cli.mjs start` 的别名。
 3. 默认监听 `127.0.0.1:8730`，控制台地址 `http://127.0.0.1:8730/console/`。
 4. 需要真实 QQ 时，Windows 与 Ubuntu/Debian Linux x64 可在控制台「QQ 接入」页一键下载并启动 NapCat（按宿主系统自动选择物料），其他系统或架构另装 NapCat 或任意 **OneBot 11 正向 WebSocket** 实现（见 [接入 QQ](#接入-qq)）；也可以用腾讯官方 QQ 机器人（AppID/AppSecret，不需要 NapCat）；没有 QQ 也能用 mock 适配器演练指令。
-5. 从 git 源码运行时默认不下载素材：启动后在控制台「插件」页对应游戏分类按游戏下载（公共底座约 10.8 MB + 原神约 296.1 MB / 崩铁约 127.1 MB / 绝区零约 20 MB / 星布谷地约 244.3 MB），或主人私聊 `~下载 原神`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性全量拉取到旧素材目录。
+5. 从 git 源码运行时默认不下载素材：启动后在控制台「插件」页对应游戏分类按游戏下载（公共底座约 10.8 MB + 原神约 296.1 MB / 崩铁约 127.1 MB / 绝区零约 20 MB / 星布谷地约 244.3 MB），或主人私聊 `~下载 原神`；开发/CI 一次性全量拉取素材在插件仓库 xiaoyu-bot-plugins 运行 `node scripts/fetch-assets.mjs`。
 6. 动态卡片用无头 Chromium 截图：Windows/macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`（如 `sudo apt install chromium`），也可用 `CHROME_BIN` 指定浏览器路径。缺少浏览器时日历/热榜/指令菜单回退文字卡，米游社部分卡片会提示安装。截图进程会常驻复用（空闲 120 秒自动关闭、崩溃自动重启）、多卡并行并带内存 LRU 缓存，可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整。
 
 ```bash
 node --version     # 需要 v22.14+；Windows PowerShell 同样
-node scripts/fetch-assets.mjs  # 可选：开发/CI 一次性下载全部素材到 plugins/official.miyou/assets 下；正常启动不会自动调用
+node --test        # 可选：运行内置测试（官方插件测试在 xiaoyu-bot-plugins 仓库）
 node --test        # 可选：运行内置测试
 ```
 

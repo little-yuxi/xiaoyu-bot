@@ -17,14 +17,16 @@ function argValue(name) {
   return index >= 0 ? args[index + 1] : undefined;
 }
 if (args.includes('--help') || args.includes('-h')) {
-  console.log(`用法：node scripts/pack-assets.mjs [--source <仓库目录>] [--publish] [--repo owner/repo] [--release-tag assets-2] [--version YYYYMMDD] [--only common,gs]
+  console.log(`用法：node scripts/pack-assets.mjs [--source <插件仓目录>] [--publish] [--repo owner/repo] [--release-tag assets-2] [--version YYYYMMDD] [--only common,gs]
 
 生成 5 个按需素材包到 dist/assets/ 并更新 scripts/assets-meta.json。
+--source 默认指向同级目录 ../xiaoyu-bot-plugins（素材在 packages/plugin-miyou/assets 下）。
 --publish 需要环境变量 GITHUB_TOKEN；会创建/复用 release tag，占用同名资产并上传。`);
   process.exit(0);
 }
 
-const source = path.resolve(argValue('--source') || ROOT);
+const source = path.resolve(argValue('--source') || path.join(ROOT, '..', 'xiaoyu-bot-plugins'));
+const assetRoot = path.join(source, 'packages', 'plugin-miyou', 'assets');
 const oldMeta = (() => {
   try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; }
 })();
@@ -48,28 +50,28 @@ const GAME = {
 const PACK_ORDER = ['common', 'gs', 'sr', 'zzz', 'xbgd'];
 const SOURCES = {
   common: [
-    ['plugins/official.miyou/assets/catalog/NOTICE.md', 'official.catalog/NOTICE.md'],
-    ['plugins/official.miyou/assets/guide/NOTICE.md', 'official.guide/NOTICE.md'],
-    ['plugins/official.miyou/assets/guide/cards/manifest.json', 'official.guide/manifest.json'],
-    ...MIYOUSHE_COMMON.map((item) => [`plugins/official.miyou/assets/miyoushe/${item}`, `official.miyoushe/${item}`]),
+    ['catalog/NOTICE.md', 'official.catalog/NOTICE.md'],
+    ['guide/NOTICE.md', 'official.guide/NOTICE.md'],
+    ['guide/cards/manifest.json', 'official.guide/manifest.json'],
+    ...MIYOUSHE_COMMON.map((item) => [`miyoushe/${item}`, `official.miyoushe/${item}`]),
   ],
   gs: [
-    ...['gs-artifacts', 'gs-foods', 'gs-monsters', 'gs-weapons'].map((item) => [`plugins/official.miyou/assets/catalog/${item}`, `official.catalog/${item}`]),
-    ['plugins/official.miyou/assets/guide/cards/gs', 'official.guide/gs'],
-    ['plugins/official.miyou/assets/miyoushe/gs-profile', 'official.miyoushe/gs-profile'],
-    ['plugins/official.miyou/assets/miyoushe/gacha-icons', 'official.miyoushe/gacha-icons'],
+    ...['gs-artifacts', 'gs-foods', 'gs-monsters', 'gs-weapons'].map((item) => [`catalog/${item}`, `official.catalog/${item}`]),
+    ['guide/cards/gs', 'official.guide/gs'],
+    ['miyoushe/gs-profile', 'official.miyoushe/gs-profile'],
+    ['miyoushe/gacha-icons', 'official.miyoushe/gacha-icons'],
   ],
   sr: [
-    ...['sr-artifacts', 'sr-monsters', 'sr-weapons'].map((item) => [`plugins/official.miyou/assets/catalog/${item}`, `official.catalog/${item}`]),
-    ['plugins/official.miyou/assets/guide/cards/sr', 'official.guide/sr'],
-    ['plugins/official.miyou/assets/miyoushe/hsr-profile', 'official.miyoushe/hsr-profile'],
+    ...['sr-artifacts', 'sr-monsters', 'sr-weapons'].map((item) => [`catalog/${item}`, `official.catalog/${item}`]),
+    ['guide/cards/sr', 'official.guide/sr'],
+    ['miyoushe/hsr-profile', 'official.miyoushe/hsr-profile'],
   ],
   zzz: [
-    ['plugins/official.miyou/assets/guide/cards/zzz', 'official.guide/zzz'],
-    ['plugins/official.miyou/assets/miyoushe/zzz-profile', 'official.miyoushe/zzz-profile'],
+    ['guide/cards/zzz', 'official.guide/zzz'],
+    ['miyoushe/zzz-profile', 'official.miyoushe/zzz-profile'],
   ],
   xbgd: [
-    ...['xbgd-creatures', 'xbgd-dishes', 'xbgd-friends', 'xbgd-furniture', 'xbgd-outfits', 'xbgd-plants'].map((item) => [`plugins/official.miyou/assets/catalog/${item}`, `official.catalog/${item}`]),
+    ...['xbgd-creatures', 'xbgd-dishes', 'xbgd-friends', 'xbgd-furniture', 'xbgd-outfits', 'xbgd-plants'].map((item) => [`catalog/${item}`, `official.catalog/${item}`]),
   ],
 };
 const PATHS = {
@@ -131,7 +133,7 @@ for (const id of PACK_ORDER) {
   let totalFiles = 0;
   let totalUncompressed = 0;
   for (const [srcRel, destRel] of SOURCES[id]) {
-    const src = path.join(source, srcRel);
+    const src = path.join(assetRoot, srcRel);
     if (!fs.existsSync(src)) {
       console.error(`[pack-assets] 缺少素材：${src}`);
       process.exit(1);

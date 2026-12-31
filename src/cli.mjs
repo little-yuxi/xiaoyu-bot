@@ -7,6 +7,7 @@ import { PROJECT_ROOT, defaultConfigPath, loadConfig, saveConfig } from './confi
 import { createApp } from './app.mjs';
 import { checkForUpdate, loadManifest, downloadUpdate, extractRelease, rollbackUpdate } from './update.mjs';
 import { runSupervisor } from './supervisor.mjs';
+import { discoverPluginDirs } from './plugin-host.mjs';
 
 function parseArgs(argv) {
   const positional = [];
@@ -58,7 +59,7 @@ function managedHome(flags = {}) {
 
 async function warnIfChromiumMissing() {
   try {
-    const { findChrome, CHROMIUM_MISSING_HINT } = await import('../plugins/official.menu/lib/html-shot.mjs');
+    const { findChrome, CHROMIUM_MISSING_HINT } = await import('xiaoyu-bot-plugin-sdk/html-shot');
     const bin = findChrome();
     if (fs.existsSync(bin)) return;
     console.warn(`\n未检测到 Chromium：指令菜单、日历、热榜和角色面板的图片卡片需要 Chromium 才能生成。${CHROMIUM_MISSING_HINT}\n`);
@@ -66,15 +67,11 @@ async function warnIfChromiumMissing() {
 }
 
 function readManifests(root, config) {
-  const dir = path.resolve(root, config.plugins.dir || 'plugins');
   const out = [];
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const f = path.join(dir, entry.name, 'plugin.json');
-    if (!fs.existsSync(f)) continue;
+  const dir = path.resolve(root, config.plugins.dir || 'plugins');
+  for (const pluginDir of discoverPluginDirs({ root, pluginsDir: dir })) {
     try {
-      out.push(JSON.parse(fs.readFileSync(f, 'utf8')));
+      out.push(JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8')));
     } catch {}
   }
   return out;

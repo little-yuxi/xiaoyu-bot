@@ -69,7 +69,7 @@ test('未登录访问 API 返回 401，错误口令不能登录', async () => {
   const { app, base } = await boot();
   try {
     assert.equal((await fetch(`${base}/api/state`)).status, 401);
-    assert.equal((await fetch(`${base}/api/plugins/official.gallery/list`)).status, 401);
+    assert.equal((await fetch(`${base}/api/plugins/xiaoyubot.gallery/list`)).status, 401);
     const bad = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'wrong' }) });
     assert.equal(bad.status, 401);
     assert.equal((await fetch(`${base}/healthz`)).status, 200);
@@ -84,17 +84,17 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.equal(state.body.plugins.length, 5);
     assert.equal(state.body.stats.commands, 5);
     assert.equal(state.body.stats.pluginsTotal, 4);
-    assert.equal(state.body.plugins.find((p) => p.id === 'official.gallery').hidden, true);
+    assert.equal(state.body.plugins.find((p) => p.id === 'xiaoyubot.gallery').hidden, true);
     // 新安装默认只开基础指令菜单，轻量插件和游戏包默认停用待按需启用。
-    assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);
-    assert.ok(state.body.plugins.find((p) => p.id === 'official.hotnews').enabled === false);
+    assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['xiaoyubot.menu']);
+    assert.ok(state.body.plugins.find((p) => p.id === 'xiaoyubot.hotnews').enabled === false);
     assert.deepEqual(state.body.assetPacks.packs.map((p) => p.id), ['common', 'gs', 'sr', 'zzz', 'xbgd']);
     const packList = await call('/api/asset-packs');
     assert.equal(packList.status, 200);
     assert.match(packList.body.metaError, /^$/);
     assert.equal(packList.body.packs.length, 5);
 
-    for (const id of ['official.gallery']) {
+    for (const id of ['xiaoyubot.gallery']) {
       const on = await call(`/api/plugins/${id}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: true }) });
       assert.equal(on.status, 200);
       assert.equal(on.body.plugin.enabled, true);
@@ -103,19 +103,19 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
     assert.equal(galleryMsg.status, 200);
     assert.match(galleryMsg.body.replies[0].text, /抽到一张素材/);
 
-    const gallery = await call('/api/plugins/official.gallery/list');
+    const gallery = await call('/api/plugins/xiaoyubot.gallery/list');
     assert.equal(gallery.body.count, 6);
-    const file = await call(`/api/plugins/official.gallery/file/${encodeURIComponent(gallery.body.items[0].name)}`);
+    const file = await call(`/api/plugins/xiaoyubot.gallery/file/${encodeURIComponent(gallery.body.items[0].name)}`);
     assert.equal(file.status, 200);
     assert.match(file.headers.get('content-type'), /image\/svg\+xml/);
 
-    const page = await call('/p/official.gallery/index');
+    const page = await call('/p/xiaoyubot.gallery/index');
     assert.equal(page.status, 200);
     assert.match(page.body, /素材图鉴/);
     const withGallery = await call('/api/state');
-    assert.equal(withGallery.body.plugins.find((p) => p.id === 'official.gallery').hidden, true);
-    assert.equal(withGallery.body.pages.find((p) => p.pluginId === 'official.gallery').hidden, true);
-    assert.equal((await fetch(`${base}/p/official.gallery/index`)).status, 401);
+    assert.equal(withGallery.body.plugins.find((p) => p.id === 'xiaoyubot.gallery').hidden, true);
+    assert.equal(withGallery.body.pages.find((p) => p.pluginId === 'xiaoyubot.gallery').hidden, true);
+    assert.equal((await fetch(`${base}/p/xiaoyubot.gallery/index`)).status, 401);
     assert.equal((await fetch(`${base}/console/`, { headers: { cookie: '' } })).status, 200); // 静态控制台壳子
     const consoleHtml = await (await fetch(`${base}/console/`)).text();
     assert.match(consoleHtml, /rel="manifest"/);
@@ -177,13 +177,13 @@ test('插件开关持久化：启用后指令可用，停用后指令消失，�
   try {
     const initial = await call('/api/state');
     assert.equal(initial.body.stats.commands, 5);
-    assert.ok(initial.body.plugins.find((p) => p.id === 'official.gallery').enabled === false);
-    const on = await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    assert.ok(initial.body.plugins.find((p) => p.id === 'xiaoyubot.gallery').enabled === false);
+    const on = await call('/api/plugins/xiaoyubot.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
     assert.equal(on.status, 200);
     assert.equal(on.body.plugin.enabled, true);
     const enabled = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
     assert.match(enabled.body.replies[0].text, /抽到一张素材/);
-    const off = await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: false }) });
+    const off = await call('/api/plugins/xiaoyubot.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: false }) });
     assert.equal(off.status, 200);
     assert.equal(off.body.plugin.enabled, false);
     const afterOff = await call('/api/state');
@@ -191,8 +191,8 @@ test('插件开关持久化：启用后指令可用，停用后指令消失，�
     const galleryOff = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
     assert.deepEqual(galleryOff.body.replies, []);
     const saved = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    assert.ok(saved.plugins.disabled.includes('official.gallery'));
-    const again = await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    assert.ok(saved.plugins.disabled.includes('xiaoyubot.gallery'));
+    const again = await call('/api/plugins/xiaoyubot.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
     assert.equal(again.body.plugin.enabled, true);
     const restored = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
     assert.match(restored.body.replies[0].text, /抽到一张素材/);
@@ -231,7 +231,7 @@ test('自定义设置生效并写入磁盘，令牌不会落盘', async () => {
 test('插件路由支持路径参数并阻止目录穿越；未知端点 404', async () => {
   const { app, call } = await boot();
   try {
-    const res = await call('/api/plugins/official.gallery/file/..%2F..%2Fpackage.json');
+    const res = await call('/api/plugins/xiaoyubot.gallery/file/..%2F..%2Fpackage.json');
     assert.equal(res.status, 404);
     assert.equal((await call('/nope')).status, 404);
     assert.equal((await call('/api/plugins/no.such/list')).status, 404);
@@ -471,7 +471,7 @@ test('控制台 QQ 接入：校验输入、保存配置与热切换适配器', a
     assert.equal(disk.adapter.type, 'mock');
     assert.equal(disk.adapter.wsUrl, wsUrl);
     assert.equal(disk.server.adminToken, '');
-    await call('/api/plugins/official.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
+    await call('/api/plugins/xiaoyubot.gallery/toggle', { method: 'POST', body: JSON.stringify({ enabled: true }) });
     const gallery = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~gallery' }) });
     assert.equal(gallery.status, 200);
     assert.match(gallery.body.replies[0].text, /抽到一张素材/);

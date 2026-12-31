@@ -1,12 +1,25 @@
 # 小鱼机器人插件 API
 
+## 官方插件与 SDK
+
+官方五个插件已拆到独立仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)（一仓多包，npm 包名 `xiaoyu-bot-plugin-*`）：`plugin-menu`、`plugin-gallery`、`plugin-hotnews`、`plugin-bili-dynamic`、`plugin-miyou`。主仓在 `package.json` 的 `dependencies` 里声明它们，插件宿主会自动发现并加载；自己写的插件仍可放进 `plugins/` 目录（本地开发）。
+
+公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包）里：
+
+- `xiaoyu-bot-plugin-sdk/card-art`：公共卡片素材（`SHARED_ASSETS`、`pickArt`、`artCss` 等）与自定义背景；
+- `xiaoyu-bot-plugin-sdk/html-shot`：无头 Chromium 截图；
+- `xiaoyu-bot-plugin-sdk/asset-roots`：按游戏素材包的素材根映射（`pluginAssetRoot`）；
+- `xiaoyu-bot-plugin-sdk/storage`：插件存储用到的路径与 JSON 原子读写工具。
+
+旧版 `official.*` 的插件 ID、配置、存储会在升级到 0.5.0 后自动迁移为 `xiaoyubot.*`，素材包与游戏素材目录仍按旧资产分区名（`official.miyou`/`official.catalog` 等）读取。
+
 ## 目录与 manifest
 
 ```
 plugins/
   local.echo/
     plugin.json
-    index.mjs        # manifest.main 指定入口
+    index.mjs        # manifest.entry 指定入口
     assets/          # 可选，随插件分发的素材（建议小、且许可证清晰）
     public/          # 可选，随插件页面使用的静态文件
 ```
@@ -15,14 +28,14 @@ plugins/
 
 ```json
 {
-  "apiVersion": "1.0",
+  "apiVersion": "1",
   "id": "local.echo",
   "name": "示例回显",
   "version": "0.1.0",
   "description": "复读指令",
   "author": "你的名字",
   "license": "MIT",
-  "main": "index.mjs",
+  "entry": "./index.mjs",
   "permissions": ["messages:read", "messages:send"]
 }
 ```
@@ -64,7 +77,7 @@ export default {
 | `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/update/delete/keys/all/clear`，自动限命名空间；`update(key, fn, fallback)` 在存储锁内同步读改写，`fn` 不要写成 async |
 | `ctx.dataDir` | `storage:own` | 插件私有数据目录 |
 | `ctx.assetDir(sub)` | `assets:read` | 插件私有素材目录（可带子目录） |
-| `ctx.web.route(method, path, handler)` | `web:api` | 注册 `/api/plugins/<id>/<path>` JSON 路由 |
+| `ctx.web.route(method, path, handler)` | `web:page` | 注册 `/api/plugins/<id>/<path>` JSON 路由 |
 | `ctx.web.page({ slug, title, nav, html })` | `web:page` | 注册 `/p/<id>/<slug>` 页面 |
 | `ctx.fetch(url, init)` | `network:http` | 带 15 秒超时与权限检查的 fetch |
 | `ctx.manifest` / `ctx.version` / `ctx.pluginId` / `ctx.logger` | — | 只读元数据与日志 |
@@ -102,7 +115,7 @@ ctx.on('message', async (message) => {
 
 ## 示例：图鉴页面
 
-官方 `official.gallery` 展示了最小可用的组合：
+官方 `xiaoyubot.gallery` 展示了最小可用的组合：
 
 ```js
 ctx.web.route('GET', '/list', async () => ok({ items: files.map(...) }));
@@ -119,7 +132,7 @@ ctx.web.page({
 ## 测试清单
 
 1. manifest 的权限最小化；
-2. 用 `node scripts/create-plugin.mjs ../my-plugin` 生成模板并运行 `node --test test/plugin.test.mjs`；
+2. 用 `node scripts/create-plugin.mjs ../my-plugin` 生成模板并运行 `node --test test/plugin.test.mjs`；官方插件的测试在 xiaoyu-bot-plugins 仓库里用 `npm test` 运行；
 3. 补一个禁用/启用测试，确认停用后命令不再响应；
 4. 涉及文件读写的路径都通过 `ctx.storage` / `ctx.assetDir()`，不要硬编码 `/root` 等个人路径。
 

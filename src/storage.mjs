@@ -25,6 +25,16 @@ export function readJsonFile(file, fallback) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+// 0.4.x 的旧插件存储文件 → 0.5.0 的 xiaoyubot.* 插件 ID。
+// 0.4.20 四合一后米游小管家的数据在 official.miyou.json（0.4.19 及更早是 official.miyoushe.json）。
+const LEGACY_PLUGIN_FILES = {
+  'xiaoyubot.menu': ['official.menu.json'],
+  'xiaoyubot.gallery': ['official.gallery.json'],
+  'xiaoyubot.hotnews': ['official.hotnews.json'],
+  'xiaoyubot.bili-dynamic': ['official.bili-dynamic.json'],
+  'xiaoyubot.miyou': ['official.miyou.json', 'official.miyoushe.json'],
+};
+
 export class Storage {
   constructor(dataDir) {
     this.dataDir = path.resolve(dataDir);
@@ -34,20 +44,19 @@ export class Storage {
   pluginFile(id) {
     const dir = path.join(this.dataDir, 'plugins');
     fs.mkdirSync(dir, { recursive: true });
-    if (id === 'official.miyou') {
-      // 0.4.20 四合一：旧 official.miyoushe 的存储数据首次读取时自动复制一份，旧文件改名留底。
-      const target = path.join(dir, 'official.miyou.json');
-      const legacy = path.join(dir, 'official.miyoushe.json');
+    const target = path.join(dir, `${safeId(id)}.json`);
+    for (const name of LEGACY_PLUGIN_FILES[id] || []) {
+      const legacy = path.join(dir, name);
       if (!fs.existsSync(target) && fs.existsSync(legacy)) {
         try {
           fs.copyFileSync(legacy, target);
           fs.chmodSync(target, 0o600);
           fs.renameSync(legacy, `${legacy}.legacy`);
         } catch {}
+        break;
       }
-      return target;
     }
-    return path.join(dir, `${safeId(id)}.json`);
+    return target;
   }
 
   pluginStore(id) {

@@ -40,10 +40,10 @@
   "plugins": {
     "dir": "plugins",
     "disabled": [
-      "official.gallery",
-      "official.hotnews",
-      "official.miyou",
-      "official.bili-dynamic"
+      "xiaoyubot.gallery",
+      "xiaoyubot.hotnews",
+      "xiaoyubot.miyou",
+      "xiaoyubot.bili-dynamic"
     ],
     "config": {}
   },

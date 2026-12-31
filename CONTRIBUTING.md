@@ -5,7 +5,7 @@
 ## 开发环境
 
 - Node.js 22.14+（推荐 24）；不需要额外 npm 依赖；
-- 克隆源码后先运行 `node scripts/fetch-assets.mjs` 一次性下载测试/开发所需的全部素材到旧素材目录（约 700 MB；正常启动不会自动调用，运行期在控制台「插件」页对应游戏分类按游戏下载）；
+- 克隆源码后先运行 `npm install` 安装官方插件包；需要跑官方插件测试时，到插件仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins) 运行 `npm run fetch-assets` 一次性下载测试素材（约 700 MB；正常启动不会自动调用，运行期在控制台「插件」页对应游戏分类按游戏下载）；
 - 运行 `node --test`、`node scripts/smoke-test.mjs`、`node scripts/check-secrets.mjs`；
 - 提交前确认 `data/`、`config.json`、`.env`、个人截图和 QQ 凭据**不在改动里**。
 
@@ -30,4 +30,4 @@
 
 ## 许可证
 
-贡献的代码默认按 Apache License 2.0 提交；`plugins/official.miyou/` 插件代码按 AGPL-3.0-only 发布，向该插件提交代码即按 AGPL-3.0-only 提交。请确认你有权贡献所提交的内容。
+本仓库贡献的代码默认按 Apache License 2.0 提交；官方插件在独立仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)，其中 `plugin-miyou`（`xiaoyubot.miyou`）按 AGPL-3.0-only 发布，向该插件提交代码即按 AGPL-3.0-only 提交。请确认你有权贡献所提交的内容。

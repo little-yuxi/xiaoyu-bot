@@ -275,7 +275,7 @@ export async function createApp({
     if (savedOfficial.appId) config.adapter.appId = savedOfficial.appId;
     if (savedOfficial.appSecret) config.adapter.appSecret = savedOfficial.appSecret;
   }
-  configureCardArt({ dataDir: resolvedDataDir, config });
+  configureCardArt({ dataDir: resolvedDataDir, config, assetsDir: path.join(PROJECT_ROOT, 'assets') });
   const adminTokenFile = path.join(resolvedDataDir, 'admin-token');
   let tokenSource = 'config';
   if (adminToken) {

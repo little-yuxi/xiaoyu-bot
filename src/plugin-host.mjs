@@ -8,26 +8,8 @@ import { resolveWithin } from './storage.mjs';
 const API_VERSIONS = new Set(['1']);
 const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const RESERVED_COMMANDS = new Set(['主人', '插件', '指令']);
-const GAME_PLUGIN_IDS = new Set(['xiaoyubot.miyou']);
 export const PLUGIN_PACKAGE_PREFIX = 'xiaoyu-bot-plugin-';
 export const PLUGIN_SDK_PACKAGE = 'xiaoyu-bot-plugin-sdk';
-const GAME_PACK_TOKENS = {
-  gs: { name: '原神', download: '原神', words: ['原神', 'genshin', 'gs'] },
-  sr: { name: '崩坏：星穹铁道', download: '崩铁', words: ['崩坏：星穹铁道', '崩坏星穹铁道', '星穹铁道', '星铁', '崩铁', 'hsr', 'sr'] },
-  zzz: { name: '绝区零', download: '绝区零', words: ['绝区零', '绝区', 'zzz'] },
-  xbgd: { name: '星布谷地', download: '星布谷地', words: ['星布谷地', '星谷', '谷地', 'xbgd'] },
-};
-function gameMentionedInText(text) {
-  const raw = String(text || '');
-  const found = [];
-  for (const [id, info] of Object.entries(GAME_PACK_TOKENS)) {
-    const hit = info.words.some((word) => /^[a-z0-9]+$/i.test(word)
-      ? new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`, 'i').test(raw)
-      : raw.includes(word));
-    if (hit) found.push(id);
-  }
-  return found;
-}
 
 export function normalizeManifest(raw, dir) {
   if (!raw || typeof raw !== 'object') throw new Error('plugin.json 必须是对象');
@@ -590,7 +572,7 @@ export class PluginHost {
       this.logger.error(`插件 ${cmd.pluginId} 的指令 ${cmd.name} 执行失败:`, err.stack || err);
       if (err?.code === 'ENOENT' && this.assetPacks) {
         try {
-          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件」页的对应游戏分类下载，或者主人私聊发 ~游戏包 看清单。');
+          await this.adapter.sendMessage(message, '这个游戏的素材包好像还没装好～去控制台「插件」页的米游小管家卡片，点「游戏开关」打开并下载素材吧。');
         } catch {
           // 提示发送失败时仍然返回原始错误，方便日志排查
         }

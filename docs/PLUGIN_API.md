@@ -77,6 +77,7 @@ export default {
 | `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/update/delete/keys/all/clear`，自动限命名空间；`update(key, fn, fallback)` 在存储锁内同步读改写，`fn` 不要写成 async |
 | `ctx.dataDir` | `storage:own` | 插件私有数据目录 |
 | `ctx.assetDir(sub)` | `assets:read` | 插件私有素材目录（可带子目录） |
+| `ctx.assetPacks` | `assets:read` | 按需游戏素材包：`status()` 返回已安装包与下载进度（`installed` / `packs` / `operation` / `lastError`），`list()` 返回素材包清单，`install(packId)` 开始下载，`remove(packId)` 卸载；`packId` 为 `common` / `gs` / `sr` / `zzz` / `xbgd`，大型素材包依赖 `common` |
 | `ctx.web.route(method, path, handler)` | `web:page` | 注册 `/api/plugins/<id>/<path>` JSON 路由 |
 | `ctx.web.page({ slug, title, nav, html })` | `web:page` | 注册 `/p/<id>/<slug>` 页面 |
 | `ctx.fetch(url, init)` | `network:http` | 带 15 秒超时与权限检查的 fetch |

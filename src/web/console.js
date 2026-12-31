@@ -352,28 +352,6 @@ function permissionChip(name) {
   return `<span class="perm" title="${html(name)}">${html(PERMISSION_LABELS[name] || name)}</span>`;
 }
 
-function renderPackCard(pack, ap) {
-  const tag = pack.installed ? '✅ 已安装' : (pack.installing ? '⏳ 下载中' : '⬇️ 未安装');
-  const size = `${pack.uncompressedText ? `${pack.uncompressedText}（解压后） · ` : ''}${pack.sizeText}`;
-  let action;
-  if (pack.installed) {
-    action = ap.operation ? '' : `<button type="button" class="ghost" data-pack-remove="${html(pack.id)}">卸载</button>`;
-  } else if (pack.installing) {
-    action = '<button type="button" class="primary" disabled>下载中…</button>';
-  } else {
-    action = `<button type="button" class="primary" data-pack-install="${html(pack.id)}" ${ap.operation ? 'disabled' : ''}>下载（${html(pack.sizeText)}）</button>`;
-  }
-  const deps = pack.deps && pack.deps.length ? ' · 自动装公共底座' : '';
-  return `<article class="plugin-card">
-    <div class="plugin-top">
-      <div><div class="plugin-title">${html(pack.name)}</div><div class="plugin-id">${html(pack.id)}${deps} · ${html(size)}</div></div>
-      <span class="tag">${tag}</span>
-    </div>
-    <p class="plugin-desc">${html(pack.description || '')}</p>
-    <div class="plugin-actions">${action}</div>
-  </article>`;
-}
-
 function renderMarketCard(p) {
   const perms = (p.permissions || []).map(permissionChip).join('');
   const repo = /^https?:\/\//i.test(p.repository || '') ? `<a href="${html(p.repository)}" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a>` : '';
@@ -499,30 +477,9 @@ async function reloadAfterMarketChange() {
 
 function renderPlugins() {
   const box = $('#pluginGroups');
-  const opEl = $('#assetPackOp');
   if (!box || !state) return;
-  const ap = state.assetPacks || {};
-  if (opEl) opEl.textContent = ap.metaError || '';
-  const packs = new Map((ap.packs || []).map((p) => [p.id, p]));
-  const packRow = $('#assetPackRow');
-  if (packRow) {
-    packRow.innerHTML = ['gs', 'sr', 'zzz', 'xbgd'].map((id) => packs.get(id)).filter(Boolean).map((p) => renderPackCard(p, ap)).join('');
-  }
   renderMarketContent();
   if (activeTab === 'plugins' && !marketLoaded && !marketLoading && !marketError) loadMarket();
-  const op = ap.operation;
-  if (!opEl) return;
-  if (op) {
-    const current = (ap.packs || []).find((p) => p.id === op.current)?.name || op.current || op.target || '';
-    const percent = op.total ? ` ${Math.min(100, Math.round((op.received / op.total) * 100))}%` : '';
-    opEl.innerHTML = `⏳ 正在处理「${html(current)}」：${html(op.phase || '')}${percent}${op.queue && op.queue.length ? ` · 队列：${html(op.queue.join(' → '))}` : ''}`;
-  } else if (ap.lastError) {
-    opEl.innerHTML = `<span style="color:#c23">上次失败：${html(ap.lastError.error || '')}</span>`;
-  } else if (ap.legacy?.present) {
-    opEl.textContent = 'ℹ️ 检测到旧版全量素材，正在继续使用；装好新游戏包后会优先用新包。';
-  } else if (!ap.metaError) {
-    opEl.textContent = '';
-  }
 }
 
 function renderMarketModalPlan(plan) {
@@ -1305,22 +1262,6 @@ function bindEvents() {
       toast(`操作失败：${err.message}`);
     } finally {
       cb.disabled = false;
-    }
-  });
-  $('#pluginGroups').addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-pack-install],[data-pack-remove]');
-    if (!btn) return;
-    const install = Boolean(btn.dataset.packInstall);
-    const id = install ? btn.dataset.packInstall : btn.dataset.packRemove;
-    btn.disabled = true;
-    try {
-      await api(`/api/asset-packs/${encodeURIComponent(id)}/${install ? 'install' : 'remove'}`, { method: 'POST', body: '{}' });
-      state = await api('/api/state');
-      renderAll();
-      toast(install ? '已开始下载，进度看上方提示～' : '已卸载');
-    } catch (err) {
-      toast(`操作失败：${err.message}`);
-      try { state = await api('/api/state'); renderAll(); } catch {}
     }
   });
   const marketModal = $('#marketModal');

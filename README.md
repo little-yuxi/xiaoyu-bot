@@ -45,7 +45,7 @@
 
 本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。官方三个插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
 
-游戏素材仍按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地）：公共底座首次启动自动下载，游戏包在控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 原神`。0.7.0 起游戏素材包不会自动安装米游小管家，需先在插件市场装好该插件。
+游戏素材仍按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地）：公共底座首次启动自动下载；游戏包在「米游小管家」插件的控制台「游戏开关」页按游戏开启并下载（4 个游戏独立开关，默认全部关闭），或主人私聊 `~下载 原神`。0.7.0 起游戏素材包不会自动安装米游小管家，需先在插件市场装好该插件。
 
 | 插件 | 指令示例 | 说明 |
 |---|---|---|
@@ -76,11 +76,11 @@ cp .env.example .env
 node src/cli.mjs start
 ```
 
-Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。首次启动只加载内置指令菜单，并自动下载公共底座素材（约 10.8 MB）；官方插件不会预装，需要时在控制台「插件」页 / 插件市场安装（米游小管家、B 站动态、今日热搜）。游戏素材包不会自动下载，需要时在控制台「插件」页对应游戏分类里按游戏点下载（原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20.0 MB、星布谷地约 244.3 MB），或主人私聊发 `~下载 原神`。
+Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相同。首次启动只加载内置指令菜单，并自动下载公共底座素材（约 10.8 MB）；官方插件不会预装，需要时在控制台「插件」页 / 插件市场安装（米游小管家、B 站动态、今日热搜）。游戏素材包不会自动下载，需要时在「米游小管家」插件的「游戏开关」页按游戏打开开关并下载（原神约 296.1 MB、崩铁约 127.1 MB、绝区零约 20.0 MB、星布谷地约 244.3 MB），或主人私聊发 `~下载 原神`。
 
 启动后打开 <http://127.0.0.1:8730/console/>。如果既没有设置 `XIAOYU_BOT_ADMIN_TOKEN`，数据目录里也没有 `admin-token`，第一次打开控制台时会先让你设置管理员口令（输入两遍，8～256 位），保存后自动登录；**不要把口令发给别人**。不接 QQ 也能先在控制台首页的「演练聊天」里输入 `~help` 或 `~游戏包` 体验（默认只开基础菜单，其他插件可在「插件」页启用），适配器默认是 `mock`；要接 QQ 就打开控制台「QQ 接入」页填写 NapCat 的 WebSocket 地址和白名单。
 
-素材包按需下载：公共底座默认装好，游戏素材不会在启动时自动下载；旧版已装的全量素材会被识别。安装相应游戏包后，如已装米游小管家会按游戏启用对应素材（0.7 本体不再自动安装该插件）。
+素材包按需下载：公共底座默认装好，游戏素材不会在启动时自动下载；旧版已装的全量素材会被识别。0.7.1 起游戏素材的开关与下载入口收进米游小管家的「游戏开关」页，升级时已下载素材的游戏自动开启对应开关，本体不再自动安装该插件。
 
 完整的新手流程（控制台登录 → 接 QQ → 白名单 → 米游社绑定）见 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**。Windows 电脑和 Ubuntu/Debian Linux x64 主机可以在控制台「QQ 接入」页直接点「一键接入 QQ」下载并启动 NapCat（按机器人所在系统自动选择物料），扫码登录后自动接上，并记住该 QQ 让下次启动自动快速登录。也可以在 DeepSeek Harness（DSH）里托管（npm 包名 `xiaoyu-bot`）：
 
@@ -244,7 +244,7 @@ node src/cli.mjs update rollback --dir ~/.xiaoyu-bot/app
 - 装任一游戏包会自动带上公共底座（队列里先下公共底座）；装好游戏包后自动启用它实际有素材的功能插件（原神/崩铁四种都启用；绝区零不启用图鉴，星布谷地不启用攻略；米游社与日历四个游戏都有），卸掉最后一个游戏包会自动关掉四个游戏插件，公共底座先卸载会被拒绝并提示先卸游戏包。
 - 下载前会测速选源：候选源包括 `gh-proxy.com`、`ghproxy.net` 镜像和 GitHub 直连，自动优先用最快的可用源；可设 `XIAOYU_ASSETS_MIRRORS` 提供自己的镜像列表，也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 只用直连。支持 HTTP Range 的安装包会按 1 MiB 分片、默认 4 路并发，断线后从已下载的分片续传；连续 30 秒没有新数据会自动换源。文件仍会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
 - 旧版 `plugins/official.*/assets/` 里的整包素材仍会被当作「已装公共底座」识别，无需重下；新装的游戏素材放在数据目录，不再写进插件源码目录。
-- 没装对应游戏素材包时，相关指令会回复提示（去控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 <游戏>`），不会直接报错。
+- 没开对应游戏开关（或没装素材包）时，相关指令会回复提示（去米游小管家「游戏开关」页打开并下载，或主人私聊 `~下载 <游戏>`），不会直接报错。
 - 维护者更新素材：`node scripts/pack-assets.mjs --publish`（需 `GITHUB_TOKEN`）默认从同级的 `../xiaoyu-bot-plugin-miyou` 读取素材，重新打包 5 个素材包、上传 GitHub Release `assets-2` 并更新 `scripts/assets-meta.json`；米游小管家仓库保留 `scripts/fetch-assets.mjs` 拉取开发素材到 `assets/{miyoushe,calendar,catalog,guide}`，正常启动不会自动调用，也不会后台预下载。
 
 ## 目录结构

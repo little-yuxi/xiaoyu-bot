@@ -1,6 +1,6 @@
 # 新手教程：从零到第一条指令
 
-适用版本：0.5.0 已上线（2026-12-31 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
+适用版本：0.6.0 已上线（2026-12-31 更新；2026-12-20 公开）。只要你会上网下载文件、复制粘贴命令，就能照着做完；不接 QQ 的模拟体验大约 5 分钟，接上真实 QQ 大约 30 分钟。各系统差异与服务器部署见 [PLATFORMS.md](PLATFORMS.md)、[DEPLOY.md](DEPLOY.md)，全部指令见 [COMMANDS.md](COMMANDS.md)。
 
 ## 开始前准备
 
@@ -33,7 +33,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ## 第 1 步：拿到代码
 
-**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.5.0.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方插件包与 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
+**方式 A（推荐新手）：下载发布包。** 打开 <https://github.com/little-yuxi/xiaoyu-bot/releases/latest>，下载 `xiaoyu-bot-0.6.0.tar.gz`，解压后进入解压出来的目录。发布包已自带运行依赖（含官方插件包与 QQ SDK），游戏素材在控制台按需下载即可。Windows 10/11 自带 `tar`，也可以右键用解压软件。
 
 **方式 B：从 git 克隆源码。** 需要本机有 git；默认不下载素材，启动后在控制台「插件」页对应游戏分类按游戏下载（或主人私聊 `~下载 原神`）：
 

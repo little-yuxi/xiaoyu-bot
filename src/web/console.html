@@ -255,11 +255,24 @@
       <section class="view" id="view-plugins">
         <div class="section-head">
           <div>
-            <h2>插件与素材</h2>
-            <p class="muted">素材包按游戏分类下载，不用一次装全部；下载任意一个游戏包会自动带上公共底座，装好后对应游戏的图鉴、攻略、米游社和日历指令才会生效。插件可按需启用，停用或卸载不会删除数据。</p>
+            <h2>插件市场</h2>
+            <p class="muted">官方插件已内置，开箱即用；更多插件从 npm 搜索，点一下就能安装、更新或卸载，不用自己跑命令。素材包按游戏分类下载，装好后对应游戏的图鉴、攻略、米游小管家和日历指令才会生效。</p>
           </div>
+          <button type="button" class="ghost" id="marketRefreshBtn">刷新市场</button>
         </div>
         <div class="muted" id="assetPackOp" style="margin: 0 0 12px"></div>
+        <div class="market-block" id="assetPackBlock">
+          <div class="section-subhead">
+            <h3>游戏素材包</h3>
+            <span class="muted">按需下载，不用一次装全部</span>
+          </div>
+          <div class="plugin-cat-row" id="assetPackRow"></div>
+        </div>
+        <div class="market-toolbar">
+          <div class="market-chips" id="marketChips" role="tablist" aria-label="插件分类"></div>
+          <span class="muted" id="marketSummary"></span>
+        </div>
+        <div class="muted" id="marketNotice"></div>
         <div id="pluginGroups"></div>
       </section>
 
@@ -441,6 +454,18 @@ xiaoyu-bot update rollback</pre>
         <li><b>扫码填入</b><span>打开 App，点「扫码填入」扫上面的二维码，或手动填当前控制台地址。</span></li>
         <li><b>以后换地址</b><span>在 App 里按返回键会回到连接页，改完再进就行。</span></li>
       </ol>
+    </section>
+  </div>
+
+  <div class="app-download-backdrop" id="marketModal" hidden>
+    <section class="app-download-dialog market-dialog" role="dialog" aria-modal="true" aria-labelledby="marketModalTitle">
+      <button class="app-download-close" id="marketModalClose" type="button" aria-label="关闭">×</button>
+      <h2 id="marketModalTitle">安装插件</h2>
+      <div id="marketModalBody" class="market-modal-body"></div>
+      <div class="market-modal-actions">
+        <button type="button" class="ghost" id="marketModalCancel">取消</button>
+        <button type="button" class="primary" id="marketModalConfirm">确认</button>
+      </div>
     </section>
   </div>
 

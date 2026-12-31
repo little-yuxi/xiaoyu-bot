@@ -2,7 +2,7 @@
 
 ## 官方插件与 SDK
 
-官方五个插件已拆到独立仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)（一仓多包，npm 包名 `xiaoyu-bot-plugin-*`）：`plugin-menu`、`plugin-gallery`、`plugin-hotnews`、`plugin-bili-dynamic`、`plugin-miyou`。主仓在 `package.json` 的 `dependencies` 里声明它们，插件宿主会自动发现并加载；自己写的插件仍可放进 `plugins/` 目录（本地开发）。
+官方五个插件已拆到独立仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)（一仓多包，npm 包名 `xiaoyu-bot-plugin-*`）：`plugin-menu`、`plugin-gallery`、`plugin-hotnews`、`plugin-bili-dynamic`、`plugin-miyou`。主仓在 `package.json` 的 `dependencies` 里声明它们，插件宿主会自动发现并加载；自己写的插件仍可放进 `plugins/` 目录（本地开发），或发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，出现在控制台「插件」页的插件市场里。
 
 公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包）里：
 
@@ -128,6 +128,29 @@ ctx.web.page({
 ```
 
 核心会在 `/api/plugins/<pluginId>/<route>` 和 `/p/<pluginId>/<slug>` 提供入口，并要求登录会话。未登录返回 401。
+
+## 发布到插件市场
+
+不想让用户手动拷 `plugins/` 目录时，可以把插件按 npm 包发布，控制台插件市场会搜索并一键安装：
+
+1. 在插件目录补一个 `package.json`：
+
+```json
+{
+  "name": "xiaoyu-bot-plugin-weather",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./index.mjs", "./plugin.json": "./plugin.json" },
+  "files": ["index.mjs", "plugin.json", "lib", "assets", "README.md"],
+  "keywords": ["xiaoyu-bot", "xiaoyu-bot-plugin", "plugin", "weather"],
+  "dependencies": { "xiaoyu-bot-plugin-sdk": "^0.1.0" }
+}
+```
+
+2. `name` 必须以 `xiaoyu-bot-plugin-` 开头且与已安装插件不冲突；`version` 与 `plugin.json` 保持一致；`keywords` 必须包含 `xiaoyu-bot-plugin`（市场按这个关键词搜索）；`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`（市场暂不自动安装其他依赖，带额外依赖的包会被拒绝）；`files` 只带运行所需文件（入口、`plugin.json`、`lib/`、`assets/` 与 README）。
+3. 插件入口、`plugin.json` 的 `id` 与 `version` 要和包信息一致；`plugin.json` 可加可选字段 `category`，取值为 `游戏助手` / `资讯推送` / `聊天娱乐` / `实用工具` / `其他`；不写时市场按 ID、关键词、名称与描述推断。
+4. `npm publish --access public` 发布。用户打开控制台「插件」页即可在对应分类看到并安装；安装前会展示作者、许可证、主页与权限清单并二次确认。
+5. 安装后的插件位于 `<数据目录>/plugin-market/plugins/<包名>/`，SDK 通过 `<数据目录>/plugin-market/node_modules/xiaoyu-bot-plugin-sdk` 软链解析。市场只能更新 / 卸载从这里安装的插件；内置插件和 `plugins/` 本地插件不参与市场更新。
 
 ## 测试清单
 

@@ -9,8 +9,8 @@ const API_VERSIONS = new Set(['1']);
 const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const RESERVED_COMMANDS = new Set(['主人', '插件', '指令']);
 const GAME_PLUGIN_IDS = new Set(['xiaoyubot.miyou']);
-const PLUGIN_PACKAGE_PREFIX = 'xiaoyu-bot-plugin-';
-const PLUGIN_SDK_PACKAGE = 'xiaoyu-bot-plugin-sdk';
+export const PLUGIN_PACKAGE_PREFIX = 'xiaoyu-bot-plugin-';
+export const PLUGIN_SDK_PACKAGE = 'xiaoyu-bot-plugin-sdk';
 const GAME_PACK_TOKENS = {
   gs: { name: '原神', download: '原神', words: ['原神', 'genshin', 'gs'] },
   sr: { name: '崩坏：星穹铁道', download: '崩铁', words: ['崩坏：星穹铁道', '崩坏星穹铁道', '星穹铁道', '星铁', '崩铁', 'hsr', 'sr'] },
@@ -29,7 +29,7 @@ function gameMentionedInText(text) {
   return found;
 }
 
-function normalizeManifest(raw, dir) {
+export function normalizeManifest(raw, dir) {
   if (!raw || typeof raw !== 'object') throw new Error('plugin.json 必须是对象');
   for (const key of ['id', 'name', 'version', 'entry']) {
     if (typeof raw[key] !== 'string' || !raw[key].trim()) throw new Error(`plugin.json 缺字段 ${key}`);
@@ -46,6 +46,7 @@ function normalizeManifest(raw, dir) {
     author: typeof raw.author === 'string' ? raw.author : '',
     license: typeof raw.license === 'string' ? raw.license : '',
     homepage: typeof raw.homepage === 'string' ? raw.homepage : '',
+    category: typeof raw.category === 'string' ? raw.category.trim() : '',
     entry: raw.entry.trim(),
     permissions: Array.isArray(raw.permissions) ? [...new Set(raw.permissions.map(String))] : [],
     configDefaults: raw.configDefaults && typeof raw.configDefaults === 'object' ? raw.configDefaults : {},
@@ -53,8 +54,8 @@ function normalizeManifest(raw, dir) {
   };
 }
 
-// 列出所有插件目录：本地 plugins 目录里的开发插件 + package.json 依赖里安装的官方插件包。
-export function discoverPluginDirs({ root, pluginsDir }) {
+// 列出所有插件目录：本地 plugins 目录里的开发插件 + package.json 依赖里安装的官方插件包 + 控制台插件市场安装的插件。
+export function discoverPluginDirs({ root, pluginsDir, marketPluginsDir }) {
   const dirs = [];
   const seen = new Set();
   const add = (dir) => {
@@ -89,13 +90,25 @@ export function discoverPluginDirs({ root, pluginsDir }) {
       } catch {}
     }
   } catch {}
+  // 控制台插件市场安装的第三方插件（数据目录下 plugin-market/plugins）。
+  if (marketPluginsDir) {
+    const marketDir = path.resolve(marketPluginsDir);
+    if (fs.existsSync(marketDir)) {
+      for (const entry of fs.readdirSync(marketDir, { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+        const dir = path.join(marketDir, entry.name);
+        if (fs.existsSync(path.join(dir, 'plugin.json'))) add(dir);
+      }
+    }
+  }
   return dirs;
 }
 
 export class PluginHost {
-  constructor({ root, pluginsDir, config, storage, scheduler, adapter, logger, version, onConfigChange, assetPacks }) {
+  constructor({ root, pluginsDir, marketDir, config, storage, scheduler, adapter, logger, version, onConfigChange, assetPacks }) {
     this.root = root;
     this.pluginsDir = path.resolve(root, pluginsDir);
+    this.marketDir = marketDir ? path.resolve(marketDir) : '';
     this.config = config;
     this.storage = storage;
     this.scheduler = scheduler;
@@ -115,14 +128,19 @@ export class PluginHost {
 
   scan() {
     this.manifests.clear();
-    for (const dir of discoverPluginDirs({ root: this.root, pluginsDir: this.pluginsDir })) {
+    const marketPluginsDir = this.marketDir ? path.join(this.marketDir, 'plugins') : '';
+    for (const dir of discoverPluginDirs({ root: this.root, pluginsDir: this.pluginsDir, marketPluginsDir })) {
       const file = path.join(dir, 'plugin.json');
       if (!fs.existsSync(file)) continue;
       try {
         const manifest = normalizeManifest(JSON.parse(fs.readFileSync(file, 'utf8')), dir);
         if (this.manifests.has(manifest.id)) throw new Error(`插件 id 重复: ${manifest.id}`);
         this.manifests.set(manifest.id, { manifest, dir });
-        if (!this.states.has(manifest.id)) {
+        const existing = this.states.get(manifest.id);
+        if (existing) {
+          existing.manifest = manifest;
+          existing.dir = dir;
+        } else {
           this.states.set(manifest.id, {
             manifest,
             dir,
@@ -138,6 +156,17 @@ export class PluginHost {
       }
     }
     return [...this.manifests.values()].map((x) => x.manifest);
+  }
+
+  pluginSource(dir) {
+    const inside = (base) => {
+      if (!base) return false;
+      const rel = path.relative(base, dir);
+      return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+    };
+    if (this.marketDir && inside(path.join(this.marketDir, 'plugins'))) return 'market';
+    if (inside(this.pluginsDir)) return 'local';
+    return 'builtin';
   }
 
   isAllowedByConfig(id) {
@@ -259,6 +288,13 @@ export class PluginHost {
     state.ctx = null;
     state.loaded = false;
     state.enabled = false;
+  }
+
+  // 卸载插件市场安装的插件后，把 manifest/state 从宿主里移除（磁盘目录由市场模块处理）。
+  async forgetPlugin(id) {
+    await this.unloadPlugin(id);
+    this.manifests.delete(id);
+    this.states.delete(id);
   }
 
   async setEnabled(id, enabled) {
@@ -689,6 +725,10 @@ export class PluginHost {
         author: manifest.author,
         license: manifest.license,
         homepage: manifest.homepage,
+        category: manifest.category || '',
+        source: this.pluginSource(
+          this.manifests.get(manifest.id)?.dir || this.states.get(manifest.id)?.dir || '',
+        ),
         permissions: manifest.permissions,
         configDefaults: manifest.configDefaults,
         pages: [...this.pages.values()].filter((p) => p.pluginId === manifest.id).map(({ slug, title, nav }) => ({ slug, title, nav })),

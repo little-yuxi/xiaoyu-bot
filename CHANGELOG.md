@@ -2,6 +2,21 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.6.0（2026-12-31）
+
+### 新增
+
+- 控制台插件市场：插件页按「游戏助手 / 资讯推送 / 聊天娱乐 / 实用工具 / 其他」分类展示官方内置与第三方插件。第三方插件从 npm 搜索（`package.json` 的 `keywords` 需含 `xiaoyu-bot-plugin`），点「安装」会先展示简介、作者、许可证、主页与权限清单并二次确认，确认后自动下载、校验并启用；支持一键更新、卸载、启停，全程不用自己跑 npm 命令。
+- 市场插件装在 `<数据目录>/plugin-market/plugins/<包名>/`，SDK 通过 `<数据目录>/plugin-market/node_modules/xiaoyu-bot-plugin-sdk` 软链提供；校验 tarball integrity（sha512 / sha1）与体积上限（tarball 30MB、解压 80MB、5000 文件），拒绝携带额外 npm 依赖或与已装插件冲突的包；只能更新 / 卸载市场安装的插件，内置与本地 `plugins/` 插件不在此列。
+- 插件清单新增可选 `category` 字段（游戏助手 / 资讯推送 / 聊天娱乐 / 实用工具 / 其他），不填时按 ID、关键词、名称和描述推断；插件宿主支持扫描数据目录里的市场插件，并在 `/api/plugins` 与 `/api/market` 中返回来源（builtin / local / market）与分类。
+- 控制台插件页改为「游戏素材包 + 插件市场」布局：分类筛选 chips、每类卡片数量、内置 / 市场 / 本地 / 未安装标签、更新角标、权限 chip、安装确认弹窗；5 秒刷新状态时同步市场条目的启用状态。
+- npm 搜索默认先 `registry.npmjs.org`、失败或无结果再回退 `registry.npmmirror.com`，可设 `XIAOYU_PLUGIN_REGISTRY`（兼容 `XIAOYU_BOT_PLUGIN_REGISTRY`）指定优先源；搜索结果缓存 5 分钟。
+
+### 验证
+
+- 新增 `tests/plugin-market.test.mjs` 3 项：版本比较 / 分类推断、假 npm 源下的完整流程（安装 → `~markethello` → 上游发版 → 更新 → 停用 → 卸载 → 市场重新可见）、异常路径（额外依赖拒绝、内置 ID 冲突、非法包名、内置不可卸载 / 更新）；主仓 `npm test` 全量 103 项全部通过，`check:secrets` 通过。
+- Playwright 截图验证控制台插件页：分类 chips、官方内置卡片、第三方插件（安装 / 更新 / 卸载）与权限确认弹窗正常展示与操作。
+
 ## 0.5.0（2026-12-31）
 
 ### 变更

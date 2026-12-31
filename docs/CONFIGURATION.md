@@ -31,9 +31,10 @@
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时，第一次打开控制台会要求设置口令，不再自动生成随机口令 |
 | `XIAOYU_BOT_HOME` | 一键安装、看护进程（`cli supervise`）、`cli update` | 受管安装目录（VPS 安装脚本设为 `/opt/xiaoyu-bot`）；`supervise` 从 `<home>/.env` 读取环境变量，默认 `<home>/config.json` 与 `<home>/data`，并把 `XIAOYU_BOT_HOME`/`XIAOYU_BOT_CONFIG`/`XIAOYU_BOT_DATA_DIR` 传给子进程。未设置时受管命令默认 `~/.xiaoyu-bot/app` |
 | `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径；未设置时，受管布局默认 `<安装目录>/config.json`，直接运行默认 `<项目根>/config.json`，DSH 插件模式默认 `<数据目录>/config.json` |
-| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`，DSH 插件模式默认 `$DSH_HOME/plugin-data/xiaoyu-bot`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`，DSH 插件模式默认 `$DSH_HOME/plugin-data/xiaoyu-bot`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`plugin-market/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
+| `XIAOYU_PLUGIN_REGISTRY`（兼容 `XIAOYU_BOT_PLUGIN_REGISTRY`） | 主进程插件市场 | 优先使用的第三方插件 npm 源（单个 URL）；默认先查 `registry.npmjs.org`，失败或没有结果时回退 `registry.npmmirror.com` |
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发，优先级最高）；省略时按 `scripts/assets-meta.json` 的 repo/tag 从多个镜像与 GitHub Release 下载 |
 | `XIAOYU_ASSETS_MIRRORS` | 主进程素材下载 | 自定义镜像列表（空白或逗号分隔）：`{url}` 替换为原始 GitHub 地址、`{file}` 替换为文件名；以 `http(s)://` 开头的项会把原始地址接在后面；默认候选源为 `gh-proxy.com`、`ghproxy.net` 与直连 |
 | `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 只用 GitHub 直连（默认 `on`：下载前测速选源，支持 Range 的包分片并发、断点续传、30 秒无新数据换源） |
@@ -142,6 +143,7 @@ node src\cli.mjs start
 | `official-credentials.json` | 控制台「QQ 接入」页保存的官方机器人 AppID / AppSecret（0600）；优先于环境变量，接口和配置不回显 AppSecret |
 | `plugins/<plugin-id>.json` | 插件的 `ctx.storage` 数据文件（旧版 `official.*` 文件会在首次读取时迁移到 `xiaoyubot.*`，旧文件改名 `.legacy` 保留） |
 | `assets/<plugin-id>/` | 插件素材目录（`ctx.assetDir()`）；官方插件素材包解压到 `game-assets/<插件id>/`（资产分区仍用 `official.catalog/guide/miyoushe` 等旧键）；开发时素材位于插件仓库 `packages/plugin-miyou/assets/{miyoushe,calendar,catalog,guide}/`，旧版 `plugins/official.*/assets/` 仍兼容识别为已装底座 |
+| `plugin-market/` | 插件市场安装的第三方插件（`plugins/<包名>/`）、`tmp/` 临时目录与 `node_modules/xiaoyu-bot-plugin-sdk` 软链；内置插件与本地 `plugins/` 插件不在此目录 |
 | `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除；`deletedBuiltin` 记录已删除的内置背景，可在控制台恢复） |
 | `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
 | `asset-packs.json` | 素材包安装记录（哪些包已安装、安装时间） |

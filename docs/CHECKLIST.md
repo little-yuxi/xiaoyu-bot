@@ -1,7 +1,7 @@
 # 小鱼机器人 XiaoyuBot 发布与开源检查清单
 
 > 状态：`[x]` 已完成并验证 · `[ ]` 未完成/后续迭代 · `[~]` 当前范围可不做，但正式稳定版发布前要处理
-> 当前版本：0.5.0 已上线（2026-12-31 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
+> 当前版本：0.6.0 已上线（2026-12-31 更新；2026-12-20 更名小鱼机器人 XiaoyuBot，含 PWA 与 DSH 宿主 bundle）。后续迭代继续逐项核验，不把未做的写成已完成。
 > 说明：这是维护者发布前自查用的内部清单，不是使用教程；各条勾选记录停在对应发布/核查时间，最新用法请以 [README](../README.md) 和 [QUICKSTART.md](QUICKSTART.md) 为准。
 
 ## 0. 发布边界
@@ -52,6 +52,7 @@
 - [x] B 站动态推送插件（2026-12-30，0.4.19）：新增 `official.bili-dynamic`（4 个官方账号动态、抽奖/中奖转发过滤、控制台 Cookie 与按游戏分组的群号设置页、单条最多 4 图/合并 1 图卡片），控制台插件页新增「B 站动态」分类；`npm test` 全量 245 项通过。
 - [x] 米游小管家四合一（2026-12-31，0.4.20）：`official.calendar` / `official.catalog` / `official.guide` / `official.miyoushe` 合并为 `official.miyou`（63 个指令、Cookie 管理页、四游戏日历、图鉴、攻略），控制台只保留一个开关；旧插件配置、存储与素材目录自动迁移；素材包仍按游戏分发；`npm test` 全量 249 项通过，新增 `tests/miyou-merge.test.mjs` 4 项验证。
 - [x] 官方插件拆仓与独立 npm 包（2026-12-31，0.5.0）：五个官方插件迁到 `little-yuxi/xiaoyu-bot-plugins` 一仓多包，主仓通过 npm 依赖安装（`xiaoyu-bot-plugin-*`），公共能力抽为 `xiaoyu-bot-plugin-sdk`；插件 ID 从 `official.*` 统一改为 `xiaoyubot.*`，旧配置/存储自动迁移；插件仓库测试 149 项通过，主仓测试 100 项、冒烟测试与密钥扫描通过。
+- [x] 控制台插件市场（2026-12-31，0.6.0）：插件页按游戏助手 / 资讯推送 / 聊天娱乐 / 实用工具 / 其他分类；官方插件内置展示，第三方插件按 npm `xiaoyu-bot-plugin` 关键词搜索，安装先展示权限并二次确认，支持一键安装 / 更新 / 卸载 / 启停；市场插件装在 `<数据目录>/plugin-market/plugins/<包名>/`，SDK 通过数据目录软链提供；`plugin.json` 支持可选 `category`，未填自动推断；新增 `tests/plugin-market.test.mjs` 3 项，主仓 `npm test` 全量 103 项通过。
 - [x] 会话持久化：控制台登录会话写入 `<数据目录>/sessions.json`（只存 sha256，0600），重启后仍登录；登出/改管理员口令即时失效。
 - [x] 适配器：mock 适配器用于演练；OneBot 11 正向 WebSocket 适配器已实现。
 - [x] 适配器：OneBot 非消息事件忽略，消息统一为 `{chatId,userId,nickname,text,...}`。

@@ -69,7 +69,9 @@ async function warnIfChromiumMissing() {
 function readManifests(root, config) {
   const out = [];
   const dir = path.resolve(root, config.plugins.dir || 'plugins');
-  for (const pluginDir of discoverPluginDirs({ root, pluginsDir: dir })) {
+  const dataDir = process.env.XIAOYU_BOT_DATA_DIR || process.env.XIAOYU_BOT_DATA || process.env.MIYOUCABIN_DATA_DIR || process.env.MIYOUCABIN_DATA || process.env.YUCABIN_DATA_DIR || process.env.YUCABIN_DATA || path.join(root, 'data');
+  const marketPluginsDir = path.join(path.resolve(dataDir), 'plugin-market', 'plugins');
+  for (const pluginDir of discoverPluginDirs({ root, pluginsDir: dir, marketPluginsDir })) {
     try {
       out.push(JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8')));
     } catch {}

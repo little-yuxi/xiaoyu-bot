@@ -24,6 +24,7 @@ import { Scheduler } from './scheduler.mjs';
 import { createAdapter } from './adapters/index.mjs';
 import { maskWsUrl, probeOneBot } from './adapters/onebot.mjs';
 import { PluginHost } from './plugin-host.mjs';
+import { createPluginMarket } from './plugin-market.mjs';
 import { checkForUpdate } from './update.mjs';
 import { UpdateService } from './update-service.mjs';
 import { createNapcatManager } from './napcat.mjs';
@@ -261,6 +262,7 @@ export async function createApp({
   supervised,
   updateNotify: customUpdateNotify,
   home,
+  marketOptions = {},
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -361,7 +363,9 @@ export async function createApp({
     logger: typeof log.child === 'function' ? log.child('update') : log,
   });
   let manager;
+  let market;
   const resolvedPluginsDir = pluginsDir || path.resolve(root, config.plugins.dir || 'plugins');
+  const resolvedMarketDir = path.join(resolvedDataDir, 'plugin-market');
   const gameAssets = createAssetPackManager({
     root,
     pluginsDir: resolvedPluginsDir,
@@ -381,6 +385,7 @@ export async function createApp({
   manager = new PluginHost({
     root,
     pluginsDir: resolvedPluginsDir,
+    marketDir: resolvedMarketDir,
     config,
     storage,
     scheduler,
@@ -390,6 +395,16 @@ export async function createApp({
     onConfigChange: () => saveConfig(resolvedConfigPath, config),
     assetPacks: gameAssets,
   });
+  market = createPluginMarket({
+    ...marketOptions,
+    root,
+    dataDir: resolvedDataDir,
+    host: manager,
+    config,
+    env,
+    logger: typeof log.child === 'function' ? log.child('plugin-market') : log,
+  });
+  market.ensureLayout();
   await manager.loadAll();
   await adapter.start();
 
@@ -834,6 +849,47 @@ export async function createApp({
       }
       if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });
       if (pathname === '/api/pages' && method === 'GET') return sendJson(res, 200, { ok: true, pages: manager.listPages() });
+      if (pathname === '/api/market' && method === 'GET') {
+        try {
+          const result = await market.list({ refresh: url.searchParams.get('refresh') === '1' });
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 502, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/market/install' && method === 'POST') {
+        try {
+          const body = await readBody(req);
+          const name = String(body?.name || '').trim();
+          if (!name) return sendJson(res, 400, { ok: false, error: '缺少插件包名 name' });
+          const result = await market.install(name, { confirm: body?.confirm === true });
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/market/update' && method === 'POST') {
+        try {
+          const body = await readBody(req);
+          const id = String(body?.id || '').trim();
+          if (!id) return sendJson(res, 400, { ok: false, error: '缺少插件 id' });
+          const result = await market.update(id);
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/market/uninstall' && method === 'POST') {
+        try {
+          const body = await readBody(req);
+          const id = String(body?.id || '').trim();
+          if (!id) return sendJson(res, 400, { ok: false, error: '缺少插件 id' });
+          const result = await market.uninstall(id);
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
 
       if (pathname === '/api/card-art' && method === 'GET') return sendJson(res, 200, { ok: true, cardArt: cardArtState() });
       if (pathname === '/api/card-art/config' && method === 'POST') {
@@ -1172,6 +1228,7 @@ export async function createApp({
     dataDir: resolvedDataDir,
     version,
     manager,
+    market,
     storage,
     scheduler,
     adapter,

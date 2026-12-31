@@ -1,13 +1,13 @@
 # 小鱼机器人 XiaoyuBot
 
-一个可自托管的米游游戏 QQ 群插件机器人：原神、崩坏：星穹铁道、绝区零的签到、角色面板、终局战绩、抽卡记录、角色攻略与图鉴，加上活动日历、今日热榜、B 站官方动态推送、指令菜单和随机图库，自带网页控制台。
+一个可自托管的米游游戏 QQ 群插件机器人：原神、崩坏：星穹铁道、绝区零的签到、角色面板、终局战绩、抽卡记录、角色攻略与图鉴，加上活动日历、今日热榜、B 站官方动态推送、指令菜单和随机图库，自带网页控制台和插件市场。
 
 **第一次用？直接看 [新手教程（docs/QUICKSTART.md）](docs/QUICKSTART.md)**，从安装 Node.js 到群里发出第一条 `~help` 一步一步来。全部指令与别名见 [指令手册（docs/COMMANDS.md）](docs/COMMANDS.md)，各系统差异见 [各系统使用指南（docs/PLATFORMS.md）](docs/PLATFORMS.md)。
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 官方插件仓库：<https://github.com/little-yuxi/xiaoyu-bot-plugins>（npm 包 `xiaoyu-bot-plugin-*`）
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.5.0 已上线**（2026-12-31 更新）。核心与官方插件已拆仓为独立 npm 包，测试均已通过；欢迎在 Issue 反馈。
+- 状态：**0.6.0 已上线**（2026-12-31 更新）。控制台插件市场支持按分类浏览与一键安装 / 更新 / 卸载 npm 插件；核心与官方插件已拆仓为独立 npm 包，测试均已通过；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -20,16 +20,16 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.5.0 已可用）
+## 现在能做什么（0.6.0 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
 | 游戏插件 | 原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件 | 指令菜单 `~help`、状态 `~status`、随机图库 `~gallery`、今日热榜 `~热搜` |
 | 动态推送 | 原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；控制台「B 站动态推送」设置页配置 Cookie 与 QQ 群号 |
-| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件启停与插件页、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场与插件页、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
-| 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载 |
+| 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场按分类展示官方与第三方 npm 插件，一键安装 / 更新 / 卸载并在安装前展示权限确认 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
 | 更新与部署 | Linux VPS 一键安装脚本、systemd 看护进程、控制台一键更新（下载校验、切换、重启、失败自动回滚）；sha256 更新清单、原子切换、保留上一版本；Docker/Compose、nginx 示例、GitHub Actions |
@@ -39,7 +39,7 @@
 
 ## 内置插件
 
-默认只启用基础插件 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`）；其余插件默认关闭，可在控制台「插件」页按需开启。官方插件以 npm 包 `xiaoyu-bot-plugin-*` 随本体安装，源码在单独仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)；自己写的插件仍可放进 `plugins/`。游戏素材按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地），在控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 原神`；装好游戏包会自动启用 `xiaoyubot.miyou`（米游小管家），没装时相关指令会提示去下载。
+默认只启用基础插件 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`）；其余插件默认关闭，可在控制台「插件」页按需开启。官方插件以 npm 包 `xiaoyu-bot-plugin-*` 随本体安装，源码在单独仓库 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)；自己写的插件仍可放进 `plugins/`，也可以发布到 npm 后出现在控制台「插件」页的插件市场里。市场按「游戏助手 / 资讯推送 / 聊天娱乐 / 实用工具 / 其他」分类展示：官方插件显示为内置（可启停，不能在市场卸载），第三方插件从 npm 搜索（`package.json` 的 `keywords` 需要包含 `xiaoyu-bot-plugin`），点「安装」会先展示权限与作者等信息并二次确认，安装、更新、卸载都在控制台完成，不需要自己跑 npm 命令。游戏素材仍按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地），在控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 原神`；装好游戏包会自动启用 `xiaoyubot.miyou`（米游小管家），没装时相关指令会提示去下载。
 
 | 插件 | 指令示例 | 说明 |
 |---|---|---|
@@ -183,6 +183,8 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 
 把插件目录放进 `plugins/`，在控制台「插件」页启用即可。最小插件是一个 `index.mjs` 加一个 `plugin.json`，示例和完整 API 见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md)；做新的游戏插件直接看 [docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)。其他游戏（明日方舟、蔚蓝档案、碧蓝航线、鸣潮等）不要求官方开发，欢迎按插件 API 自己写，或开 Issue 提需求与数据源。
 
+想让别人也能在控制台插件市场里搜到：给插件补一个 `package.json`（`name` 以 `xiaoyu-bot-plugin-` 开头，`keywords` 包含 `xiaoyu-bot-plugin`，`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`，`files` 只带运行所需文件），`npm publish --access public` 后即可在「插件」页的「其他」或对应分类里安装；`plugin.json` 可写可选的 `category` 指定分类。详见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md) 的「发布到插件市场」一节。
+
 官方五个插件已迁到 [xiaoyu-bot-plugins](https://github.com/little-yuxi/xiaoyu-bot-plugins)（`packages/plugin-*`，一仓多包，npm 包名 `xiaoyu-bot-plugin-<名字>`），公共卡片素材与无头截图等工具抽成 `xiaoyu-bot-plugin-sdk`。主仓以 npm 依赖安装它们，控制台照常显示、启停和自动更新；插件数据仍保存在 `data/plugins/`，ID 从旧版 `official.*` 迁移为 `xiaoyubot.*`（首次启动自动迁移旧配置与存储）。
 
 插件原则：不想要的插件可以在控制台关闭，指令、事件、页面、定时任务全部停用，数据保留；卸载目录即移除代码，但不会自动删数据；插件只能使用 manifest 声明的权限；命令、页面、素材和存储都带插件命名空间。
@@ -196,11 +198,12 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 | `data/napcat/`（一键接入时） | Windows 一键接入下载的 NapCat 便携版；`data/napcat/linux/` 为 Linux x64 的便携 QQ + NapCat。配置：`webui.json`（仅 127.0.0.1:6099，0600）、`onebot11.json`（启用本机 127.0.0.1:3001 的 OneBot 11 WS 服务器）、`profile/`（QQNT 独立的登录数据目录，不和桌面 QQ 共用登录库） |
 | `data/plugins/<plugin>.json` | 插件存储（`ctx.storage`，每个插件一个 JSON 文件） |
 | `data/assets/<plugin>/` | 插件素材（`ctx.assetDir()`） |
+| `data/plugin-market/` | 插件市场安装的第三方插件（`plugins/<包名>/`）、`tmp/` 临时目录与 `node_modules/xiaoyu-bot-plugin-sdk` 软链；更新 / 卸载只动这里，内置和本地 `plugins/` 插件不受影响 |
 | `data/card-art/` | 指令卡片自定义背景图片与索引（含自定义图片和已删除内置背景记录；控制台「自定义 → 指令卡片背景」上传/删除；随数据目录一起备份） |
 | `data/sessions.json` | 控制台登录会话（只保存会话 id 的 sha256，0600），重启后会话保留；登出会让对应会话立即失效 |
 | `/opt/xiaoyu-bot/{releases,current,previous}` | 一键安装的版本目录与软链接（`current` 为当前版，`previous` 为上一版；`data/`、`config.json`、`.env` 与版本目录分离，更新时保留） |
 
-常用环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_HOME`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧 `XIAOYU_BOT_DATA` 仍兼容）、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_INSTALL_DIR`。完整默认值、配置字段与跨系统写法见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
+常用环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_HOME`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧 `XIAOYU_BOT_DATA` 仍兼容）、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_INSTALL_DIR`、`XIAOYU_PLUGIN_REGISTRY`（插件市场优先使用的 npm 源，请求失败或没有结果时回退 `registry.npmjs.org` / `registry.npmmirror.com`）。完整默认值、配置字段与跨系统写法见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
 
 ## 主题和自定义
 
@@ -245,6 +248,7 @@ node src/cli.mjs update rollback --dir ~/.xiaoyu-bot/app
 src/           核心：配置、日志、调度、存储、插件宿主、HTTP/控制台、更新器、看护进程、适配器
 android/       可选安卓控制台 App 的构建配置、图标与本地引导页（引导页扫码使用 html5-qrcode）
 src/asset-packs.mjs 按游戏素材包管理：元数据、下载校验、解压、按需安装/卸载与素材根映射
+src/plugin-market.mjs 插件市场：npm 搜索、下载校验、两段确认安装、更新、卸载
 src/napcat.mjs 控制台 Windows / Linux x64 一键接入：按宿主系统下载/校验/解压/启动 NapCat（Linux 另带便携 QQ 与 Xvfb），登录后自动写 OneBot 11 配置
 src/web/       无构建步骤的控制台页面（含 uqr 二维码渲染库）
 plugins/       本地自写插件目录（可选，默认空；官方插件以 npm 依赖安装）

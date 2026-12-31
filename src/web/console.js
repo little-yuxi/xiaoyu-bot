@@ -225,8 +225,14 @@ function applyTheme(theme = {}) {
 
 function showLogin() {
   closeAppDownload({ restoreFocus: false });
+  closeMarketModal(false);
   setupMode = false;
   state = null;
+  market = null;
+  marketLoaded = false;
+  marketLoading = false;
+  marketError = '';
+  marketCategory = MARKET_CATEGORY_ALL;
   napcat = null;
   napcatQrShown = '';
   cardArtDraft = null;
@@ -323,15 +329,28 @@ function renderStats() {
   $('#statCards').innerHTML = cards.map(([num, label]) => `<div class="stat"><div class="num">${html(num)}</div><div class="label">${html(label)}</div></div>`).join('');
 }
 
-const PLUGIN_GROUP_DEFS = [
-  { pack: 'gs', title: '原神' },
-  { pack: 'sr', title: '崩坏：星穹铁道' },
-  { pack: 'zzz', title: '绝区零' },
-  { pack: 'xbgd', title: '星布谷地' },
-  { title: 'B 站动态', plugins: ['xiaoyubot.bili-dynamic'] },
-  { title: '今日热搜', plugins: ['xiaoyubot.hotnews'] },
-  { title: '通用插件', plugins: ['xiaoyubot.miyou'] },
-];
+const MARKET_CATEGORY_FALLBACK = ['游戏助手', '资讯推送', '聊天娱乐', '实用工具', '其他'];
+const MARKET_CATEGORY_ALL = '全部';
+const SOURCE_LABELS = { builtin: '官方内置', market: '市场安装', local: '本地插件', available: '可安装' };
+const PERMISSION_LABELS = {
+  'messages:read': '读取消息',
+  'messages:send': '发送消息',
+  'network:http': '访问网络',
+  'storage:own': '读写自身数据',
+  'scheduler:job': '定时任务',
+  'web:page': '控制台页面/接口',
+  'assets:read': '读取素材',
+};
+let market = null;
+let marketLoading = false;
+let marketLoaded = false;
+let marketError = '';
+let marketCategory = MARKET_CATEGORY_ALL;
+let marketModalResolve = null;
+
+function permissionChip(name) {
+  return `<span class="perm" title="${html(name)}">${html(PERMISSION_LABELS[name] || name)}</span>`;
+}
 
 function renderPackCard(pack, ap) {
   const tag = pack.installed ? '✅ 已安装' : (pack.installing ? '⏳ 下载中' : '⬇️ 未安装');
@@ -355,21 +374,126 @@ function renderPackCard(pack, ap) {
   </article>`;
 }
 
-function renderPluginCard(p) {
-  const perms = (p.permissions || []).map((x) => `<span class="perm">${html(x)}</span>`).join('');
+function renderMarketCard(p) {
+  const perms = (p.permissions || []).map(permissionChip).join('');
   const pages = (p.pages || []).map((pg) => `<a href="${html(pg.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(pg.slug)}`)}" target="_blank" rel="noopener">${html(pg.title)} ↗</a>`).join('');
+  const source = p.source || 'available';
+  const badge = `<span class="source-badge ${html(source)}">${html(SOURCE_LABELS[source] || source)}</span>`;
+  const updateBadge = p.updateAvailable ? ` <span class="tag">可更新 v${html(p.latestVersion)}</span>` : '';
+  const idLine = p.id
+    ? `${html(p.id)} · v${html(p.version)}${p.author ? ` · ${html(p.author)}` : ''}`
+    : `${html(p.packageName || p.name)} · v${html(p.version)}`;
+  let actions = '';
+  if (p.installed) {
+    const toggle = `<label class="switch"><input type="checkbox" data-plugin-toggle="${html(p.id)}" ${p.enabled ? 'checked' : ''}><span class="track"></span>${p.enabled ? '已启用' : '已停用'}</label>`;
+    const update = p.canUpdate && p.updateAvailable
+      ? `<button type="button" class="primary market-action" data-market-update="${html(p.id)}">更新到 v${html(p.latestVersion)}</button>`
+      : '';
+    const uninstall = p.canUninstall
+      ? `<button type="button" class="ghost market-action" data-market-uninstall="${html(p.id)}">卸载</button>`
+      : '';
+    actions = toggle + update + uninstall;
+  } else {
+    actions = `<button type="button" class="primary market-action" data-market-install="${html(p.packageName || p.name)}">安装</button>`;
+  }
   return `<article class="plugin-card">
     <div class="plugin-top">
-      <div><div class="plugin-title">${html(p.name)}</div><div class="plugin-id">${html(p.id)} · v${html(p.version)}${p.author ? ` · ${html(p.author)}` : ''}</div></div>
-      <span class="tag">${p.enabled ? '已启用' : '已停用'}</span>
+      <div><div class="plugin-title">${html(p.name)}</div><div class="plugin-id">${idLine}</div></div>
+      <div class="market-badges">${badge}${updateBadge}</div>
     </div>
     <p class="plugin-desc">${html(p.description || '暂无描述')}</p>
     <div class="plugin-meta">${perms}${p.error ? `<span class="perm" style="color:#c23">加载错误：${html(p.error)}</span>` : ''}</div>
     <div class="plugin-actions">
-      <label class="switch"><input type="checkbox" data-plugin-toggle="${html(p.id)}" ${p.enabled ? 'checked' : ''}><span class="track"></span>${p.enabled ? '已启用' : '已停用'}</label>
+      <div class="market-actions">${actions}</div>
       <div class="page-links">${pages}</div>
     </div>
   </article>`;
+}
+
+function renderMarketContent() {
+  const box = $('#pluginGroups');
+  const chips = $('#marketChips');
+  const summary = $('#marketSummary');
+  const notice = $('#marketNotice');
+  if (!box) return;
+  const categories = market?.categories?.length ? market.categories : MARKET_CATEGORY_FALLBACK;
+  const plugins = (market?.plugins || []).filter((p) => !p.hidden && p.id !== 'xiaoyubot.menu');
+  const countByCat = {};
+  for (const p of plugins) {
+    const cat = p.category || '其他';
+    countByCat[cat] = (countByCat[cat] || 0) + 1;
+  }
+  if (chips) {
+    chips.innerHTML = [MARKET_CATEGORY_ALL, ...categories].map((cat) => {
+      const count = cat === MARKET_CATEGORY_ALL ? plugins.length : (countByCat[cat] || 0);
+      return `<button type="button" class="market-chip${marketCategory === cat ? ' active' : ''}" data-market-cat="${html(cat)}" role="tab" aria-selected="${marketCategory === cat}">${html(cat)}<span class="count">${count}</span></button>`;
+    }).join('');
+  }
+  if (summary) {
+    summary.textContent = market ? `共 ${plugins.length} 个插件 · 数据源 ${market.registry || 'npm'}` : '';
+  }
+  if (notice) {
+    const parts = [];
+    if (marketLoading) parts.push('正在从 npm 搜索插件…');
+    if (marketError) parts.push(`市场加载失败：${marketError}（可以点「刷新市场」重试）`);
+    else if (market?.registryError) parts.push(`第三方插件搜索不完整：${market.registryError}`);
+    notice.textContent = parts.join(' · ');
+  }
+  if (!market || !marketLoaded) {
+    box.innerHTML = marketLoading
+      ? '<div class="empty">正在从 npm 搜索插件…</div>'
+      : '<div class="empty">插件市场还没加载，点「刷新市场」试试。</div>';
+    return;
+  }
+  const filtered = plugins.filter((p) => marketCategory === MARKET_CATEGORY_ALL || (p.category || '其他') === marketCategory);
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty market-empty">「${html(marketCategory)}」分类下暂时没有插件。</div>`;
+    return;
+  }
+  const order = marketCategory === MARKET_CATEGORY_ALL ? categories : [marketCategory];
+  const sections = [];
+  for (const cat of order) {
+    const items = filtered.filter((p) => (p.category || '其他') === cat);
+    if (!items.length) continue;
+    items.sort((a, b) => Number(Boolean(b.installed)) - Number(Boolean(a.installed)) || String(a.name).localeCompare(String(b.name), 'zh'));
+    sections.push(`<div class="plugin-cat"><h3 class="plugin-cat-title">${html(cat)} <span class="muted" style="font-size:12px;font-weight:600">${items.length}</span></h3><div class="plugin-grid">${items.map(renderMarketCard).join('')}</div></div>`);
+  }
+  box.innerHTML = sections.length ? sections.join('') : '<div class="empty market-empty">没有找到插件。</div>';
+}
+
+async function loadMarket(force = false) {
+  if (marketLoading) return;
+  marketLoading = true;
+  marketError = '';
+  renderMarketContent();
+  try {
+    market = await api(force ? '/api/market?refresh=1' : '/api/market');
+    marketLoaded = true;
+    const cats = [MARKET_CATEGORY_ALL, ...(market.categories || MARKET_CATEGORY_FALLBACK)];
+    if (!cats.includes(marketCategory)) marketCategory = MARKET_CATEGORY_ALL;
+  } catch (err) {
+    marketError = err.message;
+  } finally {
+    marketLoading = false;
+    if (state) renderPlugins();
+  }
+}
+
+async function reloadAfterMarketChange() {
+  try {
+    state = await api('/api/state');
+  } catch {}
+  try {
+    const keep = marketCategory;
+    market = await api('/api/market');
+    marketLoaded = true;
+    marketError = '';
+    const cats = [MARKET_CATEGORY_ALL, ...(market.categories || MARKET_CATEGORY_FALLBACK)];
+    marketCategory = cats.includes(keep) ? keep : MARKET_CATEGORY_ALL;
+  } catch (err) {
+    marketError = err.message;
+  }
+  if (state) renderAll();
 }
 
 function renderPlugins() {
@@ -379,34 +503,14 @@ function renderPlugins() {
   const ap = state.assetPacks || {};
   if (opEl) opEl.textContent = ap.metaError || '';
   const packs = new Map((ap.packs || []).map((p) => [p.id, p]));
-  const plugins = (state.plugins || []).filter((p) => !p.hidden && p.id !== 'xiaoyubot.menu');
-  const defs = PLUGIN_GROUP_DEFS.map((d) => ({ ...d, pluginIds: [...(d.plugins || [])] }));
-  const general = defs[defs.length - 1];
-  const known = new Set(defs.flatMap((d) => d.pluginIds));
-  for (const p of plugins) {
-    if (!known.has(p.id)) general.pluginIds.push(p.id);
+  const packRow = $('#assetPackRow');
+  if (packRow) {
+    packRow.innerHTML = ['gs', 'sr', 'zzz', 'xbgd'].map((id) => packs.get(id)).filter(Boolean).map((p) => renderPackCard(p, ap)).join('');
   }
-  const groups = [];
-  const packGroups = [];
-  for (const d of defs) {
-    const cards = [];
-    if (d.pack) {
-      const pack = packs.get(d.pack);
-      if (pack) cards.push(renderPackCard(pack, ap));
-    }
-    for (const id of d.pluginIds) {
-      const p = plugins.find((x) => x.id === id);
-      if (p) cards.push(renderPluginCard(p));
-    }
-    if (!cards.length) continue;
-    const group = `<div class="plugin-cat"><h3 class="plugin-cat-title">${html(d.title)}</h3><div class="plugin-grid">${cards.join('')}</div></div>`;
-    if (d.pack) packGroups.push(group);
-    else groups.push(group);
-  }
-  if (packGroups.length) groups.unshift(`<div class="plugin-cat-row">${packGroups.join('')}</div>`);
-  box.innerHTML = groups.length ? groups.join('') : '<div class="empty">还没有发现插件。</div>';
-  if (!opEl) return;
+  renderMarketContent();
+  if (activeTab === 'plugins' && !marketLoaded && !marketLoading && !marketError) loadMarket();
   const op = ap.operation;
+  if (!opEl) return;
   if (op) {
     const current = (ap.packs || []).find((p) => p.id === op.current)?.name || op.current || op.target || '';
     const percent = op.total ? ` ${Math.min(100, Math.round((op.received / op.total) * 100))}%` : '';
@@ -418,6 +522,55 @@ function renderPlugins() {
   } else if (!ap.metaError) {
     opEl.textContent = '';
   }
+}
+
+function renderMarketModalPlan(plan) {
+  const perms = (plan.permissions || []).map(permissionChip).join('') || '<span class="muted">未声明权限（只能做基础响应）</span>';
+  return `<div class="market-modal-meta">
+      <span class="source-badge available">${html(plan.category || '其他')}</span>
+      <span class="perm">${html(plan.name)}@${html(plan.version)}</span>
+    </div>
+    <p>${html(plan.description || '作者没写描述')}</p>
+    <p class="muted">插件 ID：${html(plan.id)}${plan.author ? ` · 作者：${html(plan.author)}` : ''}${plan.license ? ` · 许可证：${html(plan.license)}` : ''}</p>
+    <h4>需要的权限</h4>
+    <div class="plugin-meta">${perms}</div>
+    <h4>安装方式</h4>
+    <p class="muted">控制台会从 npm 下载并校验插件包，放到本机数据目录的插件市场文件夹，安装后自动启用。更新和卸载也在这里点按钮完成，不用自己跑 npm。</p>
+    <p class="market-warn">⚠️ 第三方插件是作者写的代码，会在你的机器人里运行。请只安装你信任作者和来源的插件。</p>`;
+}
+
+function openMarketModal({ title, body, confirmText = '确定', danger = false }) {
+  return new Promise((resolve) => {
+    const modal = $('#marketModal');
+    if (!modal) {
+      resolve(window.confirm(`${title}\n${String(body).replace(/<[^>]+>/g, ' ')}`));
+      return;
+    }
+    if (marketModalResolve) {
+      const old = marketModalResolve;
+      marketModalResolve = null;
+      old(false);
+    }
+    marketModalResolve = resolve;
+    $('#marketModalTitle').textContent = title;
+    $('#marketModalBody').innerHTML = body;
+    const confirm = $('#marketModalConfirm');
+    confirm.textContent = confirmText;
+    confirm.classList.toggle('danger', danger);
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    confirm.focus();
+  });
+}
+
+function closeMarketModal(ok) {
+  const modal = $('#marketModal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  const resolve = marketModalResolve;
+  marketModalResolve = null;
+  if (resolve) resolve(Boolean(ok));
 }
 
 function renderPages() {
@@ -1022,6 +1175,7 @@ function switchTab(tab) {
     }
   }
   if (tab === 'qq' && state) refreshNapcat();
+  if (tab === 'plugins' && state) renderPlugins();
   if (tab === 'update' && state) refreshUpdatePanel();
   if (tab === 'logs' && state) {
     if (!logLoaded) fetchLogs({ reset: true });
@@ -1132,6 +1286,17 @@ function bindEvents() {
       const res = await api(`/api/plugins/${encodeURIComponent(id)}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: cb.checked }) });
       state.plugins = state.plugins.map((p) => (p.id === id ? res.plugin : p));
       state = await api('/api/state');
+      if (market) {
+        const fresh = state.plugins.find((p) => p.id === id);
+        if (fresh) {
+          for (const item of market.plugins || []) {
+            if (item.id !== id) continue;
+            item.enabled = fresh.enabled;
+            item.loaded = fresh.loaded;
+            item.error = fresh.error || null;
+          }
+        }
+      }
       renderAll();
       toast(`${id} 已${res.plugin.enabled ? '启用' : '停用'}`);
     } catch (err) {
@@ -1155,6 +1320,90 @@ function bindEvents() {
     } catch (err) {
       toast(`操作失败：${err.message}`);
       try { state = await api('/api/state'); renderAll(); } catch {}
+    }
+  });
+  const marketModal = $('#marketModal');
+  if (marketModal) {
+    $('#marketModalClose').addEventListener('click', () => closeMarketModal(false));
+    $('#marketModalCancel').addEventListener('click', () => closeMarketModal(false));
+    $('#marketModalConfirm').addEventListener('click', () => closeMarketModal(true));
+    marketModal.addEventListener('click', (event) => {
+      if (event.target === marketModal) closeMarketModal(false);
+    });
+    marketModal.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMarketModal(false);
+      }
+    });
+  }
+  $('#marketChips')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-market-cat]');
+    if (!chip) return;
+    marketCategory = chip.dataset.marketCat;
+    renderMarketContent();
+  });
+  $('#marketRefreshBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      await loadMarket(true);
+      toast(marketError ? `市场加载失败：${marketError}` : '插件市场已刷新');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('#pluginGroups').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-market-install],[data-market-update],[data-market-uninstall]');
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      if (btn.dataset.marketInstall) {
+        const name = btn.dataset.marketInstall;
+        const prep = await api('/api/market/install', { method: 'POST', body: JSON.stringify({ name }) });
+        if (!prep.needsConfirm) {
+          await reloadAfterMarketChange();
+          return;
+        }
+        const ok = await openMarketModal({
+          title: `安装 ${prep.plan.title}`,
+          body: renderMarketModalPlan(prep.plan),
+          confirmText: '安装并启用',
+        });
+        if (!ok) return;
+        const res = await api('/api/market/install', { method: 'POST', body: JSON.stringify({ name, confirm: true }) });
+        await reloadAfterMarketChange();
+        toast(`已安装 ${res.plugin?.name || name}`);
+      } else if (btn.dataset.marketUpdate) {
+        const id = btn.dataset.marketUpdate;
+        const item = (market?.plugins || []).find((p) => p.id === id);
+        const ok = await openMarketModal({
+          title: `更新 ${item?.name || id}`,
+          body: `<p>将从 v${html(item?.version || '?')} 更新到 v${html(item?.latestVersion || '?')}。</p><p class="muted">会先卸载旧版本再装入新版本，插件配置上的改动不会丢；如果更新失败会自动恢复旧版本。</p>`,
+          confirmText: '更新',
+        });
+        if (!ok) return;
+        await api('/api/market/update', { method: 'POST', body: JSON.stringify({ id }) });
+        await reloadAfterMarketChange();
+        toast(`${item?.name || id} 已更新`);
+      } else if (btn.dataset.marketUninstall) {
+        const id = btn.dataset.marketUninstall;
+        const item = (market?.plugins || []).find((p) => p.id === id);
+        const ok = await openMarketModal({
+          title: `卸载 ${item?.name || id}`,
+          body: `<p>确定从本机卸载「${html(item?.name || id)}」吗？</p><p class="muted">插件文件会被删掉，但它写在数据目录里的配置和数据会保留。</p>`,
+          confirmText: '卸载',
+          danger: true,
+        });
+        if (!ok) return;
+        await api('/api/market/uninstall', { method: 'POST', body: JSON.stringify({ id }) });
+        await reloadAfterMarketChange();
+        toast(`${item?.name || id} 已卸载`);
+      }
+    } catch (err) {
+      toast(`操作失败：${err.message}`);
+    } finally {
+      btn.disabled = false;
     }
   });
   $('#cardArtGrid').addEventListener('click', async (e) => {

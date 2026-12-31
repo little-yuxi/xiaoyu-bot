@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs';
-import { HSR_SIGN_ACT, SIGN_SALT, genDs } from '../plugins/official.miyoushe/lib/mihoyo.mjs';
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs';
+import { HSR_SIGN_ACT, SIGN_SALT, genDs } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs';
 
 const PRIVATE = { userId: '30004', chatId: '30004', groupId: null };
 const BINDING = {

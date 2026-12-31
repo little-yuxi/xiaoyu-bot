@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs'
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   computePoolStats,
   resolvePoolArg,
@@ -10,9 +10,9 @@ import {
   loadGachaOverview,
   loadGachaPool,
   gachaCacheKey,
-} from '../plugins/official.miyoushe/lib/gacha.mjs'
-import { MiHoYoError } from '../plugins/official.miyoushe/lib/mihoyo.mjs'
-import { renderGachaCard } from '../plugins/official.miyoushe/lib/gacha-render.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/gacha.mjs'
+import { MiHoYoError } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs'
+import { renderGachaCard } from '../plugins/official.miyou/lib/miyoushe/gacha-render.mjs'
 
 function rec (id, name, rank, time, gid = '301', item_type = rank === '5' ? '角色' : '武器') {
   return { id, name, item_type, rank_type: String(rank), time, gacha_type: gid }

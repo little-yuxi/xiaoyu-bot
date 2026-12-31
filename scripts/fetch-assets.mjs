@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 可选的开发者 / CI 脚本：把「公共底座 + 4 个游戏包」全部下载并解压进旧的插件目录，供跑测试或离线构建使用。
+// 可选的开发者 / CI 脚本：把「公共底座 + 4 个游戏包」全部下载并解压进 plugins/official.miyou/assets，供跑测试或离线构建使用。
 // 普通用户启动时不再自动下载；按需下载由 src/asset-packs.mjs + 控制台 / ~下载 指令完成。
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,9 +13,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META_FILE = path.join(ROOT, 'scripts', 'assets-meta.json');
 const MARKER_FILE = path.join(ROOT, '.assets-installed.json');
 const LEGACY_DIRS = [
-  'plugins/official.catalog/assets',
-  'plugins/official.guide/assets/cards',
-  'plugins/official.miyoushe/assets',
+  'plugins/official.miyou/assets/catalog',
+  'plugins/official.miyou/assets/guide/cards',
+  'plugins/official.miyou/assets/miyoushe',
 ];
 const CACHE_DIR = process.env.XIAOYU_ASSETS_CACHE_DIR
   || path.join(os.homedir(), '.cache', 'xiaoyu-bot', 'assets');
@@ -115,7 +115,7 @@ function extractPack(archive, pack) {
     for (const rel of pack.paths || []) {
       if (!fs.existsSync(path.join(tmp, rel))) throw new Error(`${pack.file} 缺少 ${rel}`);
     }
-    // 旧目录布局映射：official.catalog/* / official.miyoushe/* 原样进 assets，official.guide 拆成 cards 与清单
+    // 素材包仍按旧插件 id 分包；解压后放进 official.miyou/assets 的 catalog / miyoushe / guide 子目录。
     const copy = (srcRel, destRel, recursive = true) => {
       const src = path.join(tmp, srcRel);
       if (!fs.existsSync(src)) return;
@@ -127,14 +127,15 @@ function extractPack(archive, pack) {
     for (const dir of ['official.catalog', 'official.miyoushe']) {
       const srcDir = path.join(tmp, dir);
       if (!fs.existsSync(srcDir)) continue;
+      const destDir = dir === 'official.catalog' ? 'catalog' : 'miyoushe';
       for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
         if (!entry.name) continue;
-        copy(`${dir}/${entry.name}`, `plugins/${dir}/assets/${entry.name}`, entry.isDirectory());
+        copy(`${dir}/${entry.name}`, `plugins/official.miyou/assets/${destDir}/${entry.name}`, entry.isDirectory());
       }
     }
-    copy('official.guide/NOTICE.md', 'plugins/official.guide/assets/NOTICE.md', false);
-    copy('official.guide/manifest.json', 'plugins/official.guide/assets/cards/manifest.json', false);
-    for (const game of ['gs', 'sr', 'zzz']) copy(`official.guide/${game}`, `plugins/official.guide/assets/cards/${game}`);
+    copy('official.guide/NOTICE.md', 'plugins/official.miyou/assets/guide/NOTICE.md', false);
+    copy('official.guide/manifest.json', 'plugins/official.miyou/assets/guide/cards/manifest.json', false);
+    for (const game of ['gs', 'sr', 'zzz']) copy(`official.guide/${game}`, `plugins/official.miyou/assets/guide/cards/${game}`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

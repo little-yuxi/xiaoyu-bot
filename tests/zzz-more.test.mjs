@@ -3,18 +3,18 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs'
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   loadZzzMore,
   normalizeZzzMorePeriod,
   hasZzzMoreData,
   zzzMoreNoDataText,
   ZZZ_MORE_API,
-} from '../plugins/official.miyoushe/lib/zzz-more.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/zzz-more.mjs'
 import {
   buildZzzMoreContent,
   collectZzzMoreImages,
-} from '../plugins/official.miyoushe/lib/zzz-more-html.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/zzz-more-html.mjs'
 
 function jsonResponse (data) {
   return { ok: true, json: async () => data }

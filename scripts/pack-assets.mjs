@@ -48,28 +48,28 @@ const GAME = {
 const PACK_ORDER = ['common', 'gs', 'sr', 'zzz', 'xbgd'];
 const SOURCES = {
   common: [
-    ['plugins/official.catalog/assets/NOTICE.md', 'official.catalog/NOTICE.md'],
-    ['plugins/official.guide/assets/NOTICE.md', 'official.guide/NOTICE.md'],
-    ['plugins/official.guide/assets/cards/manifest.json', 'official.guide/manifest.json'],
-    ...MIYOUSHE_COMMON.map((item) => [`plugins/official.miyoushe/assets/${item}`, `official.miyoushe/${item}`]),
+    ['plugins/official.miyou/assets/catalog/NOTICE.md', 'official.catalog/NOTICE.md'],
+    ['plugins/official.miyou/assets/guide/NOTICE.md', 'official.guide/NOTICE.md'],
+    ['plugins/official.miyou/assets/guide/cards/manifest.json', 'official.guide/manifest.json'],
+    ...MIYOUSHE_COMMON.map((item) => [`plugins/official.miyou/assets/miyoushe/${item}`, `official.miyoushe/${item}`]),
   ],
   gs: [
-    ...['gs-artifacts', 'gs-foods', 'gs-monsters', 'gs-weapons'].map((item) => [`plugins/official.catalog/assets/${item}`, `official.catalog/${item}`]),
-    ['plugins/official.guide/assets/cards/gs', 'official.guide/gs'],
-    ['plugins/official.miyoushe/assets/gs-profile', 'official.miyoushe/gs-profile'],
-    ['plugins/official.miyoushe/assets/gacha-icons', 'official.miyoushe/gacha-icons'],
+    ...['gs-artifacts', 'gs-foods', 'gs-monsters', 'gs-weapons'].map((item) => [`plugins/official.miyou/assets/catalog/${item}`, `official.catalog/${item}`]),
+    ['plugins/official.miyou/assets/guide/cards/gs', 'official.guide/gs'],
+    ['plugins/official.miyou/assets/miyoushe/gs-profile', 'official.miyoushe/gs-profile'],
+    ['plugins/official.miyou/assets/miyoushe/gacha-icons', 'official.miyoushe/gacha-icons'],
   ],
   sr: [
-    ...['sr-artifacts', 'sr-monsters', 'sr-weapons'].map((item) => [`plugins/official.catalog/assets/${item}`, `official.catalog/${item}`]),
-    ['plugins/official.guide/assets/cards/sr', 'official.guide/sr'],
-    ['plugins/official.miyoushe/assets/hsr-profile', 'official.miyoushe/hsr-profile'],
+    ...['sr-artifacts', 'sr-monsters', 'sr-weapons'].map((item) => [`plugins/official.miyou/assets/catalog/${item}`, `official.catalog/${item}`]),
+    ['plugins/official.miyou/assets/guide/cards/sr', 'official.guide/sr'],
+    ['plugins/official.miyou/assets/miyoushe/hsr-profile', 'official.miyoushe/hsr-profile'],
   ],
   zzz: [
-    ['plugins/official.guide/assets/cards/zzz', 'official.guide/zzz'],
-    ['plugins/official.miyoushe/assets/zzz-profile', 'official.miyoushe/zzz-profile'],
+    ['plugins/official.miyou/assets/guide/cards/zzz', 'official.guide/zzz'],
+    ['plugins/official.miyou/assets/miyoushe/zzz-profile', 'official.miyoushe/zzz-profile'],
   ],
   xbgd: [
-    ...['xbgd-creatures', 'xbgd-dishes', 'xbgd-friends', 'xbgd-furniture', 'xbgd-outfits', 'xbgd-plants'].map((item) => [`plugins/official.catalog/assets/${item}`, `official.catalog/${item}`]),
+    ...['xbgd-creatures', 'xbgd-dishes', 'xbgd-friends', 'xbgd-furniture', 'xbgd-outfits', 'xbgd-plants'].map((item) => [`plugins/official.miyou/assets/catalog/${item}`, `official.catalog/${item}`]),
   ],
 };
 const PATHS = {

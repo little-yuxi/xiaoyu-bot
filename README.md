@@ -6,7 +6,7 @@
 
 - 仓库：<https://github.com/little-yuxi/xiaoyu-bot>
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.4.19 已上线**（2026-12-30 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
+- 状态：**0.4.20 已上线**（2026-12-31 更新）。核心与插件功能均已通过测试；欢迎在 Issue 反馈。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -19,7 +19,7 @@
 - **不是**：QQ 协议端本身，接 QQ 通常需要 [NapCat](https://napneko.github.io/)（或任意 OneBot 11 正向 WebSocket 实现）来登录 QQ；也可以直接接入腾讯 QQ 官方机器人（AppID/AppSecret，不需要 NapCat，需另装官方 SDK）。不强制使用 AI 或 DSH。
 - 非官方项目，与腾讯/QQ、米哈游及云崽等项目没有隶属或背书关系。
 
-## 现在能做什么（0.4.19 已可用）
+## 现在能做什么（0.4.20 已可用）
 
 | 能力 | 当前仓库可直接用 / 已验证 |
 |---|---|
@@ -34,24 +34,21 @@
 | 更新与部署 | Linux VPS 一键安装脚本、systemd 看护进程、控制台一键更新（下载校验、切换、重启、失败自动回滚）；sha256 更新清单、原子切换、保留上一版本；Docker/Compose、nginx 示例、GitHub Actions |
 | 可选扩展 | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle（非必需） |
 
-**如实说明**：`official.miyoushe` 的动态卡片已改为内置 HTML/CSS 模板 + 无头 Chromium 截图；缺少 Chromium 时，部分卡片会回退为纯文字卡，角色面板与绝区零部分终局卡只有 HTML 版（详见下文「HTML 卡片与 Chromium」）。现有功能均已通过测试；后续新增玩法会持续更新。
+**如实说明**：`official.miyou` 的动态卡片已改为内置 HTML/CSS 模板 + 无头 Chromium 截图；缺少 Chromium 时，部分卡片会回退为纯文字卡，角色面板与绝区零部分终局卡只有 HTML 版（详见下文「HTML 卡片与 Chromium」）。现有功能均已通过测试；后续新增玩法会持续更新。
 
 ## 内置插件
 
-默认只启用基础插件 `official.menu`（`~help` / `~status` / `~游戏包`）；其余插件默认关闭，可在控制台「插件」页按需开启。游戏素材按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地），在控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 原神`；装好游戏包会自动启用对应的游戏类插件（图鉴 / 攻略 / 米游社 / 日历），没装时相关指令会提示去下载。
+默认只启用基础插件 `official.menu`（`~help` / `~status` / `~游戏包`）；其余插件默认关闭，可在控制台「插件」页按需开启。游戏素材按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地），在控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 原神`；装好游戏包会自动启用 `official.miyou`（米游小管家），没装时相关指令会提示去下载。
 
 | 插件 | 指令示例 | 说明 |
 |---|---|---|
 | `official.menu` | `~help`、`~status`、`~游戏包` | 菜单（按当前启用的插件动态生成）、运行状态、游戏素材包清单与下载指引（默认启用） |
 | `official.gallery` | `~gallery` | 从素材库随机抽图，并在控制台提供本地图鉴页 |
-| `official.calendar` | `~日历 原神`、`~原神日历` | 原神 / 星铁 / 绝区零 / 星布谷地活动、卡池与深渊日历卡片 |
-| `official.guide` | `~女皇攻略`、`~崩铁流萤攻略` | 原神、崩坏：星穹铁道、绝区零角色攻略卡（293 张预渲染 WebP，约 93 MB） |
-| `official.catalog` | `~雾切`、`~绝缘`、`~星布谷地 云果` | 原神武器/圣遗物/料理/怪物、崩铁光锥/遗器/怪物、星布谷地六类图鉴（共 4946 张预渲染图，支持名称直出与 `~武器 雾切` 之类的显式写法） |
+| `official.miyou` | `~扫码绑定`、`~签到`、`~日历 原神`、`~雾切`、`~女皇攻略` | 米游小管家（0.4.20 起由原米游社 / 游戏日历 / 游戏图鉴 / 角色攻略四个插件合并）：米游社签到与体力、名片、终局战绩、抽卡记录、角色面板；四游戏日历；角色攻略（293 张预渲染 WebP，约 93 MB）；图鉴（4946 张预渲染图） |
 | `official.hotnews` | `~热搜` | B站综合热门与知乎实时热榜卡片 |
 | `official.bili-dynamic` | 控制台「B 站动态推送」设置页 | 每 60 秒检查原神 / 崩铁 / 绝区零 / 星布谷地 B 站官方动态，自动过滤抽奖与中奖转发，推送到配置的 QQ 群；卡片带配图（单条最多 4 张，合并卡片每条 1 张缩略图），首次启用只建立基线不补发旧动态 |
-| `official.miyoushe` | `~扫码绑定`、`~签到`、`~自动签到`、`~体力提醒` | 米游社账号与签到、自动签到、体力提醒与体力查询、名片、终局战绩、抽卡记录、原神/崩铁/绝区零角色面板 |
 
-米游社插件的常用入口（只列代表，完整用法与别名看 [docs/COMMANDS.md](docs/COMMANDS.md)）：
+米游小管家的常用入口（只列代表，完整用法与别名看 [docs/COMMANDS.md](docs/COMMANDS.md)）：
 
 - 绑定与签到：`~扫码绑定`、`~解除绑定`、`~签到`（原神 + 崩铁 + 星布谷地）、`~自动签到 开/关`、`~体力提醒 开/关`、`~体力`；绑定与 Cookie 时效可在控制台「插件 → Cookie 管理」查看和删除
 - 名片：`~原神名片` / `~原神`、`~崩铁名片` / `~星铁名片`、`~绳匠` / `~绳匠名片`、`~杏鲍菇名片` / `~星布谷地名片`
@@ -140,11 +137,11 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ## HTML 卡片与 Chromium
 
-`official.miyoushe` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）、`official.calendar` 的四游戏日历、`official.hotnews` 热榜、`official.bili-dynamic` 的动态速报和 `official.menu` 菜单卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
+`official.miyou` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）与四游戏日历、`official.hotnews` 热榜、`official.bili-dynamic` 的动态速报和 `official.menu` 菜单卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
 
 - Windows 与 macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`，也可用 `CHROME_BIN` 指定路径。
 - 部署时没装 Chromium：启动时终端会提醒安装；受影响指令的回复和日志也会带上安装提示（Linux 可装系统 `chromium`、运行 `npx playwright install chromium`，或设置 `CHROME_BIN`），装好后重启即可。
-- 缺少 Chromium、截图失败或 `XIAOYU_DISABLE_HTML_CARD=1` 时：日历、热榜回退纯 Node.js 文字卡，菜单回退文字菜单；`official.miyoushe` 的 15 类（4 张名片、原神深渊/剧诗/幽境、崩铁四终局、绝区零式舆防卫战、3 类抽卡记录）回退文字卡。原神/崩铁/绝区零角色面板与绝区零危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域共 11 类目前只有 HTML 版，缺 Chromium 时会提示安装后重试。
+- 缺少 Chromium、截图失败或 `XIAOYU_DISABLE_HTML_CARD=1` 时：日历、热榜回退纯 Node.js 文字卡，菜单回退文字菜单；`official.miyou` 的 15 类（4 张名片、原神深渊/剧诗/幽境、崩铁四终局、绝区零式舆防卫战、3 类抽卡记录）回退文字卡。原神/崩铁/绝区零角色面板与绝区零危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域共 11 类目前只有 HTML 版，缺 Chromium 时会提示安装后重试。
 - 截图共用常驻 Chromium（空闲 120 秒自动关闭，崩溃自动重启），支持多卡并行与内存 LRU 缓存；并发、空闲与缓存可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整（见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)）。
 
 素材来源与授权见 [NOTICE](NOTICE) 与各插件的 `NOTICE.md`。
@@ -237,7 +234,7 @@ node src/cli.mjs update rollback --dir ~/.xiaoyu-bot/app
 - 下载前会测速选源：候选源包括 `gh-proxy.com`、`ghproxy.net` 镜像和 GitHub 直连，自动优先用最快的可用源；可设 `XIAOYU_ASSETS_MIRRORS` 提供自己的镜像列表，也可设 `XIAOYU_ASSETS_BASE_URL` 指到自己的镜像站，`XIAOYU_ASSETS_MIRROR=off` 只用直连。支持 HTTP Range 的安装包会按 1 MiB 分片、默认 4 路并发，断线后从已下载的分片续传；连续 30 秒没有新数据会自动换源。文件仍会校验大小与 sha256，校验通过后解压到 `<数据目录>/game-assets/<插件 id>/`，安装记录写入 `<数据目录>/asset-packs.json`。
 - 旧版 `plugins/official.*/assets/` 里的整包素材仍会被当作「已装公共底座」识别，无需重下；新装的游戏素材放在数据目录，不再写进插件源码目录。
 - 没装对应游戏素材包时，相关指令会回复提示（去控制台「插件」页对应游戏分类下载，或主人私聊 `~下载 <游戏>`），不会直接报错。
-- 维护者更新素材：`node scripts/pack-assets.mjs --publish`（需 `GITHUB_TOKEN`）会重新打包 5 个素材包、上传 GitHub Release `assets-2` 并更新 `scripts/assets-meta.json`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性拉取全部素材到旧目录，启动时脚本不会再自动调用它，也不会后台预下载。
+- 维护者更新素材：`node scripts/pack-assets.mjs --publish`（需 `GITHUB_TOKEN`）会重新打包 5 个素材包、上传 GitHub Release `assets-2` 并更新 `scripts/assets-meta.json`；`node scripts/fetch-assets.mjs` 仅用于开发/CI 一次性拉取全部素材到 `plugins/official.miyou/assets/{miyoushe,calendar,catalog,guide}`，启动时脚本不会再自动调用它，也不会后台预下载。
 
 ## 目录结构
 
@@ -247,7 +244,7 @@ android/       可选安卓控制台 App 的构建配置、图标与本地引导
 src/asset-packs.mjs 按游戏素材包管理：元数据、下载校验、解压、按需安装/卸载与素材根映射
 src/napcat.mjs 控制台 Windows / Linux x64 一键接入：按宿主系统下载/校验/解压/启动 NapCat（Linux 另带便携 QQ 与 Xvfb），登录后自动写 OneBot 11 配置
 src/web/       无构建步骤的控制台页面（含 uqr 二维码渲染库）
-plugins/       官方插件（menu/gallery/calendar/guide/catalog/hotnews/bili-dynamic/miyoushe）
+plugins/       官方插件（menu/gallery/miyou/hotnews/bili-dynamic）
 tests/         Node 内置测试
 examples/      可复制示例（community.ai-chat 等）
 scripts/       冒烟测试、插件脚手架、发布打包、素材、密钥扫描
@@ -276,4 +273,4 @@ deploy/        Docker Compose / Nginx 示例
 
 本项目与米哈游及其旗下游戏官方没有任何关联，也不是腾讯 QQ 官方产品；仅用于学习、娱乐和自托管，不提供任何收费服务。游戏图片、角色、名称等素材版权归原权利人所有，素材来源与授权见 [NOTICE](NOTICE) 及各插件的 `NOTICE.md`；若有内容侵犯权益，请联系删除整改。
 
-代码以 [Apache License 2.0](LICENSE) 发布；`plugins/official.miyoushe/` 因绝区零评分规则派生自 ZZZ-Plugin，单独按 [AGPL-3.0-only](plugins/official.miyoushe/LICENSE-AGPL-3.0.txt) 发布，`package.json` 的 `license` 写作 `Apache-2.0 AND AGPL-3.0-only`。参考项目与感谢名单见 [NOTICE](NOTICE)。请不要把自己的 QQ 登录凭据、Cookie、私人截图提交到仓库。
+代码以 [Apache License 2.0](LICENSE) 发布；`plugins/official.miyou/` 因绝区零评分规则派生自 ZZZ-Plugin，单独按 [AGPL-3.0-only](plugins/official.miyou/LICENSE-AGPL-3.0.txt) 发布，`package.json` 的 `license` 写作 `Apache-2.0 AND AGPL-3.0-only`。参考项目与感谢名单见 [NOTICE](NOTICE)。请不要把自己的 QQ 登录凭据、Cookie、私人截图提交到仓库。

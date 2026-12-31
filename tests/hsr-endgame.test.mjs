@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs'
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   loadHsrEndgame,
   normalizeHsrEndgamePeriod,
@@ -8,9 +8,9 @@ import {
   hsrEndgameNoDataText,
   HSR_ENDGAME_API,
   HSR_ENDGAME_MODES,
-} from '../plugins/official.miyoushe/lib/hsr-endgame.mjs'
-import { buildHsrEndgameView, renderHsrEndgame } from '../plugins/official.miyoushe/lib/hsr-endgame-render.mjs'
-import { MiHoYoError } from '../plugins/official.miyoushe/lib/mihoyo.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/hsr-endgame.mjs'
+import { buildHsrEndgameView, renderHsrEndgame } from '../plugins/official.miyou/lib/miyoushe/hsr-endgame-render.mjs'
+import { MiHoYoError } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs'
 
 function jsonResponse (data) {
   return { ok: true, json: async () => data }

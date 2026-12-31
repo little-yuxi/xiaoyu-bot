@@ -8,14 +8,15 @@ import { clearPluginAssetRoots, setPluginAssetRoot } from './asset-roots.mjs';
 import { extractTarGz, tarExtractArgs } from './tar.mjs';
 import { downloadAssetPack } from './asset-download.mjs';
 
-export const GAME_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'];
+// 0.4.20 起米游社 / 日历 / 图鉴 / 攻略合并为 official.miyou。
+export const GAME_PLUGIN_IDS = ['official.miyou'];
 export const ASSET_PLUGIN_IDS = ['official.catalog', 'official.guide', 'official.miyoushe'];
-// 每个游戏素材包实际包含哪些功能插件的素材：没有图鉴数据的游戏不启用图鉴插件，依此类推。
+// 每个游戏素材包对应哪些功能插件：四个游戏素材包都由米游小管家统一使用。
 export const GAME_PACK_PLUGINS = Object.freeze({
-  gs: ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'],
-  sr: ['official.catalog', 'official.guide', 'official.miyoushe', 'official.calendar'],
-  zzz: ['official.guide', 'official.miyoushe', 'official.calendar'],
-  xbgd: ['official.catalog', 'official.miyoushe', 'official.calendar'],
+  gs: ['official.miyou'],
+  sr: ['official.miyou'],
+  zzz: ['official.miyou'],
+  xbgd: ['official.miyou'],
 });
 
 export function gamePluginsFor(installedGames = []) {
@@ -208,6 +209,9 @@ export class AssetPackManager {
     let present = false;
     try {
       present = [
+        path.join(this.pluginsDir, 'official.miyou', 'assets', 'catalog', 'gs-weapons'),
+        path.join(this.pluginsDir, 'official.miyou', 'assets', 'guide', 'cards', 'manifest.json'),
+        path.join(this.pluginsDir, 'official.miyou', 'assets', 'miyoushe', 'card-art'),
         path.join(this.pluginsDir, 'official.catalog', 'assets', 'gs-weapons'),
         path.join(this.pluginsDir, 'official.guide', 'assets', 'cards', 'manifest.json'),
         path.join(this.pluginsDir, 'official.miyoushe', 'assets', 'card-art'),
@@ -216,7 +220,7 @@ export class AssetPackManager {
     return {
       present,
       message: present
-        ? '检测到旧版整包素材（plugins/*/assets）。没有下载新素材包时会继续读取它；新素材包装到数据目录的 game-assets/ 后优先用新包，旧目录可手动删除。'
+        ? '检测到本地整包素材（plugins/official.miyou/assets 或 plugins/*/assets）。没有下载新素材包时会继续读取它；新素材包装到数据目录的 game-assets/ 后优先用新包，旧目录可手动删除。'
         : '',
     };
   }

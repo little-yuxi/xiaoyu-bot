@@ -2,15 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
-import plugin from '../plugins/official.miyoushe/index.mjs'
+import plugin from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   loadGsProfile,
   parseGsProfileRequest,
   resolveGsCharacterName,
   GS_PROFILE_API,
   GS_PROFILE_FP_URL,
-} from '../plugins/official.miyoushe/lib/gs-profile.mjs'
-import { buildGsProfileView, renderGsProfileHtml } from '../plugins/official.miyoushe/lib/gs-profile-html.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/gs-profile.mjs'
+import { buildGsProfileView, renderGsProfileHtml } from '../plugins/official.miyou/lib/miyoushe/gs-profile-html.mjs'
 
 function jsonResponse (data, extra = {}) {
   return { ok: true, json: async () => data, ...extra }

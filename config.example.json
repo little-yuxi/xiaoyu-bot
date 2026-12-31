@@ -40,12 +40,10 @@
   "plugins": {
     "dir": "plugins",
     "disabled": [
-      "official.calendar",
-      "official.catalog",
       "official.gallery",
-      "official.guide",
       "official.hotnews",
-      "official.miyoushe"
+      "official.miyou",
+      "official.bili-dynamic"
     ],
     "config": {}
   },

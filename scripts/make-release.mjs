@@ -21,9 +21,9 @@ const excludes = [
   '.git', 'data', 'dist', 'releases', 'current', 'previous',
   'config.json', '.env', '.env.local', '*.log', '.tmp', 'tmp', 'coverage', '.assets-installed.json',
   // 游戏素材按需下载到 data/game-assets，不随更新包分发；官方 QQ SDK 等运行依赖随包携带，用户无需再跑 npm install。
-  'plugins/official.catalog/assets',
-  'plugins/official.guide/assets',
-  'plugins/official.miyoushe/assets',
+  'plugins/official.miyou/assets/catalog',
+  'plugins/official.miyou/assets/guide',
+  'plugins/official.miyou/assets/miyoushe',
 ];
 const tarArgs = ['-czf', archive, '-C', path.dirname(ROOT), ...excludes.flatMap((x) => ['--exclude', `${path.basename(ROOT)}/${x}`]), path.basename(ROOT)];
 execFileSync('tar', tarArgs);

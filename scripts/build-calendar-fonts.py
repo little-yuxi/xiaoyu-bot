@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build bitmap atlases for plugins/official.calendar (development helper).
+"""Build bitmap atlases for plugins/official.miyou/assets/calendar (development helper).
 
 Requires Pillow, numpy and fontTools. The source font is ZCOOL KuaiLe
-(SIL OFL 1.1); its license ships in plugins/official.calendar/assets.
+(SIL OFL 1.1); its license ships in plugins/official.miyou/assets/calendar.
 """
 import json, sys, zlib
 from pathlib import Path
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN = ROOT / 'plugins' / 'official.calendar' / 'assets'
+PLUGIN = ROOT / 'plugins' / 'official.miyou' / 'assets' / 'calendar'
 FONT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assets' / 'ZCOOLKuaiLe.ttf'
 
 HEAD_TEXT = (

@@ -19,9 +19,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: |
-            plugins/official.catalog/assets
-            plugins/official.guide/assets
-            plugins/official.miyoushe/assets
+            plugins/official.miyou/assets/catalog
+            plugins/official.miyou/assets/guide
+            plugins/official.miyou/assets/miyoushe
             ~/.cache/xiaoyu-bot/assets
             .assets-installed.json
           key: official-assets-${{ hashFiles('scripts/assets-meta.json') }}

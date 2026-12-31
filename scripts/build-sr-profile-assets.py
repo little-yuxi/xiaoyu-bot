@@ -3,7 +3,7 @@
 
 Usage: python3 scripts/build-sr-profile-assets.py [--src /path/to/miao-plugin/resources/meta-sr]
 
-Generated files live under plugins/official.miyoushe/ and are committed.
+Generated files live under plugins/official.miyou/{lib,assets}/miyoushe/ and are committed.
 Metadata / score rules come from MIT-licensed miao-plugin; splash and face art
 remain game artwork covered by the maintainer's asset authorization.
 """
@@ -18,9 +18,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN = ROOT / 'plugins' / 'official.miyoushe'
-LIB = PLUGIN / 'lib'
-ASSETS = PLUGIN / 'assets'
+PLUGIN = ROOT / 'plugins' / 'official.miyou'
+LIB = PLUGIN / 'lib' / 'miyoushe'
+ASSETS = PLUGIN / 'assets' / 'miyoushe'
 FEET_Y = {'银狼LV.999': 0.67, '星神★阿哈': 0.66, '昔涟': 0.80}
 FEET_MARGIN = {'星神★阿哈': 0.10}
 CASCADE = Path(os.environ.get('XIAOYU_ANIMEFACE_CASCADE') or ROOT / 'scripts' / 'lbpcascade_animeface.xml')

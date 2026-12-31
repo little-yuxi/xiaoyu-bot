@@ -34,6 +34,19 @@ export class Storage {
   pluginFile(id) {
     const dir = path.join(this.dataDir, 'plugins');
     fs.mkdirSync(dir, { recursive: true });
+    if (id === 'official.miyou') {
+      // 0.4.20 四合一：旧 official.miyoushe 的存储数据首次读取时自动复制一份，旧文件改名留底。
+      const target = path.join(dir, 'official.miyou.json');
+      const legacy = path.join(dir, 'official.miyoushe.json');
+      if (!fs.existsSync(target) && fs.existsSync(legacy)) {
+        try {
+          fs.copyFileSync(legacy, target);
+          fs.chmodSync(target, 0o600);
+          fs.renameSync(legacy, `${legacy}.legacy`);
+        } catch {}
+      }
+      return target;
+    }
     return path.join(dir, `${safeId(id)}.json`);
   }
 

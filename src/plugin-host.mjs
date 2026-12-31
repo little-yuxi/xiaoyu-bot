@@ -7,7 +7,7 @@ import { resolveWithin } from './storage.mjs';
 const API_VERSIONS = new Set(['1']);
 const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const RESERVED_COMMANDS = new Set(['主人', '插件', '指令']);
-const GAME_PLUGIN_IDS = new Set(['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe']);
+const GAME_PLUGIN_IDS = new Set(['official.miyou']);
 const GAME_PACK_TOKENS = {
   gs: { name: '原神', download: '原神', words: ['原神', 'genshin', 'gs'] },
   sr: { name: '崩坏：星穹铁道', download: '崩铁', words: ['崩坏：星穹铁道', '崩坏星穹铁道', '星穹铁道', '星铁', '崩铁', 'hsr', 'sr'] },

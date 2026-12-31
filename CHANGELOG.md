@@ -2,6 +2,20 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.4.20（2026-12-31）
+
+### 变更
+
+- 四个官方插件 `official.calendar`（游戏日历）、`official.catalog`（游戏图鉴）、`official.guide`（角色攻略）、`official.miyoushe`（米游社）合并为 `official.miyou`「米游小管家」：63 个指令、Cookie 管理页、四游戏日历、图鉴与攻略卡都在这一个插件里，旧指令与别名保持不变。
+- 控制台「通用插件」分组改显示「米游小管家」一个开关；下载/卸载游戏素材包时改为自动启停 `official.miyou`，不再分别切换四个插件。
+- 旧配置自动迁移：文件中旧四个插件 id 的启用状态会合并成 `official.miyou` 一个开关（任一启用即启用），`plugins.config.official.miyoushe` 迁移为 `plugins.config.official.miyou`；首次读取时旧的 `data/plugins/official.miyoushe.json` 会复制为 `official.miyou.json`，原文件保留为 `.legacy`。
+- 游戏素材包文件组织不变（仍由 GitHub Release `assets-2` 按游戏提供）；开发目录改为 `plugins/official.miyou/assets/{miyoushe,calendar,catalog,guide}/`，旧版 `plugins/official.*/assets/` 仍可识别为已装底座。
+- `official.miyou` 代码继续整体按 AGPL-3.0-only 发布（原因沿用：绝区零评分数据派生自 ZZZ-Plugin），素材与第三方声明并入 `plugins/official.miyou/NOTICE.md`。
+
+### 验证
+
+- 新增 `tests/miyou-merge.test.mjs`（4 项：合并清单 63 个指令去重 / 旧配置迁移 / 旧存储迁移 / 带旧配置启动后插件页与指令可用）；`npm test` 全量 249 项测试通过。
+
 ## 0.4.19（2026-12-30）
 
 ### 新增

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import plugin from '../plugins/official.calendar/index.mjs';
-import { renderCalendarCard } from '../plugins/official.calendar/lib/render.mjs';
-import { buildCalendarContent, renderCalendarCardHtml } from '../plugins/official.calendar/lib/render-html.mjs';
+import plugin from '../plugins/official.miyou/lib/calendar.mjs';
+import { renderCalendarCard } from '../plugins/official.miyou/lib/calendar/render.mjs';
+import { buildCalendarContent, renderCalendarCardHtml } from '../plugins/official.miyou/lib/calendar/render-html.mjs';
 
 const hasChrome = Boolean(process.env.CHROME_BIN) || ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']
   .some((name) => spawnSync('which', [name]).status === 0);

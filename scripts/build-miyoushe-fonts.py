@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build bitmap atlas for plugins/official.miyoushe (development helper).
+"""Build bitmap atlas for plugins/official.miyou/assets/miyoushe (development helper).
 
 Primary font: ZCOOL KuaiLe (SIL OFL 1.1).
 Fallback for CJK Unified Ideographs missing from ZCOOL KuaiLe: Droid Sans
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN = ROOT / 'plugins' / 'official.miyoushe' / 'assets'
+PLUGIN = ROOT / 'plugins' / 'official.miyou' / 'assets' / 'miyoushe'
 PRIMARY = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assets' / 'ZCOOLKuaiLe.ttf'
 FALLBACK = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf')
 

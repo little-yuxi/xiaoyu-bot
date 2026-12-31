@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import plugin, { bindingKey, featureKey } from '../plugins/official.miyoushe/index.mjs'
-import { loadStamina, parseStaminaNote, shanghaiDate } from '../plugins/official.miyoushe/lib/note.mjs'
-import { parseSignLines, buildSignView, signHtml } from '../plugins/official.miyoushe/lib/sign-html.mjs'
-import { buildStaminaView, staminaText } from '../plugins/official.miyoushe/lib/stamina-html.mjs'
-import { makeAuthCookie, normCookie } from '../plugins/official.miyoushe/lib/mihoyo.mjs'
+import plugin, { bindingKey, featureKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
+import { loadStamina, parseStaminaNote, shanghaiDate } from '../plugins/official.miyou/lib/miyoushe/note.mjs'
+import { parseSignLines, buildSignView, signHtml } from '../plugins/official.miyou/lib/miyoushe/sign-html.mjs'
+import { buildStaminaView, staminaText } from '../plugins/official.miyou/lib/miyoushe/stamina-html.mjs'
+import { makeAuthCookie, normCookie } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs'
 
 function jsonResponse (data) {
   return { ok: true, json: async () => data }

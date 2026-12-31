@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs'
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   loadGsEndgame,
   normalizeGsEndgamePeriod,
   GS_ENDGAME_API,
   GS_ENDGAME_FP_URL,
-} from '../plugins/official.miyoushe/lib/gs-endgame.mjs'
-import { buildGsEndgameView, renderGsEndgame } from '../plugins/official.miyoushe/lib/gs-endgame-render.mjs'
-import { MiHoYoError } from '../plugins/official.miyoushe/lib/mihoyo.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/gs-endgame.mjs'
+import { buildGsEndgameView, renderGsEndgame } from '../plugins/official.miyou/lib/miyoushe/gs-endgame-render.mjs'
+import { MiHoYoError } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs'
 
 function jsonResponse (data) {
   return { ok: true, json: async () => data }

@@ -9,16 +9,16 @@ const hasChrome = Boolean(process.env.CHROME_BIN) || ['chromium', 'chromium-brow
 
 function sample () {
   const commands = [
-    { name: '原神名片', pluginId: 'official.miyoushe', description: '查询原神旅人名片', permission: null },
-    { name: '原神抽卡记录', pluginId: 'official.miyoushe', description: '抽卡记录', permission: null },
-    { name: '绝区零深渊', pluginId: 'official.miyoushe', description: '式舆防卫战', permission: null },
-    { name: '绝区零抽卡记录', pluginId: 'official.miyoushe', description: '绝区零抽卡', permission: null },
-    { name: '绳匠', pluginId: 'official.miyoushe', description: '绳匠名片', permission: null },
-    { name: '杏鲍菇名片', pluginId: 'official.miyoushe', description: '种星人名片', permission: null },
-    { name: '原神日历', pluginId: 'official.calendar', description: '原神日历', permission: null },
-    { name: '崩铁日历', pluginId: 'official.calendar', description: '崩铁日历', permission: null },
-    { name: '绝区零日历', pluginId: 'official.calendar', description: '绝区零日历', permission: null },
-    { name: '星布谷地日历', pluginId: 'official.calendar', description: '星布谷地日历', permission: null },
+    { name: '原神名片', pluginId: 'official.miyou', description: '查询原神旅人名片', permission: null },
+    { name: '原神抽卡记录', pluginId: 'official.miyou', description: '抽卡记录', permission: null },
+    { name: '绝区零深渊', pluginId: 'official.miyou', description: '式舆防卫战', permission: null },
+    { name: '绝区零抽卡记录', pluginId: 'official.miyou', description: '绝区零抽卡', permission: null },
+    { name: '绳匠', pluginId: 'official.miyou', description: '绳匠名片', permission: null },
+    { name: '杏鲍菇名片', pluginId: 'official.miyou', description: '种星人名片', permission: null },
+    { name: '原神日历', pluginId: 'official.miyou', description: '原神日历', permission: null },
+    { name: '崩铁日历', pluginId: 'official.miyou', description: '崩铁日历', permission: null },
+    { name: '绝区零日历', pluginId: 'official.miyou', description: '绝区零日历', permission: null },
+    { name: '星布谷地日历', pluginId: 'official.miyou', description: '星布谷地日历', permission: null },
     { name: 'gallery', pluginId: 'official.gallery', description: '随机图', permission: null },
     { name: '热搜', pluginId: 'official.hotnews', description: '今日热榜', permission: null },
     { name: 'help', pluginId: 'official.menu', description: '帮助', permission: null },
@@ -26,8 +26,7 @@ function sample () {
     { name: '备份', pluginId: 'custom.owner', description: '仅主人可用', permission: 'owner' },
   ];
   const plugins = [
-    { id: 'official.miyoushe', enabled: true }, { id: 'official.calendar', enabled: true },
-    { id: 'official.guide', enabled: true }, { id: 'official.catalog', enabled: true },
+    { id: 'official.miyou', enabled: true },
     { id: 'official.gallery', enabled: true },
     { id: 'official.hotnews', enabled: true }, { id: 'official.menu', enabled: true },
   ];
@@ -50,7 +49,7 @@ test('指令菜单卡按启用插件动态生成，不包含仅主人指令和�
 
   const off = buildMenuContent({
     commands,
-    plugins: plugins.filter((p) => !['official.calendar', 'official.guide', 'official.catalog'].includes(p.id)),
+    plugins: plugins.filter((p) => p.id !== 'official.miyou'),
     now: new Date('2026-12-25T05:00:00Z'),
   });
   assert.doesNotMatch(off, /原神日历/);

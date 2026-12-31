@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs'
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   resolveSrPoolArg,
   isSrLimitedPool,
@@ -10,10 +10,10 @@ import {
   fetchSrPool,
   loadSrGachaOverview,
   loadSrGachaPool,
-} from '../plugins/official.miyoushe/lib/gacha-sr.mjs'
-import { MiHoYoError } from '../plugins/official.miyoushe/lib/mihoyo.mjs'
-import { gachaCacheKey } from '../plugins/official.miyoushe/lib/gacha.mjs'
-import { renderSrGachaCard } from '../plugins/official.miyoushe/lib/gacha-render.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/gacha-sr.mjs'
+import { MiHoYoError } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs'
+import { gachaCacheKey } from '../plugins/official.miyou/lib/miyoushe/gacha.mjs'
+import { renderSrGachaCard } from '../plugins/official.miyou/lib/miyoushe/gacha-render.mjs'
 
 function jsonResponse (data) {
   return { ok: true, json: async () => data }

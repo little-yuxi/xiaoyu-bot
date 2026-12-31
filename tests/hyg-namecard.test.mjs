@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import plugin, { bindingKey } from '../plugins/official.miyoushe/index.mjs'
-import { loadHygNamecard, HYG_API, HYG_RECORD_API, HYG_SALT } from '../plugins/official.miyoushe/lib/hyg-namecard.mjs'
-import { buildHygNamecardView, renderHygNamecard } from '../plugins/official.miyoushe/lib/hyg-namecard-render.mjs'
-import { MiHoYoError } from '../plugins/official.miyoushe/lib/mihoyo.mjs'
+import plugin, { bindingKey } from '../plugins/official.miyou/lib/miyoushe.mjs'
+import { loadHygNamecard, HYG_API, HYG_RECORD_API, HYG_SALT } from '../plugins/official.miyou/lib/miyoushe/hyg-namecard.mjs'
+import { buildHygNamecardView, renderHygNamecard } from '../plugins/official.miyou/lib/miyoushe/hyg-namecard-render.mjs'
+import { MiHoYoError } from '../plugins/official.miyou/lib/miyoushe/mihoyo.mjs'
 
 function jsonResponse (data) {
   return { ok: true, json: async () => data }

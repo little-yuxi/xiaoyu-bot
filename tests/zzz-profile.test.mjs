@@ -2,19 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
-import plugin from '../plugins/official.miyoushe/index.mjs'
+import plugin from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   loadZzzProfile,
   parseZzzProfileRequest,
   resolveZzzCharacterName,
   ZZZ_PROFILE_API,
   ZZZ_PROFILE_FP_URL,
-} from '../plugins/official.miyoushe/lib/zzz-profile.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/zzz-profile.mjs'
 import {
   buildZzzProfileView,
   buildZzzProfileContent,
   renderZzzProfileHtml,
-} from '../plugins/official.miyoushe/lib/zzz-profile-html.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/zzz-profile-html.mjs'
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/zzz-profile.json', import.meta.url), 'utf8'))
 

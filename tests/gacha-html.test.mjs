@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderGachaHtml } from '../plugins/official.miyoushe/lib/gacha-html.mjs';
+import { renderGachaHtml } from '../plugins/official.miyou/lib/miyoushe/gacha-html.mjs';
 
 function findChrome() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN;

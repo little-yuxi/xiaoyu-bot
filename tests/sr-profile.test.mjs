@@ -2,19 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
-import plugin from '../plugins/official.miyoushe/index.mjs'
+import plugin from '../plugins/official.miyou/lib/miyoushe.mjs'
 import {
   loadSrProfile,
   parseSrProfileRequest,
   resolveSrCharacterName,
   SR_PROFILE_API,
   SR_PROFILE_FP_URL,
-} from '../plugins/official.miyoushe/lib/sr-profile.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/sr-profile.mjs'
 import {
   buildSrProfileView,
   buildSrProfileContent,
   renderSrProfileHtml,
-} from '../plugins/official.miyoushe/lib/sr-profile-html.mjs'
+} from '../plugins/official.miyou/lib/miyoushe/sr-profile-html.mjs'
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/sr-profile.json', import.meta.url), 'utf8'))
 

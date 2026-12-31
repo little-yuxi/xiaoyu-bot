@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import plugin from '../plugins/official.catalog/index.mjs';
+import plugin from '../plugins/official.miyou/lib/catalog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ASSETS = path.join(ROOT, 'plugins', 'official.catalog', 'assets');
+const ASSETS = path.join(ROOT, 'plugins', 'official.miyou', 'assets', 'catalog');
 
 function createCtx() {
   const commands = new Map();

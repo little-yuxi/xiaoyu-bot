@@ -81,9 +81,9 @@ test('登录后控制台状态、mock 指令、插件页与图鉴接口可用', 
   try {
     const state = await call('/api/state');
     assert.equal(state.status, 200);
-    assert.equal(state.body.plugins.length, 8);
+    assert.equal(state.body.plugins.length, 5);
     assert.equal(state.body.stats.commands, 5);
-    assert.equal(state.body.stats.pluginsTotal, 7);
+    assert.equal(state.body.stats.pluginsTotal, 4);
     assert.equal(state.body.plugins.find((p) => p.id === 'official.gallery').hidden, true);
     // 新安装默认只开基础指令菜单，轻量插件和游戏包默认停用待按需启用。
     assert.deepEqual(state.body.plugins.filter((p) => p.enabled).map((p) => p.id), ['official.menu']);

@@ -4,14 +4,19 @@ import { fileURLToPath } from 'node:url';
 
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// 新装默认只启用基础指令菜单；轻量插件、游戏插件和四游戏素材包都在控制台/指令里按需开启或下载。
-export const DEFAULT_DISABLED_PLUGINS = [
+// 新装默认只启用基础指令菜单；轻量插件、米游小管家和四游戏素材包都在控制台/指令里按需开启或下载。
+// 旧版本里米游社 / 日历 / 图鉴 / 攻略是四个独立插件；0.4.20 起合并为 official.miyou。
+export const LEGACY_MIYOU_PLUGIN_IDS = [
   'official.calendar',
   'official.catalog',
-  'official.gallery',
   'official.guide',
-  'official.hotnews',
   'official.miyoushe',
+];
+
+export const DEFAULT_DISABLED_PLUGINS = [
+  'official.gallery',
+  'official.hotnews',
+  'official.miyou',
   'official.bili-dynamic',
 ];
 
@@ -92,6 +97,31 @@ export function deepMerge(base, patch) {
   return out;
 }
 
+// 把旧四插件的启用状态 / 插件配置迁到 official.miyou。
+// - 四插件都被禁用 => official.miyou 也禁用；只要任意一个启用过 => official.miyou 启用。
+// - plugins.config['official.miyoushe'] 改名为 plugins.config['official.miyou']。
+export function migrateMergedMiyouConfig(cfg) {
+  const plugins = cfg?.plugins;
+  if (!isObject(plugins)) return cfg;
+  if (Array.isArray(plugins.disabled)) {
+    const list = plugins.disabled;
+    const hadLegacy = LEGACY_MIYOU_PLUGIN_IDS.some((id) => list.includes(id));
+    if (hadLegacy) {
+      const anyEnabled = LEGACY_MIYOU_PLUGIN_IDS.some((id) => !list.includes(id));
+      const next = list.filter((id) => !LEGACY_MIYOU_PLUGIN_IDS.includes(id));
+      if (!anyEnabled && !next.includes('official.miyou')) next.push('official.miyou');
+      plugins.disabled = [...new Set(next)];
+    }
+  }
+  if (isObject(plugins.config) && plugins.config['official.miyoushe'] !== undefined) {
+    if (plugins.config['official.miyou'] === undefined) {
+      plugins.config['official.miyou'] = plugins.config['official.miyoushe'];
+    }
+    delete plugins.config['official.miyoushe'];
+  }
+  return cfg;
+}
+
 export function defaultConfigPath(env = process.env) {
   return env.XIAOYU_BOT_CONFIG || env.MIYOUCABIN_CONFIG || env.YUCABIN_CONFIG || path.join(PROJECT_ROOT, 'config.json');
 }
@@ -106,6 +136,7 @@ export function loadConfig({ configPath = defaultConfigPath(), env = process.env
     }
   }
   const cfg = deepMerge(DEFAULTS, fileConfig);
+  migrateMergedMiyouConfig(cfg);
   const pick = (key) => env[`XIAOYU_BOT_${key}`] || env[`MIYOUCABIN_${key}`] || env[`YUCABIN_${key}`];
   if (pick('HOST')) cfg.server.host = pick('HOST');
   if (pick('PORT')) cfg.server.port = Number(pick('PORT'));

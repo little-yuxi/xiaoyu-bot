@@ -3,7 +3,7 @@
 
 Usage: python3 scripts/build-gs-profile-assets.py [--src /path/to/miao-plugin/meta-gs]
 
-The generated files live under plugins/official.miyoushe/ and are committed.
+The generated files live under plugins/official.miyou/{lib,assets}/miyoushe/ and are committed.
 Rules / metadata / icons are MIT-licensed miao-plugin resources; splash and
 face art remain game artwork covered by the maintainer's asset authorization.
 """
@@ -18,9 +18,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN = ROOT / 'plugins' / 'official.miyoushe'
-LIB = PLUGIN / 'lib'
-ASSETS = PLUGIN / 'assets'
+PLUGIN = ROOT / 'plugins' / 'official.miyou'
+LIB = PLUGIN / 'lib' / 'miyoushe'
+ASSETS = PLUGIN / 'assets' / 'miyoushe'
 
 
 def write_webp(src, dst, max_width, quality):

@@ -89,31 +89,32 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
   // 米游社指令：逐个放进对应游戏分类
   for (const c of all) {
     if (c.permission || c.disabled) continue
-    if (c.pluginId !== 'official.miyoushe') continue
+    if (c.pluginId !== 'official.miyou') continue
     if (SKIP_NAMES.has(c.name)) continue
+    if (!(c.name in SHORT_DESC)) continue
     const cat = gameOfMiyoushe(c.name)
     add(cat, { cmd: `~${c.name}`, desc: SHORT_DESC[c.name] || c.description || '' })
   }
 
   // 日历插件：只为启用了插件的游戏补上常用入口
-  if (enabled.has('official.calendar')) {
+  if (enabled.has('official.miyou')) {
     const names = { 原神: '原神日历', 崩铁: '崩铁日历', 绝区零: '绝区零日历', 星布谷地: '星布谷地日历' }
     for (const [cat, name] of Object.entries(names)) {
-      if (all.some((c) => c.pluginId === 'official.calendar' && c.name === name)) {
+      if (all.some((c) => c.pluginId === 'official.miyou' && c.name === name)) {
         add(cat, { cmd: `~${name}`, desc: '活动 / 卡池 / 近 7 天周历' })
       }
     }
   }
 
   // 攻略插件：角色名直出示例
-  if (enabled.has('official.guide')) {
+  if (enabled.has('official.miyou')) {
     add('原神', { cmd: '~女皇攻略', name: '原神角色攻略卡', desc: '也认 ~原神女皇攻略' })
     add('崩铁', { cmd: '~流萤攻略', name: '崩铁角色攻略卡', desc: '也认 ~崩铁流萤攻略' })
     add('绝区零', { cmd: '~绝区零艾莲攻略', name: '绝区零角色攻略卡', desc: '也认 ~艾莲攻略' })
   }
 
   // 图鉴插件：武器 / 圣遗物 / 料理 / 怪物示例
-  if (enabled.has('official.catalog')) {
+  if (enabled.has('official.miyou')) {
     add('原神', { cmd: '~雾切 / ~天空弓', name: '原神武器图鉴', desc: '直接打武器名或外号' })
     add('原神', { cmd: '~绝缘 / ~翠绿之影', name: '原神圣遗物图鉴', desc: '直接打套装名或简称' })
     add('原神', { cmd: '~仙跳墙 / ~蒙德往事', name: '原神料理图鉴', desc: '可直接打料理名' })
@@ -146,7 +147,7 @@ export function buildMenuContent ({ commands = [], plugins = [], now = new Date(
     `<div class="sub">共 ${total} 条 · 所有指令群友都能用</div>`,
     '<div class="quote">大家记不住暗号也没关系，喊一声 ~菜单 小鱼就变出来～</div>',
   ]
-  const hasGame = ['official.calendar', 'official.guide', 'official.catalog', 'official.miyoushe'].some((id) => enabled.has(id))
+  const hasGame = enabled.has('official.miyou')
   if (!hasGame) {
     parts.push('<div class="hint">游戏素材包还没装～发 <b>~游戏包</b> 看清单，主人私聊发 <b>~下载 原神</b>（或崩铁 / 绝区零 / 星布谷地），也可以到控制台「插件」页对应游戏分类下载。</div>')
   }

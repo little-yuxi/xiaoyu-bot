@@ -15,4 +15,4 @@
 
 ## 字体
 
-`assets/font-head.*`、`assets/font-body.*` 沿用 `official.calendar` 的位图字库（ZCOOL KuaiLe，SIL OFL 1.1；miao-plugin 字体转换，MIT），HTML 模板与共享素材见仓库根 `assets/`（卡面底图、ZCOOL 字体许可证与来源见根 `NOTICE`）。
+`assets/font-head.*`、`assets/font-body.*` 沿用 `official.miyou` 日历的位图字库（ZCOOL KuaiLe，SIL OFL 1.1；miao-plugin 字体转换，MIT），HTML 模板与共享素材见仓库根 `assets/`（卡面底图、ZCOOL 字体许可证与来源见根 `NOTICE`）。

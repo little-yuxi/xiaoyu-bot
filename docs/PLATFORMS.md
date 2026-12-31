@@ -15,7 +15,7 @@
 
 ```bash
 node --version     # 需要 v22.14+；Windows PowerShell 同样
-node scripts/fetch-assets.mjs  # 可选：开发/CI 一次性下载全部素材到旧目录；正常启动不会自动调用
+node scripts/fetch-assets.mjs  # 可选：开发/CI 一次性下载全部素材到 plugins/official.miyou/assets 下；正常启动不会自动调用
 node --test        # 可选：运行内置测试
 ```
 

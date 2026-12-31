@@ -12,7 +12,8 @@ previous/
 *.tmp
 coverage/
 .DS_Store
-plugins/official.catalog/assets/
-plugins/official.guide/assets/
-plugins/official.miyoushe/assets/
+plugins/official.miyou/assets/catalog/
+plugins/official.miyou/assets/guide/*
+!plugins/official.miyou/assets/guide/NOTICE.md
+plugins/official.miyou/assets/miyoushe/
 .assets-installed.json

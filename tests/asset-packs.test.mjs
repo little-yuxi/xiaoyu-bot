@@ -187,9 +187,9 @@ test('按需素材包：旧版整包素材会被识别，校验失败会记录�
 });
 
 test('gamePluginsFor 按游戏包对应功能插件', () => {
-  assert.deepEqual([...gamePluginsFor(['gs'])].sort(), ['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe']);
-  assert.deepEqual([...gamePluginsFor(['zzz'])].sort(), ['official.calendar', 'official.guide', 'official.miyoushe']);
-  assert.deepEqual([...gamePluginsFor(['xbgd'])].sort(), ['official.calendar', 'official.catalog', 'official.miyoushe']);
-  assert.deepEqual([...gamePluginsFor(['zzz', 'gs'])].sort(), ['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe']);
+  assert.deepEqual([...gamePluginsFor(['gs'])].sort(), ['official.miyou']);
+  assert.deepEqual([...gamePluginsFor(['zzz'])].sort(), ['official.miyou']);
+  assert.deepEqual([...gamePluginsFor(['xbgd'])].sort(), ['official.miyou']);
+  assert.deepEqual([...gamePluginsFor(['zzz', 'gs'])].sort(), ['official.miyou']);
   assert.equal(gamePluginsFor(['common']).size, 0);
 });

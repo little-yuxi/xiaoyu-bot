@@ -330,7 +330,7 @@ const PLUGIN_GROUP_DEFS = [
   { pack: 'xbgd', title: '星布谷地' },
   { title: 'B 站动态', plugins: ['official.bili-dynamic'] },
   { title: '今日热搜', plugins: ['official.hotnews'] },
-  { title: '通用插件', plugins: ['official.calendar', 'official.catalog', 'official.guide', 'official.miyoushe'] },
+  { title: '通用插件', plugins: ['official.miyou'] },
 ];
 
 function renderPackCard(pack, ap) {

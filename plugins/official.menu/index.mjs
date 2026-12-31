@@ -1,6 +1,6 @@
 import { renderMenuCardHtml } from './lib/render-html.mjs'
 
-const GAME_PLUGIN_IDS = ['official.guide', 'official.calendar', 'official.catalog', 'official.miyoushe']
+const GAME_PLUGIN_IDS = ['official.miyou']
 
 function resolvePack (packs, query) {
   const raw = String(query || '').trim()
@@ -39,20 +39,14 @@ function textMenu (ctx) {
       ? `🎮 已装游戏素材包：${installedGames.map((p) => p.name).join('、')}`
       : '🎮 还没装游戏素材包 — 发 ~游戏包 看清单和大小，主人私聊发 ~下载 原神（或崩铁 / 绝区零 / 星布谷地）');
   }
-  if (plugins.some((p) => p.id === 'official.calendar')) {
+  if (plugins.some((p) => p.id === 'official.miyou')) {
     lines.push('· ~日历 原神 / ~原神日历（崩铁、绝区零、星布谷地同理） — 游戏活动、卡池与深渊日历');
-  }
-  if (plugins.some((p) => p.id === 'official.guide')) {
     lines.push('· ~女皇攻略 / ~原神女皇攻略 — 角色攻略卡（崩铁：~崩铁艾莲攻略；绝区零：~绝区零艾莲攻略）');
-  }
-  if (plugins.some((p) => p.id === 'official.catalog')) {
     lines.push('· ~雾切 / ~绝缘 / ~仙跳墙（或 ~武器 雾切 / ~圣遗物 绝缘 / ~料理 仙跳墙） — 原神图鉴卡');
     lines.push('· ~星海巡航 / ~过客（或 ~光锥 星海巡航 / ~遗器 过客） — 崩铁图鉴卡');
     lines.push('· ~若陀龙王 / ~火深渊法师（或 ~怪物 若陀龙王） — 原神怪物图鉴卡');
     lines.push('· ~银鬃近卫 / ~可可利亚（或 ~崩铁怪物 银鬃近卫） — 崩铁怪物图鉴卡');
     lines.push('· ~星布谷地 云果 / ~植物 胡萝卜（也可 ~生物/~菜肴/~家具/~服饰/~友邻 名称） — 星布谷地六类图鉴卡');
-  }
-  if (plugins.some((p) => p.id === 'official.miyoushe')) {
     lines.push('· ~原神名片 / ~原神抽卡记录 / ~签到 / ~扫码绑定 — 米游社角色面板与每日签到（崩铁、绝区零、星布谷地同理）');
     lines.push('· ~自动签到 开/关 / ~体力提醒 开/关 / ~体力 — 自动签到、体力溢出提醒（群里@你）与体力便笺');
   }

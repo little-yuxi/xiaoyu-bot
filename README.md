@@ -277,6 +277,7 @@ deploy/        Docker Compose / Nginx 示例
 - [部署指南](docs/DEPLOY.md)
 - [架构说明](docs/ARCHITECTURE.md)
 - [插件 API](docs/PLUGIN_API.md)
+- [控制台 API（前端拆分接口约定）](docs/CONSOLE_API.md)
 - [游戏插件开发指南](docs/DEVELOP_GAME_PLUGIN.md)
 - [接入 AI 与 DSH](docs/INTEGRATIONS.md)
 - [安卓控制台 App 构建说明](android/README.md)

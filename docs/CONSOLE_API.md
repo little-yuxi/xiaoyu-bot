@@ -1,0 +1,258 @@
+# 控制台 API（0.8.0+）
+
+控制台前端以后会拆成独立仓库。为了避免前端升级拖着本体一起发，所有「前端会依赖的」能力都收拢到这一层 JSON / SSE 接口里；`docs/CONSOLE_API.md` 就是前端与本体之间的稳定契约。
+
+## 兼容约定
+
+- 路径都在 `/api/...` 下，除 `POST /api/login`、`POST /api/setup` 和 `GET /healthz` 外，都需要管理员会话 Cookie。
+- 所有响应是 JSON（SSE 与备份下载除外）；失败统一返回 `{ "ok": false, "error": "说明" }`，并使用对应的 HTTP 状态码（400 参数错误 / 401 未登录 / 403 来源不合法 / 404 不存在 / 409 状态冲突 / 413 体积超限 / 502 上游失败）。
+- 0.8.0 只**新增**接口和字段，不删除、不改名旧接口；旧控制台的调用方式继续有效。
+- 前端启动时先请求 `GET /api/meta`，用 `capabilities` 判断当前本体支持哪些能力；不要靠版本号字符串比较。
+- 会改状态的请求建议带 `Origin`（同源）头；`POST /api/jobs/:id/trigger`、`POST /api/plugins/:id/config`、`POST /api/backups/*` 会校验同源。
+
+## 登录与会话
+
+`POST /api/login`，请求体 `{ "token": "管理员口令" }`，成功返回 `Set-Cookie`；后续请求带该 Cookie。
+
+## 元信息
+
+### `GET /api/meta`
+
+```json
+{
+  "ok": true,
+  "name": "xiaoyu-bot",
+  "version": "0.8.0",
+  "consoleApi": 1,
+  "capabilities": {
+    "sseEvents": true,
+    "tasks": true,
+    "marketAsync": true,
+    "marketProgress": true,
+    "marketMetadata": true,
+    "pluginConfig": true,
+    "jobsList": true,
+    "jobsTrigger": true,
+    "systemInfo": true,
+    "backupRestore": true,
+    "backupDownload": true,
+    "supervisorRestart": true
+  },
+  "endpoints": {
+    "events": "/api/events",
+    "tasks": "/api/tasks",
+    "market": "/api/market",
+    "jobs": "/api/jobs",
+    "system": "/api/system",
+    "backups": "/api/backups"
+  }
+}
+```
+
+`consoleApi` 是控制台 API 的大版本号（目前只有 `1`）；`supervisorRestart` 表示恢复备份后能否自动通知看护进程重启（在 DSH 托管或直接运行 `node` 时为 `false`，此时需要手动重启）。
+
+## 状态与系统信息
+
+### `GET /api/state`
+
+原有控制台首页状态接口保持不变：包含 `version`、`brand`、`auth`、`theme`、`command`、`features`、`update`、`access`、`adapter`、`connection`、`health`、`stats`、`plugins`、`commands`、`pages`、`assetPacks`、`cardArt` 等。
+
+### `GET /api/system?refresh=1`
+
+系统运行信息，供「系统状态」类界面使用。首次统计目录体积可能较慢，之后缓存 15 秒；只有 `refresh=1` 才强制重算。
+
+```json
+{
+  "ok": true,
+  "generatedAt": "2027-01-01T02:00:00.000Z",
+  "app": { "name": "xiaoyu-bot", "version": "0.8.0", "startedAt": "…", "uptimeSec": 120, "pid": 1234, "node": "v22.14.0", "platform": "linux", "arch": "x64", "cwd": "/opt/xiaoyu-bot" },
+  "system": { "platform": "linux", "arch": "x64", "type": "Linux", "release": "…", "hostname": "…", "cpuModel": "…", "cpuCount": 4, "loadAverage": [0.1, 0.2, 0.3], "uptimeSec": 3600, "totalMemBytes": 0, "freeMemBytes": 0 },
+  "memory": { "rssBytes": 0, "heapTotalBytes": 0, "heapUsedBytes": 0, "externalBytes": 0 },
+  "directories": {
+    "dataDir": "/…/data",
+    "configPath": "/…/config.json",
+    "pluginsDir": "/…/plugins",
+    "marketDir": "/…/plugin-market",
+    "backupsDir": "/…/backups",
+    "data": { "files": 0, "bytes": 0, "truncated": false },
+    "backups": { "files": 0, "bytes": 0, "truncated": false }
+  },
+  "disk": { "path": "/…", "totalBytes": 0, "freeBytes": 0, "usedBytes": 0 },
+  "plugins": { "total": 4, "enabled": 4 },
+  "commands": 70,
+  "jobs": 5,
+  "tasks": 0,
+  "events": 1,
+  "update": { "…": "同 /api/update" }
+}
+```
+
+`directories` 里有服务器路径和主机名，属于管理员可见信息，不要公开到公网页面。
+
+## 后台任务与进度
+
+耗时操作统一走任务队列，避免 HTTP 请求卡住或重复点击造成并发覆盖。
+
+### `GET /api/tasks?limit=50`
+
+```json
+{ "ok": true, "tasks": [ { "id": "t-…", "type": "market-install", "title": "安装插件 xiaoyu-bot-plugin-demo", "queue": "maintenance", "status": "running", "percent": 40, "message": "下载插件包…", "createdAt": "…", "startedAt": "…", "finishedAt": null, "durationMs": null, "error": null, "result": null } ], "total": 1 }
+```
+
+- `status`：`queued` → `running` → `done` 或 `error`。
+- 队列 `maintenance` 串行执行：备份、恢复、插件安装 / 更新 / 卸载不会互相踩数据。
+- 任务完成后 `result` 保留结果（例如备份文件名、卸载掉的插件 id）。
+
+### `GET /api/tasks/:id`
+
+返回 `{ "ok": true, "task": { … } }`；不存在返回 404。
+
+### 自动转后台的市场接口
+
+`POST /api/market/install`、`/api/market/update`、`/api/market/uninstall` 在请求体加 `"async": true` 时，直接返回：
+
+```json
+{ "ok": true, "task": { "id": "t-…", "type": "market-update", "status": "queued", … } }
+```
+
+HTTP 状态码为 `202`。不加 `async` 时保持 0.7.3 的同步行为和返回格式；安装仍是两段式（第一次返回 `needsConfirm` 与 `plan`，确认时传 `confirm: true`）。
+
+## 插件市场元数据
+
+`GET /api/market?refresh=1` 返回 `{ ok, categories, plugins, registry, registryError, refreshAt }`。每个插件新增以下可选字段（服务不可用时可能是 `0` 或空字符串）：
+
+| 字段 | 说明 |
+| --- | --- |
+| `downloads` | 最近 30 天下载量（来自 npm 搜索接口） |
+| `downloadsWeekly` | 最近 7 天下载量 |
+| `publishedAt` | 最新版本发布时间（ISO 字符串） |
+| `updatedAt` | 包最近修改时间（ISO 字符串） |
+| `size` | 解包后体积（字节，来自 npm 元数据 `dist.unpackedSize`） |
+| `fileCount` | 文件数量（来自 npm 元数据 `dist.fileCount`） |
+
+已安装插件的 `version` 与 `latestVersion` 对比可判断是否有更新（`updateAvailable`）。
+
+## 插件配置（configDefaults）
+
+插件在 `plugin.json` 的 `configDefaults` 里声明可配置项后，控制台可以读写它们，而不用把配置塞进本体 `config.json` 手动改。
+
+### `GET /api/plugins/:id/config`
+
+```json
+{ "ok": true, "id": "custom.demo", "config": { "welcome": "你好", "count": 3 }, "defaults": { "welcome": "hello", "count": 3 } }
+```
+
+`config` 是「默认值 + 已保存值」合并后的生效配置。插件不存在返回 404。
+
+### `POST /api/plugins/:id/config`
+
+请求体：`{ "config": { "welcome": "你好" }, "reload": true }`（只提交想改的键即可，`reload` 默认 `true`）。
+
+- 只能设置 `configDefaults` 声明过的键；未知键返回 400。
+- 值类型必须和默认值一致（数组 / 对象 / 字符串 / 布尔 / 有限数字）；`null` 仅在默认值为 `null` 时允许。
+- 改回默认值的键会从 `config.json` 中清掉，保持配置文件干净。
+- 写入失败会回滚内存配置。
+- 保存后默认重载启用中的插件，返回 `{ "ok": true, "id": "…", "config": { … }, "reloaded": true }`；传 `"reload": false` 可只保存不重载。
+
+## 定时任务
+
+### `GET /api/jobs`
+
+```json
+{ "ok": true, "jobs": [ { "id": "xiaoyubot.hotnews:daily-push", "pluginId": "xiaoyubot.hotnews", "cron": "0 9 * * *", "intervalMs": null, "running": false, "lastRunAt": "2027-01-01T01:00:00.000Z", "lastFinishedAt": "…", "lastDurationMs": 320, "lastError": "", "lastTrigger": "schedule", "nextRunAt": "2027-01-02T01:00:00.000Z", "runCount": 5 } ] }
+```
+
+`lastTrigger` 为 `schedule`（定时触发）或 `manual`（手动触发）；`nextRunAt` 在定时任务下一次执行前更新。
+
+### `POST /api/jobs/:id/trigger`
+
+立即执行一次某个定时任务（例如「现在推送一次热搜」）。成功返回 `202` 和 `{ "ok": true, "job": { … } }`；任务不存在返回 404，正在执行返回 409，需要同源。
+
+## 备份与恢复
+
+备份是一个 `tar.gz`，包含：
+
+- 数据目录（`admin-token`、登录会话 `sessions.json`、`plugins/`、`assets/`、`card-art/`、`asset-packs.json`、插件市场已装插件等）；
+- 若配置不在数据目录内，则额外附带一份顶层 `config.json`；
+- 不包含 `backups/` 自身、`plugin-market/node_modules/` 与 `plugin-market/tmp/`（可重建的依赖缓存 / 临时目录）；
+- 默认包含 `game-assets/`（游戏素材包，可能有几个 GB）；传 `includeGameAssets: false` 可跳过，备份会小很多。
+
+> 备份里有登录会话、管理员口令文件和配置，任何拿到备份文件的人都能接管实例。备份接口只在管理员会话下可用；不要把备份下载链接或文件发给别人。
+
+### `GET /api/backups`
+
+```json
+{ "ok": true, "backups": [ { "name": "xiaoyu-bot-backup-20270101T020000Z-ab12.tar.gz", "size": 123456, "mtime": "2027-01-01T02:00:00.000Z" } ], "limits": { "maxUploadBytes": 2147483648 }, "autoRestart": false }
+```
+
+按修改时间倒序；只列出符合 `*.tar.gz` 文件名的文件。
+
+### `POST /api/backups/create`
+
+请求体可选：`{ "includeGameAssets": true }`。返回 `202` 和 `{ "ok": true, "task": { … } }`；任务结果是 `{ name, size, createdAt, includes, stats, manifest }`。更新任务进行中返回 409。
+
+### `GET /api/backups/download?name=<文件名>`
+
+以 `application/gzip` 附件下载备份；文件名不合法或不存在时返回 JSON 错误（400 / 404）。
+
+### `POST /api/backups/restore`
+
+两种用法：
+
+1. 恢复已有备份：`Content-Type: application/json`，请求体 `{ "name": "xiaoyu-bot-backup-….tar.gz" }`；
+2. 上传并恢复：把 `.tar.gz` 原始字节约 2GB 以内直接作为请求体（流式写入磁盘，不占内存）。
+
+返回 `202` 和 `{ "ok": true, "task": { … } }`。恢复会校验备份格式、大小与文件数量上限，先在临时目录解压检查，再替换数据目录；失败会回滚旧数据。恢复结果里的 `restart` 形如：
+
+```json
+{ "required": true, "requested": true, "hint": "已通知看护进程重启，稍候会自动恢复服务。" }
+```
+
+恢复完成后：
+
+- 看护模式（`xiaoyu-bot supervise`）下会自动通知看护进程重启；
+- DSH 插件模式或直接运行时 `requested` 为 `false`，需要手动重启（DSH 插件页里关闭再打开插件即可）；
+- 上传的临时备份恢复后会被删除；通过 `/api/backups/create` 创建的备份仍留在 `backups/`。
+
+## SSE 实时事件
+
+### `GET /api/events`
+
+`text/event-stream`，登录后可用。连接建立后收到：
+
+```
+event: ready
+data: {"ok":true,"version":"0.8.0","time":"2027-01-01T02:00:00.000Z"}
+```
+
+之后推送：
+
+| 事件 | 数据 |
+| --- | --- |
+| `task` | 任务快照（与 `/api/tasks/:id` 的 `task` 相同），任务进度变化时触发 |
+| `log` | 一条日志（结构同 `/api/logs` 的条目） |
+| `job` | `{ "type": "register" \| "unregister" \| "start" \| "finish", "job": { … } }` |
+
+每 25 秒发送 `: ping` 心跳；客户端断开后服务端会自动清理。最多同时 64 个连接，超出返回 503。
+
+## 其它既有接口（0.7.3 起，保持不变）
+
+为了前端拆分时对照，下面列出当前 JSON 接口清单；字段详情以 0.7.3 控制台代码为准：
+
+- 登录 / 设置：`POST /api/setup`、`POST /api/login`、`POST /api/logout`、`GET /api/state`、`POST /api/settings`、`POST /api/admin-token`
+- 日志与模拟：`GET /api/logs`、`POST /api/dev/mock-message`
+- 插件：`GET /api/plugins`、`POST /api/plugins/:id/toggle`、`GET/POST /api/plugins/:id/config`、`GET /api/pages`
+- 插件页面：`GET /p/:pluginId/:slug`（HTML，插件自己提供）
+- 插件自定义接口：`/api/plugins/:pluginId/*`（由插件路由处理，权限与格式见 `docs/PLUGIN_API.md`）
+- 市场：`GET /api/market`、`POST /api/market/install`、`POST /api/market/update`、`POST /api/market/uninstall`
+- 卡片背景：`GET /api/card-art`、`POST /api/card-art/config`、`POST /api/card-art/upload`、`POST /api/card-art/remove`、`POST /api/card-art/restore`、`GET /api/card-art/image/:id`
+- 素材包：`GET /api/asset-packs`、`POST /api/asset-packs/:id/install`、`POST /api/asset-packs/:id/remove`
+- QQ 接入：`POST /api/adapter/test`、`POST /api/adapter/config`、`GET /api/napcat/status`、`POST /api/napcat/install`、`POST /api/napcat/start`、`POST /api/napcat/stop`、`POST /api/napcat/refresh-qr`
+- 更新：`GET /api/update`、`GET /api/update/job`、`POST /api/update/apply`、`POST /api/update/rollback`
+- 0.8.0 新增：`GET /api/meta`、`GET /api/events`、`GET /api/system`、`GET /api/tasks`、`GET /api/tasks/:id`、`GET /api/jobs`、`POST /api/jobs/:id/trigger`、`GET /api/backups`、`POST /api/backups/create`、`GET /api/backups/download`、`POST /api/backups/restore`
+
+## 前端拆分时的注意点
+
+- 不要再从 `console.html` 里抓 DOM 或依赖具体 CSS class；只依赖 `/api/*`、`/p/:plugin/:slug` 和 `/api/plugins/:id/*`。
+- 控制台壳（登录、导航、主题、页面容器）可以独立发布；插件设置页目前仍由插件通过 `ctx.web.page` 提供 HTML，要彻底独立需要再定页面承载方式（本轮未动）。
+- 恢复备份 / 更新本体后的重启能力取决于宿主：看护模式能自动重启，DSH 模式和直接 `node` 模式需要宿主或用户手动重启。

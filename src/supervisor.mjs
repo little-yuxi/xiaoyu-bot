@@ -216,6 +216,21 @@ export async function runSupervisor(options = {}) {
           resolveReady(message);
           return;
         }
+        if (message.type === 'xiaoyu-bot:restart-request') {
+          if (pendingAccepted) return;
+          const job = readUpdateJob(dataDir);
+          if (job && isActiveUpdateJob(job)) {
+            log.warn?.('看护进程：有更新任务进行中，忽略普通重启请求');
+            return;
+          }
+          pendingAccepted = true;
+          try {
+            child.send({ type: 'xiaoyu-bot:restart-ack', ok: true, requestId: message.requestId });
+          } catch {}
+          log.info?.(`看护进程：收到重启请求（${message.action || 'restart'}），准备重启…`);
+          resolvePending(message);
+          return;
+        }
         if (message.type !== 'xiaoyu-bot:update-prepared' || pendingAccepted) return;
         const targetVersion = typeof message.targetVersion === 'string' ? message.targetVersion : '';
         const actual = currentReleaseVersionSafe(installDir);

@@ -23,17 +23,22 @@ export function createLogger({ level = process.env.LOG_LEVEL || 'info', prefix =
 export function createLogBuffer({ capacity = 500 } = {}) {
   const limit = Math.max(1, Math.floor(Number(capacity) || 500));
   const entries = [];
+  const listeners = new Set();
   let seq = 0;
   return {
     push(level, message, time = Date.now()) {
       seq += 1;
-      entries.push({
+      const entry = {
         seq,
         time: new Date(time).toISOString(),
         level: LEVELS[level] ? level : 'info',
         message: String(message ?? ''),
-      });
+      };
+      entries.push(entry);
       while (entries.length > limit) entries.shift();
+      for (const listener of [...listeners]) {
+        try { listener(entry); } catch {}
+      }
       return seq;
     },
     list({ since = 0, level = '', limit: max = 200 } = {}) {
@@ -53,6 +58,11 @@ export function createLogBuffer({ capacity = 500 } = {}) {
     },
     get total() {
       return entries.length;
+    },
+    subscribe(listener) {
+      if (typeof listener !== 'function') return () => {};
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
 }

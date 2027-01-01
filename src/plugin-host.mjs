@@ -289,6 +289,54 @@ export class PluginHost {
     this.states.delete(id);
   }
 
+  getPluginConfig(id) {
+    const info = this.manifests.get(id);
+    if (!info) throw Object.assign(new Error(`插件不存在: ${id}`), { statusCode: 404 });
+    const defaults = info.manifest.configDefaults || {};
+    const saved = this.config.plugins.config?.[id] || {};
+    return { ...JSON.parse(JSON.stringify(defaults)), ...JSON.parse(JSON.stringify(saved)) };
+  }
+
+  setPluginConfig(id, patch) {
+    const info = this.manifests.get(id);
+    if (!info) throw Object.assign(new Error(`插件不存在: ${id}`), { statusCode: 404 });
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+      throw Object.assign(new Error('配置必须是 JSON 对象'), { statusCode: 400 });
+    }
+    const defaults = info.manifest.configDefaults || {};
+    const allowed = new Set(Object.keys(defaults));
+    const current = this.config.plugins.config?.[id] || {};
+    const stored = { ...(current && typeof current === 'object' && !Array.isArray(current) ? current : {}) };
+    for (const [key, value] of Object.entries(patch)) {
+      if (!allowed.has(key)) {
+        throw Object.assign(new Error(`插件 ${id} 没有声明配置项「${key}」`), { statusCode: 400 });
+      }
+      const expected = defaults[key];
+      const actualType = Array.isArray(value) ? 'array' : (value === null ? 'null' : typeof value);
+      const expectedType = Array.isArray(expected) ? 'array' : (expected === null ? 'null' : typeof expected);
+      if (actualType !== expectedType) {
+        throw Object.assign(new Error(`配置项「${key}」类型不对（需要 ${expectedType}，收到 ${actualType}）`), { statusCode: 400 });
+      }
+      if (expectedType === 'number' && !Number.isFinite(value)) {
+        throw Object.assign(new Error(`配置项「${key}」需要有限数字`), { statusCode: 400 });
+      }
+      if (JSON.stringify(value) === JSON.stringify(expected)) delete stored[key];
+      else stored[key] = value;
+    }
+    const before = this.config.plugins.config;
+    const next = { ...(before && typeof before === 'object' && !Array.isArray(before) ? before : {}) };
+    if (Object.keys(stored).length) next[id] = stored;
+    else delete next[id];
+    this.config.plugins.config = next;
+    try {
+      this.persistConfig();
+    } catch (err) {
+      this.config.plugins.config = before;
+      throw err;
+    }
+    return this.getPluginConfig(id);
+  }
+
   async setEnabled(id, enabled) {
     const info = this.manifests.get(id);
     if (!info) throw new Error(`插件不存在: ${id}`);

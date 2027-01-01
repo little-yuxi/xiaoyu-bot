@@ -73,7 +73,7 @@ export default {
 | `ctx.reply(message, text)` | `messages:send` | 回到原会话 |
 | `ctx.sendImage(message, { filename, data })` | `messages:send` | 发送图片（核心会校验文件名与数据） |
 | `ctx.job(name, { cron | intervalMs, handler, runOnStart })` | `scheduler:job` | 注册独立定时任务，不依赖 AI/DSH |
-| `ctx.config` | — | 只读插件配置：`manifest.configDefaults` 与 `config.plugins.config[插件id]` 的合并对象 |
+| `ctx.config` | — | 只读插件配置：`manifest.configDefaults` 与 `config.plugins.config[插件id]` 的合并对象；控制台可通过 `GET/POST /api/plugins/:id/config` 读写，见 [CONSOLE_API.md](CONSOLE_API.md) |
 | `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/update/delete/keys/all/clear`，自动限命名空间；`update(key, fn, fallback)` 在存储锁内同步读改写，`fn` 不要写成 async |
 | `ctx.dataDir` | `storage:own` | 插件私有数据目录 |
 | `ctx.assetDir(sub)` | `assets:read` | 插件私有素材目录（可带子目录） |

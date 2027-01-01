@@ -95,6 +95,9 @@ async function startRegistry(buildRoot) {
               license: meta.license,
               links: { homepage: meta.homepage },
               publisher: { username: 'tester' },
+              downloads: { monthly: 1234, weekly: 300 },
+              date: '2026-11-01T00:00:00.000Z',
+              updated: '2026-12-01T00:00:00.000Z',
             },
           });
         }
@@ -125,11 +128,13 @@ async function startRegistry(buildRoot) {
           tarball: `${base}/tarballs/${encodeURIComponent(name)}@${encodeURIComponent(version)}.tgz`,
           shasum: crypto.createHash('sha1').update(item.buffer).digest('hex'),
           integrity: `sha512-${crypto.createHash('sha512').update(item.buffer).digest('base64')}`,
+          unpackedSize: 123456,
+          fileCount: 8,
         },
       };
     }
     const latest = [...info.versions.keys()].sort(compareVersions).at(-1);
-    return json(res, 200, { name, 'dist-tags': { latest }, versions });
+    return json(res, 200, { name, modified: '2026-12-02T00:00:00.000Z', 'dist-tags': { latest }, versions });
   });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -209,6 +214,12 @@ test('控制台插件市场：分类、两段确认安装、更新、卸载与�
     assert.equal(available.installed, false);
     assert.equal(available.source, 'available');
     assert.equal(available.category, '聊天娱乐');
+    assert.equal(available.downloads, 1234);
+    assert.equal(available.downloadsWeekly, 300);
+    assert.equal(available.publishedAt, '2026-11-01T00:00:00.000Z');
+    assert.equal(available.updatedAt, '2026-12-01T00:00:00.000Z');
+    assert.equal(available.size, 123456);
+    assert.equal(available.fileCount, 8);
 
     res = await call('/api/market/install', { method: 'POST', body: JSON.stringify({ name: 'xiaoyu-bot-plugin-demo' }) });
     assert.equal(res.status, 200);
@@ -258,9 +269,20 @@ test('控制台插件市场：分类、两段确认安装、更新、卸载与�
     msg = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~markethello' }) });
     assert.equal(msg.body.replies.length, 0);
 
-    res = await call('/api/market/uninstall', { method: 'POST', body: JSON.stringify({ id: 'custom.marketdemo' }) });
-    assert.equal(res.status, 200);
-    assert.equal(res.body.removed, 'custom.marketdemo');
+    res = await call('/api/market/uninstall', { method: 'POST', body: JSON.stringify({ id: 'custom.marketdemo', async: true }) });
+    assert.equal(res.status, 202);
+    assert.equal(res.body.ok, true);
+    assert.equal(res.body.task.type, 'market-uninstall');
+    let task;
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      const tr = await call(`/api/tasks/${encodeURIComponent(res.body.task.id)}`);
+      task = tr.body.task;
+      if (task.status === 'done' || task.status === 'error') break;
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    assert.equal(task.status, 'done');
+    assert.equal(task.result.removed, 'custom.marketdemo');
     assert.equal(fs.existsSync(target), false);
     res = await call('/api/market?refresh=1');
     assert.equal(res.body.plugins.some((p) => p.id === 'custom.marketdemo'), false);

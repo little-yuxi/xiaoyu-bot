@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import {
   PROJECT_ROOT,
@@ -29,6 +31,18 @@ import { checkForUpdate } from './update.mjs';
 import { UpdateService } from './update-service.mjs';
 import { createNapcatManager } from './napcat.mjs';
 import { createAssetPackManager, GAME_PLUGIN_IDS, gamePluginsFor } from './asset-packs.mjs';
+import { createTaskCenter } from './task-center.mjs';
+import { createEventHub } from './event-hub.mjs';
+import { createSystemInfo } from './system-info.mjs';
+import {
+  backupsDirFor,
+  listBackups,
+  resolveBackupFile,
+  createBackup,
+  restoreBackup,
+  BACKUP_NAME_RE,
+  MAX_BACKUP_UPLOAD_BYTES,
+} from './backup.mjs';
 import {
   configureCardArt,
   cardArtState,
@@ -157,6 +171,29 @@ function readBody(req, limit = 1_000_000) {
   });
 }
 
+async function writeUploadToFile(req, dest, limit = MAX_BACKUP_UPLOAD_BYTES) {
+  let size = 0;
+  const limiter = new Transform({
+    transform(chunk, encoding, callback) {
+      size += chunk.length;
+      if (size > limit) {
+        const err = new Error('上传文件过大');
+        err.statusCode = 413;
+        callback(err);
+        return;
+      }
+      callback(null, chunk);
+    },
+  });
+  try {
+    await pipeline(req, limiter, fs.createWriteStream(dest, { mode: 0o600 }));
+  } catch (err) {
+    try { fs.rmSync(dest, { force: true }); } catch {}
+    throw err;
+  }
+  return size;
+}
+
 function send(res, status, body, headers = {}) {
   const h = {
     'Content-Type': 'text/plain; charset=utf-8',
@@ -264,6 +301,7 @@ export async function createApp({
   home,
   marketOptions = {},
   autoCommonPack = true,
+  backupsDir: customBackupsDir,
 } = {}) {
   const resolvedConfigPath = configPath || defaultConfigPath(env);
   const config = loadConfig({ configPath: resolvedConfigPath, env });
@@ -312,9 +350,18 @@ export async function createApp({
   const startedAt = Date.now();
   const daily = { date: localDayKey(), received: 0, denied: 0, failed: 0 };
   const version = readPackageVersion(root);
+  const eventHub = createEventHub({ logger: typeof log.child === 'function' ? log.child('events') : log });
+  const taskCenter = createTaskCenter({
+    logger: typeof log.child === 'function' ? log.child('tasks') : log,
+    onChange: (task) => eventHub.publish('task', task),
+  });
+  logBuffer.subscribe((entry) => eventHub.publish('log', entry));
   const managedHome = (home || env.XIAOYU_BOT_HOME) ? path.resolve(home || env.XIAOYU_BOT_HOME) : '';
   const storage = new Storage(resolvedDataDir);
-  const scheduler = new Scheduler({ logger: log });
+  const scheduler = new Scheduler({
+    logger: log,
+    onChange: (event) => eventHub.publish('job', event),
+  });
   const sessions = new Map();
   const sessionFile = path.join(resolvedDataDir, 'sessions.json');
   const sessionStoreKey = (sid) => crypto.createHash('sha256').update(String(sid || '')).digest('hex');
@@ -356,19 +403,87 @@ export async function createApp({
         }
       })
       : null);
+  const supervisedMode = supervised ?? (env.XIAOYU_BOT_SUPERVISED === '1');
   const updateService = new UpdateService({
     dataDir: resolvedDataDir,
     installDir: managedHome,
     manifestUrl: config.update.manifestUrl,
     currentVersion: version,
-    supervised: supervised ?? (env.XIAOYU_BOT_SUPERVISED === '1'),
+    supervised: supervisedMode,
     notify: updateNotify,
     logger: typeof log.child === 'function' ? log.child('update') : log,
   });
+  const canAutoRestart = Boolean(supervisedMode && updateNotify && managedHome);
+  function scheduleSupervisorRestart(reason = 'restore') {
+    if (!canAutoRestart) return false;
+    const requestId = `restart-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
+    setTimeout(() => {
+      Promise.resolve(updateNotify({ type: 'xiaoyu-bot:restart-request', action: reason, requestId }))
+        .catch((err) => log.warn('通知看护进程重启失败:', err.message));
+    }, 1200).unref?.();
+    return true;
+  }
   let manager;
   let market;
   const resolvedPluginsDir = pluginsDir || path.resolve(root, config.plugins.dir || 'plugins');
   const resolvedMarketDir = path.join(resolvedDataDir, 'plugin-market');
+  const resolvedBackupsDir = customBackupsDir ? path.resolve(customBackupsDir) : backupsDirFor(resolvedDataDir);
+  const systemInfo = createSystemInfo({
+    version,
+    dataDir: resolvedDataDir,
+    configPath: resolvedConfigPath,
+    root,
+    pluginsDir: resolvedPluginsDir,
+    marketDir: resolvedMarketDir,
+    backupsDir: resolvedBackupsDir,
+    startedAt,
+  });
+  function startBackupTask(includeGameAssets = true) {
+    return taskCenter.create({
+      type: 'backup',
+      title: '创建数据备份',
+      queue: 'maintenance',
+      run: ({ progress }) => createBackup({
+        dataDir: resolvedDataDir,
+        configPath: resolvedConfigPath,
+        backupsDir: resolvedBackupsDir,
+        appVersion: version,
+        includeGameAssets,
+        onProgress: (percent, message) => progress(percent, message),
+      }),
+    });
+  }
+  function startRestoreTask(archivePath, label, cleanupPath = '') {
+    return taskCenter.create({
+      type: 'backup-restore',
+      title: `恢复备份 ${label}`,
+      queue: 'maintenance',
+      run: async ({ progress }) => {
+        try {
+          const result = await restoreBackup({
+            archivePath,
+            dataDir: resolvedDataDir,
+            configPath: resolvedConfigPath,
+            backupsDir: resolvedBackupsDir,
+            onProgress: (percent, message) => progress(percent, message),
+          });
+          const restart = { required: true, requested: false, hint: '' };
+          if (scheduleSupervisorRestart('restore')) {
+            restart.requested = true;
+            restart.hint = '已通知看护进程重启，稍候会自动恢复服务。';
+          } else {
+            restart.hint = '当前不是看护进程托管模式，请手动重启小鱼机器人，让恢复的数据生效。';
+          }
+          log.warn(`已从备份恢复数据（${label}），${restart.requested ? '正在通知看护进程重启' : '需要手动重启'}`);
+          return { ...result, restart };
+        } finally {
+          if (cleanupPath) {
+            try { fs.rmSync(cleanupPath, { force: true }); } catch {}
+          }
+        }
+      },
+    });
+  }
   const gameAssets = createAssetPackManager({
     root,
     pluginsDir: resolvedPluginsDir,
@@ -392,6 +507,10 @@ export async function createApp({
     config,
     storage,
     scheduler,
+    taskCenter,
+    eventHub,
+    systemInfo,
+    backupsDir: resolvedBackupsDir,
     adapter,
     logger: log,
     version,
@@ -843,6 +962,77 @@ export async function createApp({
       }
       if (!requireAuth(req, res)) return;
 
+      if (pathname === '/api/meta' && method === 'GET') {
+        return sendJson(res, 200, {
+          ok: true,
+          name: 'xiaoyu-bot',
+          version,
+          consoleApi: 1,
+          capabilities: {
+            sseEvents: true,
+            tasks: true,
+            marketAsync: true,
+            marketProgress: true,
+            marketMetadata: true,
+            pluginConfig: true,
+            jobsList: true,
+            jobsTrigger: true,
+            systemInfo: true,
+            backupRestore: true,
+            backupDownload: true,
+            supervisorRestart: canAutoRestart,
+          },
+          endpoints: {
+            events: '/api/events',
+            tasks: '/api/tasks',
+            market: '/api/market',
+            jobs: '/api/jobs',
+            system: '/api/system',
+            backups: '/api/backups',
+          },
+        });
+      }
+      if (pathname === '/api/events' && method === 'GET') {
+        eventHub.attach(req, res);
+        eventHub.send('ready', { ok: true, version, time: new Date().toISOString() });
+        return;
+      }
+      if (pathname === '/api/system' && method === 'GET') {
+        const snapshot = await systemInfo.snapshot({ refresh: url.searchParams.get('refresh') === '1' });
+        const plugins = manager.listPlugins();
+        return sendJson(res, 200, {
+          ...snapshot,
+          plugins: { total: plugins.length, enabled: plugins.filter((p) => p.enabled).length },
+          commands: manager.listCommands().length,
+          jobs: scheduler.list().length,
+          tasks: taskCenter.list({ limit: 1 }).total,
+          events: eventHub.size,
+          update: updateService.getStatus(),
+        });
+      }
+      if (pathname === '/api/tasks' && method === 'GET') {
+        return sendJson(res, 200, { ok: true, ...taskCenter.list({ limit: url.searchParams.get('limit') }) });
+      }
+      const taskMatch = pathname.match(/^\/api\/tasks\/([^/]+)$/);
+      if (taskMatch && method === 'GET') {
+        const task = taskCenter.get(decodeURIComponent(taskMatch[1]));
+        if (!task) return sendJson(res, 404, { ok: false, error: '任务不存在' });
+        return sendJson(res, 200, { ok: true, task });
+      }
+      if (pathname === '/api/jobs' && method === 'GET') {
+        return sendJson(res, 200, { ok: true, jobs: scheduler.list() });
+      }
+      const jobTrigger = pathname.match(/^\/api\/jobs\/(.+)\/trigger$/);
+      if (jobTrigger && method === 'POST') {
+        if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+        try {
+          const { job, completed } = scheduler.trigger(decodeURIComponent(jobTrigger[1]));
+          Promise.resolve(completed).catch((err) => log.warn('手动触发 job 失败:', err.message));
+          return sendJson(res, 202, { ok: true, job });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
       if (pathname === '/api/state' && method === 'GET') return sendJson(res, 200, apiState());
       if (pathname === '/api/logs' && method === 'GET') {
         return sendJson(res, 200, {
@@ -869,7 +1059,17 @@ export async function createApp({
           const body = await readBody(req);
           const name = String(body?.name || '').trim();
           if (!name) return sendJson(res, 400, { ok: false, error: '缺少插件包名 name' });
-          const result = await market.install(name, { confirm: body?.confirm === true });
+          const options = { confirm: body?.confirm === true };
+          if (body?.async === true) {
+            const task = taskCenter.create({
+              type: 'market-install',
+              title: `安装插件 ${name}`,
+              queue: 'maintenance',
+              run: ({ progress }) => market.install(name, { ...options, onProgress: (p, m) => progress(p, m) }),
+            });
+            return sendJson(res, 202, { ok: true, task });
+          }
+          const result = await market.install(name, options);
           return sendJson(res, 200, { ok: true, ...result });
         } catch (err) {
           return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
@@ -880,6 +1080,15 @@ export async function createApp({
           const body = await readBody(req);
           const id = String(body?.id || '').trim();
           if (!id) return sendJson(res, 400, { ok: false, error: '缺少插件 id' });
+          if (body?.async === true) {
+            const task = taskCenter.create({
+              type: 'market-update',
+              title: `更新插件 ${id}`,
+              queue: 'maintenance',
+              run: ({ progress }) => market.update(id, { onProgress: (p, m) => progress(p, m) }),
+            });
+            return sendJson(res, 202, { ok: true, task });
+          }
           const result = await market.update(id);
           return sendJson(res, 200, { ok: true, ...result });
         } catch (err) {
@@ -891,6 +1100,15 @@ export async function createApp({
           const body = await readBody(req);
           const id = String(body?.id || '').trim();
           if (!id) return sendJson(res, 400, { ok: false, error: '缺少插件 id' });
+          if (body?.async === true) {
+            const task = taskCenter.create({
+              type: 'market-uninstall',
+              title: `卸载插件 ${id}`,
+              queue: 'maintenance',
+              run: ({ progress }) => market.uninstall(id, { onProgress: (p, m) => progress(p, m) }),
+            });
+            return sendJson(res, 202, { ok: true, task });
+          }
           const result = await market.uninstall(id);
           return sendJson(res, 200, { ok: true, ...result });
         } catch (err) {
@@ -1056,6 +1274,29 @@ export async function createApp({
         }
       }
 
+      const pluginConfig = pathname.match(/^\/api\/plugins\/([^/]+)\/config$/);
+      if (pluginConfig && (method === 'GET' || method === 'POST')) {
+        const id = decodeURIComponent(pluginConfig[1]);
+        try {
+          if (method === 'GET') {
+            const configData = manager.getPluginConfig(id);
+            const defaults = manager.manifests.get(id)?.manifest?.configDefaults || {};
+            return sendJson(res, 200, { ok: true, id, config: configData, defaults });
+          }
+          if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+          const body = await readBody(req, 256 * 1024);
+          if (!body?.config || typeof body.config !== 'object' || Array.isArray(body.config)) {
+            return sendJson(res, 400, { ok: false, error: '请求体需要 config 对象' });
+          }
+          const saved = manager.setPluginConfig(id, body.config);
+          const reload = body.reload !== false;
+          if (reload) await manager.reloadPlugins([id]);
+          return sendJson(res, 200, { ok: true, id, config: saved, reloaded: reload });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+
       if (pathname === '/api/settings' && method === 'POST') {
         const body = await readBody(req);
         if (body.brand && typeof body.brand === 'object') {
@@ -1167,6 +1408,80 @@ export async function createApp({
         }
       }
 
+      if (pathname === '/api/backups' && method === 'GET') {
+        return sendJson(res, 200, {
+          ok: true,
+          backups: listBackups(resolvedBackupsDir),
+          limits: { maxUploadBytes: MAX_BACKUP_UPLOAD_BYTES },
+          autoRestart: canAutoRestart,
+        });
+      }
+      if (pathname === '/api/backups/create' && method === 'POST') {
+        if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+        if (updateService.getStatus().active) {
+          return sendJson(res, 409, { ok: false, error: '有更新任务正在进行，请稍后再备份' });
+        }
+        try {
+          const body = await readBody(req, 64 * 1024);
+          const task = startBackupTask(body?.includeGameAssets !== false);
+          return sendJson(res, 202, { ok: true, task });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/backups/download' && method === 'GET') {
+        try {
+          const file = resolveBackupFile(resolvedBackupsDir, url.searchParams.get('name'));
+          const stat = fs.statSync(file);
+          res.writeHead(200, {
+            'Content-Type': 'application/gzip',
+            'Content-Length': stat.size,
+            'Content-Disposition': `attachment; filename="${path.basename(file)}"`,
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+          });
+          fs.createReadStream(file).on('error', (err) => {
+            log.warn('读取备份文件失败:', err.message);
+            res.destroy();
+          }).pipe(res);
+          return;
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+      if (pathname === '/api/backups/restore' && method === 'POST') {
+        if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+        if (updateService.getStatus().active) {
+          return sendJson(res, 409, { ok: false, error: '有更新任务正在进行，请稍后恢复备份' });
+        }
+        const contentType = String(req.headers['content-type'] || '').toLowerCase();
+        if (contentType.includes('application/json')) {
+          try {
+            const body = await readBody(req, 64 * 1024);
+            const label = String(body?.name || '').trim();
+            const archivePath = resolveBackupFile(resolvedBackupsDir, label);
+            const task = startRestoreTask(archivePath, label);
+            return sendJson(res, 202, { ok: true, task });
+          } catch (err) {
+            return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+          }
+        }
+        const uploadName = `upload-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}.tar.gz`;
+        fs.mkdirSync(resolvedBackupsDir, { recursive: true });
+        const uploaded = path.join(resolvedBackupsDir, uploadName);
+        try {
+          const size = await writeUploadToFile(req, uploaded, MAX_BACKUP_UPLOAD_BYTES);
+          if (!size) {
+            try { fs.rmSync(uploaded, { force: true }); } catch {}
+            return sendJson(res, 400, { ok: false, error: '上传文件为空' });
+          }
+          const task = startRestoreTask(uploaded, uploadName, uploaded);
+          return sendJson(res, 202, { ok: true, task });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+
       const pluginApi = pathname.match(/^\/api\/plugins\/([^/]+)(\/.*)$/);
       if (pluginApi) {
         const pluginId = pluginApi[1];
@@ -1252,6 +1567,7 @@ export async function createApp({
       scheduler.stopAll();
       await adapter.stop();
       try { await napcat.close(); } catch {}
+      try { eventHub.close(); } catch {}
       await new Promise((resolve) => server.close(() => resolve()));
     },
   };

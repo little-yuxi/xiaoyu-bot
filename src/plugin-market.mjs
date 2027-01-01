@@ -282,6 +282,9 @@ export class PluginMarket {
           homepage: vdoc.homepage,
           repository: vdoc.repository,
           registry,
+          size: Number(vdoc.dist?.unpackedSize) || 0,
+          fileCount: Number(vdoc.dist?.fileCount) || 0,
+          updatedAt: doc?.modified || '',
         };
         this.latestCache.set(name, { at: Date.now(), data });
         return data;
@@ -306,7 +309,11 @@ export class PluginMarket {
     return buffer.length;
   }
 
-  async preparePackage(name, { latest, refresh = false } = {}) {
+  async preparePackage(name, { latest, refresh = false, onProgress } = {}) {
+    const report = (percent, message) => {
+      try { onProgress?.(percent, message); } catch {}
+    };
+    report(5, '查询 npm 元数据…');
     this.ensureLayout();
     const meta = latest || await this.fetchLatest(name, { refresh });
     const extraDeps = Object.keys(meta.dependencies || {}).filter((dep) => dep !== PLUGIN_SDK_PACKAGE);
@@ -319,13 +326,16 @@ export class PluginMarket {
     };
     try {
       const tarball = path.join(tmpRoot, 'package.tgz');
+      report(20, `下载 ${name}@${meta.version}…`);
       const tarBytes = await this.downloadTarball(meta.dist, tarball);
+      report(45, '解压插件包…');
       const extractDir = path.join(tmpRoot, 'extract');
       fs.mkdirSync(extractDir, { recursive: true });
       await extractTarGz(tarball, extractDir);
       let rootDir = path.join(extractDir, 'package');
       if (!fs.existsSync(path.join(rootDir, 'package.json'))) rootDir = extractDir;
       if (!fs.existsSync(path.join(rootDir, 'package.json'))) throw marketError('插件包缺少 package.json');
+      report(60, '校验插件包…');
       const { files, bytes } = scanExtractedTree(rootDir);
       let pkg;
       try { pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')); } catch { throw marketError('插件包 package.json 解析失败'); }
@@ -369,6 +379,7 @@ export class PluginMarket {
         files,
         bytes,
       };
+      report(70, '插件包检查完成');
       return { plan, rootDir, tmpRoot, cleanup };
     } catch (err) {
       cleanup();
@@ -424,21 +435,27 @@ export class PluginMarket {
     });
   }
 
-  async list({ refresh = false } = {}) {
+  async list({ refresh = false, onProgress } = {}) {
+    const report = (percent, message) => {
+      try { onProgress?.(percent, message); } catch {}
+    };
     this.ensureLayout();
     if (refresh) {
       this.searchCache = null;
       this.latestCache.clear();
     }
+    report(5, '刷新插件市场…');
     const installed = this.installedItems();
     const installedNames = new Set(installed.map((x) => x.packageName).filter(Boolean));
     let registryError = '';
     let registry = '';
     let available = [];
+    const searchedMeta = new Map();
     try {
       const found = await this.searchPackages({ refresh });
       registry = found.registry;
       for (const pkg of found.items) {
+        searchedMeta.set(pkg.name, pkg);
         if (installedNames.has(pkg.name)) continue;
         if (pkg.name === PLUGIN_SDK_PACKAGE) continue;
         available.push({
@@ -464,15 +481,32 @@ export class PluginMarket {
           updateAvailable: false,
           canUninstall: false,
           canUpdate: false,
+          downloads: Number(pkg.downloads?.monthly) || 0,
+          downloadsWeekly: Number(pkg.downloads?.weekly) || 0,
+          publishedAt: pkg.date || '',
+          updatedAt: pkg.updated || pkg.date || '',
+          size: 0,
+          fileCount: 0,
         });
       }
     } catch (err) {
       registryError = err.message;
     }
+    report(30, '查询已安装插件更新…');
     for (const item of installed) {
+      const searchItem = searchedMeta.get(item.packageName);
+      if (searchItem) {
+        item.downloads = Number(searchItem.downloads?.monthly) || 0;
+        item.downloadsWeekly = Number(searchItem.downloads?.weekly) || 0;
+        item.publishedAt = searchItem.date || item.publishedAt || '';
+        item.updatedAt = searchItem.updated || searchItem.date || item.updatedAt || '';
+      }
       if (item.source !== 'market' || !item.packageName) continue;
       try {
         const latest = await this.fetchLatest(item.packageName, { refresh });
+        item.size = latest.size || item.size || 0;
+        item.fileCount = latest.fileCount || item.fileCount || 0;
+        if (!item.updatedAt) item.updatedAt = latest.updatedAt || '';
         if (compareVersions(latest.version, item.version) > 0) {
           item.latestVersion = latest.version;
           item.updateAvailable = true;
@@ -481,11 +515,36 @@ export class PluginMarket {
         if (!registryError) registryError = err.message;
       }
     }
+    // 可安装插件的体积等元数据来自 npm 元数据；小批量并发拉取，失败不影响市场列表。
+    if (available.length) {
+      report(55, '查询可安装插件详情…');
+      const concurrency = 6;
+      for (let i = 0; i < available.length; i += concurrency) {
+        const batch = available.slice(i, i + concurrency);
+        await Promise.all(batch.map(async (item) => {
+          try {
+            const latest = await this.fetchLatest(item.packageName, { refresh });
+            item.size = latest.size || 0;
+            item.fileCount = latest.fileCount || 0;
+            if (!item.publishedAt) item.publishedAt = latest.updatedAt || '';
+            if (!item.updatedAt) item.updatedAt = latest.updatedAt || '';
+            if (!item.description && latest.description) item.description = latest.description;
+          } catch {}
+        }));
+        report(55 + Math.round(((i + batch.length) / available.length) * 30), '查询可安装插件详情…');
+      }
+    }
+    report(100, '插件市场刷新完成');
     return { categories: [...PLUGIN_CATEGORIES], plugins: [...installed, ...available], registry, registryError, refreshAt: Date.now() };
   }
 
-  async install(name, { confirm = false, reload = true, keepDisabled = false } = {}) {
-    const prep = await this.preparePackage(name);
+  async install(name, { confirm = false, reload = true, keepDisabled = false, onProgress } = {}) {
+    const report = (percent, message) => {
+      try { onProgress?.(percent, message); } catch {}
+    };
+    const prep = await this.preparePackage(name, {
+      onProgress: (percent, message) => report(Math.round(percent * 0.7), message),
+    });
     try {
       const installed = this.installedItems();
       const conflict = installed.find((x) => x.id === prep.plan.id || (x.packageName && x.packageName === prep.plan.name));
@@ -499,6 +558,7 @@ export class PluginMarket {
       }
       if (!confirm) return { needsConfirm: true, plan: prep.plan };
       const target = path.join(this.pluginsDir, safeId(name));
+      report(74, '写入插件目录…');
       fs.rmSync(target, { recursive: true, force: true });
       fs.renameSync(prep.rootDir, target);
       let moved = true;
@@ -509,7 +569,9 @@ export class PluginMarket {
         if (!keepDisabled) disabled.delete(prep.plan.id);
         this.config.plugins.disabled = [...disabled];
         this.host.persistConfig();
+        report(86, '加载插件…');
         if (reload) await this.host.reloadPlugins([prep.plan.id]);
+        report(100, '插件安装完成');
         const plugin = this.installedItems().find((x) => x.id === prep.plan.id);
         return { installed: true, plugin };
       } catch (err) {
@@ -524,7 +586,10 @@ export class PluginMarket {
     }
   }
 
-  async update(id) {
+  async update(id, { onProgress } = {}) {
+    const report = (percent, message) => {
+      try { onProgress?.(percent, message); } catch {}
+    };
     const info = this.host.manifests.get(id);
     if (!info) throw marketError(`插件不存在：${id}`);
     if (this.host.pluginSource(info.dir) !== 'market') throw marketError('只有从插件市场安装的插件才能在线更新；内置插件随本体更新，本地插件请手动替换');
@@ -532,19 +597,26 @@ export class PluginMarket {
     if (!pkg?.name) throw marketError('插件目录缺少 package.json，无法更新');
     const latest = await this.fetchLatest(pkg.name, { refresh: true });
     if (compareVersions(latest.version, info.manifest.version) <= 0) throw marketError(`已经是最高版本 v${info.manifest.version} 啦`);
-    const prep = await this.preparePackage(pkg.name, { latest });
+    report(5, `准备更新 ${id}…`);
+    const prep = await this.preparePackage(pkg.name, {
+      latest,
+      onProgress: (percent, message) => report(Math.round(percent * 0.7), message),
+    });
     if (prep.plan.id !== id) throw marketError('新版本插件 id 发生变化，已取消更新');
     const target = path.resolve(info.dir);
     resolveWithin(this.pluginsDir, path.relative(this.pluginsDir, target));
     const backup = path.join(this.tmpDir, `backup-${safeId(id)}-${Date.now()}`);
+    report(74, '替换插件文件…');
     await this.host.unloadPlugin(id);
     fs.renameSync(target, backup);
     try {
       fs.renameSync(prep.rootDir, target);
       this.host.scan();
       if (!this.host.manifests.has(id)) throw marketError('更新后无法识别插件清单', 500);
+      report(86, '加载新版本插件…');
       await this.host.reloadPlugins([id]);
       try { fs.rmSync(backup, { recursive: true, force: true }); } catch {}
+      report(100, '插件更新完成');
       const plugin = this.installedItems().find((x) => x.id === id);
       return { updated: true, plugin };
     } catch (err) {
@@ -557,16 +629,22 @@ export class PluginMarket {
     }
   }
 
-  async uninstall(id) {
+  async uninstall(id, { onProgress } = {}) {
+    const report = (percent, message) => {
+      try { onProgress?.(percent, message); } catch {}
+    };
     const info = this.host.manifests.get(id);
     if (!info) throw marketError(`插件不存在：${id}`);
     if (this.host.pluginSource(info.dir) !== 'market') throw marketError('只能卸载插件市场安装的插件；内置插件随本体，本地插件请删 plugins/<目录>');
     const target = path.resolve(info.dir);
     resolveWithin(this.pluginsDir, path.relative(this.pluginsDir, target));
+    report(20, '卸载插件…');
     await this.host.forgetPlugin(id);
     this.config.plugins.disabled = (this.config.plugins.disabled || []).filter((x) => x !== id);
     this.host.persistConfig();
+    report(70, '删除插件文件…');
     fs.rmSync(target, { recursive: true, force: true });
+    report(100, '插件已卸载');
     return { removed: id };
   }
 }

@@ -2,6 +2,27 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.8.0（2027-01-01）
+
+### 新增（为控制台前端独立拆分准备的接口，详见 `docs/CONSOLE_API.md`）
+
+- `GET /api/meta`：控制台 API 版本与能力清单（`capabilities` / `endpoints`），前端用能力检测代替版本判断。
+- `GET /api/events`：SSE 事件流，推送 `task`（任务进度）、`log`、`job`（定时任务状态）与 `ready` 事件，带心跳和重连提示。
+- 统一后台任务中心：`GET /api/tasks`、`GET /api/tasks/:id`；插件安装 / 更新 / 卸载支持 `async: true` 走后台队列并上报进度（同步调用保持兼容）。
+- 插件市场元数据新增 `downloads`、`downloadsWeekly`、`publishedAt`、`updatedAt`、`size`、`fileCount`。
+- 插件配置通用读写：`GET/POST /api/plugins/:id/config`，按 `plugin.json` 的 `configDefaults` 校验键与类型，保存后默认重载插件；改回默认值的键自动从配置中移除。
+- 定时任务：`GET /api/jobs`（下次运行时间、上次结果、触发方式、次数）、`POST /api/jobs/:id/trigger` 手动触发；另修复远离当前时间的 cron 任务因 `setTimeout` 溢出而反复空跑的问题。
+- 系统信息：`GET /api/system`（版本、运行时长、内存、目录体积、磁盘、插件 / 指令 / 任务 / 连接计数，目录体积缓存 15 秒）。
+- 备份与恢复：`GET /api/backups`、`POST /api/backups/create`（可选跳过游戏素材包）、`GET /api/backups/download`、`POST /api/backups/restore`（恢复已有备份或流式上传备份，看护模式下自动重启，DSH 模式需手动重载插件）。
+
+### 文档
+
+- 新增 [控制台 API](docs/CONSOLE_API.md) 文档，列出全部 `/api/*` 接口、SSE 事件与前端拆分注意事项。
+
+### 验证
+
+- 主仓 `npm test` 117 项通过（新增 `tests/api-0.8.test.mjs` 4 项与插件市场元数据断言）；`check:secrets` 通过。
+
 ## 0.7.3（2027-01-01）
 
 ### 变更

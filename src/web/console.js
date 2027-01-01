@@ -46,9 +46,22 @@ let updateChecked = null;
 let logEntries = [];
 let logSince = 0;
 let logLevel = 'debug';
+let logSource = 'all';
 let logPaused = false;
 let logLoading = false;
 let logLoaded = false;
+const LOG_SOURCE_META = {
+  bot: { label: '小鱼', icon: '/console/icons/fanfan/cat-robot.svg' },
+  napcat: { label: 'NapCat', icon: '/console/icons/fanfan/cat-bell.svg' },
+  plugin: { label: '插件', icon: '/console/icons/fanfan/cat-puzzle.svg' },
+  message: { label: '消息', icon: '/console/icons/fanfan/cat-chat.svg' },
+};
+const LOG_LEVEL_META = {
+  debug: { label: '调试', icon: '/console/icons/fanfan/cat-notebook.svg' },
+  info: { label: '信息', icon: '/console/icons/fanfan/cat-face.svg' },
+  warn: { label: '注意', icon: '/console/icons/fanfan/warning.svg' },
+  error: { label: '出错', icon: '/console/icons/fanfan/error.svg' },
+};
 let updateNotice = null;
 let updatePollTimer = null;
 let updatePollFails = 0;
@@ -1980,20 +1993,40 @@ function fmtLogTime(iso) {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+function fmtLogText(message) {
+  return String(message ?? '').replace(/^\[(?:message|napcat|plugin:[^\]]+)\]\s*/, '');
+}
+
 function renderLogs() {
   const list = $('#logList');
   if (!list) return;
   const stick = list.scrollTop + list.clientHeight >= list.scrollHeight - 48;
-  if (!logEntries.length) {
-    list.innerHTML = '<div class="empty">还没有日志。</div>';
+  const visible = logEntries.filter((entry) => logSource === 'all' || (entry.source || 'bot') === logSource);
+  if (!visible.length) {
+    const emptyText = logEntries.length ? '这个来源还没有日志。' : '还没有日志。';
+    list.innerHTML = `<div class="log-empty"><img src="/console/icons/fanfan/cat-sleep.svg" alt="" width="46" height="46"><span>${emptyText}</span></div>`;
   } else {
-    list.innerHTML = logEntries.map((entry) => `<div class="log-line ${html(entry.level)}"><span class="log-time">${html(fmtLogTime(entry.time))}</span><span class="log-level">${html(String(entry.level || 'info').toUpperCase())}</span><span class="log-text">${html(entry.message)}</span></div>`).join('');
+    list.innerHTML = visible.map((entry) => {
+      const source = LOG_SOURCE_META[entry.source] ? entry.source : 'bot';
+      const level = LOG_LEVEL_META[entry.level] ? entry.level : 'info';
+      const sourceMeta = LOG_SOURCE_META[source];
+      const levelMeta = LOG_LEVEL_META[level];
+      return `<div class="log-line ${level}" data-source="${source}">`
+        + '<div class="log-line-head">'
+        + `<span class="log-badge src-${source}"><img src="${sourceMeta.icon}" alt="" width="14" height="14">${sourceMeta.label}</span>`
+        + `<span class="log-level"><img src="${levelMeta.icon}" alt="" width="13" height="13">${levelMeta.label}</span>`
+        + `<span class="log-time">${html(fmtLogTime(entry.time))}</span>`
+        + '</div>'
+        + `<div class="log-text">${html(fmtLogText(entry.message))}</div>`
+        + '</div>';
+    }).join('');
   }
   if (stick) list.scrollTop = list.scrollHeight;
   const meta = $('#logMeta');
   if (meta) {
     const levelText = logLevel === 'debug' ? '全部' : `${logLevel} 及以上`;
-    meta.textContent = `显示 ${logEntries.length} 条 · 级别：${levelText} · 最近 500 条在内存里${logPaused ? ' · 已暂停' : ''}`;
+    const sourceText = logSource === 'all' ? '全部来源' : LOG_SOURCE_META[logSource].label;
+    meta.textContent = `显示 ${visible.length} 条 · 来源：${sourceText} · 级别：${levelText} · 内存保留 500 条，文件最多 7 天${logPaused ? ' · 已暂停' : ''}`;
   }
 }
 
@@ -2008,6 +2041,7 @@ async function fetchLogs({ reset = false } = {}) {
     const params = new URLSearchParams();
     params.set('since', String(logSince));
     params.set('level', logLevel);
+    if (logSource !== 'all') params.set('source', logSource);
     params.set('limit', reset ? '500' : '200');
     const data = await api(`/api/logs?${params.toString()}`);
     const incoming = Array.isArray(data.entries) ? data.entries : [];
@@ -2027,13 +2061,26 @@ async function fetchLogs({ reset = false } = {}) {
 function bindLogEvents() {
   const levelSelect = $('#logLevel');
   if (!levelSelect) return;
+  for (const button of document.querySelectorAll('#logSources .log-source')) {
+    button.addEventListener('click', () => {
+      const next = button.dataset.logSource || 'all';
+      if (next === logSource) return;
+      logSource = next;
+      for (const item of document.querySelectorAll('#logSources .log-source')) {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+      fetchLogs({ reset: true });
+    });
+  }
   levelSelect.addEventListener('change', () => {
     logLevel = levelSelect.value;
     fetchLogs({ reset: true });
   });
   $('#logPauseBtn').addEventListener('click', () => {
     logPaused = !logPaused;
-    $('#logPauseBtn').textContent = logPaused ? '继续' : '暂停';
+    $('#logPauseLabel').textContent = logPaused ? '继续' : '暂停';
     if (!logPaused) fetchLogs();
     renderLogs();
   });

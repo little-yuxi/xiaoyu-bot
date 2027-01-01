@@ -581,11 +581,18 @@ export class PluginHost {
         this.logger.debug?.(`忽略主人指令 ${name}（非主人或非私聊）`);
         return { ok: true, handled: false };
       }
+      const startedAt = Date.now();
       try {
-        const text = await this.runOwnerCommand(name, args, message);
-        if (text) await this.adapter.sendMessage(message, text);
+        const output = await this.runOwnerCommand(name, args, message);
+        let replied = 0;
+        if (output) {
+          await this.adapter.sendMessage(message, output);
+          replied = 1;
+        }
+        this.logger.info(`指令 ${prefix}${name} 命中本体 · ${replied ? '回复成功' : '处理成功（无回复）'} · 耗时 ${Date.now() - startedAt}ms`);
         return { ok: true, handled: true, command: name, pluginId: 'core' };
       } catch (err) {
+        this.logger.error(`指令 ${prefix}${name} 命中本体 · 回复失败 · 耗时 ${Date.now() - startedAt}ms · ${err.message}`);
         this.logger.error(`主人指令 ${name} 执行失败:`, err.stack || err);
         return { ok: false, handled: true, command: name, pluginId: 'core', error: err.message };
       }
@@ -601,13 +608,22 @@ export class PluginHost {
       this.logger.debug?.(`指令 ${cmd.name} 需要主人权限，忽略该消息`);
       return { ok: true, handled: false, denied: true };
     }
+    let replyCount = 0;
+    const pluginLog = typeof this.logger.child === 'function' ? this.logger.child(`plugin:${cmd.pluginId}`) : this.logger;
     const helpers = {
-      reply: (out) => this.adapter.sendMessage(message, String(out)),
-      sendImage: (image) => this.adapter.sendImage ? this.adapter.sendImage(message, image) : this.adapter.sendMessage(message, `[图片：${image?.filename || 'image'}]`),
+      reply: (out) => {
+        replyCount += 1;
+        return this.adapter.sendMessage(message, String(out));
+      },
+      sendImage: (image) => {
+        replyCount += 1;
+        return this.adapter.sendImage ? this.adapter.sendImage(message, image) : this.adapter.sendMessage(message, `[图片：${image?.filename || 'image'}]`);
+      },
       listCommands: () => this.listCommands(),
       listPlugins: () => this.listPlugins().filter((p) => p.enabled),
       isOwner: fromOwner,
     };
+    const startedAt = Date.now();
     try {
       const result = await cmd.handler(message, args, helpers);
       if (typeof result === 'string' && result.trim()) await helpers.reply(result);
@@ -615,8 +631,10 @@ export class PluginHost {
         if (typeof result.text === 'string' && result.text.trim()) await helpers.reply(result.text);
         if (result.image) await helpers.sendImage(result.image);
       }
+      pluginLog.info(`指令 ${prefix}${name} 命中插件 ${cmd.pluginId} · ${replyCount ? `回复成功（${replyCount} 条）` : '处理成功（无回复）'} · 耗时 ${Date.now() - startedAt}ms`);
       return { ok: true, handled: true, command: cmd.name, pluginId: cmd.pluginId };
     } catch (err) {
+      pluginLog.error(`指令 ${prefix}${name} 命中插件 ${cmd.pluginId} · 回复失败 · 耗时 ${Date.now() - startedAt}ms · ${err.message}`);
       this.logger.error(`插件 ${cmd.pluginId} 的指令 ${cmd.name} 执行失败:`, err.stack || err);
       if (err?.code === 'ENOENT' && this.assetPacks) {
         try {

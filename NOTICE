@@ -6,6 +6,7 @@ Copyright 2026 XiaoyuBot contributors
 第三方授权说明：
 - ZZZ-Plugin（https://github.com/ZZZure/ZZZ-Plugin）：AGPL-3.0-only；`xiaoyu-bot-plugin-miyou` 仓库 `lib/miyoushe/zzz-artis.mjs`、`lib/miyoushe/zzz-profile-meta.mjs` 的绝区零评分规则与派生数据参考其 `resources/map/EquipScore.json`，故 `xiaoyubot.miyou` 插件代码整体按 AGPL-3.0 发布；许可全文在该仓库 `LICENSE-AGPL-3.0.txt`。
 - fanfan-icons（https://github.com/TangfanOVO/fanfan-icons）：MIT License，Copyright (c) 2026 唐幡。若使用其图标，请保留该版权与许可声明。
+- fanfan-icons 用于控制台日志页来源与级别图标（`src/web/icons/fanfan/`，许可原文 `src/web/icons/fanfan/LICENSE.txt`）；其余 fanfan 图标位于 `assets/fanfan-icons/`，许可原文 `assets/FANFAN-LICENSE.txt`。
 - unjs/uqr（https://github.com/unjs/uqr）0.1.3：MIT License；将 `lib/uqr.mjs` 源码副本内置于插件仓库 `packages/plugin-miyou/lib/miyoushe/` 与本仓库 `src/web/`，用于服务端/控制台二维码矩阵编码，许可原文在同目录 `uqr.LICENSE`。
 - Jipok/website-to-apk（https://github.com/Jipok/website-to-apk）：MIT License；`android/` 下的 `webapk.conf`、本地引导页与打包配置基于该项目，用于构建可选的安卓控制台 App；许可原文见 `android/LICENSE.website-to-apk`。
 - html5-qrcode（https://github.com/mebjas/html5-qrcode）2.3.9：Apache License 2.0；安卓控制台 App 的本地引导页使用其未修改的压缩文件做二维码扫描，许可原文见 `android/onboarding/vendor/html5-qrcode.LICENSE`。

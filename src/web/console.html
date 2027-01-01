@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20270101mobile">
+  <link rel="stylesheet" href="/console/console.css?v=20270101logs">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -372,25 +372,41 @@ xiaoyu-bot update rollback</pre>
       </section>
 
       <section class="view" id="view-logs">
-        <div class="section-head">
-          <div>
-            <h2>日志</h2>
-            <p class="muted">服务最近 500 条日志，每 2 秒自动拉取；只保留在内存里，重启后清空。</p>
+        <div class="log-hero">
+          <div class="log-hero-main">
+            <span class="log-hero-icon"><img src="/console/icons/fanfan/cat-chat.svg" alt="" width="30" height="30"></span>
+            <div>
+              <h2>日志小屋</h2>
+              <p class="muted">小鱼、NapCat、插件和消息动静都记在这里；最近 500 条实时更新，同时按天存到电脑上，保留 7 天。</p>
+            </div>
           </div>
-          <div class="log-toolbar">
-            <select id="logLevel" aria-label="日志级别">
-              <option value="debug">全部（debug 及以上）</option>
-              <option value="info">info 及以上</option>
-              <option value="warn">warn 及以上</option>
-              <option value="error">只有 error</option>
-            </select>
-            <button type="button" class="ghost" id="logPauseBtn">暂停</button>
-            <button type="button" class="ghost" id="logRefreshBtn">刷新</button>
-            <button type="button" class="ghost" id="logClearBtn">清空</button>
+          <span class="log-hero-note"><img src="/console/icons/fanfan/cat-notebook.svg" alt="" width="16" height="16">实时日志</span>
+        </div>
+        <div class="log-toolbar">
+          <div class="log-sources" id="logSources" role="tablist" aria-label="日志来源">
+            <button type="button" class="log-source is-active" data-log-source="all" role="tab" aria-selected="true"><img src="/console/icons/fanfan/cat-face.svg" alt="" width="15" height="15">全部</button>
+            <button type="button" class="log-source" data-log-source="bot" role="tab" aria-selected="false"><img src="/console/icons/fanfan/cat-robot.svg" alt="" width="15" height="15">小鱼</button>
+            <button type="button" class="log-source" data-log-source="napcat" role="tab" aria-selected="false"><img src="/console/icons/fanfan/cat-bell.svg" alt="" width="15" height="15">NapCat</button>
+            <button type="button" class="log-source" data-log-source="plugin" role="tab" aria-selected="false"><img src="/console/icons/fanfan/cat-puzzle.svg" alt="" width="15" height="15">插件</button>
+            <button type="button" class="log-source" data-log-source="message" role="tab" aria-selected="false"><img src="/console/icons/fanfan/cat-chat.svg" alt="" width="15" height="15">消息</button>
+          </div>
+          <div class="log-actions">
+            <label class="log-select" for="logLevel"><span>级别</span>
+              <select id="logLevel" aria-label="日志级别">
+                <option value="debug">全部</option>
+                <option value="info">info 及以上</option>
+                <option value="warn">warn 及以上</option>
+                <option value="error">只有 error</option>
+              </select>
+            </label>
+            <button type="button" class="ghost" id="logPauseBtn"><img src="/console/icons/fanfan/pause.svg" alt="" width="14" height="14"><span id="logPauseLabel">暂停</span></button>
+            <button type="button" class="ghost" id="logRefreshBtn"><img src="/console/icons/fanfan/refresh.svg" alt="" width="14" height="14">刷新</button>
+            <button type="button" class="ghost" id="logClearBtn"><img src="/console/icons/fanfan/archive.svg" alt="" width="14" height="14">清屏</button>
           </div>
         </div>
         <div class="log-meta" id="logMeta">加载中…</div>
         <div class="log-list" id="logList" role="log" aria-label="服务日志" tabindex="0"></div>
+        <p class="log-foot"><img src="/console/icons/fanfan/cat-sparkles.svg" alt="" width="14" height="14">日志只在本机保存，不记录口令、Cookie 和 token；聊天摘要最多 80 个字。</p>
       </section>
     </main>
 
@@ -476,6 +492,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20270101mobile"></script>
+  <script type="module" src="/console/console.js?v=20270101logs"></script>
 </body>
 </html>

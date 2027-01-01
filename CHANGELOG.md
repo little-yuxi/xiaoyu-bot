@@ -2,6 +2,21 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.10.0（2027-01-01）
+
+### 新增
+
+- 日志按来源分四类并用小卡片同款开源 **fanfan-icons**（MIT，Copyright 2026 唐幡）图标展示：小鱼、NapCat、插件、消息；控制台新增来源筛选，可与级别筛选组合，支持暂停、刷新和清屏。
+- 消息日志会记录私聊 / 群号、QQ 号和文本摘要（最多 80 字）；命中的指令会记录命中本体或插件、回复成功 / 失败、回复条数和耗时，不记录口令、Cookie、token。
+- 日志按天写入 `<数据目录>/logs/YYYY-MM-DD.jsonl`，只保留最近 7 天；启动时读回最近 500 条，重启后仍能查看近期日志。
+- `GET /api/logs` 新增 `source` 参数（`bot` / `napcat` / `plugin` / `message`），条目增加 `source` 与 `sourceName`，响应增加 `retentionDays`。
+- 「日志」页改为浅色可爱风卡片布局，新增来源徽章、级别图标和空状态提示；`/console/icons/fanfan/` 提供图标资源及许可声明。
+
+### 验证
+
+- 主仓 `npm test` 148 项通过（新增 `tests/console-logs.test.mjs` 4 项：来源归类与筛选、日志文件按天写入与 7 天清理、消息 / 指令 / 插件成功失败日志落盘与重启读回、图标与控制台资源访问）；`check:secrets` 通过。
+- 无头浏览器实测 1340px 与 390px 宽度：全部 / 消息 / 插件 / 小鱼来源筛选条数与接口一致；桌面截图 `/tmp/console-logs-light.png`，手机截图 `/tmp/console-logs-mobile.png`。
+
 ## 0.9.1（2027-01-01）
 
 ### 新增

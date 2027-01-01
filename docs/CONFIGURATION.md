@@ -31,7 +31,7 @@
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时，第一次打开控制台会要求设置口令，不再自动生成随机口令 |
 | `XIAOYU_BOT_HOME` | 一键安装、看护进程（`cli supervise`）、`cli update` | 受管安装目录（VPS 安装脚本设为 `/opt/xiaoyu-bot`）；`supervise` 从 `<home>/.env` 读取环境变量，默认 `<home>/config.json` 与 `<home>/data`，并把 `XIAOYU_BOT_HOME`/`XIAOYU_BOT_CONFIG`/`XIAOYU_BOT_DATA_DIR` 传给子进程。未设置时受管命令默认 `~/.xiaoyu-bot/app` |
 | `XIAOYU_BOT_CONFIG` | 主进程、CLI | 基础配置文件路径；未设置时，受管布局默认 `<安装目录>/config.json`，直接运行默认 `<项目根>/config.json`，DSH 插件模式默认 `<数据目录>/config.json` |
-| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`，DSH 插件模式默认 `$DSH_HOME/plugin-data/xiaoyu-bot`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`plugin-market/`、`card-art/`、`game-assets/`、`asset-packs.json`、`update-job.json` 等 |
+| `XIAOYU_BOT_DATA_DIR` | 主进程 | 数据目录；未设置时，受管布局默认 `<安装目录>/data`，直接运行默认 `<项目根>/data`，DSH 插件模式默认 `$DSH_HOME/plugin-data/xiaoyu-bot`；包含 `admin-token`、`sessions.json`、`plugins/`、`assets/`、`plugin-market/`、`card-art/`、`game-assets/`、`logs/`、`asset-packs.json`、`update-job.json` 等 |
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
 | `XIAOYU_PLUGIN_REGISTRY`（兼容 `XIAOYU_BOT_PLUGIN_REGISTRY`） | 主进程插件市场 | 优先使用的第三方插件 npm 源（单个 URL）；默认先查 `registry.npmjs.org`，失败或没有结果时回退 `registry.npmmirror.com` |
@@ -148,6 +148,7 @@ node src\cli.mjs start
 | `card-art/` | 指令卡片自定义背景图片与 `index.json`（控制台「自定义 → 指令卡片背景」上传/删除；`deletedBuiltin` 记录已删除的内置背景，可在控制台恢复） |
 | `game-assets/<plugin-id>/` | 按游戏下载的素材包解压目录（`common` 底座 + 各游戏包） |
 | `asset-packs.json` | 素材包安装记录（哪些包已安装、安装时间） |
+| `logs/YYYY-MM-DD.jsonl` | 按天保存的运行日志（JSONL，每行含 `time` / `level` / `source` / `sourceName` / `message`）；只保留最近 7 天，消息摘要最多 80 字，不记录口令、Cookie、token |
 | `update-job.json` | 最近一次更新/回滚任务的状态、进度与结果（由看护进程和更新服务读写，用于进度恢复和防止重复触发） |
 | `supervisor.json` | 看护进程最近记录的状态、当前版本与重启信息（受管模式使用） |
 

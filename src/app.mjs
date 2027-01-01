@@ -22,6 +22,7 @@ import {
   themeCss,
 } from './config.mjs';
 import { attachLogBuffer, createLogBuffer, createLogger as defaultCreateLogger } from './logger.mjs';
+import { createLogFileWriter, LOG_RETENTION_DAYS } from './log-files.mjs';
 import { Storage } from './storage.mjs';
 import { Scheduler } from './scheduler.mjs';
 import { createAdapter } from './adapters/index.mjs';
@@ -73,6 +74,12 @@ function readPackageVersion(root) {
 function localDayKey(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function summarizeMessageText(value, max = 80) {
+  const text = String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) return '[非文本消息]';
+  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
 function parseCookies(header = '') {
@@ -354,6 +361,16 @@ export async function createApp({
   }
   const logBuffer = createLogBuffer({ capacity: 500 });
   const log = attachLogBuffer(logger || defaultCreateLogger(), logBuffer);
+  const logFiles = createLogFileWriter({
+    dir: path.join(resolvedDataDir, 'logs'),
+    retentionDays: LOG_RETENTION_DAYS,
+    onError: (err) => {
+      try { log.warn('日志文件写入失败，本次运行暂停写入日志文件:', err.message); } catch {}
+    },
+  });
+  const restoredLogs = logFiles.readRecent({ limit: 500 });
+  if (restoredLogs.length) logBuffer.restore(restoredLogs);
+  const messageLog = typeof log.child === 'function' ? log.child('message') : log;
   const startedAt = Date.now();
   const daily = { date: localDayKey(), received: 0, denied: 0, failed: 0 };
   const version = readPackageVersion(root);
@@ -362,7 +379,10 @@ export async function createApp({
     logger: typeof log.child === 'function' ? log.child('tasks') : log,
     onChange: (task) => eventHub.publish('task', task),
   });
-  logBuffer.subscribe((entry) => eventHub.publish('log', entry));
+  logBuffer.subscribe((entry) => {
+    logFiles.write(entry);
+    eventHub.publish('log', entry);
+  });
   const managedHome = (home || env.XIAOYU_BOT_HOME) ? path.resolve(home || env.XIAOYU_BOT_HOME) : '';
   const storage = new Storage(resolvedDataDir);
   const scheduler = new Scheduler({
@@ -782,6 +802,8 @@ export async function createApp({
       log.debug(`拒绝未授权消息: platform=${message.platform} user=${message.userId} group=${message.groupId}`);
       return { ok: true, denied: true };
     }
+    const where = message.groupId ? `群 ${message.groupId}` : '私聊';
+    messageLog.info(`${where} · QQ ${message.userId || '未知'}：${summarizeMessageText(message.text)}`);
     try {
       const result = await manager.dispatchIncoming(message);
       return { ok: true, ...result };
@@ -1027,10 +1049,15 @@ export async function createApp({
     if (pathname === '/console/uqr.mjs' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'uqr.mjs'));
     if (pathname === '/console/manifest.webmanifest' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'manifest.webmanifest'), { cache: true });
     if (pathname === '/console/sw.js' && method === 'GET') return serveFile(res, path.join(WEB_DIR, 'sw.js'));
-    if (pathname.startsWith('/console/icons/') && method === 'GET') {
+    if (pathname.startsWith('/console/icons/') && !pathname.startsWith('/console/icons/fanfan/') && method === 'GET') {
       const iconName = pathname.slice('/console/icons/'.length);
       if (!['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'avatar.jpg'].includes(iconName)) return send(res, 404, 'Not found');
       return serveFile(res, path.join(WEB_DIR, 'icons', iconName), { cache: true });
+    }
+    if (pathname.startsWith('/console/icons/fanfan/') && method === 'GET') {
+      const iconName = pathname.slice('/console/icons/fanfan/'.length);
+      if (!/^[a-z0-9-]+\.svg$/.test(iconName)) return send(res, 404, 'Not found');
+      return serveFile(res, path.join(WEB_DIR, 'icons', 'fanfan', iconName), { cache: true });
     }
 
     if (pathname.startsWith('/api/')) {
@@ -1202,8 +1229,10 @@ export async function createApp({
           ...logBuffer.list({
             since: url.searchParams.get('since'),
             level: url.searchParams.get('level') || '',
+            source: url.searchParams.get('source') || '',
             limit: url.searchParams.get('limit'),
           }),
+          retentionDays: LOG_RETENTION_DAYS,
         });
       }
       if (pathname === '/api/plugins' && method === 'GET') return sendJson(res, 200, { ok: true, plugins: manager.listPlugins() });

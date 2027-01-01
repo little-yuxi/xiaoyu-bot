@@ -51,7 +51,7 @@ test('控制台包含下载 App 入口、弹窗与当前 APK 资产地址', () =
   assert.match(html, /aria-modal="true"/);
   assert.match(html, /当前安装包版本/);
   assert.match(html, /releases\/latest/);
-  assert.match(html, /console\.js\?v=20270101mobile/);
+  assert.match(html, /console\.js\?v=20270101logs/);
 
   const script = read('src/web/console.js');
   assert.match(script, /releases\/latest\/download\/xiaoyu-bot-console\.apk/);

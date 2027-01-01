@@ -95,6 +95,30 @@
 
 手机在外网访问时，把公网地址 / 反向代理 / 隧道地址填进弹窗的「公网 / 反向代理地址」输入框即可用该地址出二维码；该地址只保存在浏览器本地（`localStorage`），不会上传到服务器。
 
+## 日志（0.10.0+）
+
+### `GET /api/logs?since=0&level=debug&source=all&limit=200`
+
+返回最近 500 条内存日志（启动时从 `<数据目录>/logs/` 读回最近 500 条），2 秒轮询增量拉取；同时每次记录都按天追加到本地日志文件，只保留最近 7 天。
+
+```json
+{
+  "ok": true,
+  "entries": [
+    { "seq": 12, "time": "2027-01-01T10:00:00.000Z", "level": "info", "source": "message", "sourceName": "", "message": "[message] 私聊 · QQ 1001：~指令" }
+  ],
+  "lastSeq": 12,
+  "total": 12,
+  "capacity": 500,
+  "retentionDays": 7
+}
+```
+
+- `source`：`bot`（小鱼本体）、`napcat`（NapCat 输出，来自 `[napcat]` 前缀）、`plugin`（插件，来自 `[plugin:<id>]` 前缀，`sourceName` 为插件 id）、`message`（消息与指令摘要，来自 `[message]` 前缀）。不传或传未知值等于不筛选。
+- `level`：`debug` / `info` / `warn` / `error`，返回该级别及以上；传未知值等于不筛选。
+- 消息摘要只记录私聊 / 群号和 QQ 号、文本前 80 字；指令摘要记录命中本体或插件、回复成功 / 失败、回复条数与耗时。密码、验证码、Cookie、token 不应写入日志。
+- 日志文件位于 `<数据目录>/logs/YYYY-MM-DD.jsonl`，每行一个 JSON 对象；重启后按天读取最近 500 条恢复展示。`POST /api/backups/create` 备份数据目录时会包含 `logs/`。
+
 ## 状态与系统信息
 
 ### `GET /api/state`
@@ -295,7 +319,7 @@ data: {"ok":true,"version":"0.8.0","time":"2027-01-01T02:00:00.000Z"}
 为了前端拆分时对照，下面列出当前 JSON 接口清单；字段详情以 0.7.3 控制台代码为准：
 
 - 登录 / 设置：`POST /api/setup`、`POST /api/login`、`POST /api/logout`、`GET /api/state`、`POST /api/settings`、`POST /api/admin-token`
-- 日志与模拟：`GET /api/logs`、`POST /api/dev/mock-message`
+- 日志与模拟：`GET /api/logs`（0.10.0 起支持 `source`，条目含 `source` / `sourceName`，并落盘 7 天）、`POST /api/dev/mock-message`
 - 插件：`GET /api/plugins`、`POST /api/plugins/:id/toggle`、`GET/POST /api/plugins/:id/config`、`GET /api/pages`
 - 插件页面：`GET /p/:pluginId/:slug`（HTML，插件自己提供）
 - 插件自定义接口：`/api/plugins/:pluginId/*`（由插件路由处理，权限与格式见 `docs/PLUGIN_API.md`）

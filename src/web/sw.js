@@ -1,4 +1,4 @@
-const CACHE = 'xiaoyu-bot-console-v24';
+const CACHE = 'xiaoyu-bot-console-v25';
 const SHELL = [
   '/console/',
   '/console/console.css',
@@ -9,6 +9,20 @@ const SHELL = [
   '/console/icons/icon-512.png',
   '/console/icons/apple-touch-icon.png',
   '/console/icons/avatar.jpg',
+  '/console/icons/fanfan/archive.svg',
+  '/console/icons/fanfan/cat-bell.svg',
+  '/console/icons/fanfan/cat-chat.svg',
+  '/console/icons/fanfan/cat-face.svg',
+  '/console/icons/fanfan/cat-fire.svg',
+  '/console/icons/fanfan/cat-notebook.svg',
+  '/console/icons/fanfan/cat-puzzle.svg',
+  '/console/icons/fanfan/cat-robot.svg',
+  '/console/icons/fanfan/cat-sleep.svg',
+  '/console/icons/fanfan/cat-sparkles.svg',
+  '/console/icons/fanfan/error.svg',
+  '/console/icons/fanfan/pause.svg',
+  '/console/icons/fanfan/refresh.svg',
+  '/console/icons/fanfan/warning.svg',
   '/console/hero-bg.jpg',
 ];
 

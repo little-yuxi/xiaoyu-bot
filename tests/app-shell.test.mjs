@@ -44,11 +44,14 @@ test('控制台包含下载 App 入口、弹窗与当前 APK 资产地址', () =
   assert.match(html, /id="appDownloadLink"/);
   assert.match(html, /id="appDownloadQr"/);
   assert.match(html, /id="appDownloadClose"/);
+  assert.match(html, /id="appAccessToggle"/);
+  assert.match(html, /id="appExternalUrl"/);
+  assert.match(html, /id="appExternalQrBtn"/);
   assert.match(html, /role="dialog"/);
   assert.match(html, /aria-modal="true"/);
   assert.match(html, /当前安装包版本/);
   assert.match(html, /releases\/latest/);
-  assert.match(html, /console\.js\?v=20261230wsfill/);
+  assert.match(html, /console\.js\?v=20270101mobile/);
 
   const script = read('src/web/console.js');
   assert.match(script, /releases\/latest\/download\/xiaoyu-bot-console\.apk/);
@@ -56,7 +59,7 @@ test('控制台包含下载 App 入口、弹窗与当前 APK 资产地址', () =
   assert.match(script, /function closeAppDownload/);
   assert.match(script, /function handleAppDownloadKeydown/);
   assert.match(script, /function isLocalConsoleUrl/);
-  assert.match(script, /renderSVG\(url/);
+  assert.match(script, /renderSVG\(target\.url/);
   assert.match(script, /event\.key === 'Escape'/);
   assert.match(script, /window\.WebToApk/);
   assert.match(script, /classList\.add\('in-console-app'\)/);

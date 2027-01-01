@@ -26,7 +26,7 @@
 
 | 变量 | 适用 | 默认/说明 |
 |---|---|---|
-| `XIAOYU_BOT_HOST` | 主进程（`start`/`dev`） | `127.0.0.1`；对外提供服务时改成 `0.0.0.0` |
+| `XIAOYU_BOT_HOST` | 主进程（`start`/`dev`） | 未设置（默认读配置里的 `server.host`，首次为 `127.0.0.1`）；设成 `0.0.0.0` 对外提供服务，设置后控制台里的「开启手机访问」开关会被锁定为不可切换 |
 | `XIAOYU_BOT_PORT` | 主进程 | `8730`；`0` 表示随机空闲端口（测试用） |
 | `XIAOYU_BOT_ADMIN_TOKEN` | 主进程 | 初始控制台口令；仅当数据目录没有 `admin-token` 文件时生效。控制台改口令会写 `admin-token`（0600），此后文件优先；两者都没有时，第一次打开控制台会要求设置口令，不再自动生成随机口令 |
 | `XIAOYU_BOT_HOME` | 一键安装、看护进程（`cli supervise`）、`cli update` | 受管安装目录（VPS 安装脚本设为 `/opt/xiaoyu-bot`）；`supervise` 从 `<home>/.env` 读取环境变量，默认 `<home>/config.json` 与 `<home>/data`，并把 `XIAOYU_BOT_HOME`/`XIAOYU_BOT_CONFIG`/`XIAOYU_BOT_DATA_DIR` 传给子进程。未设置时受管命令默认 `~/.xiaoyu-bot/app` |
@@ -87,7 +87,7 @@ node src\cli.mjs start
 | `cardArt.mode` | `random` | 指令卡片背景：`random` 每次随机；`fixed` 固定使用 `cardArt.selectedId` |
 | `cardArt.selectedId` | 空 | 固定背景 id：内置 `builtin:<name>`，自定义 `custom:<id>`；内置需未被停用或删除 |
 | `cardArt.disabledBuiltin` | `[]` | 不参与随机的内置背景名称列表（每项最多 160 字符） |
-| `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖 |
+| `server.host` / `server.port` | `127.0.0.1` / `8730` | 可由 `XIAOYU_BOT_HOST`/`XIAOYU_BOT_PORT` 覆盖；控制台「下载 App」弹窗的「开启手机访问」重启时仍生效；未设置环境变量和启动参数时可直接在弹窗里开关，所以一般用那个开关或 `GET/POST /api/console/access` 就行 |
 | `server.adminToken` | 空 | 不推荐写进文件；用 `XIAOYU_BOT_ADMIN_TOKEN` 或 `data/admin-token` |
 | `adapter.type` | `mock` | `mock` 用于演练；`onebot` 连接 OneBot 11 正向 WebSocket；`official` 接入腾讯 QQ 官方机器人（需先 npm install）；可在控制台「QQ 接入」页在线切换并立即生效 |
 | `adapter.wsUrl` | 空 | `onebot` 时必填，如 `ws://127.0.0.1:3001` |

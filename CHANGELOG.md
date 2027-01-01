@@ -2,6 +2,22 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.9.1（2027-01-01）
+
+### 新增
+
+- 「下载 App」弹窗加入「开启手机访问」开关：默认只在本机监听；打开后把控制台实时切到 `0.0.0.0`（端口不变，电脑上仍用 `127.0.0.1` 打开），并按服务器网卡的局域网 IPv4 生成二维码，同一 Wi-Fi 下的手机扫码或手填即可访问。切换失败会自动改回原监听地址并保存回原配置；通过 `XIAOYU_BOT_HOST` 或启动参数固定地址时，开关会被锁定并提示原因。
+- 弹窗新增「公网 / 反向代理地址」输入框：在外面访问时填入公网、反向代理或隧道地址，就按这个地址出二维码（只保存在当前浏览器的 `localStorage`，清空后回到自动地址）。
+- 新接口 `GET/POST /api/console/access`（返回当前监听地址、是否可切换、局域网地址；`POST { enabled }` 实时切换并返回 `targetHost` / `rebinding`），`GET /api/meta` 增加 `capabilities.consoleAccess` 与 `endpoints.consoleAccess`。
+
+### 修复
+
+- DSH 插件在未显式配置 `host` 时不再强行把 `XIAOYU_BOT_HOST=127.0.0.1` 传给子进程，让配置文件里的 `server.host` 说了算，控制台里的「开启手机访问」重启后仍然生效；显式配置插件 `host` 或环境变量时仍以它们为准。
+
+### 验证
+
+- 主仓 `npm test` 144 项通过（新增 `tests/console-access.test.mjs` 3 项：实时切换与保留端口、环境变量锁定、DSH 插件 host 透传）；`check:secrets` 通过。
+
 ## 0.9.0（2027-01-01）
 
 ### 新增

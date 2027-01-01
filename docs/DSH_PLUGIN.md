@@ -57,7 +57,7 @@ DSH 插件只负责托管小鱼进程，不内置 QQ 协议。小鱼必须接入
 | 字段 | 默认值 | 说明 |
 |---|---|---|
 | `xiaoyuBotDir` | `XIAOYU_BOT_DIR` 或本包目录 | 包含 `src/cli.mjs` 的小鱼机器人目录；旧键 `miyoucabinDir` 和旧环境变量 `MIYOUCABIN_DIR`、`YUCABIN_DIR` 仍然兼容 |
-| `host` | `XIAOYU_BOT_HOST` 或 `127.0.0.1` | 小鱼机器人 HTTP 服务监听地址 |
+| `host` | 不设置（沿用 `config.json` 的 `server.host`，首次为 `127.0.0.1`） | 小鱼机器人 HTTP 服务监听地址；只有显式填写（或设置 `XIAOYU_BOT_HOST`）时才会覆盖配置，否则控制台里的「开启手机访问」开关重启后仍生效 |
 | `port` | `XIAOYU_BOT_PORT` 或 `8730` | 控制台和接口端口 |
 | `dataDir` | `XIAOYU_BOT_DATA_DIR` 或 `$DSH_HOME/plugin-data/xiaoyu-bot` | 数据目录；默认放在插件包外面，更新插件时不会被占用或覆盖 |
 | `configPath` | `XIAOYU_BOT_CONFIG` 或 `<dataDir>/config.json` | 配置文件路径 |

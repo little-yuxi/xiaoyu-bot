@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -308,6 +309,12 @@ export async function createApp({
   if (adminToken) config.server.adminToken = adminToken;
   if (host) config.server.host = host;
   if (port !== undefined) config.server.port = port;
+  const envHost = env.XIAOYU_BOT_HOST || env.MIYOUCABIN_HOST || env.YUCABIN_HOST || '';
+  const hostLockedBy = host ? 'option' : (envHost ? 'env' : '');
+  let actualPort = 0;
+  let boundHost = '';
+  let serverClosed = false;
+  let hostRebindQueue = Promise.resolve();
 
   const resolvedDataDir = dataDir || env.XIAOYU_BOT_DATA_DIR || env.XIAOYU_BOT_DATA || env.MIYOUCABIN_DATA_DIR || env.MIYOUCABIN_DATA || env.YUCABIN_DATA_DIR || env.YUCABIN_DATA || path.join(root, 'data');
   const dataDirExisted = fs.existsSync(resolvedDataDir);
@@ -878,6 +885,120 @@ export async function createApp({
     };
   }
 
+  function isLoopbackHost(hostname) {
+    const h = String(hostname || '').trim().replace(/^\[|\]$/g, '').toLowerCase();
+    if (!h) return false;
+    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '127.0.0.1' || h.startsWith('127.');
+  }
+
+  function lanConsoleUrls(port) {
+    const found = [];
+    const seen = new Set();
+    let interfaces = {};
+    try {
+      interfaces = os.networkInterfaces();
+    } catch {
+      return found;
+    }
+    for (const [name, addresses] of Object.entries(interfaces)) {
+      for (const info of addresses || []) {
+        if (!info || info.internal) continue;
+        if (info.family !== 'IPv4' && info.family !== 4) continue;
+        const address = String(info.address || '');
+        if (!address || address === '0.0.0.0' || address.startsWith('169.254.')) continue;
+        if (seen.has(address)) continue;
+        seen.add(address);
+        found.push({ name, address, url: `http://${address}:${port}/console/` });
+      }
+    }
+    const rank = (address) => (address.startsWith('192.168.') ? 0 : address.startsWith('10.') ? 1 : /^172\.(1[6-9]|2\d|3[0-1])\./.test(address) ? 2 : 3);
+    found.sort((a, b) => rank(a.address) - rank(b.address) || a.address.localeCompare(b.address));
+    return found;
+  }
+
+  function consoleAccessStatus() {
+    const hostName = (server.listening ? boundHost : '') || config.server.host || '127.0.0.1';
+    const lan = lanConsoleUrls(actualPort);
+    return {
+      ok: true,
+      host: hostName,
+      port: actualPort,
+      mobileAccess: !isLoopbackHost(hostName),
+      canToggle: !hostLockedBy,
+      lockedBy: hostLockedBy || null,
+      lanUrls: lan.map((item) => item.url),
+      interfaces: lan,
+    };
+  }
+
+  function listenOn(hostName, portNumber) {
+    return new Promise((resolve, reject) => {
+      const onError = (err) => {
+        server.off('listening', onListening);
+        reject(err);
+      };
+      const onListening = () => {
+        server.off('error', onError);
+        try {
+          boundHost = String(server.address()?.address || '').replace(/^::ffff:/, '') || boundHost;
+        } catch {}
+        resolve();
+      };
+      server.once('error', onError);
+      server.once('listening', onListening);
+      try {
+        server.listen(portNumber, hostName);
+      } catch (err) {
+        server.off('error', onError);
+        server.off('listening', onListening);
+        reject(err);
+      }
+    });
+  }
+
+  function closeListener() {
+    return new Promise((resolve) => {
+      if (!server.listening) return resolve();
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        boundHost = '';
+        clearTimeout(safety);
+        resolve();
+      };
+      const safety = setTimeout(finish, 2500);
+      safety.unref?.();
+      server.close(finish);
+      try {
+        server.closeAllConnections?.();
+      } catch {}
+    });
+  }
+
+  function scheduleHostRebind(nextHost, previousHost) {
+    hostRebindQueue = hostRebindQueue.then(async () => {
+      if (serverClosed) return;
+      await closeListener();
+      try {
+        await listenOn(nextHost, actualPort);
+        log.info(`控制台监听地址已切换为 ${nextHost}：http://${nextHost}:${actualPort}/console/`);
+      } catch (err) {
+        log.error(`监听地址切换失败（${nextHost}）：${err.message}`);
+        config.server.host = previousHost;
+        try { saveConfig(resolvedConfigPath, config); } catch {}
+        try {
+          await listenOn(previousHost, actualPort);
+        } catch (restoreErr) {
+          log.error(`恢复原监听地址失败（${previousHost}）：${restoreErr.message}`);
+        }
+      }
+    }).catch((err) => {
+      log.error('监听地址切换异常:', err.message);
+    });
+    return hostRebindQueue;
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://localhost');
     let pathname;
@@ -984,6 +1105,7 @@ export async function createApp({
             backupRestore: true,
             backupDownload: true,
             supervisorRestart: canAutoRestart,
+            consoleAccess: true,
           },
           endpoints: {
             events: '/api/events',
@@ -992,8 +1114,45 @@ export async function createApp({
             jobs: '/api/jobs',
             system: '/api/system',
             backups: '/api/backups',
+            consoleAccess: '/api/console/access',
           },
         });
+      }
+      if (pathname === '/api/console/access' && method === 'GET') {
+        return sendJson(res, 200, consoleAccessStatus());
+      }
+      if (pathname === '/api/console/access' && method === 'POST') {
+        if (!isSameOriginRequest(req)) return sendJson(res, 403, { ok: false, error: '请求来源不合法' });
+        const body = await readBody(req);
+        if (typeof body?.enabled !== 'boolean') {
+          return sendJson(res, 400, { ok: false, error: 'enabled 必须是布尔值' });
+        }
+        if (hostLockedBy) {
+          return sendJson(res, 409, {
+            ok: false,
+            error: '监听地址由启动参数或环境变量固定，请修改 XIAOYU_BOT_HOST / 启动参数后再试',
+          });
+        }
+        const nextHost = body.enabled ? '0.0.0.0' : '127.0.0.1';
+        const previousHost = config.server.host || '127.0.0.1';
+        if (nextHost === previousHost) {
+          return sendJson(res, 200, consoleAccessStatus());
+        }
+        config.server.host = nextHost;
+        try {
+          saveConfig(resolvedConfigPath, config);
+        } catch (err) {
+          config.server.host = previousHost;
+          return sendJson(res, 500, { ok: false, error: `保存监听设置失败：${err.message}` });
+        }
+        const status = consoleAccessStatus();
+        res.once('finish', () => {
+          const timer = setTimeout(() => {
+            void scheduleHostRebind(nextHost, previousHost);
+          }, 30);
+          timer.unref?.();
+        });
+        return sendJson(res, 200, { ...status, previousHost, targetHost: nextHost, rebinding: true });
       }
       if (pathname === '/api/events' && method === 'GET') {
         eventHub.attach(req, res);
@@ -1535,15 +1694,9 @@ export async function createApp({
     });
   });
 
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(config.server.port, config.server.host, () => {
-      server.off('error', reject);
-      resolve();
-    });
-  });
+  await listenOn(config.server.host, config.server.port);
   const address = server.address();
-  const actualPort = typeof address === 'object' && address ? address.port : config.server.port;
+  actualPort = typeof address === 'object' && address ? address.port : config.server.port;
   log.info(`小鱼机器人已启动：http://${config.server.host}:${actualPort}/console/`);
   if (tokenSource === 'setup') log.info('还没有管理员口令：请打开控制台完成首次设置（仅本机或局域网允许）');
 
@@ -1566,12 +1719,14 @@ export async function createApp({
     adminToken: config.server.adminToken,
     handleIncoming,
     async close() {
+      serverClosed = true;
+      await hostRebindQueue.catch(() => {});
       await manager.shutdown();
       scheduler.stopAll();
       await adapter.stop();
       try { await napcat.close(); } catch {}
       try { eventHub.close(); } catch {}
-      await new Promise((resolve) => server.close(() => resolve()));
+      await closeListener();
     },
   };
 }

@@ -719,6 +719,68 @@ body.modal-open { overflow: hidden; }
 .app-release-link { font-size: 13px; }
 .app-download-fine { margin: 14px 0 0 !important; font-size: 10.5px !important; line-height: 1.65 !important; color: #8c9fbe !important; }
 
+.app-download-access {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 2px solid #fff;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 7px 18px rgba(91, 126, 195, .09);
+}
+.app-download-access-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.app-download-access-head h3 { margin: 0 0 4px; color: #2e456f; font-size: 13px; }
+.app-download-access-head .muted { margin: 0; font-size: 11.5px; line-height: 1.65; }
+.app-download-access .switch { flex: 0 0 auto; cursor: pointer; }
+.app-download-access .switch input:disabled + .track { opacity: .55; }
+.app-access-lan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+.app-access-lan code {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #f1f9ff;
+  color: #45679d;
+  font-size: 10.5px;
+  word-break: break-all;
+}
+.app-access-external { margin-top: 12px; }
+.app-access-external > label {
+  display: block;
+  margin-bottom: 6px;
+  color: #4c6a9a;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.app-access-external-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.app-access-external-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 2px solid #e4f0ff;
+  border-radius: 12px;
+  background: #fff;
+  color: #2e456f;
+  font-size: 12px;
+  outline: none;
+}
+.app-access-external-row input:focus {
+  border-color: var(--yc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc-accent) 16%, transparent);
+}
+.app-access-external-row button { min-height: 38px; padding: 8px 14px; font-size: 12px; }
+.app-access-tip { margin: 6px 0 0 !important; font-size: 10.5px !important; line-height: 1.6 !important; color: #8c9fbe !important; }
+
 .app-download-qr {
   display: flex;
   flex-direction: column;
@@ -851,6 +913,9 @@ body.modal-open { overflow: hidden; }
   .app-download-steps li { padding: 9px 12px 10px 34px; }
   .app-download-steps li::before { top: 10px; left: 10px; }
   .app-download-steps b { display: inline; margin: 0 4px 0 0; }
+  .app-download-access { padding: 12px; border-radius: 16px; }
+  .app-access-external-row { flex-direction: column; }
+  .app-access-external-row button { width: 100%; }
 }
 
 @media (max-width: 540px) {

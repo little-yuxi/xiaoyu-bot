@@ -7,6 +7,7 @@ const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 const APP_DOWNLOAD_VERSION = '0.2.0-preview';
 const APP_DOWNLOAD_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk';
 const APP_RELEASES_URL = 'https://github.com/little-yuxi/xiaoyu-bot/releases/latest';
+const EXTERNAL_CONSOLE_URL_KEY = 'xiaoyu-console-external-url';
 const LOGIN_FINEPRINT = '首次打开会先设置管理员口令；也可以用环境变量 XIAOYU_BOT_ADMIN_TOKEN 作为初始口令。';
 const SETUP_FINEPRINT = '首次使用：输入两次管理员口令，至少 8 位；保存后自动进入控制台。口令只保存在本机 data/admin-token（0600）。';
 const SETUP_BLOCKED_FINEPRINT = '还没有管理员口令。首次设置只允许在本机或局域网打开控制台时进行；也可以先设置环境变量 XIAOYU_BOT_ADMIN_TOKEN 再重启。';
@@ -35,6 +36,9 @@ let cardArtDraft = null;
 let cardArtUploading = false;
 let qqPick = 'mock';
 let setupMode = false;
+let consoleAccess = null;
+let consoleAccessError = '';
+let consoleAccessBusy = false;
 const UPDATE_ACTIVE_STATUSES = new Set([
   'queued', 'checking', 'downloading', 'verifying', 'extracting', 'preparing', 'restarting', 'healthcheck',
 ]);
@@ -119,6 +123,91 @@ function isLocalConsoleUrl(url) {
   }
 }
 
+function normalizeConsoleUrl(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return { url: '', error: '' };
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    return { url: '', error: '地址格式不对，示例：https://console.example.com/console/' };
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return { url: '', error: '地址需要以 http:// 或 https:// 开头' };
+  }
+  if (!url.hostname) return { url: '', error: '地址缺少主机名' };
+  return { url: url.href, error: '' };
+}
+
+function storedExternalConsoleUrl() {
+  try {
+    return localStorage.getItem(EXTERNAL_CONSOLE_URL_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function resolveQrTarget() {
+  const input = $('#appExternalUrl');
+  const raw = input ? String(input.value || '').trim() : storedExternalConsoleUrl();
+  if (raw) {
+    const parsed = normalizeConsoleUrl(raw);
+    if (parsed.error) return { url: '', error: parsed.error };
+    if (parsed.url) return { url: parsed.url, source: 'external' };
+  }
+  const current = appDownloadConsoleUrl();
+  if (current && !isLocalConsoleUrl(current)) return { url: current, source: 'current' };
+  if (consoleAccess?.mobileAccess) {
+    const lan = (consoleAccess.lanUrls || [])[0];
+    if (lan) return { url: lan, source: 'lan' };
+    return { url: '', error: 'lan-missing' };
+  }
+  if (!current) return { url: '', error: 'no-url' };
+  return { url: '', error: 'local' };
+}
+
+function renderConsoleAccess() {
+  const toggle = $('#appAccessToggle');
+  const hint = $('#appAccessHint');
+  const lanBox = $('#appAccessLan');
+  if (!toggle || !hint || !lanBox) return;
+  const known = Boolean(consoleAccess);
+  toggle.checked = Boolean(consoleAccess?.mobileAccess);
+  toggle.disabled = consoleAccessBusy || !known || consoleAccess?.canToggle === false;
+  if (consoleAccessBusy) {
+    hint.textContent = '正在切换监听地址…';
+  } else if (!known) {
+    hint.textContent = consoleAccessError ? `读取手机访问状态失败：${consoleAccessError}` : '正在读取手机访问状态…';
+  } else if (consoleAccess.canToggle === false) {
+    hint.textContent = '监听地址由启动环境变量（XIAOYU_BOT_HOST）或启动参数固定，控制台里不能切换。';
+  } else if (consoleAccess.mobileAccess) {
+    hint.textContent = '已开启：同一 Wi-Fi 下的手机可以扫码或填下面的局域网地址访问。';
+  } else {
+    hint.textContent = '默认关闭：只有这台电脑能打开控制台。开启后，同一 Wi-Fi 下的手机也能访问。';
+  }
+
+  const urls = consoleAccess?.mobileAccess ? (consoleAccess.lanUrls || []) : [];
+  if (urls.length) {
+    lanBox.hidden = false;
+    lanBox.replaceChildren();
+    const label = document.createElement('span');
+    label.className = 'muted';
+    label.textContent = '局域网地址：';
+    lanBox.appendChild(label);
+    for (const url of urls) {
+      const code = document.createElement('code');
+      code.textContent = url;
+      lanBox.appendChild(code);
+    }
+  } else if (consoleAccess?.mobileAccess) {
+    lanBox.hidden = false;
+    lanBox.textContent = '没有找到局域网 IPv4 地址（电脑可能没连网络）。';
+  } else {
+    lanBox.hidden = true;
+    lanBox.replaceChildren();
+  }
+}
+
 function renderAppDownload() {
   const modal = $('#appDownloadModal');
   if (!modal) return;
@@ -129,50 +218,130 @@ function renderAppDownload() {
   const version = $('#appDownloadVersion');
   if (version) version.textContent = APP_DOWNLOAD_VERSION;
 
+  renderConsoleAccess();
   const qrBox = $('#appDownloadQr');
   const note = $('#appDownloadQrNote');
   if (!qrBox || !note) return;
-  const url = appDownloadConsoleUrl();
-  if (!url) {
+  const target = resolveQrTarget();
+  if (!target.url) {
     qrBox.classList.add('is-unavailable');
     qrBox.replaceChildren();
-    qrBox.textContent = '无法生成二维码';
-    note.textContent = '请直接在 App 里填写控制台地址。';
-    return;
-  }
-  if (isLocalConsoleUrl(url)) {
-    qrBox.classList.add('is-unavailable');
-    qrBox.replaceChildren();
-    qrBox.textContent = '本机地址手机扫了连不上';
-    note.textContent = '你现在用的是 localhost / 127.0.0.1 地址。请在手机里手动填局域网 IP 或公网地址。';
+    if (target.error === 'local') {
+      qrBox.textContent = '本机地址手机扫了连不上';
+      note.textContent = '打开上面的「开启手机访问」后可用局域网地址扫码；在外面请填公网或反向代理地址。';
+    } else if (target.error === 'lan-missing') {
+      qrBox.textContent = '没有可用的局域网地址';
+      note.textContent = '电脑需要连上网络或 Wi-Fi，才能生成局域网二维码。';
+    } else if (target.error === 'no-url') {
+      qrBox.textContent = '无法生成二维码';
+      note.textContent = '请直接在 App 里填写控制台地址。';
+    } else {
+      qrBox.textContent = '地址格式不对';
+      note.textContent = target.error || '请检查公网 / 反向代理地址';
+    }
     return;
   }
   try {
     qrBox.classList.remove('is-unavailable');
-    qrBox.innerHTML = renderSVG(url, { pixelSize: 5, whiteColor: '#ffffff', blackColor: '#1b2b52', border: 2 });
-    note.textContent = url;
+    qrBox.innerHTML = renderSVG(target.url, { pixelSize: 5, whiteColor: '#ffffff', blackColor: '#1b2b52', border: 2 });
+    note.textContent = target.source === 'lan' ? `${target.url}（同一个 Wi-Fi）` : target.url;
   } catch {
     qrBox.classList.add('is-unavailable');
     qrBox.replaceChildren();
     qrBox.textContent = '二维码生成失败';
-    note.textContent = url;
+    note.textContent = target.url;
+  }
+}
+
+async function refreshConsoleAccess() {
+  try {
+    consoleAccess = await api('/api/console/access');
+    consoleAccessError = '';
+  } catch (err) {
+    consoleAccessError = err.message;
+  }
+  return consoleAccess;
+}
+
+function applyExternalQr() {
+  const input = $('#appExternalUrl');
+  if (!input) return;
+  const parsed = normalizeConsoleUrl(input.value);
+  if (parsed.error) {
+    renderAppDownload();
+    toast(parsed.error);
+    return;
+  }
+  try {
+    if (parsed.url) localStorage.setItem(EXTERNAL_CONSOLE_URL_KEY, parsed.url);
+    else localStorage.removeItem(EXTERNAL_CONSOLE_URL_KEY);
+  } catch {}
+  if (parsed.url) input.value = parsed.url;
+  renderAppDownload();
+  toast(parsed.url ? '二维码已换成这个地址' : '已改回自动地址');
+}
+
+async function setConsoleAccess(enabled) {
+  if (consoleAccessBusy) return;
+  const current = appDownloadConsoleUrl();
+  if (!enabled && current && !isLocalConsoleUrl(current)) {
+    if (!window.confirm('关闭手机访问后，当前局域网地址会断开，只能在电脑上用 127.0.0.1 打开控制台。确定关闭吗？')) {
+      renderAppDownload();
+      return;
+    }
+  }
+  consoleAccessBusy = true;
+  renderAppDownload();
+  try {
+    await api('/api/console/access', { method: 'POST', body: JSON.stringify({ enabled }) });
+    let settled = false;
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, i < 3 ? 150 : 300));
+      try {
+        const access = await api('/api/console/access');
+        consoleAccess = access;
+        consoleAccessError = '';
+        if (Boolean(access.mobileAccess) === enabled) {
+          settled = true;
+          break;
+        }
+      } catch {
+        // 切换监听地址的一瞬间连接会断一下，继续等重新监听。
+      }
+    }
+    if (!settled) throw new Error('监听地址切换没有生效，请刷新页面后再看');
+    toast(enabled ? '已开启手机访问' : '已关闭手机访问');
+  } catch (err) {
+    toast(`切换失败：${err.message}`);
+    try {
+      consoleAccess = await api('/api/console/access');
+      consoleAccessError = '';
+    } catch {}
+  } finally {
+    consoleAccessBusy = false;
+    renderAppDownload();
   }
 }
 
 function appDownloadFocusable(modal) {
-  return $$('a[href], button:not([disabled])', modal)
+  return $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])', modal)
     .filter((el) => !el.hidden && el.getClientRects().length > 0);
 }
 
 function openAppDownload() {
   const modal = $('#appDownloadModal');
   if (!modal) return;
+  const external = $('#appExternalUrl');
+  if (external && !external.value) external.value = storedExternalConsoleUrl();
   appDownloadOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   renderAppDownload();
   modal.hidden = false;
   document.body.classList.add('modal-open');
   const close = $('#appDownloadClose');
   if (close) close.focus();
+  refreshConsoleAccess().then(() => {
+    if (!modal.hidden) renderAppDownload();
+  });
 }
 
 function closeAppDownload({ restoreFocus = true } = {}) {
@@ -1256,6 +1425,22 @@ function bindEvents() {
       if (event.target === downloadModal) closeAppDownload();
     });
     downloadModal.addEventListener('keydown', handleAppDownloadKeydown);
+    $('#appAccessToggle').addEventListener('change', (event) => {
+      void setConsoleAccess(Boolean(event.target.checked));
+    });
+    $('#appExternalQrBtn').addEventListener('click', applyExternalQr);
+    $('#appExternalUrl').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyExternalQr();
+      }
+    });
+    $('#appExternalUrl').addEventListener('input', (event) => {
+      if (String(event.target.value || '').trim() === '') {
+        try { localStorage.removeItem(EXTERNAL_CONSOLE_URL_KEY); } catch {}
+        renderAppDownload();
+      }
+    });
   }
 
   $('#installBtn').addEventListener('click', async () => {

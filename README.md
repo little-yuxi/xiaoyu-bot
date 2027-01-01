@@ -32,7 +32,7 @@
 | 游戏插件 | 从插件市场安装「米游小管家」后：原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件（内置） | 仅指令菜单：`~help`、`~status`、`~游戏包` |
 | 动态推送 | 从插件市场安装「B 站动态」后：原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；点插件卡片上的「设置」配置 Cookie、监控账号与推送群 |
-| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（读取官方索引并搜索 npm，标出「官方 / 来自社区」，每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（读取官方索引并搜索 npm，标出「官方 / 来自社区」，每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、「下载 App」弹窗里的开启手机访问（一键切到局域网可访问并生成二维码；外网可填公网/反向代理地址出码）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场读取官方索引（GitHub Release / npm）并搜索 npm 社区插件，按分类展示并标注「官方」或「来自社区」，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
@@ -89,7 +89,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 dsh plugin --profile web add xiaoyu-bot
 ```
 
-安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。DSH 插件页（以及「设置 → 小鱼机器人」）的包级「设置」显示「控制台连接」，可一键打开控制台设置（外观、指令卡片背景、管理员口令）；组件行「小鱼机器人」的设置里还有「QQ 接入」页，可打开控制台 QQ 接入，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。没有显式配置插件 `host` 或设置 `XIAOYU_BOT_HOST` 时，插件不会覆盖控制台里的监听地址，所以「下载 App」弹窗里开启的「手机访问」重启后仍然生效。DSH 插件页（以及「设置 → 小鱼机器人」）的包级「设置」显示「控制台连接」，可一键打开控制台设置（外观、指令卡片背景、管理员口令）；组件行「小鱼机器人」的设置里还有「QQ 接入」页，可打开控制台 QQ 接入，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
 
 ### VPS / Linux 服务器一键安装（systemd）
 
@@ -115,7 +115,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 - 已装好的 App 内打开控制台时，「下载 App」按钮会自动隐藏；普通浏览器里照常显示。检测在服务端页面完成，不需要重装 App。
 - 首次打开是随包的本地连接页：填你的控制台地址（例如 `http://服务器IP:8730/console/`），或扫电脑控制台右上角「下载 App」弹窗里的二维码自动填入。
 - 保存后再次打开会直接进入上次的控制台；在控制台里按返回键会回到连接页，改完地址再进。地址只保存在这台手机上。
-- 手机必须能访问到控制台：VPS / 外网用公网地址（建议加 HTTPS 反向代理），同一 Wi-Fi 可用局域网 IP（不要填 `127.0.0.1`）。纯 HTTP 传输不加密，只建议在可信局域网临时使用。
+- 手机必须能访问到控制台：VPS / 外网用公网地址（建议加 HTTPS 反向代理），同一 Wi-Fi 可用局域网 IP（不要填 `127.0.0.1`）。电脑端默认只监听本机，打开「下载 App」弹窗里的「开启手机访问」开关后，会切到 `0.0.0.0` 并直接给出局域网地址的二维码；在外面访问时，在弹窗里填公网 / 反向代理 / 隧道地址即可按该地址出码（地址只保存在当前浏览器）。纯 HTTP 传输不加密，只建议在可信局域网临时使用。
 - 未上架应用商店，首次安装需在系统提示时允许「未知来源」；后续更新下载新 APK 覆盖安装，必须保持同一签名。iOS 没有 APK，请直接用浏览器打开控制台，HTTPS 下可以安装为 PWA。
 - 源码/构建：`android/`（本地引导页 `android/onboarding/` + `android/webapk.conf`，基于 [Jipok/website-to-apk](https://github.com/Jipok/website-to-apk)，MIT）；构建与发布说明见 [android/README.md](android/README.md)。
 
@@ -209,7 +209,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 | `data/sessions.json` | 控制台登录会话（只保存会话 id 的 sha256，0600），重启后会话保留；登出会让对应会话立即失效 |
 | `/opt/xiaoyu-bot/{releases,current,previous}` | 一键安装的版本目录与软链接（`current` 为当前版，`previous` 为上一版；`data/`、`config.json`、`.env` 与版本目录分离，更新时保留） |
 
-常用环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_HOME`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧 `XIAOYU_BOT_DATA` 仍兼容）、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_INSTALL_DIR`、`XIAOYU_PLUGIN_REGISTRY`（插件市场优先使用的 npm 源，请求失败或没有结果时回退 `registry.npmjs.org` / `registry.npmmirror.com`）、`XIAOYU_PLUGIN_MARKET_INDEX`（覆盖插件市场索引地址，多个用英文逗号分隔；不设时读索引仓库的 jsDelivr / raw GitHub 地址，都失败就退回 npm 关键词搜索）。完整默认值、配置字段与跨系统写法见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
+常用环境变量：`XIAOYU_BOT_HOST`（设了就固定监听地址，控制台里的「开启手机访问」开关会变成不可切换）、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_HOME`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧 `XIAOYU_BOT_DATA` 仍兼容）、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_INSTALL_DIR`、`XIAOYU_PLUGIN_REGISTRY`（插件市场优先使用的 npm 源，请求失败或没有结果时回退 `registry.npmjs.org` / `registry.npmmirror.com`）、`XIAOYU_PLUGIN_MARKET_INDEX`（覆盖插件市场索引地址，多个用英文逗号分隔；不设时读索引仓库的 jsDelivr / raw GitHub 地址，都失败就退回 npm 关键词搜索）。完整默认值、配置字段与跨系统写法见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
 
 ## 主题和自定义
 

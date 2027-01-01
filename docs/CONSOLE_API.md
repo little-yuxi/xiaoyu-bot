@@ -22,7 +22,7 @@
 {
   "ok": true,
   "name": "xiaoyu-bot",
-  "version": "0.8.0",
+  "version": "0.9.1",
   "consoleApi": 1,
   "capabilities": {
     "sseEvents": true,
@@ -39,7 +39,8 @@
     "systemInfo": true,
     "backupRestore": true,
     "backupDownload": true,
-    "supervisorRestart": true
+    "supervisorRestart": true,
+    "consoleAccess": true
   },
   "endpoints": {
     "events": "/api/events",
@@ -47,12 +48,52 @@
     "market": "/api/market",
     "jobs": "/api/jobs",
     "system": "/api/system",
-    "backups": "/api/backups"
+    "backups": "/api/backups",
+    "consoleAccess": "/api/console/access"
   }
 }
 ```
 
 `consoleApi` 是控制台 API 的大版本号（目前只有 `1`）；`supervisorRestart` 表示恢复备份后能否自动通知看护进程重启（在 DSH 托管或直接运行 `node` 时为 `false`，此时需要手动重启）。
+
+## 控制台监听与手机访问
+
+### `GET /api/console/access`
+
+返回当前实际监听的地址与局域网地址，供「下载 App」弹窗里的手机访问开关和二维码使用。
+
+```json
+{
+  "ok": true,
+  "host": "127.0.0.1",
+  "port": 8730,
+  "mobileAccess": false,
+  "canToggle": true,
+  "lockedBy": null,
+  "lanUrls": ["http://192.168.1.128:8730/console/"],
+  "interfaces": [{ "name": "以太网", "address": "192.168.1.128", "url": "http://192.168.1.128:8730/console/" }]
+}
+```
+
+- `mobileAccess`：监听地址不是本机回环（`localhost` / `127.*` / `::1`）时为 `true`。
+- `host`：当前实际绑定的地址（重绑定过程中新监听尚未建立时，返回配置里的目标地址，但这时请求本身连不上）。
+- `canToggle` / `lockedBy`：如果用启动参数 `host` 或环境变量 `XIAOYU_BOT_HOST`（以及旧名）固定了监听地址，`canToggle` 为 `false`，`lockedBy` 为 `"option"` 或 `"env"`。
+- `lanUrls`：服务器网卡上的非内部 IPv4 地址，按 `192.168.*`、`10.*`、`172.16-31.*` 排序；没有可用网卡时为空数组。
+
+### `POST /api/console/access`
+
+请求体 `{ "enabled": true | false }`。`true` 把监听地址改成 `0.0.0.0`（同一 Wi-Fi 下的手机可访问），`false` 改回 `127.0.0.1`。
+
+```json
+{ "ok": true, "host": "127.0.0.1", "port": 8730, "mobileAccess": false, "canToggle": true, "lockedBy": null, "lanUrls": ["http://192.168.1.128:8730/console/"], "interfaces": [], "previousHost": "127.0.0.1", "targetHost": "0.0.0.0", "rebinding": true }
+```
+
+- 响应里的 `host` / `mobileAccess` 仍是旧监听的状态，`targetHost` 是要切过去的地址。返回后服务器会在约 30ms 后关闭旧监听并绑定新地址；切换期间连接可能中断，客户端应轮询 `GET /api/console/access` 直到 `host` 变成 `targetHost`。端口保持不变，本机用 `127.0.0.1` 仍然能访问。
+- 新地址保存到配置文件的 `server.host`；绑定失败会自动改回原 `server.host` 并恢复原监听，日志会记录错误。
+- 错误：`400`（`enabled` 不是布尔值）、`403`（跨站请求，`Origin` 与当前 Host 不一致）、`409`（监听地址被启动参数或环境变量固定）、`500`（保存配置失败）。
+- DSH 插件托管时，未显式配置 `host` 就不再强制传入 `XIAOYU_BOT_HOST`，所以这里的开关在重启后仍然有效；显式配置了插件 `host` 或环境变量时仍然以它们为准。
+
+手机在外网访问时，把公网地址 / 反向代理 / 隧道地址填进弹窗的「公网 / 反向代理地址」输入框即可用该地址出二维码；该地址只保存在浏览器本地（`localStorage`），不会上传到服务器。
 
 ## 状态与系统信息
 
@@ -264,6 +305,7 @@ data: {"ok":true,"version":"0.8.0","time":"2027-01-01T02:00:00.000Z"}
 - QQ 接入：`POST /api/adapter/test`、`POST /api/adapter/config`、`GET /api/napcat/status`、`POST /api/napcat/install`、`POST /api/napcat/start`、`POST /api/napcat/stop`、`POST /api/napcat/refresh-qr`
 - 更新：`GET /api/update`、`GET /api/update/job`、`POST /api/update/apply`、`POST /api/update/rollback`
 - 0.8.0 新增：`GET /api/meta`、`GET /api/events`、`GET /api/system`、`GET /api/tasks`、`GET /api/tasks/:id`、`GET /api/jobs`、`POST /api/jobs/:id/trigger`、`GET /api/backups`、`POST /api/backups/create`、`GET /api/backups/download`、`POST /api/backups/restore`
+- 0.9.1 新增：`GET/POST /api/console/access`（控制台手机访问开关与局域网地址）
 
 ## 前端拆分时的注意点
 

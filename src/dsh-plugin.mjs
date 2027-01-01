@@ -26,6 +26,11 @@ function firstValue(...values) {
   return values.find((value) => value !== undefined && value !== null && String(value).trim() !== '');
 }
 
+export function resolveConfiguredHost(config = {}, env = process.env) {
+  const value = firstValue(config.host, env.XIAOYU_BOT_HOST, env.MIYOUCABIN_HOST, env.YUCABIN_HOST);
+  return value ? String(value).trim() : '';
+}
+
 export function isInsideDirectory(parent, child) {
   const relative = path.relative(path.resolve(parent), path.resolve(child));
   return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
@@ -137,9 +142,10 @@ export function apply(ctx, config = {}) {
   ].find((value) => value);
   const installRoot = configuredDir ? path.resolve(String(configuredDir)) : PACKAGE_ROOT;
   const cliPath = path.join(installRoot, 'src', 'cli.mjs');
-  const host = String(config.host || process.env.XIAOYU_BOT_HOST || process.env.MIYOUCABIN_HOST || DEFAULT_HOST);
+  const configuredHost = resolveConfiguredHost(config, process.env);
+  const host = configuredHost || DEFAULT_HOST;
   const port = Number(config.port || process.env.XIAOYU_BOT_PORT || process.env.MIYOUCABIN_PORT || DEFAULT_PORT);
-  const localHost = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
+  const localHost = !configuredHost || host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
   const baseUrl = `http://${localHost}:${port}`;
   const autoStart = config.autoStart !== false;
   const waitMs = Math.min(Math.max(Number(config.waitMs) || 20000, 1000), 120000);
@@ -229,11 +235,18 @@ export function apply(ctx, config = {}) {
     fs.mkdirSync(cwd, { recursive: true });
     const env = {
       ...process.env,
-      XIAOYU_BOT_HOST: host,
       XIAOYU_BOT_PORT: String(port),
       XIAOYU_BOT_DATA_DIR: runtime.dataDir,
       XIAOYU_BOT_CONFIG: runtime.configPath,
     };
+    // 未显式配置监听地址时不写 XIAOYU_BOT_HOST，让 config.json 的 server.host 说了算，
+    // 这样控制台里的「开启手机访问」开关才能在重启后继续生效。
+    if (configuredHost) env.XIAOYU_BOT_HOST = configuredHost;
+    else {
+      delete env.XIAOYU_BOT_HOST;
+      delete env.MIYOUCABIN_HOST;
+      delete env.YUCABIN_HOST;
+    }
     const adminToken = process.env.XIAOYU_BOT_ADMIN_TOKEN || process.env.MIYOUCABIN_ADMIN_TOKEN;
     if (adminToken) env.XIAOYU_BOT_ADMIN_TOKEN = adminToken;
 

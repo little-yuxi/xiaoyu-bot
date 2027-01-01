@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="小鱼机器人">
-  <link rel="stylesheet" href="/console/console.css?v=20261230wsfill">
+  <link rel="stylesheet" href="/console/console.css?v=20270101mobile">
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -432,6 +432,29 @@ xiaoyu-bot update rollback</pre>
         </div>
       </div>
 
+      <section class="app-download-access" aria-labelledby="appAccessTitle">
+        <div class="app-download-access-head">
+          <div>
+            <h3 id="appAccessTitle">手机访问</h3>
+            <p class="muted" id="appAccessHint">默认关闭：只有这台电脑能打开控制台。</p>
+          </div>
+          <label class="switch" title="允许同一局域网内的手机访问控制台">
+            <input type="checkbox" id="appAccessToggle" disabled>
+            <span class="track"></span>
+            <span>开启手机访问</span>
+          </label>
+        </div>
+        <div class="app-access-lan" id="appAccessLan" hidden></div>
+        <div class="app-access-external">
+          <label for="appExternalUrl">公网 / 反向代理地址</label>
+          <div class="app-access-external-row">
+            <input id="appExternalUrl" type="url" inputmode="url" placeholder="https://console.example.com/console/" autocomplete="off" spellcheck="false">
+            <button type="button" class="ghost" id="appExternalQrBtn">用这个地址出码</button>
+          </div>
+          <p class="muted app-access-tip">人在外面时填这个地址（公网、反向代理或隧道），二维码会按它生成；清空后回到自动地址。</p>
+        </div>
+      </section>
+
       <ol class="app-download-steps">
         <li><b>下载安装</b><span>安卓手机下载 APK 并安装；系统提示“未知来源”时按提示允许即可。</span></li>
         <li><b>扫码填入</b><span>打开 App，点「扫码填入」扫上面的二维码，或手动填当前控制台地址。</span></li>
@@ -453,6 +476,6 @@ xiaoyu-bot update rollback</pre>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/console/console.js?v=20261230wsfill"></script>
+  <script type="module" src="/console/console.js?v=20270101mobile"></script>
 </body>
 </html>

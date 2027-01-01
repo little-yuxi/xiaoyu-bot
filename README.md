@@ -9,9 +9,10 @@
   - 米游小管家 <https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou>
   - B 站动态 <https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic>
   - 今日热搜 <https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews>
+  - 插件市场索引 <https://github.com/little-yuxi/xiaoyu-bot-plugin-market>
   - 插件 SDK 在本仓库 `sdk/`，独立发 npm 包 `xiaoyu-bot-plugin-sdk`
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.7.2 已上线**（2027-01-01 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
+- 状态：**0.9.0 已上线**（2027-01-01 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -31,9 +32,9 @@
 | 游戏插件 | 从插件市场安装「米游小管家」后：原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件（内置） | 仅指令菜单：`~help`、`~status`、`~游戏包` |
 | 动态推送 | 从插件市场安装「B 站动态」后：原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；点插件卡片上的「设置」配置 Cookie、监控账号与推送群 |
-| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
+| 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（读取官方索引并搜索 npm，标出「官方 / 来自社区」，每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（最近 500 条、按级别筛选、2 秒增量刷新）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
-| 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场按分类展示 npm 插件，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
+| 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场读取官方索引（GitHub Release / npm）并搜索 npm 社区插件，按分类展示并标注「官方」或「来自社区」，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
 | 更新与部署 | Linux VPS 一键安装脚本、systemd 看护进程、控制台一键更新（下载校验、切换、重启、失败自动回滚）；sha256 更新清单、原子切换、保留上一版本；Docker/Compose、nginx 示例、GitHub Actions |
@@ -43,7 +44,7 @@
 
 ## 内置与官方插件
 
-本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。官方三个插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
+本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。插件市场同时读取 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)（官方与社区插件列表，标注「官方」/「来自社区」，GitHub Release 直装或转 npm 元数据），索引不可用时自动回退为 npm 关键词搜索。官方三个插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
 
 游戏素材仍按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地）：公共底座首次启动自动下载；游戏包在控制台点「米游小管家」卡片上的「设置」→「游戏开关」按游戏开启并下载（4 个游戏独立开关，默认全部关闭），或主人私聊 `~下载 原神`。0.7.0 起游戏素材包不会自动安装米游小管家，需先在插件市场装好该插件。
 
@@ -188,7 +189,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 
 把插件目录放进 `plugins/`，在控制台「插件」页启用即可。最小插件是一个 `index.mjs` 加一个 `plugin.json`，示例和完整 API 见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md)；做新的游戏插件直接看 [docs/DEVELOP_GAME_PLUGIN.md](docs/DEVELOP_GAME_PLUGIN.md)。其他游戏（明日方舟、蔚蓝档案、碧蓝航线、鸣潮等）不要求官方开发，欢迎按插件 API 自己写，或开 Issue 提需求与数据源。
 
-想让别人也能在控制台插件市场里搜到：给插件补一个 `package.json`（`name` 以 `xiaoyu-bot-plugin-` 开头，`keywords` 包含 `xiaoyu-bot-plugin`，`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`，`files` 只带运行所需文件），`npm publish --access public` 后即可在「插件」页的「其他」或对应分类里安装；`plugin.json` 可写可选的 `category` 指定分类。详见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md) 的「发布到插件市场」一节。
+想让别人也能在控制台插件市场里搜到：给插件补一个 `package.json`（`name` 以 `xiaoyu-bot-plugin-` 开头，`keywords` 包含 `xiaoyu-bot-plugin`，`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`，`files` 只带运行所需文件），`npm publish --access public` 后即可在「插件」页的「其他」或对应分类里安装；`plugin.json` 可写可选的 `category` 指定分类。也可以把 GitHub Release 压缩包（zip / tar.gz）登记到 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market) 的 `community.json`（由官方索引收录展示，标注「来自社区」）。详见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md) 的「发布到插件市场」一节。
 
 官方插件已拆分为三个独立仓库并发布 npm 包：`xiaoyu-bot-plugin-miyou`（米游小管家，AGPL-3.0-only）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。公共卡片素材与无头截图等工具抽成 `xiaoyu-bot-plugin-sdk`，源码在本仓库 `sdk/`、独立发版；旧版 0.6.0 里一仓多包的 `xiaoyu-bot-plugins` 仓库已停止维护。本体不再依赖官方插件，首次启动 0.7.0 时会自动把 0.6.0 已装的官方插件迁移到插件市场目录并保留原来的启用 / 停用状态（指令菜单改为内置）；插件数据仍在 `data/plugins/`，ID 沿用 `xiaoyubot.*`。
 
@@ -208,7 +209,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 | `data/sessions.json` | 控制台登录会话（只保存会话 id 的 sha256，0600），重启后会话保留；登出会让对应会话立即失效 |
 | `/opt/xiaoyu-bot/{releases,current,previous}` | 一键安装的版本目录与软链接（`current` 为当前版，`previous` 为上一版；`data/`、`config.json`、`.env` 与版本目录分离，更新时保留） |
 
-常用环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_HOME`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧 `XIAOYU_BOT_DATA` 仍兼容）、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_INSTALL_DIR`、`XIAOYU_PLUGIN_REGISTRY`（插件市场优先使用的 npm 源，请求失败或没有结果时回退 `registry.npmjs.org` / `registry.npmmirror.com`）。完整默认值、配置字段与跨系统写法见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
+常用环境变量：`XIAOYU_BOT_HOST`、`XIAOYU_BOT_PORT`、`XIAOYU_BOT_ADMIN_TOKEN`、`XIAOYU_BOT_HOME`、`XIAOYU_BOT_CONFIG`、`XIAOYU_BOT_DATA_DIR`（旧 `XIAOYU_BOT_DATA` 仍兼容）、`XIAOYU_BOT_ADAPTER`、`XIAOYU_BOT_UPDATE_URL`、`XIAOYU_BOT_INSTALL_DIR`、`XIAOYU_PLUGIN_REGISTRY`（插件市场优先使用的 npm 源，请求失败或没有结果时回退 `registry.npmjs.org` / `registry.npmmirror.com`）、`XIAOYU_PLUGIN_MARKET_INDEX`（覆盖插件市场索引地址，多个用英文逗号分隔；不设时读索引仓库的 jsDelivr / raw GitHub 地址，都失败就退回 npm 关键词搜索）。完整默认值、配置字段与跨系统写法见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
 
 ## 主题和自定义
 

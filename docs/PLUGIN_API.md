@@ -2,7 +2,7 @@
 
 ## 官方插件与 SDK
 
-从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源）。自己写的插件可放进 `plugins/` 目录（本地开发），或发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，出现在控制台「插件」页的插件市场里。
+从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源，用 `XIAOYU_PLUGIN_MARKET_INDEX` 覆盖市场索引地址）。自己写的插件可放进 `plugins/` 目录（本地开发）、发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，或把 Release 压缩包登记到 [插件市场索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)，出现在控制台「插件」页的插件市场里。
 
 公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包，源码在本仓库 `sdk/`，独立发版）里：
 
@@ -152,6 +152,7 @@ ctx.web.page({
 3. 插件入口、`plugin.json` 的 `id` 与 `version` 要和包信息一致；`plugin.json` 可加可选字段 `category`，取值为 `游戏助手` / `资讯推送` / `聊天娱乐` / `实用工具` / `其他`；不写时市场按 ID、关键词、名称与描述推断。`package.json` 写 `repository`（或从 npm 元数据读取）会在市场卡片上显示「源码仓库」链接；`xiaoyubot.menu` 为内置保留 id，不能通过市场安装。
 4. `npm publish --access public` 发布。用户打开控制台「插件」页即可在对应分类看到并安装；安装前会展示作者、许可证、主页与权限清单并二次确认。
 5. 安装后的插件位于 `<数据目录>/plugin-market/plugins/<包名>/`，SDK 通过 `<数据目录>/plugin-market/node_modules/xiaoyu-bot-plugin-sdk` 软链解析。市场只能更新 / 卸载从这里安装的插件；内置插件和 `plugins/` 本地插件不参与市场更新。
+6. 也可以不发布 npm，直接把打包好的插件（zip 或 tar.gz，顶层含 `package.json` 和 `plugin.json`）上传到 GitHub Release，再到 [插件市场索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market) 的 `community.json` 提交 PR 登记包名、下载直链、`sha256`、版本与分类。索引收录的 GitHub 条目由市场直接下载校验安装，卡片标「来自社区」；官方插件在 `official.json` 里标「官方」，不代表经过人工审核。安装包要求与 npm 相同（`package.json` 名称以 `xiaoyu-bot-plugin-` 开头、`keywords` 含 `xiaoyu-bot-plugin`、依赖只允许 `xiaoyu-bot-plugin-sdk`、入口文件存在），压缩包内文件和大小有上限（5000 个文件 / 解压 80 MB）。更多说明见索引仓库的 README；控制台索引相关字段见 [CONSOLE_API.md](CONSOLE_API.md)。
 
 ## 测试清单
 

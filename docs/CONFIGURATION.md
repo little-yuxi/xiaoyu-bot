@@ -35,6 +35,7 @@
 | `XIAOYU_BOT_DATA` | 主进程 | 上一行数据目录的旧别名；两者都设置时 `XIAOYU_BOT_DATA_DIR` 优先 |
 | `XIAOYU_BOT_ADAPTER` | 主进程 | 覆盖 `adapter.type`：`mock`、`onebot` 或 `official` |
 | `XIAOYU_PLUGIN_REGISTRY`（兼容 `XIAOYU_BOT_PLUGIN_REGISTRY`） | 主进程插件市场 | 优先使用的第三方插件 npm 源（单个 URL）；默认先查 `registry.npmjs.org`，失败或没有结果时回退 `registry.npmmirror.com` |
+| `XIAOYU_PLUGIN_MARKET_INDEX`（兼容 `XIAOYU_BOT_PLUGIN_MARKET_INDEX`） | 主进程插件市场 | 覆盖插件市场索引地址，多个用英文逗号分隔（按顺序尝试，取第一个成功的）；不设置时读索引仓库 `little-yuxi/xiaoyu-bot-plugin-market` 的 jsDelivr / raw GitHub `index.json`，全部失败后仅展示 npm 搜索结果 |
 | `XIAOYU_ASSETS_BASE_URL` | 主进程素材下载 | 素材包下载基址（自建镜像/内网分发，优先级最高）；省略时按 `scripts/assets-meta.json` 的 repo/tag 从多个镜像与 GitHub Release 下载 |
 | `XIAOYU_ASSETS_MIRRORS` | 主进程素材下载 | 自定义镜像列表（空白或逗号分隔）：`{url}` 替换为原始 GitHub 地址、`{file}` 替换为文件名；以 `http(s)://` 开头的项会把原始地址接在后面；默认候选源为 `gh-proxy.com`、`ghproxy.net` 与直连 |
 | `XIAOYU_ASSETS_MIRROR` | 主进程素材下载 | 设为 `off` 只用 GitHub 直连（默认 `on`：下载前测速选源，支持 Range 的包分片并发、断点续传、30 秒无新数据换源） |

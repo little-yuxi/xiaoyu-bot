@@ -254,12 +254,15 @@
         <div class="section-head">
           <div>
             <h2>插件市场</h2>
-            <p class="muted">官方插件已内置，开箱即用；更多插件从 npm 搜索，点一下就能安装、更新或卸载，不用自己跑命令。每个已安装的插件点卡片上的「设置」进入它自己的设置页；例如装好「米游小管家」后，到「设置」→「游戏开关」里按游戏开启并下载素材。</p>
+            <p class="muted">插件来自官方索引和社区索引，也会自动搜索 npm 关键词；点一下就能安装、更新或卸载，不用自己跑命令。官方与社区只表示收录渠道，安装前仍要看清楚权限和作者。每个已安装的插件点卡片上的「设置」进入它自己的设置页；例如装好「米游小管家」后，到它的「设置」里按游戏开启并下载素材。</p>
           </div>
           <button type="button" class="ghost" id="marketRefreshBtn">刷新市场</button>
         </div>
         <div class="market-toolbar">
-          <div class="market-chips" id="marketChips" role="tablist" aria-label="插件分类"></div>
+          <div class="market-filter">
+            <div class="market-chips" id="marketChips" role="tablist" aria-label="插件分类"></div>
+            <div class="market-chips market-tier-chips" id="marketTierChips" role="tablist" aria-label="插件来源"></div>
+          </div>
           <span class="muted" id="marketSummary"></span>
         </div>
         <div class="muted" id="marketNotice"></div>

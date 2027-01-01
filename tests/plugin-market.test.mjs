@@ -6,6 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { zipSync, strToU8 } from 'fflate';
 import { createApp } from '../src/app.mjs';
 import { PLUGIN_CATEGORIES, compareVersions, inferCategory, normalizeCategory } from '../src/plugin-market.mjs';
 
@@ -66,9 +67,44 @@ export default {
   return fs.readFileSync(tgz);
 }
 
+function makeZipPackage(buildRoot, { name, version, pluginId, entry }) {
+  const manifest = {
+    id: pluginId,
+    name: `压缩包插件 ${pluginId}`,
+    version,
+    apiVersion: '1',
+    description: 'GitHub Release 压缩包测试插件',
+    entry: './index.mjs',
+    permissions: ['messages:read', 'messages:send'],
+  };
+  const pkg = {
+    name,
+    version,
+    type: 'module',
+    main: 'index.mjs',
+    license: 'MIT',
+    dependencies: { 'xiaoyu-bot-plugin-sdk': '^0.1.0' },
+  };
+  const code = entry || `export default {
+  async setup (ctx) {
+    ctx.command('ghhello', { description: '压缩包测试指令', handler () { return 'gh-zip-${version}'; } });
+  },
+};
+`;
+  const files = {
+    'package.json': strToU8(JSON.stringify(pkg)),
+    'plugin.json': strToU8(JSON.stringify(manifest)),
+    'index.mjs': strToU8(code),
+  };
+  const buffer = Buffer.from(zipSync(files));
+  return { buffer, sha256: crypto.createHash('sha256').update(buffer).digest('hex'), size: buffer.length };
+}
+
 async function startRegistry(buildRoot) {
   const packages = new Map();
   const tarballs = new Map();
+  const releases = new Map();
+  let indexDoc = null;
   let base = '';
   const json = (res, status, body) => {
     const buf = Buffer.from(JSON.stringify(body));
@@ -103,6 +139,15 @@ async function startRegistry(buildRoot) {
         }
       }
       return json(res, 200, { objects, total: objects.length });
+    }
+    if (url.pathname === '/index.json') {
+      return json(res, 200, indexDoc || { schema: 1, plugins: [] });
+    }
+    if (url.pathname.startsWith('/releases/')) {
+      const buf = releases.get(decodeURIComponent(url.pathname.slice('/releases/'.length)));
+      if (!buf) return json(res, 404, { error: 'not found' });
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': buf.length });
+      return res.end(buf);
     }
     if (url.pathname.startsWith('/tarballs/')) {
       const key = decodeURIComponent(url.pathname.slice('/tarballs/'.length));
@@ -143,6 +188,11 @@ async function startRegistry(buildRoot) {
   base = `http://127.0.0.1:${server.address().port}`;
   return {
     get base() { return base; },
+    setIndex(doc) { indexDoc = doc; },
+    addRelease(name, buffer) {
+      releases.set(name, buffer);
+      return `${base}/releases/${name}`;
+    },
     add(name, version, opts) {
       const buffer = makeTarball(buildRoot, { name, version, ...opts });
       if (!packages.has(name)) packages.set(name, { versions: new Map() });
@@ -164,7 +214,7 @@ async function startRegistry(buildRoot) {
   };
 }
 
-async function boot(registryBase) {
+async function boot(registryBase, { indexUrls = [] } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-market-app-'));
   const configPath = path.join(tmp, 'config.json');
   fs.writeFileSync(configPath, JSON.stringify({
@@ -177,7 +227,7 @@ async function boot(registryBase) {
     dataDir,
     adminToken: 'unit-token',
     logger,
-    marketOptions: { registries: [registryBase] },
+    marketOptions: { registries: [registryBase], indexUrls },
   });
   const base = `http://127.0.0.1:${app.port}`;
   const login = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'unit-token' }) });
@@ -331,6 +381,107 @@ test('控制台插件市场：依赖拒绝、内置 id 冲突与内置不可卸�
   }
 });
 
+test('插件市场索引：官方/社区标签、npm 合并去重与 GitHub Release 安装更新', async () => {
+  const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-market-index-'));
+  const registry = await startRegistry(buildRoot);
+  registry.add('xiaoyu-bot-plugin-indexed', '0.1.0', { pluginId: 'custom.indexed', keywords: ['xiaoyu-bot-plugin'] });
+  const zip1 = makeZipPackage(buildRoot, { name: 'xiaoyu-bot-plugin-ghzip', version: '0.1.0', pluginId: 'custom.ghzip' });
+  const url1 = registry.addRelease('ghzip-0.1.0.zip', zip1.buffer);
+  const baseIndex = (release) => ({
+    schema: 1,
+    updatedAt: '2026-12-31T00:00:00.000Z',
+    plugins: [
+      {
+        name: 'xiaoyu-bot-plugin-ghzip',
+        tier: 'official',
+        source: 'github',
+        id: 'custom.ghzip',
+        title: '压缩包插件',
+        description: '从 GitHub Release 安装的测试插件',
+        author: 'tester',
+        license: 'MIT',
+        homepage: 'https://example.com/ghzip',
+        repository: 'https://example.com/ghzip',
+        category: '实用工具',
+        keywords: ['xiaoyu-bot-plugin'],
+        permissions: ['messages:read', 'messages:send'],
+        release,
+      },
+      {
+        name: 'xiaoyu-bot-plugin-indexed',
+        tier: 'community',
+        source: 'npm',
+        id: 'custom.indexed',
+        title: '索引里的 npm 插件',
+        description: '索引与 npm 搜索合并',
+        category: '聊天娱乐',
+      },
+    ],
+  });
+  registry.setIndex(baseIndex({ version: '0.1.0', url: url1, sha256: zip1.sha256, format: 'zip', size: zip1.size, publishedAt: '2026-12-30T00:00:00.000Z' }));
+  const { app, call } = await boot(registry.base, { indexUrls: [`${registry.base}/index.json`] });
+  try {
+    let res = await call('/api/market?refresh=1');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.indexError, '');
+    assert.equal(res.body.indexSource, `${registry.base}/index.json`);
+    assert.equal(res.body.indexUpdatedAt, '2026-12-31T00:00:00.000Z');
+    const gh = res.body.plugins.find((p) => p.packageName === 'xiaoyu-bot-plugin-ghzip');
+    assert.ok(gh);
+    assert.equal(gh.tier, 'official');
+    assert.equal(gh.marketSource, 'github');
+    assert.equal(gh.version, '0.1.0');
+    assert.equal(gh.size, zip1.size);
+    assert.equal(gh.id, 'custom.ghzip');
+    assert.equal(gh.category, '实用工具');
+    const indexed = res.body.plugins.filter((p) => p.packageName === 'xiaoyu-bot-plugin-indexed');
+    assert.equal(indexed.length, 1);
+    assert.equal(indexed[0].tier, 'community');
+    assert.equal(indexed[0].id, 'custom.indexed');
+    assert.equal(indexed[0].version, '0.1.0');
+
+    res = await call('/api/market/install', { method: 'POST', body: JSON.stringify({ name: 'xiaoyu-bot-plugin-ghzip' }) });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.needsConfirm, true);
+    assert.equal(res.body.plan.source, 'github');
+    assert.equal(res.body.plan.tier, 'official');
+    assert.equal(res.body.plan.repository, 'https://example.com/ghzip');
+    res = await call('/api/market/install', { method: 'POST', body: JSON.stringify({ name: 'xiaoyu-bot-plugin-ghzip', confirm: true }) });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.installed, true);
+    assert.equal(res.body.plugin.version, '0.1.0');
+    assert.equal(res.body.plugin.tier, 'official');
+    assert.equal(res.body.plugin.marketSource, 'github');
+    let msg = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~ghhello' }) });
+    assert.equal(msg.body.replies[0].text, 'gh-zip-0.1.0');
+
+    const zip2 = makeZipPackage(buildRoot, { name: 'xiaoyu-bot-plugin-ghzip', version: '0.2.0', pluginId: 'custom.ghzip' });
+    const url2 = registry.addRelease('ghzip-0.2.0.zip', zip2.buffer);
+    registry.setIndex(baseIndex({ version: '0.2.0', url: url2, sha256: zip2.sha256, format: 'zip', size: zip2.size, publishedAt: '2026-12-31T00:00:00.000Z' }));
+    res = await call('/api/market?refresh=1');
+    const listed = res.body.plugins.find((p) => p.id === 'custom.ghzip');
+    assert.equal(listed.updateAvailable, true);
+    assert.equal(listed.latestVersion, '0.2.0');
+    res = await call('/api/market/update', { method: 'POST', body: JSON.stringify({ id: 'custom.ghzip' }) });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.updated, true);
+    assert.equal(res.body.plugin.version, '0.2.0');
+    assert.equal(res.body.plugin.tier, 'official');
+    assert.equal(res.body.plugin.marketSource, 'github');
+    msg = await call('/api/dev/mock-message', { method: 'POST', body: JSON.stringify({ text: '~ghhello' }) });
+    assert.equal(msg.body.replies[0].text, 'gh-zip-0.2.0');
+
+    res = await call('/api/market?refresh=1');
+    const after = res.body.plugins.find((p) => p.id === 'custom.ghzip');
+    assert.equal(after.updateAvailable, false);
+    assert.equal(after.latestVersion, '0.2.0');
+  } finally {
+    await app.close();
+    await registry.close();
+    fs.rmSync(buildRoot, { recursive: true, force: true });
+  }
+});
+
 test('0.6.0 老用户升级：自动迁移已装官方插件到市场并保留启用状态', async () => {
   const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-market-migrate-'));
   const registry = await startRegistry(buildRoot);
@@ -351,7 +502,7 @@ test('0.6.0 老用户升级：自动迁移已装官方插件到市场并保留�
     dataDir,
     adminToken: 'unit-token',
     logger,
-    marketOptions: { registries: [registry.base] },
+    marketOptions: { registries: [registry.base], indexUrls: [] },
   });
   try {
     const ids = app.manager.listPlugins().map((p) => p.id);

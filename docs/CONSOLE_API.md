@@ -1,4 +1,4 @@
-# 控制台 API（0.8.0+）
+# 控制台 API（0.8.0 起；0.9.0 增补插件市场索引）
 
 控制台前端以后会拆成独立仓库。为了避免前端升级拖着本体一起发，所有「前端会依赖的」能力都收拢到这一层 JSON / SSE 接口里；`docs/CONSOLE_API.md` 就是前端与本体之间的稳定契约。
 
@@ -30,6 +30,9 @@
     "marketAsync": true,
     "marketProgress": true,
     "marketMetadata": true,
+    "marketIndex": true,
+    "marketTiers": true,
+    "marketGithub": true,
     "pluginConfig": true,
     "jobsList": true,
     "jobsTrigger": true,
@@ -119,7 +122,7 @@ HTTP 状态码为 `202`。不加 `async` 时保持 0.7.3 的同步行为和返�
 
 ## 插件市场元数据
 
-`GET /api/market?refresh=1` 返回 `{ ok, categories, plugins, registry, registryError, refreshAt }`。每个插件新增以下可选字段（服务不可用时可能是 `0` 或空字符串）：
+`GET /api/market?refresh=1` 返回 `{ ok, categories, plugins, registry, registryError, refreshAt, indexError, indexUpdatedAt, indexSource }`。每个插件新增以下可选字段（服务不可用时可能是 `0` 或空字符串）：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -129,8 +132,19 @@ HTTP 状态码为 `202`。不加 `async` 时保持 0.7.3 的同步行为和返�
 | `updatedAt` | 包最近修改时间（ISO 字符串） |
 | `size` | 解包后体积（字节，来自 npm 元数据 `dist.unpackedSize`） |
 | `fileCount` | 文件数量（来自 npm 元数据 `dist.fileCount`） |
+| `tier` | `official`（官方索引）或 `community`（社区索引 / npm 关键词搜索）；界面显示「官方」/「来自社区」 |
+| `marketSource` | `npm` 或 `github`（GitHub Release 直装） |
 
 已安装插件的 `version` 与 `latestVersion` 对比可判断是否有更新（`updateAvailable`）。
+
+### 插件市场索引（0.9.0+）
+
+市场会同时读取插件索引与 npm 搜索：
+
+- 索引默认地址是索引仓库 `little-yuxi/xiaoyu-bot-plugin-market` 的 jsDelivr 与 raw GitHub `index.json`，可用 `XIAOYU_PLUGIN_MARKET_INDEX`（或 `XIAOYU_BOT_PLUGIN_MARKET_INDEX`）覆盖，多个用英文逗号分隔；第一个成功的地址生效。`indexSource` 为实际使用的地址，`indexUpdatedAt` 为索引里的更新时间；全部失败时 `indexError` 给出原因，市场仍会展示 npm 搜索结果。
+- 索引条目 `source: "npm"` 会与 npm 搜索结果按包名合并去重（索引里的 `tier`、`category` 等展示字段优先）；`source: "github"` 的条目带 `release`（`version` / `url` / `sha256` / `format` 为 `zip` 或 `tar.gz` / 可选 `size`、`publishedAt`），安装 / 更新时直接下载 Release 压缩包并校验 `sha256`。
+- `POST /api/market/install` 第一段返回的 `plan` 以及安装 / 更新后的 `plugin` 会带 `source`（`npm` / `github`）、`tier`、`marketSource` 字段；`POST /api/market/update` 对 GitHub 条目同样可用。
+- 除上述接口行为外，索引仅影响 `GET /api/market` 的列表字段，不影响安装接口的请求格式与两段确认流程。
 
 ## 插件配置（configDefaults）
 

@@ -332,6 +332,8 @@ function renderStats() {
 const MARKET_CATEGORY_FALLBACK = ['游戏助手', '资讯推送', '聊天娱乐', '实用工具', '其他'];
 const MARKET_CATEGORY_ALL = '全部';
 const SOURCE_LABELS = { builtin: '官方内置', market: '市场安装', local: '本地插件', available: '可安装' };
+const TIER_LABELS = { official: '官方', community: '来自社区' };
+const MARKET_TIER_ALL = '全部';
 const PERMISSION_LABELS = {
   'messages:read': '读取消息',
   'messages:send': '发送消息',
@@ -346,6 +348,7 @@ let marketLoading = false;
 let marketLoaded = false;
 let marketError = '';
 let marketCategory = MARKET_CATEGORY_ALL;
+let marketTier = MARKET_TIER_ALL;
 let marketModalResolve = null;
 
 function permissionChip(name) {
@@ -360,11 +363,20 @@ function renderMarketCard(p) {
     ? `<a class="ghost market-action" href="${html(settingsPage.url || `/p/${encodeURIComponent(p.id)}/${encodeURIComponent(settingsPage.slug)}`)}" target="_blank" rel="noopener">设置</a>`
     : '';
   const source = p.source || 'available';
-  const badge = `<span class="source-badge ${html(source)}">${html(SOURCE_LABELS[source] || source)}</span>`;
+  let badge;
+  if (p.source === 'builtin' || p.source === 'local') {
+    badge = `<span class="source-badge ${html(source)}">${html(SOURCE_LABELS[source] || source)}</span>`;
+  } else if (p.tier === 'official' || p.tier === 'community') {
+    badge = `<span class="source-badge ${p.tier}" title="${p.source === 'market' ? '已安装' : '可安装'}">${html(TIER_LABELS[p.tier])}</span>`;
+  } else {
+    badge = `<span class="source-badge ${html(source)}">${html(SOURCE_LABELS[source] || source)}</span>`;
+  }
+  const hostBadge = p.marketSource === 'github' ? '<span class="tag">GitHub Release</span>' : '';
   const updateBadge = p.updateAvailable ? ` <span class="tag">可更新 v${html(p.latestVersion)}</span>` : '';
+  const versionText = p.version ? ` · v${html(p.version)}` : '';
   const idLine = p.id
-    ? `${html(p.id)} · v${html(p.version)}${p.author ? ` · ${html(p.author)}` : ''}`
-    : `${html(p.packageName || p.name)} · v${html(p.version)}`;
+    ? `${html(p.id)}${versionText}${p.author ? ` · ${html(p.author)}` : ''}`
+    : `${html(p.packageName || p.name)}${versionText}${p.author ? ` · ${html(p.author)}` : ''}`;
   let actions = '';
   if (p.installed) {
     const toggle = `<label class="switch"><input type="checkbox" data-plugin-toggle="${html(p.id)}" ${p.enabled ? 'checked' : ''}><span class="track"></span>${p.enabled ? '已启用' : '已停用'}</label>`;
@@ -381,7 +393,7 @@ function renderMarketCard(p) {
   return `<article class="plugin-card">
     <div class="plugin-top">
       <div><div class="plugin-title">${html(p.name)}</div><div class="plugin-id">${idLine}</div></div>
-      <div class="market-badges">${badge}${updateBadge}</div>
+      <div class="market-badges">${badge}${hostBadge}${updateBadge}</div>
     </div>
     <p class="plugin-desc">${html(p.description || '暂无描述')}</p>
     <div class="plugin-meta">${perms}${p.error ? `<span class="perm" style="color:#c23">加载错误：${html(p.error)}</span>` : ''}</div>
@@ -411,25 +423,56 @@ function renderMarketContent() {
       return `<button type="button" class="market-chip${marketCategory === cat ? ' active' : ''}" data-market-cat="${html(cat)}" role="tab" aria-selected="${marketCategory === cat}">${html(cat)}<span class="count">${count}</span></button>`;
     }).join('');
   }
+  const tierChips = $('#marketTierChips');
+  if (tierChips) {
+    const tierOf = (p) => (p.tier === 'official' || p.tier === 'community' ? p.tier : '');
+    const counts = { official: 0, community: 0 };
+    for (const p of plugins) {
+      const tier = tierOf(p);
+      if (tier) counts[tier] += 1;
+    }
+    const tiers = [MARKET_TIER_ALL, 'official', 'community'];
+    tierChips.innerHTML = tiers.map((tier) => {
+      const label = tier === MARKET_TIER_ALL ? '全部来源' : TIER_LABELS[tier];
+      const count = tier === MARKET_TIER_ALL ? counts.official + counts.community : counts[tier];
+      return `<button type="button" class="market-chip${marketTier === tier ? ' active' : ''}" data-market-tier="${tier}" role="tab" aria-selected="${marketTier === tier}">${html(label)}<span class="count">${count}</span></button>`;
+    }).join('');
+  }
   if (summary) {
-    summary.textContent = market ? `共 ${plugins.length} 个插件 · 数据源 ${market.registry || 'npm'}` : '';
+    if (!market) {
+      summary.textContent = '';
+    } else {
+      const official = plugins.filter((p) => p.tier === 'official').length;
+      const community = plugins.filter((p) => p.tier === 'community').length;
+      summary.textContent = `共 ${plugins.length} 个插件 · 官方 ${official} · 来自社区 ${community}`;
+      if (market.indexSource) summary.title = `索引：${market.indexSource}`;
+    }
   }
   if (notice) {
     const parts = [];
-    if (marketLoading) parts.push('正在从 npm 搜索插件…');
+    if (marketLoading) parts.push('正在加载插件索引与 npm 搜索…');
     if (marketError) parts.push(`市场加载失败：${marketError}（可以点「刷新市场」重试）`);
-    else if (market?.registryError) parts.push(`第三方插件搜索不完整：${market.registryError}`);
+    else {
+      if (market?.indexError) parts.push(`官方/社区索引加载失败（${market.indexError}），已回退到 npm 搜索`);
+      if (market?.registryError) parts.push(`npm 自动搜索不完整：${market.registryError}`);
+    }
     notice.textContent = parts.join(' · ');
   }
   if (!market || !marketLoaded) {
     box.innerHTML = marketLoading
-      ? '<div class="empty">正在从 npm 搜索插件…</div>'
+      ? '<div class="empty">正在加载插件索引与 npm 搜索…</div>'
       : '<div class="empty">插件市场还没加载，点「刷新市场」试试。</div>';
     return;
   }
-  const filtered = plugins.filter((p) => marketCategory === MARKET_CATEGORY_ALL || (p.category || '其他') === marketCategory);
+  const filtered = plugins.filter((p) => {
+    if (marketCategory !== MARKET_CATEGORY_ALL && (p.category || '其他') !== marketCategory) return false;
+    if (marketTier === MARKET_TIER_ALL) return true;
+    const tier = p.tier === 'official' || p.tier === 'community' ? p.tier : '';
+    return tier === marketTier;
+  });
   if (!filtered.length) {
-    box.innerHTML = `<div class="empty market-empty">「${html(marketCategory)}」分类下暂时没有插件。</div>`;
+    const label = marketTier === MARKET_TIER_ALL ? `「${html(marketCategory)}」分类` : `「${html(marketTier === 'official' ? '官方' : '来自社区')}」`;
+    box.innerHTML = `<div class="empty market-empty">${label}下暂时没有插件。</div>`;
     return;
   }
   const items = filtered.slice().sort((a, b) => Number(Boolean(b.installed)) - Number(Boolean(a.installed)));
@@ -446,6 +489,8 @@ async function loadMarket(force = false) {
     marketLoaded = true;
     const cats = [MARKET_CATEGORY_ALL, ...(market.categories || MARKET_CATEGORY_FALLBACK)];
     if (!cats.includes(marketCategory)) marketCategory = MARKET_CATEGORY_ALL;
+    const tiers = [MARKET_TIER_ALL, 'official', 'community'];
+    if (!tiers.includes(marketTier)) marketTier = MARKET_TIER_ALL;
   } catch (err) {
     marketError = err.message;
   } finally {
@@ -465,6 +510,8 @@ async function reloadAfterMarketChange() {
     marketError = '';
     const cats = [MARKET_CATEGORY_ALL, ...(market.categories || MARKET_CATEGORY_FALLBACK)];
     marketCategory = cats.includes(keep) ? keep : MARKET_CATEGORY_ALL;
+    const tiers = [MARKET_TIER_ALL, 'official', 'community'];
+    if (!tiers.includes(marketTier)) marketTier = MARKET_TIER_ALL;
   } catch (err) {
     marketError = err.message;
   }
@@ -480,8 +527,11 @@ function renderPlugins() {
 
 function renderMarketModalPlan(plan) {
   const perms = (plan.permissions || []).map(permissionChip).join('') || '<span class="muted">未声明权限（只能做基础响应）</span>';
+  const from = plan.source === 'github' ? 'GitHub Release' : 'npm';
+  const tier = TIER_LABELS[plan.tier] || '';
   return `<div class="market-modal-meta">
       <span class="source-badge available">${html(plan.category || '其他')}</span>
+      ${tier ? `<span class="source-badge ${plan.tier}">${html(tier)}</span>` : ''}
       <span class="perm">${html(plan.name)}@${html(plan.version)}</span>
     </div>
     <p>${html(plan.description || '作者没写描述')}</p>
@@ -489,7 +539,7 @@ function renderMarketModalPlan(plan) {
     <h4>需要的权限</h4>
     <div class="plugin-meta">${perms}</div>
     <h4>安装方式</h4>
-    <p class="muted">控制台会从 npm 下载并校验插件包，放到本机数据目录的插件市场文件夹，安装后自动启用。更新和卸载也在这里点按钮完成，不用自己跑 npm。</p>
+    <p class="muted">控制台会从 ${from} 下载并校验插件包，放到本机数据目录的插件市场文件夹，安装后自动启用。更新和卸载也在这里点按钮完成，不用自己跑 npm。</p>
     <p class="market-warn">⚠️ 第三方插件是作者写的代码，会在你的机器人里运行。请只安装你信任作者和来源的插件。</p>`;
 }
 
@@ -1269,6 +1319,12 @@ function bindEvents() {
     const chip = e.target.closest('[data-market-cat]');
     if (!chip) return;
     marketCategory = chip.dataset.marketCat;
+    renderMarketContent();
+  });
+  $('#marketTierChips')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-market-tier]');
+    if (!chip) return;
+    marketTier = chip.dataset.marketTier;
     renderMarketContent();
   });
   $('#marketRefreshBtn')?.addEventListener('click', async (e) => {

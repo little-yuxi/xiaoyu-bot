@@ -2,6 +2,22 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.9.0（2027-01-01）
+
+### 新增
+
+- 插件市场索引：控制台插件页现在同时读取 [插件市场索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)（jsDelivr / raw GitHub 双地址，可用 `XIAOYU_PLUGIN_MARKET_INDEX` 覆盖）并搜索 npm。卡片标注「官方」或「来自社区」，可按来源筛选；索引读不到时自动回退 npm 关键词搜索，不影响原有安装流程。
+- 索引同时支持 GitHub Release 直装：`source: "github"` 的条目提供压缩包（zip / tar.gz）直链与 `sha256`，控制台下载后校验并解压安装 / 更新；解压限制 5000 个文件、80 MB，拒绝路径穿越、符号链接与特殊文件。
+- 控制台市场卡片展示索引来源徽章与 GitHub Release 标记；安装确认弹窗显示来源（GitHub Release / npm）与等级。`GET /api/meta` 增加 `marketIndex` / `marketTiers` / `marketGithub` 能力标记。
+
+### 验证
+
+- 主仓 `npm test` 118 项通过（新增插件市场索引测试 1 项：双来源合并、官方 / 社区标签、GitHub Release 安装与更新）；`check:secrets` 通过。
+
+### 升级
+
+- 直接更新本体到 0.9.0 即可，插件无需改动。想收录自己的插件见 README「写一个插件」与 `docs/PLUGIN_API.md`。
+
 ## 0.8.0（2027-01-01）
 
 ### 新增（为控制台前端独立拆分准备的接口，详见 `docs/CONSOLE_API.md`）

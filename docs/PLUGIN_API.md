@@ -2,12 +2,13 @@
 
 ## 官方插件与 SDK
 
-从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源，用 `XIAOYU_PLUGIN_MARKET_INDEX` 覆盖市场索引地址）。自己写的插件可放进 `plugins/` 目录（本地开发）、发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，或把 Release 压缩包登记到 [插件市场索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)，出现在控制台「插件」页的插件市场里。
+从 0.7.0 起，本体只内置指令菜单 `xiaoyubot.menu`（源码在 `builtin/plugins/menu/`）。官方其他插件各自独立仓库并通过插件市场安装（npm 包名 `xiaoyu-bot-plugin-*`）：`xiaoyu-bot-plugin-miyou`（米游小管家）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）、`xiaoyu-bot-plugin-pixiv`（来点二次元）、`xiaoyu-bot-plugin-groupadmin`（群管小助手）、`xiaoyu-bot-plugin-ai`（AI 聊天）。主仓的 `package.json` 不再依赖它们，插件宿主会自动发现三类插件：`builtin/plugins/` 内置、`plugins/` 本地、以及 `<数据目录>/plugin-market/plugins/` 市场安装的插件（也可用 `XIAOYU_PLUGIN_REGISTRY` 配置市场源，用 `XIAOYU_PLUGIN_MARKET_INDEX` 覆盖市场索引地址）。自己写的插件可放进 `plugins/` 目录（本地开发）、发布成带 `xiaoyu-bot-plugin` 关键词的 npm 包，或把 Release 压缩包登记到 [插件市场索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)，出现在控制台「插件」页的插件市场里。
 
 公共能力抽在 `xiaoyu-bot-plugin-sdk`（npm 包，源码在本仓库 `sdk/`，独立发版）里：
 
 - `xiaoyu-bot-plugin-sdk/card-art`：公共卡片素材（`SHARED_ASSETS`、`pickArt`、`artCss` 等）与自定义背景；
 - `xiaoyu-bot-plugin-sdk/html-shot`：无头 Chromium 截图；
+- `xiaoyu-bot-plugin-sdk/menu-card`：统一的小鱼菜单卡模板（`renderMenuCard` 返回图片对象，可直接发给用户或作为指令返回值）；用动态 `import('xiaoyu-bot-plugin-sdk/menu-card')` 并在导入或截图失败时回退文字帮助，可兼容未自带 SDK 的旧版本主程序；
 - `xiaoyu-bot-plugin-sdk/asset-roots`：按游戏素材包的素材根映射（`pluginAssetRoot`）；
 - `xiaoyu-bot-plugin-sdk/storage`：插件存储用到的路径与 JSON 原子读写工具。
 

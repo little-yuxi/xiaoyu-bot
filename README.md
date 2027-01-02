@@ -15,7 +15,7 @@
   - 插件市场索引 <https://github.com/little-yuxi/xiaoyu-bot-plugin-market>
   - 插件 SDK 在本仓库 `sdk/`，独立发 npm 包 `xiaoyu-bot-plugin-sdk`
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.10.1 已上线**（2027-01-02 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
+- 状态：**0.10.2 已上线**（2027-01-02 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -36,10 +36,10 @@
 | 基础插件（内置） | 仅指令菜单：`~help`、`~status`、`~游戏包` |
 | 动态推送 | 从插件市场安装「B 站动态」后：原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；点插件卡片上的「设置」配置 Cookie、监控账号与推送群 |
 | 群聊管理 | 从插件市场安装「群管小助手」后：按群开启刷屏检测、入群验证（答题）、入群欢迎、违禁词与警告记录；群主 / 管理员 / 主人可手动禁言、解禁、踢人、撤回消息、警告；点插件卡片上的「设置」按群配置、看警告与最近操作 |
-| AI 聊天 | 从插件市场安装「AI 聊天」后：在控制台填 AI 服务网址、密钥和模型；QQ 里用 `~ai 问题` 提问、`~ai 重置` 清空记忆；可选 @ 机器人回复与私聊直聊；最近几轮记忆、冷却和长度限制；点插件卡片上的「设置」配置并测试连接 |
+| AI 聊天 | 从插件市场安装「AI 聊天」后：在控制台填 AI 服务网址、密钥和模型；QQ 里用 `~ai 问题` 提问、`~ai 重置` 清空记忆、`~ai 帮助` 看用法；可选 @ 机器人回复与私聊直聊；最近几轮记忆、冷却和长度限制；点插件卡片上的「设置」配置并测试连接 |
 | 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（读取官方索引并搜索 npm，标出「官方 / 来自社区」，每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（浅色卡片风，最近 500 条实时刷新，可按小鱼 / NapCat / 插件 / 消息来源和级别筛选，按天落盘保留 7 天）、「下载 App」弹窗里的开启手机访问（一键切到局域网可访问并生成二维码；外网可填公网/反向代理地址出码）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
-| 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场读取官方索引（GitHub Release / npm）并搜索 npm 社区插件，按分类展示并标注「官方」或「来自社区」，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
+| 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件可通过 SDK 的公共菜单卡片模板做统一小鱼帮助卡（缺 Chromium 或旧版本时回退文字）；插件市场读取官方索引（GitHub Release / npm）并搜索 npm 社区插件，按分类展示并标注「官方」或「来自社区」，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
 | 更新与部署 | Linux VPS 一键安装脚本、systemd 看护进程、控制台一键更新（下载校验、切换、重启、失败自动回滚）；sha256 更新清单、原子切换、保留上一版本；Docker/Compose、nginx 示例、GitHub Actions |
@@ -60,7 +60,7 @@
 | `xiaoyubot.hotnews` | `~热搜` | B站综合热门与知乎实时热榜卡片（插件市场安装）；卡片「设置」里可设定时推送时间、QQ 群和 B 站 / 知乎平台开关 |
 | `xiaoyubot.bili-dynamic` | 插件卡片「设置」→「B 站动态推送设置」 | 每 60 秒检查已开启的 B 站监控账号动态（预置原神 / 崩铁 / 绝区零 / 星布谷地四个官方号，可开关、添加或删除），自动过滤抽奖与中奖转发，推送到配置的 QQ 群；卡片带配图（单条最多 4 张，合并卡片每条 1 张缩略图），首次启用只建立基线不补发旧动态（插件市场安装） |
 | `xiaoyubot.groupadmin` | `~群管`、`~禁言`、`~解禁`、`~踢`、`~撤回`、`~警告`、`~警告记录`、`~清除警告` | 群管小助手（插件市场安装）：按群开启刷屏检测、入群答题验证、入群欢迎、违禁词与警告记录；自动功能默认关闭；卡片「设置」按群配置并查看警告与最近操作 |
-| `xiaoyubot.ai` | `~ai 你的问题`、`~ai 重置` | AI 聊天（插件市场安装）：接入兼容 OpenAI 接口的 AI 服务，控制台填写网址、密钥和模型；可选 @ 回复与私聊直聊；最近几轮记忆；密钥只在本机保存并掩码展示 |
+| `xiaoyubot.ai` | `~ai 你的问题`、`~ai 重置`、`~ai 帮助` | AI 聊天（插件市场安装）：接入兼容 OpenAI 接口的 AI 服务，控制台填写网址、密钥和模型；可选 @ 回复与私聊直聊；最近几轮记忆；密钥只在本机保存并掩码展示 |
 
 米游小管家的常用入口（先在插件市场安装；只列代表，完整用法与别名看 [docs/COMMANDS.md](docs/COMMANDS.md)）：
 
@@ -151,11 +151,11 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/little-yuxi/xi
 
 ## HTML 卡片与 Chromium
 
-`xiaoyubot.miyou` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）与四游戏日历、`xiaoyubot.hotnews` 热榜、`xiaoyubot.bili-dynamic` 的动态速报和 `xiaoyubot.menu` 菜单卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
+`xiaoyubot.miyou` 的 26 类动态卡片（4 张名片、16 类终局战绩、3 类抽卡总览/单池、3 类角色面板）与四游戏日历、`xiaoyubot.hotnews` 热榜、`xiaoyubot.bili-dynamic` 的动态速报、`xiaoyubot.menu` 菜单卡，以及用 `xiaoyu-bot-plugin-sdk/menu-card` 渲染的插件帮助卡，使用内置 HTML/CSS 模板 + 无头 Chromium 截图（含底图、角色/卡面图与 ZCOOL 字体）。
 
 - Windows 与 macOS 会自动识别已安装的 Chrome、Chromium 或 Edge（Edge 需 Chromium 内核）；Linux 需安装 `chromium` 或 `google-chrome`，也可用 `CHROME_BIN` 指定路径。
 - 部署时没装 Chromium：启动时终端会提醒安装；受影响指令的回复和日志也会带上安装提示（Linux 可装系统 `chromium`、运行 `npx playwright install chromium`，或设置 `CHROME_BIN`），装好后重启即可。
-- 缺少 Chromium、截图失败或 `XIAOYU_DISABLE_HTML_CARD=1` 时：日历、热榜回退纯 Node.js 文字卡，菜单回退文字菜单；`xiaoyubot.miyou` 的 15 类（4 张名片、原神深渊/剧诗/幽境、崩铁四终局、绝区零式舆防卫战、3 类抽卡记录）回退文字卡。原神/崩铁/绝区零角色面板与绝区零危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域共 11 类目前只有 HTML 版，缺 Chromium 时会提示安装后重试。
+- 缺少 Chromium、截图失败或 `XIAOYU_DISABLE_HTML_CARD=1` 时：日历、热榜回退纯 Node.js 文字卡，菜单回退文字菜单，插件帮助卡（`~群管`、`~来帮助`、`~ai 帮助`）回退文字用法；`xiaoyubot.miyou` 的 15 类（4 张名片、原神深渊/剧诗/幽境、崩铁四终局、绝区零式舆防卫战、3 类抽卡记录）回退文字卡。原神/崩铁/绝区零角色面板与绝区零危局/拟境/爬塔/临界推演/启幕编演/枯萎苗圃/迷失之地/迷宫诡域共 11 类目前只有 HTML 版，缺 Chromium 时会提示安装后重试。
 - 截图共用常驻 Chromium（空闲 120 秒自动关闭，崩溃自动重启），支持多卡并行与内存 LRU 缓存；并发、空闲与缓存可用 `XIAOYU_SHOT_MAX_CONCURRENCY`、`XIAOYU_SHOT_IDLE_MS`、`XIAOYU_HTML_CACHE_MAX_ENTRIES`、`XIAOYU_HTML_CACHE_MAX_MB` 调整（见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)）。
 
 素材来源与授权见 [NOTICE](NOTICE) 与各插件的 `NOTICE.md`。

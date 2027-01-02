@@ -2,6 +2,19 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.10.2（2027-01-02）
+
+### 新增
+
+- 插件 SDK 新增 `xiaoyu-bot-plugin-sdk/menu-card`：与内置 `~help` 同一套小鱼菜单卡片模板，支持标题、副标题、正文分区、2 列指令卡片、提示与备注；用公共卡片底图和 `html-shot` 截图，插件可直接用 `renderMenuCard` 返回图片对象。
+- 群管小助手、来点二次元和 AI 聊天插件的帮助指令改用统一菜单卡片：`~群管`、`~来帮助` / `~来 帮助`、`~ai` / `~ai 帮助`。插件动态加载 SDK，旧版本主程序、没有 Chromium 或截图失败时自动回退原来的文字帮助。
+
+### 验证
+
+- 主仓 `npm test` 132 项（126 通过、6 跳过）；`npm run check:secrets` 通过（139 个文件）。
+- SDK 测试 8 项（3 通过、5 个需要 Playwright 的截图用例跳过）；三个插件的测试分别 27、33、33 项全部通过。
+- 真实 `createApp` 集成：三个插件从临时市场目录加载，通过 `~群管`、`~来 帮助`、`~ai 帮助` 分别发出 `groupadmin-help.png`、`pixiv-help.png`、`ai-help.png` 菜单卡片；三个插件在无 SDK 时的单元测试走文字回退路径通过。
+
 ## 0.10.1（2027-01-02）
 
 ### 新增

@@ -1,7 +1,7 @@
 {
   "name": "xiaoyu-bot-plugin-sdk",
-  "version": "0.1.1",
-  "description": "小鱼机器人插件 SDK：卡片素材、素材根目录、HTML 截图与存储工具",
+  "version": "0.1.2",
+  "description": "小鱼机器人插件 SDK：卡片素材、统一菜单卡片、素材根目录、HTML 截图与存储工具",
   "type": "module",
   "license": "Apache-2.0",
   "homepage": "https://github.com/little-yuxi/xiaoyu-bot",
@@ -15,6 +15,7 @@
     "./card-art": "./card-art.mjs",
     "./asset-roots": "./asset-roots.mjs",
     "./html-shot": "./html-shot.mjs",
+    "./menu-card": "./menu-card.mjs",
     "./storage": "./storage.mjs",
     "./package.json": "./package.json"
   },
@@ -23,6 +24,8 @@
     "card-art.mjs",
     "asset-roots.mjs",
     "html-shot.mjs",
+    "menu-card.mjs",
+    "menu-card.html",
     "storage.mjs",
     "README.md",
     "LICENSE"

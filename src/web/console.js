@@ -519,6 +519,7 @@ const MARKET_TIER_ALL = '全部';
 const PERMISSION_LABELS = {
   'messages:read': '读取消息',
   'messages:send': '发送消息',
+  'group:manage': '管理群成员/消息',
   'network:http': '访问网络',
   'storage:own': '读写自身数据',
   'scheduler:job': '定时任务',

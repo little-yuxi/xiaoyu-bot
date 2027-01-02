@@ -525,6 +525,9 @@ export async function createApp({
     onMessage: (message) => {
       handleIncoming(message).catch((err) => log.error('处理入站消息失败:', err.stack || err));
     },
+    onEvent: (event) => {
+      handleIncomingEvent(event).catch((err) => log.error('处理入站事件失败:', err.stack || err));
+    },
   };
   let adapter = adapterFactory(config.adapter, adapterHooks);
   manager = new PluginHost({
@@ -622,6 +625,14 @@ export async function createApp({
     const groups = new Set((config.access.allowedGroups || []).map(normalizeAccessId));
     if (message.groupId) return groups.has(normalizeAccessId(message.groupId));
     return config.access.allowPrivate !== false && users.has(normalizeAccessId(message.userId));
+  }
+
+  function isAllowedEvent(event) {
+    if (event?.platform === 'mock') return true;
+    if (!event?.groupId) return false;
+    if (config.access.allowAll) return true;
+    const groups = new Set((config.access.allowedGroups || []).map(normalizeAccessId));
+    return groups.has(normalizeAccessId(event.groupId));
   }
 
   function parseAdapterPayload(body) {
@@ -810,6 +821,20 @@ export async function createApp({
     } catch (err) {
       daily.failed += 1;
       throw err;
+    }
+  }
+
+  async function handleIncomingEvent(event) {
+    if (!isAllowedEvent(event)) {
+      log.debug(`拒绝未授权事件: type=${event?.noticeType || event?.kind || '?'} group=${event?.groupId || '-'}`);
+      return { ok: true, denied: true };
+    }
+    try {
+      const result = await manager.dispatchEvent(event);
+      return { ok: true, ...result };
+    } catch (err) {
+      log.error('处理入站事件失败:', err.stack || err);
+      return { ok: false, error: err.message };
     }
   }
 
@@ -1747,6 +1772,7 @@ export async function createApp({
     port: actualPort,
     adminToken: config.server.adminToken,
     handleIncoming,
+    handleIncomingEvent,
     async close() {
       serverClosed = true;
       await hostRebindQueue.catch(() => {});

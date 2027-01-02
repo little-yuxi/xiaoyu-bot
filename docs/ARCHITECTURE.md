@@ -33,14 +33,20 @@
   userId: 'QQ号字符串',
   groupId: '群号或 null',
   chatId: 'onebot:group:123 / onebot:private:456 / mock:...',
+  messageId: '消息 ID',
+  nickname: '群名片或昵称',
+  role: 'owner / admin / member / 空',
   text: '文本',
+  mentions: ['被 @ 的成员 id'],
+  replyTo: '引用消息 ID 或 null',
+  timestamp: 1798880000000,
   mentionedSelf: true | false,
   raw: {}
 }
 ```
 
 - Mock 适配器只在 `adapter.type === 'mock'` 且需要演练时启用，不连接真实 QQ。
-- OneBot 11 适配器把 `message` 事件的 `text`/`at`/`image` 段归一化，并以 `platform: 'qq'` 的 `chatId` 发回消息。
+- OneBot 11 适配器把 `message` 事件的 `text`/`at`/`image`/`reply` 段归一化，并以 `platform: 'qq'` 的 `chatId` 发回消息；群通知归一化为 `notice` 事件（`noticeType`、`groupId`、`userId`、`operatorId` 等），只转发白名单群。
 - 访问控制优先于一切插件：主人 QQ 私聊自动放行，普通私聊按白名单与 `allowPrivate`，群消息按 `allowedGroups` / `allowAll` 放行；默认配置不会让未知群触发指令。主人指令只在主人私聊里由核心处理，不进入插件；被关闭的指令和 `permission: "owner"` 指令会在插件分发前过滤。
 
 ## 插件生命周期
@@ -60,6 +66,7 @@ manifest 的 `permissions` 是白名单：
 |---|---|
 | `messages:read` | 监听消息/通知事件、注册命令 |
 | `messages:send` | `ctx.reply()` / `ctx.sendImage()` 回复 |
+| `group:manage` | `ctx.group` 撤消息、禁言解禁、踢人、查群成员、发群消息（发送还需 `messages:send`） |
 | `web:page` | 注册插件页面 |
 | `web:api` | 注册插件 JSON API 路由 |
 | `scheduler:job` | `ctx.job()` 注册定时任务 |
@@ -90,7 +97,7 @@ manifest 的 `permissions` 是白名单：
 
 ## 已知边界与后续重构
 
-- OneBot 适配器目前是正向 WebSocket 基础收发，不含全部 OneBot 扩展动作（群管理、合并转发等）；
+- OneBot 适配器支持正向 WebSocket 收发、群通知和常用群管理动作，暂不支持合并转发与加群申请审批；
 - 插件权限是进程内信任模型，不是安全沙箱：第三方插件可执行任意 Node 代码，安装前应审阅代码；
 - 控制台只在本地/反代后监听，生产部署必须用 HTTPS + 强口令 + 防火墙；
 - 发布与迭代按 [CHECKLIST.md](CHECKLIST.md) 持续检查个人数据、许可证、CI 和外部贡献流程。

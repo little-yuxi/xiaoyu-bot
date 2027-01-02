@@ -2,7 +2,7 @@ import { createMockAdapter } from './mock.mjs';
 import { createOfficialAdapter } from './official.mjs';
 import { createOneBotAdapter } from './onebot.mjs';
 
-export function createAdapter(config, { logger, onMessage }) {
+export function createAdapter(config, { logger, onMessage, onEvent = () => {} }) {
   if (config.type === 'onebot') {
     if (!config.wsUrl) throw new Error('adapter.type=onebot 时必须设置 adapter.wsUrl');
     return createOneBotAdapter({
@@ -10,6 +10,7 @@ export function createAdapter(config, { logger, onMessage }) {
       accessToken: config.accessToken || '',
       logger,
       onMessage,
+      onEvent,
     });
   }
   if (config.type === 'mock') return createMockAdapter({ logger });

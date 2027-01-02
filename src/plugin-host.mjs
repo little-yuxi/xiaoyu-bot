@@ -172,6 +172,15 @@ export class PluginHost {
     return (this.config.access?.ownerUsers || []).map(normalizeAccessId).includes(normalizeAccessId(userId));
   }
 
+  isGroupAllowed(groupId) {
+    const access = this.config.access || {};
+    if (access.allowAll) return true;
+    if (this.config.adapter?.type === 'mock') return true;
+    const id = String(groupId ?? '').trim();
+    if (!id) return false;
+    return (access.allowedGroups || []).map(normalizeAccessId).includes(normalizeAccessId(id));
+  }
+
   isCommandDisabled(name) {
     const disabled = this.config.command?.disabled;
     return Array.isArray(disabled) && disabled.includes(String(name || '').toLowerCase());
@@ -544,11 +553,44 @@ export class PluginHost {
         const signal = init.signal || AbortSignal.timeout(15000);
         return fetch(url, { ...init, signal });
       },
+      group: {
+        send: async (groupId, text, { mentionUserId } = {}) => {
+          ensure('messages:send');
+          if (!host.isGroupAllowed(groupId)) throw new Error(`群 ${groupId || '(空)'} 不在允许的群列表里`);
+          if (typeof host.adapter?.sendGroupMessage === 'function') {
+            return host.adapter.sendGroupMessage(groupId, text, { mentionUserId });
+          }
+          return host.adapter.sendMessage({ platform: 'qq', groupId: String(groupId) }, String(text));
+        },
+        deleteMessage: (groupId, messageId) => callGroup('deleteMessage', '撤回消息', groupId, [groupId, messageId]),
+        ban: (groupId, userId, durationSeconds) => callGroup('banGroupMember', '禁言', groupId, [groupId, userId, durationSeconds]),
+        unban: (groupId, userId) => callGroup('banGroupMember', '解除禁言', groupId, [groupId, userId, 0]),
+        kick: (groupId, userId, options = {}) => callGroup('kickGroupMember', '踢出成员', groupId, [groupId, userId, options]),
+        memberInfo: (groupId, userId, options = {}) => callGroup('getGroupMemberInfo', '查询群成员', groupId, [groupId, userId, options], { quiet: true }),
+      },
       listCommands: () => this.listCommands(),
       listPlugins: () => this.listPlugins().filter((p) => p.enabled),
       isOwner: (message) => this.isOwner(message),
       manifest: JSON.parse(JSON.stringify(manifest)),
     };
+    async function callGroup(method, label, groupId, args, { quiet = false } = {}) {
+      ensure('group:manage');
+      if (!host.isGroupAllowed(groupId)) {
+        throw new Error(`群 ${groupId || '(空)'} 不在允许的群列表里`);
+      }
+      const fn = host.adapter?.[method];
+      if (typeof fn !== 'function') throw new Error(`当前适配器不支持群管操作（${label}）`);
+      try {
+        const result = await fn.apply(host.adapter, args);
+        const write = quiet ? (log.debug || log.info) : log.info;
+        if (typeof write === 'function') write.call(log, `群管操作成功：${label}（群 ${groupId}）`);
+        return result;
+      } catch (err) {
+        const message = err?.message || String(err);
+        if (typeof log.warn === 'function') log.warn(`群管操作失败：${label}（群 ${groupId}）${message}`);
+        throw new Error(`${label}失败：${message}`);
+      }
+    }
     state.ctx = ctx;
     return ctx;
   }
@@ -566,6 +608,7 @@ export class PluginHost {
 
   async dispatchIncoming(message) {
     await this.emit('message', message);
+    await this.emit(message?.groupId ? 'message.group' : 'message.private', message);
     const text = String(message?.text || '').trim();
     if (!text) return { ok: true, handled: false };
     const prefixes = [...this.config.command.prefixes].sort((a, b) => b.length - a.length);
@@ -646,6 +689,13 @@ export class PluginHost {
       }
       return { ok: false, handled: true, command: cmd.name, pluginId: cmd.pluginId, error: err.message };
     }
+  }
+
+  async dispatchEvent(event) {
+    if (!event || typeof event !== 'object') return { ok: true, handled: false };
+    const eventName = event.kind === 'notice' ? 'notice' : 'event';
+    await this.emit(eventName, event);
+    return { ok: true, handled: true };
   }
 
   listCommands() {

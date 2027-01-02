@@ -2,6 +2,20 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 0.10.1（2027-01-02）
+
+### 新增
+
+- OneBot 适配器开始接收群通知（进群、退群、群管理员变动、群禁言、撤回等 `notice`），并补全消息的 `role`（群身份）、`mentions`（@ 的成员）、`replyTo`（引用消息 ID）与 `timestamp`（毫秒时间）字段。
+- OneBot 适配器新增群消息发送（可 @ 成员）、撤回消息、禁言 / 解禁、踢人（可选拒绝再申请）和查询群成员信息动作；不支持的适配器调用时明确报错。
+- 插件 API 新增 `ctx.group`（`send` / `deleteMessage` / `ban` / `unban` / `kick` / `memberInfo`）与 `group:manage` 权限，只对白名单群生效，操作成功或失败都会写插件日志；mock 适配器同步支持，方便测试。
+- 控制台插件权限标签补上 `group:manage`。
+
+### 验证
+
+- 主仓 `npm test` 130 项（124 通过、6 跳过；跳过项是需要额外依赖或环境的既有用例）；`npm run check:secrets` 通过。
+- 与群管小助手插件 0.1.0 本地联动通过：插件加载、设置保存（HTTP）、入群欢迎与验证答题、管理员 `~警告`、违禁词撤回、刷屏撤回与禁言、设置页 HTML 均可工作。
+
 ## 0.10.0（2027-01-01）
 
 ### 新增

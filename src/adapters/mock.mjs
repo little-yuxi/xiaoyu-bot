@@ -2,6 +2,7 @@ export class MockAdapter {
   constructor({ logger = console } = {}) {
     this.logger = logger;
     this.sent = [];
+    this.actions = [];
   }
 
   async start() {
@@ -47,9 +48,51 @@ export class MockAdapter {
     return { ok: true };
   }
 
+  async sendGroupMessage(groupId, text, { mentionUserId } = {}) {
+    this.sent.push({
+      type: 'text',
+      target: { platform: 'mock', groupId: String(groupId), userId: mentionUserId ? String(mentionUserId) : null },
+      text: String(text ?? ''),
+      mentionUserId: mentionUserId ? String(mentionUserId) : null,
+      at: Date.now(),
+    });
+    return { ok: true };
+  }
+
+  async deleteMessage(groupId, messageId) {
+    this.actions.push({ action: 'deleteMessage', groupId: String(groupId), messageId: String(messageId), at: Date.now() });
+    return { ok: true };
+  }
+
+  async banGroupMember(groupId, userId, durationSeconds) {
+    this.actions.push({ action: 'banGroupMember', groupId: String(groupId), userId: String(userId), durationSeconds: Number(durationSeconds), at: Date.now() });
+    return { ok: true };
+  }
+
+  async kickGroupMember(groupId, userId, options = {}) {
+    this.actions.push({ action: 'kickGroupMember', groupId: String(groupId), userId: String(userId), rejectAddRequest: Boolean(options?.rejectAddRequest), at: Date.now() });
+    return { ok: true };
+  }
+
+  async getGroupMemberInfo(groupId, userId, { noCache = false } = {}) {
+    return {
+      groupId: String(groupId),
+      userId: String(userId),
+      nickname: '',
+      card: '',
+      role: 'member',
+    };
+  }
+
   drain() {
     const out = [...this.sent];
     this.sent.length = 0;
+    return out;
+  }
+
+  drainActions() {
+    const out = [...this.actions];
+    this.actions.length = 0;
     return out;
   }
 }

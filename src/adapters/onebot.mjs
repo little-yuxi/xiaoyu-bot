@@ -1,12 +1,19 @@
-function textOf(data) {
-  if (typeof data === 'string') return data;
-  if (!Array.isArray(data)) return '';
-  return data.map((seg) => {
-    if (seg?.type === 'text') return seg.data?.text || '';
-    if (seg?.type === 'at') return `@${seg.data?.qq || ''}`;
-    if (seg?.type === 'image') return '[图片]';
-    return '';
-  }).join('');
+function parseMessage(data) {
+  if (typeof data === 'string') return { text: data, mentions: [], replyTo: null };
+  if (!Array.isArray(data)) return { text: '', mentions: [], replyTo: null };
+  const text = [];
+  const mentions = [];
+  let replyTo = null;
+  for (const seg of data) {
+    if (seg?.type === 'text') text.push(seg.data?.text || '');
+    else if (seg?.type === 'at') {
+      const qq = String(seg.data?.qq ?? '');
+      text.push(`@${qq}`);
+      if (qq) mentions.push(qq);
+    } else if (seg?.type === 'image') text.push('[图片]');
+    else if (seg?.type === 'reply' && seg.data?.id !== undefined) replyTo = String(seg.data.id);
+  }
+  return { text: text.join(''), mentions, replyTo };
 }
 
 function isoTime(ms) {
@@ -38,6 +45,7 @@ export function maskWsUrl(raw) {
 
 export function normalizeOneBotMessage(d) {
   if (!d || d.post_type !== 'message') return null;
+  const parsed = parseMessage(d.message);
   return {
     platform: 'qq',
     kind: 'message',
@@ -45,17 +53,39 @@ export function normalizeOneBotMessage(d) {
     groupId: d.message_type === 'group' ? String(d.group_id ?? '') : null,
     messageId: d.message_id !== undefined ? String(d.message_id) : undefined,
     nickname: d.sender?.card || d.sender?.nickname || '',
-    text: textOf(d.message),
+    role: typeof d.sender?.role === 'string' ? d.sender.role : '',
+    text: parsed.text,
+    mentions: parsed.mentions,
+    replyTo: parsed.replyTo,
+    timestamp: Number.isFinite(Number(d.time)) && Number(d.time) > 0 ? Number(d.time) * 1000 : Date.now(),
+    raw: d,
+  };
+}
+
+export function normalizeOneBotNotice(d) {
+  if (!d || d.post_type !== 'notice') return null;
+  return {
+    platform: 'qq',
+    kind: 'notice',
+    noticeType: String(d.notice_type || ''),
+    subType: String(d.sub_type || ''),
+    groupId: d.group_id !== undefined ? String(d.group_id) : null,
+    userId: d.user_id !== undefined ? String(d.user_id) : null,
+    operatorId: d.operator_id !== undefined ? String(d.operator_id) : null,
+    messageId: d.message_id !== undefined ? String(d.message_id) : undefined,
+    duration: Number.isFinite(Number(d.duration)) ? Number(d.duration) : null,
+    time: Number.isFinite(Number(d.time)) && Number(d.time) > 0 ? Number(d.time) * 1000 : Date.now(),
     raw: d,
   };
 }
 
 export class OneBotAdapter {
-  constructor({ wsUrl, accessToken = '', logger = console, onMessage = () => {} } = {}) {
+  constructor({ wsUrl, accessToken = '', logger = console, onMessage = () => {}, onEvent = () => {} } = {}) {
     this.baseWsUrl = wsUrl;
     this.accessToken = accessToken;
     this.logger = logger;
     this.onMessage = onMessage;
+    this.onEvent = onEvent;
     this.ws = null;
     this.stopped = false;
     this.seq = 0;
@@ -142,6 +172,13 @@ export class OneBotAdapter {
         } catch (err) {
           this.logger.error?.('OneBot 消息处理失败:', err.stack || err);
         }
+      } else if (data?.post_type === 'notice') {
+        try {
+          const notice = normalizeOneBotNotice(data);
+          if (notice) this.onEvent(notice);
+        } catch (err) {
+          this.logger.error?.('OneBot 通知处理失败:', err.stack || err);
+        }
       }
     });
     ws.addEventListener('close', (event) => {
@@ -214,6 +251,48 @@ export class OneBotAdapter {
     }
     if (!message?.userId) throw new Error('消息缺少发送目标');
     return this.callAction('send_private_msg', { user_id: Number(message.userId), message: seg });
+  }
+
+  async sendGroupMessage(groupId, text, { mentionUserId } = {}) {
+    const segments = [];
+    if (mentionUserId) segments.push({ type: 'at', data: { qq: String(mentionUserId) } });
+    segments.push({ type: 'text', data: { text: String(text ?? '') } });
+    return this.callAction('send_group_msg', { group_id: Number(groupId), message: segments });
+  }
+
+  async deleteMessage(groupId, messageId) {
+    return this.callAction('delete_msg', { message_id: Number(messageId) });
+  }
+
+  async banGroupMember(groupId, userId, durationSeconds) {
+    return this.callAction('set_group_ban', {
+      group_id: Number(groupId),
+      user_id: Number(userId),
+      duration: Number(durationSeconds),
+    });
+  }
+
+  async kickGroupMember(groupId, userId, { rejectAddRequest = false } = {}) {
+    return this.callAction('set_group_kick', {
+      group_id: Number(groupId),
+      user_id: Number(userId),
+      reject_add_request: Boolean(rejectAddRequest),
+    });
+  }
+
+  async getGroupMemberInfo(groupId, userId, { noCache = false } = {}) {
+    const data = await this.callAction('get_group_member_info', {
+      group_id: Number(groupId),
+      user_id: Number(userId),
+      no_cache: Boolean(noCache),
+    });
+    return {
+      groupId: String(groupId),
+      userId: String(data?.user_id ?? userId),
+      nickname: String(data?.nickname || ''),
+      card: String(data?.card || ''),
+      role: String(data?.role || 'member'),
+    };
   }
 
   async stop() {

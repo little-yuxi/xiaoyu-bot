@@ -32,6 +32,7 @@
 | 游戏插件 | 从插件市场安装「米游小管家」后：原神 / 崩坏：星穹铁道 / 绝区零的每日签到、旅行者与绳匠名片、深渊与各终局战绩、角色面板、抽卡记录；角色攻略卡；游戏图鉴；四游戏活动日历 |
 | 基础插件（内置） | 仅指令菜单：`~help`、`~status`、`~游戏包` |
 | 动态推送 | 从插件市场安装「B 站动态」后：原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；点插件卡片上的「设置」配置 Cookie、监控账号与推送群 |
+| 群聊管理 | 从插件市场安装「群管小助手」后：按群开启刷屏检测、入群验证（答题）、入群欢迎、违禁词与警告记录；群主 / 管理员 / 主人可手动禁言、解禁、踢人、撤回消息、警告；点插件卡片上的「设置」按群配置、看警告与最近操作 |
 | 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（读取官方索引并搜索 npm，标出「官方 / 来自社区」，每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（浅色卡片风，最近 500 条实时刷新，可按小鱼 / NapCat / 插件 / 消息来源和级别筛选，按天落盘保留 7 天）、「下载 App」弹窗里的开启手机访问（一键切到局域网可访问并生成二维码；外网可填公网/反向代理地址出码）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场读取官方索引（GitHub Release / npm）并搜索 npm 社区插件，按分类展示并标注「官方」或「来自社区」，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
@@ -44,7 +45,7 @@
 
 ## 内置与官方插件
 
-本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。插件市场同时读取 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)（官方与社区插件列表，标注「官方」/「来自社区」，GitHub Release 直装或转 npm 元数据），索引不可用时自动回退为 npm 关键词搜索。官方三个插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
+本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。插件市场同时读取 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)（官方与社区插件列表，标注「官方」/「来自社区」，GitHub Release 直装或转 npm 元数据），索引不可用时自动回退为 npm 关键词搜索。官方插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)、群管小助手 [xiaoyu-bot-plugin-groupadmin](https://github.com/little-yuxi/xiaoyu-bot-plugin-groupadmin)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
 
 游戏素材仍按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地）：公共底座首次启动自动下载；游戏包在控制台点「米游小管家」卡片上的「设置」→「游戏开关」按游戏开启并下载（4 个游戏独立开关，默认全部关闭），或主人私聊 `~下载 原神`。0.7.0 起游戏素材包不会自动安装米游小管家，需先在插件市场装好该插件。
 
@@ -54,6 +55,7 @@
 | `xiaoyubot.miyou` | `~扫码绑定`、`~签到`、`~日历 原神`、`~雾切`、`~女皇攻略` | 米游小管家（插件市场安装）：米游社签到与体力、名片、终局战绩、抽卡记录、角色面板；四游戏日历；角色攻略（293 张预渲染 WebP，约 93 MB）；图鉴（4946 张预渲染图） |
 | `xiaoyubot.hotnews` | `~热搜` | B站综合热门与知乎实时热榜卡片（插件市场安装）；卡片「设置」里可设定时推送时间、QQ 群和 B 站 / 知乎平台开关 |
 | `xiaoyubot.bili-dynamic` | 插件卡片「设置」→「B 站动态推送设置」 | 每 60 秒检查已开启的 B 站监控账号动态（预置原神 / 崩铁 / 绝区零 / 星布谷地四个官方号，可开关、添加或删除），自动过滤抽奖与中奖转发，推送到配置的 QQ 群；卡片带配图（单条最多 4 张，合并卡片每条 1 张缩略图），首次启用只建立基线不补发旧动态（插件市场安装） |
+| `xiaoyubot.groupadmin` | `~群管`、`~禁言`、`~解禁`、`~踢`、`~撤回`、`~警告`、`~警告记录`、`~清除警告` | 群管小助手（插件市场安装）：按群开启刷屏检测、入群答题验证、入群欢迎、违禁词与警告记录；自动功能默认关闭；卡片「设置」按群配置并查看警告与最近操作 |
 
 米游小管家的常用入口（先在插件市场安装；只列代表，完整用法与别名看 [docs/COMMANDS.md](docs/COMMANDS.md)）：
 

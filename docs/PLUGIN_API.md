@@ -72,6 +72,7 @@ export default {
 | `ctx.on(event, handler)` | 读消息/通知需要 `messages:read` | 事件：`message`、`message.group`、`message.private`、`notice`、`message.sent` |
 | `ctx.reply(message, text)` | `messages:send` | 回到原会话 |
 | `ctx.sendImage(message, { filename, data })` | `messages:send` | 发送图片（核心会校验文件名与数据） |
+| `ctx.group` | `group:manage`（`send` 另需 `messages:send`） | 群管理：`send(groupId, text, { mentionUserId })` 发群消息，`deleteMessage(groupId, messageId)` 撤回，`ban(groupId, userId, seconds)` / `unban(groupId, userId)` 禁言解禁，`kick(groupId, userId, { rejectAddRequest })` 踢人，`memberInfo(groupId, userId)` 查成员身份与昵称；只对白名单群生效，操作写日志；适配器不支持时抛错 |
 | `ctx.job(name, { cron | intervalMs, handler, runOnStart })` | `scheduler:job` | 注册独立定时任务，不依赖 AI/DSH |
 | `ctx.config` | — | 只读插件配置：`manifest.configDefaults` 与 `config.plugins.config[插件id]` 的合并对象；控制台可通过 `GET/POST /api/plugins/:id/config` 读写，见 [CONSOLE_API.md](CONSOLE_API.md) |
 | `ctx.storage` | `storage:own` | 插件私有键值存储：`get/set/update/delete/keys/all/clear`，自动限命名空间；`update(key, fn, fallback)` 在存储锁内同步读改写，`fn` 不要写成 async |
@@ -82,6 +83,8 @@ export default {
 | `ctx.web.page({ slug, title, nav, html })` | `web:page` | 注册 `/p/<id>/<slug>` 页面 |
 | `ctx.fetch(url, init)` | `network:http` | 带 15 秒超时与权限检查的 fetch |
 | `ctx.manifest` / `ctx.version` / `ctx.pluginId` / `ctx.logger` | — | 只读元数据与日志 |
+
+群管理动作需要 OneBot 实现（NapCat 等）把机器人设为群主或管理员；`ctx.group` 只对 `access.allowedGroups` 里的群（或 `allowAll`、mock 演练）生效。`send` 返回的是发送结果；其余动作在 OneBot 调用失败时会抛错，插件应捕获并向群里说明失败原因。
 
 ### 主人权限
 
@@ -112,7 +115,21 @@ ctx.on('message', async (message) => {
 });
 ```
 
-`message` 字段见 [ARCHITECTURE.md](ARCHITECTURE.md#消息模型)。监听 `notice` 不会自动回复，需自行判断。
+`message` 字段见 [ARCHITECTURE.md](ARCHITECTURE.md#消息模型)：群消息带 `role`（`owner` / `admin` / `member`）、`mentions`（被 @ 的成员 id 数组）、`replyTo`（引用消息 ID）和 `timestamp`（毫秒时间）。
+
+`notice` 事件（需 `messages:read`）：
+
+```js
+{
+  platform: 'qq', kind: 'notice',
+  noticeType: 'group_increase', // 退群 group_decrease、管理变动 group_admin、禁言 group_ban、撤回 group_recall 等
+  subType: 'approve',
+  groupId: '群号', userId: '成员 QQ', operatorId: '操作者 QQ',
+  messageId: '可选', duration: null, time: 1798880000000, raw: {}
+}
+```
+
+群通知只转发白名单群的；监听 `notice` 不会自动回复，需自行判断。
 
 ## 示例：自定义页面
 

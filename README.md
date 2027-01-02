@@ -15,7 +15,7 @@
   - 插件市场索引 <https://github.com/little-yuxi/xiaoyu-bot-plugin-market>
   - 插件 SDK 在本仓库 `sdk/`，独立发 npm 包 `xiaoyu-bot-plugin-sdk`
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.10.2 已上线**（2027-01-02 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
+- 状态：**0.10.3 已上线**（2027-01-03 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -96,7 +96,7 @@ Windows PowerShell 把第一行换成 `Copy-Item .env.example .env`，其余相�
 dsh plugin --profile web add xiaoyu-bot
 ```
 
-安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。没有显式配置插件 `host` 或设置 `XIAOYU_BOT_HOST` 时，插件不会覆盖控制台里的监听地址，所以「下载 App」弹窗里开启的「手机访问」重启后仍然生效。DSH 插件页（以及「设置 → 小鱼机器人」）的包级「设置」显示「控制台连接」，可一键打开控制台设置（外观、指令卡片背景、管理员口令）；组件行「小鱼机器人」的设置里还有「QQ 接入」页，可打开控制台 QQ 接入，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
+安装后 DSH 会启动小鱼机器人并把控制台留在 <http://127.0.0.1:8730/console/>；在配置里把 `autoStart` 设为 `false` 可只保留插件行不启动进程，完整字段见 [docs/DSH_PLUGIN.md](docs/DSH_PLUGIN.md)。DSH 插件的数据和配置默认放在 `$DSH_HOME/plugin-data/xiaoyu-bot`（不在插件包内），子进程也不会占着插件包目录，后续更新不会再因此卡住。DSH 更新插件后如果发现旧版本的小鱼进程还在运行，会自动替换成当前版本；DSH 退出或插件重载时子进程也会跟着退出。没有显式配置插件 `host` 或设置 `XIAOYU_BOT_HOST` 时，插件不会覆盖控制台里的监听地址，所以「下载 App」弹窗里开启的「手机访问」重启后仍然生效。DSH 插件页（以及「设置 → 小鱼机器人」）的包级「设置」显示「控制台连接」，可一键打开控制台设置（外观、指令卡片背景、管理员口令）；组件行「小鱼机器人」的设置里还有「QQ 接入」页，可打开控制台 QQ 接入，并自动检查 DSH 里其他已启用的 QQ 插件，提示怎么避免抢同一个 QQ 号。DSH 插件只负责托管进程，不内置 QQ 协议；接入 QQ 仍需 NapCat 或腾讯官方机器人，具体见设置页/控制台的「QQ 接入」；npm 装不上时仍可用 `dsh plugin --profile web add github:little-yuxi/xiaoyu-bot`。
 
 ### VPS / Linux 服务器一键安装（systemd）
 

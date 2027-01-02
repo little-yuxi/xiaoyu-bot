@@ -1,15 +1,43 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   apply,
+  isXiaoyuBotCommandLine,
   migrateLegacyRuntimeFiles,
+  probeRunningBot,
+  readPackageVersion,
   resolveChildCwd,
   resolveRuntimePaths,
 } from '../src/dsh-plugin.mjs';
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function pickFreePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close((error) => (error ? reject(error) : resolve(port)));
+    });
+  });
+}
+
+async function waitFor(check, timeoutMs, message) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await check()) return;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(message);
+}
 
 function fakeContext() {
   const disposers = [];
@@ -235,6 +263,143 @@ test('DSH plugin starts XiaoyuBot and stops it again on dispose', { timeout: 300
     assert.equal(stopped, true, 'XiaoyuBot should stop after plugin dispose');
   } finally {
     ctx.dispose();
+    fs.rmSync(tempData, { recursive: true, force: true });
+  }
+});
+
+test('probeRunningBot tells XiaoyuBot, foreign services and absent ports apart', async () => {
+  const bot = http.createServer((request, response) => {
+    if (request.url === '/healthz') {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ ok: true, name: 'xiaoyu-bot', version: '1.2.3' }));
+      return;
+    }
+    response.writeHead(404);
+    response.end();
+  });
+  await new Promise((resolve) => bot.listen(0, '127.0.0.1', resolve));
+  const botPort = bot.address().port;
+  const foreign = http.createServer((request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify({ ok: true, service: 'other' }));
+  });
+  await new Promise((resolve) => foreign.listen(0, '127.0.0.1', resolve));
+  const foreignPort = foreign.address().port;
+  try {
+    assert.deepEqual(await probeRunningBot(`http://127.0.0.1:${botPort}`), {
+      state: 'xiaoyu-bot',
+      status: 200,
+      version: '1.2.3',
+    });
+    assert.deepEqual(await probeRunningBot(`http://127.0.0.1:${foreignPort}`), {
+      state: 'foreign',
+      status: 200,
+      version: '',
+    });
+    assert.equal((await probeRunningBot(`http://127.0.0.1:${await pickFreePort()}`)).state, 'absent');
+  } finally {
+    await new Promise((resolve) => bot.close(resolve));
+    await new Promise((resolve) => foreign.close(resolve));
+  }
+});
+
+test('isXiaoyuBotCommandLine only accepts XiaoyuBot start processes', () => {
+  assert.equal(
+    isXiaoyuBotCommandLine('"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\a\\.dsh\\profiles\\desktop\\node_modules\\xiaoyu-bot\\src\\cli.mjs" start'),
+    true,
+  );
+  assert.equal(isXiaoyuBotCommandLine('/usr/bin/node /home/a/xiaoyu-bot/src/cli.mjs start'), true);
+  assert.equal(isXiaoyuBotCommandLine('/usr/bin/node /home/a/other/src/cli.mjs start'), false);
+  assert.equal(isXiaoyuBotCommandLine('/usr/bin/node /home/a/xiaoyu-bot/src/cli.mjs version'), false);
+});
+
+test('DSH plugin replaces a running XiaoyuBot with a different version', { timeout: 45000 }, async () => {
+  const port = await pickFreePort();
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoyu-bot-stale-'));
+  const fakeCli = path.join(tempRoot, 'xiaoyu-bot', 'src', 'cli.mjs');
+  fs.mkdirSync(path.dirname(fakeCli), { recursive: true });
+  fs.writeFileSync(
+    fakeCli,
+    `import http from 'node:http';
+const port = Number(process.env.XIAOYU_BOT_PORT);
+http.createServer((request, response) => {
+  if (request.url === '/healthz') {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify({ ok: true, name: 'xiaoyu-bot', version: '0.0.0-old' }));
+    return;
+  }
+  response.writeHead(404);
+  response.end();
+}).listen(port, '127.0.0.1');
+`,
+  );
+  const tempData = path.join(tempRoot, 'data');
+  const ctx = fakeContext();
+  let oldChild;
+  let oldExit;
+  try {
+    oldChild = spawn(process.execPath, [fakeCli, 'start'], {
+      env: { ...process.env, XIAOYU_BOT_PORT: String(port) },
+      stdio: 'ignore',
+    });
+    oldExit = new Promise((resolve) => oldChild.once('exit', resolve));
+    await waitFor(async () => {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/healthz`);
+        return response.ok;
+      } catch {
+        return false;
+      }
+    }, 10000, 'fake old XiaoyuBot did not start');
+
+    apply(ctx, { port, waitMs: 20000, dataDir: tempData, configPath: path.join(tempData, 'config.json') });
+    const installedVersion = readPackageVersion(REPO_ROOT);
+    await waitFor(async () => {
+      const running = await probeRunningBot(`http://127.0.0.1:${port}`);
+      return running.state === 'xiaoyu-bot' && running.version === installedVersion;
+    }, 20000, `new XiaoyuBot did not start with version ${installedVersion}`);
+    await Promise.race([
+      oldExit,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('old XiaoyuBot process did not exit')), 3000)),
+    ]);
+    assert.notEqual(oldChild.exitCode ?? oldChild.signalCode, undefined);
+  } finally {
+    try {
+      oldChild?.kill('SIGKILL');
+    } catch {}
+    await ctx.dispose();
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
+test('XiaoyuBot child stops when its DSH IPC channel closes', { timeout: 30000 }, async () => {
+  const port = await pickFreePort();
+  const tempData = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoyu-bot-ipc-'));
+  const child = spawn(process.execPath, [path.join(REPO_ROOT, 'src', 'cli.mjs'), 'start'], {
+    env: {
+      ...process.env,
+      XIAOYU_BOT_PORT: String(port),
+      XIAOYU_BOT_DATA_DIR: tempData,
+      XIAOYU_BOT_CONFIG: path.join(tempData, 'config.json'),
+    },
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+  });
+  try {
+    const installedVersion = readPackageVersion(REPO_ROOT);
+    await waitFor(async () => {
+      const running = await probeRunningBot(`http://127.0.0.1:${port}`);
+      return running.state === 'xiaoyu-bot' && running.version === installedVersion;
+    }, 15000, 'XiaoyuBot child did not start');
+    const exitPromise = new Promise((resolve) => child.once('exit', resolve));
+    child.disconnect();
+    await Promise.race([
+      exitPromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('XiaoyuBot did not exit after IPC disconnect')), 8000)),
+    ]);
+    const after = await probeRunningBot(`http://127.0.0.1:${port}`);
+    assert.equal(after.state, 'absent');
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     fs.rmSync(tempData, { recursive: true, force: true });
   }
 });

@@ -198,6 +198,10 @@ async function main() {
     process.on('message', (message) => {
       if (message && message.type === 'xiaoyu-bot:shutdown') void stop();
     });
+    // DSH 插件关闭或崩溃时 IPC 通道会断开；子进程借此主动退出，避免留下孤儿进程。
+    process.on('disconnect', () => {
+      void stop();
+    });
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
     if (typeof process.send === 'function') {

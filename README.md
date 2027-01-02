@@ -9,10 +9,13 @@
   - 米游小管家 <https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou>
   - B 站动态 <https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic>
   - 今日热搜 <https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews>
+  - 来点二次元 <https://github.com/little-yuxi/xiaoyu-bot-plugin-pixiv>
+  - 群管小助手 <https://github.com/little-yuxi/xiaoyu-bot-plugin-groupadmin>
+  - AI 聊天 <https://github.com/little-yuxi/xiaoyu-bot-plugin-ai>
   - 插件市场索引 <https://github.com/little-yuxi/xiaoyu-bot-plugin-market>
   - 插件 SDK 在本仓库 `sdk/`，独立发 npm 包 `xiaoyu-bot-plugin-sdk`
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 状态：**0.9.0 已上线**（2027-01-01 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
+- 状态：**0.10.1 已上线**（2027-01-02 更新）。本体只内置指令菜单，官方插件全部从插件市场安装 / 更新；SDK 源码随本体、独立发布 npm；旧用户首次启动会自动把已装官方插件迁移到插件市场并保留启用状态。
 - 交流群：**小鱼机器人**（QQ 群 1056137119）
 - 安卓控制台 App（预览 0.2.0-preview）：[下载 APK](https://github.com/little-yuxi/xiaoyu-bot/releases/latest/download/xiaoyu-bot-console.apk)
 - 更名记录：**鱼舱 YuCabin** → **米游鱼舱 MiyouCabin** → **小鱼机器人 XiaoyuBot**（2026-12-20 定名）；仓库、包名与环境变量前缀同步更新，旧环境变量前缀继续兼容。
@@ -33,19 +36,20 @@
 | 基础插件（内置） | 仅指令菜单：`~help`、`~status`、`~游戏包` |
 | 动态推送 | 从插件市场安装「B 站动态」后：原神 / 崩坏：星穹铁道 / 绝区零 / 星布谷地 B 站官方动态卡片，自动过滤抽奖与中奖转发；点插件卡片上的「设置」配置 Cookie、监控账号与推送群 |
 | 群聊管理 | 从插件市场安装「群管小助手」后：按群开启刷屏检测、入群验证（答题）、入群欢迎、违禁词与警告记录；群主 / 管理员 / 主人可手动禁言、解禁、踢人、撤回消息、警告；点插件卡片上的「设置」按群配置、看警告与最近操作 |
+| AI 聊天 | 从插件市场安装「AI 聊天」后：在控制台填 AI 服务网址、密钥和模型；QQ 里用 `~ai 问题` 提问、`~ai 重置` 清空记忆；可选 @ 机器人回复与私聊直聊；最近几轮记忆、冷却和长度限制；点插件卡片上的「设置」配置并测试连接 |
 | 网页控制台 | 登录、状态总览、QQ 接入（顶部先选 QQ 协议 / 腾讯官方机器人 / 微信接入（开发中）；OneBot 地址/token/白名单/主人 QQ、测试连接、Windows / Linux x64 一键下载/启动 NapCat、扫码登录后自动切换并记住账号自动快速登录；官方机器人 AppID/AppSecret 可直接在页面填写，页面附获取步骤指引）、插件市场（读取官方索引并搜索 npm，标出「官方 / 来自社区」，每张卡片有「设置」进入插件设置页）、品牌/主题自定义、管理员口令、软件更新（托管模式下检查更新、一键更新、进度与失败自动回滚）、演练聊天（mock）、运行健康（运行时间/内存/QQ 连接状态/今日消息与失败统计）与日志页（浅色卡片风，最近 500 条实时刷新，可按小鱼 / NapCat / 插件 / 消息来源和级别筛选，按天落盘保留 7 天）、「下载 App」弹窗里的开启手机访问（一键切到局域网可访问并生成二维码；外网可填公网/反向代理地址出码）、PWA 安装 |
 | 安卓控制台 App | 预览版 0.2.0-preview 控制台外壳，APK 随 Release 发布：首次启动在本地引导页填或扫控制台地址，保存到本机后直达；控制台右上角「下载 App」弹窗提供 APK 下载与本控制台地址二维码；**不是机器人运行环境**，机器人仍跑在你的 VPS / 电脑上 |
 | 插件内核 | `plugin.json` 权限声明与校验，事件 / 指令 / 页面 / Web 路由 / 资源、`ctx.storage`（原子更新）、`ctx.config`，脚手架、模板测试，启停与卸载；插件市场读取官方索引（GitHub Release / npm）并搜索 npm 社区插件，按分类展示并标注「官方」或「来自社区」，一键安装 / 启用 / 更新 / 卸载并在安装前展示权限确认；卡片上只留「源码仓库」链接，其余入口都收进卡片的「设置」页 |
 | 调度 | cron 与间隔任务，插件停用后自动取消 |
 | 适配器 | mock 适配器；OneBot 11 正向 WebSocket 适配器（已通过测试与真实 QQ 小号、小群联调）；腾讯 QQ 官方机器人适配器（`@tencent-connect/qqbot-nodejs`，需 `npm install`，支持私聊/群聊与 openid 白名单，真实私聊联调已通过） |
 | 更新与部署 | Linux VPS 一键安装脚本、systemd 看护进程、控制台一键更新（下载校验、切换、重启、失败自动回滚）；sha256 更新清单、原子切换、保留上一版本；Docker/Compose、nginx 示例、GitHub Actions |
-| 可选扩展 | OpenAI 兼容 AI 插件示例；DSH 宿主 bundle（非必需） |
+| 可选扩展 | DSH 宿主 bundle（非必需） |
 
 **如实说明**：`xiaoyubot.miyou` 的动态卡片已改为内置 HTML/CSS 模板 + 无头 Chromium 截图；缺少 Chromium 时，部分卡片会回退为纯文字卡，角色面板与绝区零部分终局卡只有 HTML 版（详见下文「HTML 卡片与 Chromium」）。现有功能均已通过测试；后续新增玩法会持续更新。
 
 ## 内置与官方插件
 
-本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。插件市场同时读取 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)（官方与社区插件列表，标注「官方」/「来自社区」，GitHub Release 直装或转 npm 元数据），索引不可用时自动回退为 npm 关键词搜索。官方插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)、群管小助手 [xiaoyu-bot-plugin-groupadmin](https://github.com/little-yuxi/xiaoyu-bot-plugin-groupadmin)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
+本体只内置 `xiaoyubot.menu`（`~help` / `~status` / `~游戏包`），首次启动默认启用。其他功能全部是插件：在控制台「插件」页的插件市场按分类安装 / 更新 / 卸载（npm 包名 `xiaoyu-bot-plugin-*`，`package.json` 的 `keywords` 需包含 `xiaoyu-bot-plugin`），安装前会展示权限、作者与仓库地址并二次确认，不需要自己跑 npm 命令；也可以把自己写的插件放进 `plugins/` 目录。插件市场同时读取 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market)（官方与社区插件列表，标注「官方」/「来自社区」，GitHub Release 直装或转 npm 元数据），索引不可用时自动回退为 npm 关键词搜索。官方插件各有独立仓库：米游小管家 [xiaoyu-bot-plugin-miyou](https://github.com/little-yuxi/xiaoyu-bot-plugin-miyou)（AGPL-3.0-only）、B 站动态 [xiaoyu-bot-plugin-bili-dynamic](https://github.com/little-yuxi/xiaoyu-bot-plugin-bili-dynamic)、今日热搜 [xiaoyu-bot-plugin-hotnews](https://github.com/little-yuxi/xiaoyu-bot-plugin-hotnews)、来点二次元 [xiaoyu-bot-plugin-pixiv](https://github.com/little-yuxi/xiaoyu-bot-plugin-pixiv)、群管小助手 [xiaoyu-bot-plugin-groupadmin](https://github.com/little-yuxi/xiaoyu-bot-plugin-groupadmin)、AI 聊天 [xiaoyu-bot-plugin-ai](https://github.com/little-yuxi/xiaoyu-bot-plugin-ai)，公共卡片素材的 SDK 随本体在 `sdk/`、独立发 npm 包。
 
 游戏素材仍按游戏拆成 5 个包（公共底座 + 原神 / 崩铁 / 绝区零 / 星布谷地）：公共底座首次启动自动下载；游戏包在控制台点「米游小管家」卡片上的「设置」→「游戏开关」按游戏开启并下载（4 个游戏独立开关，默认全部关闭），或主人私聊 `~下载 原神`。0.7.0 起游戏素材包不会自动安装米游小管家，需先在插件市场装好该插件。
 
@@ -56,6 +60,7 @@
 | `xiaoyubot.hotnews` | `~热搜` | B站综合热门与知乎实时热榜卡片（插件市场安装）；卡片「设置」里可设定时推送时间、QQ 群和 B 站 / 知乎平台开关 |
 | `xiaoyubot.bili-dynamic` | 插件卡片「设置」→「B 站动态推送设置」 | 每 60 秒检查已开启的 B 站监控账号动态（预置原神 / 崩铁 / 绝区零 / 星布谷地四个官方号，可开关、添加或删除），自动过滤抽奖与中奖转发，推送到配置的 QQ 群；卡片带配图（单条最多 4 张，合并卡片每条 1 张缩略图），首次启用只建立基线不补发旧动态（插件市场安装） |
 | `xiaoyubot.groupadmin` | `~群管`、`~禁言`、`~解禁`、`~踢`、`~撤回`、`~警告`、`~警告记录`、`~清除警告` | 群管小助手（插件市场安装）：按群开启刷屏检测、入群答题验证、入群欢迎、违禁词与警告记录；自动功能默认关闭；卡片「设置」按群配置并查看警告与最近操作 |
+| `xiaoyubot.ai` | `~ai 你的问题`、`~ai 重置` | AI 聊天（插件市场安装）：接入兼容 OpenAI 接口的 AI 服务，控制台填写网址、密钥和模型；可选 @ 回复与私聊直聊；最近几轮记忆；密钥只在本机保存并掩码展示 |
 
 米游小管家的常用入口（先在插件市场安装；只列代表，完整用法与别名看 [docs/COMMANDS.md](docs/COMMANDS.md)）：
 
@@ -193,7 +198,7 @@ cd ../my-plugin && node --test test/plugin.test.mjs
 
 想让别人也能在控制台插件市场里搜到：给插件补一个 `package.json`（`name` 以 `xiaoyu-bot-plugin-` 开头，`keywords` 包含 `xiaoyu-bot-plugin`，`dependencies` 只依赖 `xiaoyu-bot-plugin-sdk`，`files` 只带运行所需文件），`npm publish --access public` 后即可在「插件」页的「其他」或对应分类里安装；`plugin.json` 可写可选的 `category` 指定分类。也可以把 GitHub Release 压缩包（zip / tar.gz）登记到 [索引仓库](https://github.com/little-yuxi/xiaoyu-bot-plugin-market) 的 `community.json`（由官方索引收录展示，标注「来自社区」）。详见 [docs/PLUGIN_API.md](docs/PLUGIN_API.md) 的「发布到插件市场」一节。
 
-官方插件已拆分为三个独立仓库并发布 npm 包：`xiaoyu-bot-plugin-miyou`（米游小管家，AGPL-3.0-only）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）。公共卡片素材与无头截图等工具抽成 `xiaoyu-bot-plugin-sdk`，源码在本仓库 `sdk/`、独立发版；旧版 0.6.0 里一仓多包的 `xiaoyu-bot-plugins` 仓库已停止维护。本体不再依赖官方插件，首次启动 0.7.0 时会自动把 0.6.0 已装的官方插件迁移到插件市场目录并保留原来的启用 / 停用状态（指令菜单改为内置）；插件数据仍在 `data/plugins/`，ID 沿用 `xiaoyubot.*`。
+官方插件已拆分为独立仓库并发布 npm 包：`xiaoyu-bot-plugin-miyou`（米游小管家，AGPL-3.0-only）、`xiaoyu-bot-plugin-bili-dynamic`（B 站动态）、`xiaoyu-bot-plugin-hotnews`（今日热搜）、`xiaoyu-bot-plugin-pixiv`（来点二次元）、`xiaoyu-bot-plugin-groupadmin`（群管小助手）、`xiaoyu-bot-plugin-ai`（AI 聊天）。公共卡片素材与无头截图等工具抽成 `xiaoyu-bot-plugin-sdk`，源码在本仓库 `sdk/`、独立发版；旧版 0.6.0 里一仓多包的 `xiaoyu-bot-plugins` 仓库已停止维护。本体不再依赖官方插件，首次启动 0.7.0 时会自动把 0.6.0 已装的官方插件迁移到插件市场目录并保留原来的启用 / 停用状态（指令菜单改为内置）；插件数据仍在 `data/plugins/`，ID 沿用 `xiaoyubot.*`。
 
 插件原则：不想要的插件可以在控制台关闭，指令、事件、页面、定时任务全部停用，数据保留；卸载目录即移除代码，但不会自动删数据；插件只能使用 manifest 声明的权限；命令、页面、素材和存储都带插件命名空间。
 
